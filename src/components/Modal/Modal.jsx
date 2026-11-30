@@ -1,0 +1,229 @@
+import { useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { createRoot } from 'react-dom/client';
+import { CircleAlert, CircleCheck, CircleX, Info, X } from 'lucide-react';
+import { cx } from '../../lib/cx.js';
+import { useOverlay, usePresence } from '../../lib/overlay.js';
+import Button from '../Button/Button.jsx';
+
+/**
+ * Dialog window.
+ *
+ * @param {boolean} open
+ * @param {React.ReactNode} title
+ * @param {(e) => void} onOk               OK button
+ * @param {(e) => void} onCancel           Cancel button, the × button, the mask, and Esc
+ * @param {React.ReactNode} okText
+ * @param {React.ReactNode} cancelText
+ * @param {'primary'|'default'|'dashed'|'text'|'link'} okType
+ * @param {boolean} confirmLoading         spinner on the OK button
+ * @param {React.ReactNode|null} footer    custom footer; null hides it
+ * @param {number|string} width
+ * @param {boolean} centered               vertically centered
+ * @param {boolean} closable               show the × button
+ * @param {boolean} maskClosable           clicking outside closes
+ * @param {boolean} keyboard               Esc closes
+ * @param {boolean} destroyOnHidden        unmount the content when closed (destroyOnClose also works)
+ * @param {object} okButtonProps / cancelButtonProps   extra Button props
+ * @param {() => void} afterClose          after the close animation
+ */
+export default function Modal({
+  open = false,
+  title,
+  onOk,
+  onCancel,
+  okText = 'OK',
+  cancelText = 'Cancel',
+  okType = 'primary',
+  confirmLoading = false,
+  footer,
+  width = 520,
+  centered = false,
+  closable = true,
+  maskClosable = true,
+  keyboard = true,
+  destroyOnHidden,
+  destroyOnClose,
+  okButtonProps,
+  cancelButtonProps,
+  afterClose,
+  zIndex = 1000,
+  className,
+  children,
+}) {
+  const { mounted, visible } = usePresence(open);
+  const panelRef = useRef(null);
+  const titleId = useId();
+  const everOpened = useRef(false);
+  const prevMounted = useRef(mounted);
+  useOverlay(open, { onEscape: onCancel, keyboard, panelRef });
+
+  // afterClose fires once the close animation has finished.
+  useEffect(() => {
+    if (prevMounted.current && !mounted) afterClose?.();
+    prevMounted.current = mounted;
+  }, [mounted]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (mounted) everOpened.current = true;
+  // Keep the content between openings unless asked to destroy it .
+  const keepAlive = !(destroyOnHidden ?? destroyOnClose) && everOpened.current;
+  if (!mounted && !keepAlive) return null;
+
+  const defaultFooter = (
+    <>
+      <Button {...cancelButtonProps} onClick={onCancel}>
+        {cancelText}
+      </Button>
+      <Button type={okType} loading={confirmLoading} {...okButtonProps} onClick={onOk}>
+        {okText}
+      </Button>
+    </>
+  );
+
+  return createPortal(
+    <div className={cx(!mounted && 'hidden')} style={{ position: 'fixed', inset: 0, zIndex }}>
+      <div
+        aria-hidden="true"
+        className={cx('absolute inset-0 bg-black/45 transition-opacity duration-200', visible ? 'opacity-100 starting:opacity-0' : 'opacity-0')}
+      />
+      <div
+        className={cx('absolute inset-0 overflow-y-auto px-4', centered ? 'flex items-center justify-center py-8' : 'pt-[100px] pb-8')}
+        onMouseDown={(e) => maskClosable && e.target === e.currentTarget && onCancel?.(e)}
+      >
+        <div
+          ref={panelRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={title ? titleId : undefined}
+          tabIndex={-1}
+          style={{ width, maxWidth: '100%' }}
+          className={cx(
+            'relative mx-auto rounded-lg bg-surface text-ink shadow-xl outline-none transition-[opacity,transform] duration-200 dark:bg-surface-dark dark:text-ink-dark',
+            visible ? 'scale-100 opacity-100 starting:scale-95 starting:opacity-0' : 'scale-95 opacity-0',
+            className
+          )}
+        >
+          {closable && (
+            <button
+              type="button"
+              aria-label="Close"
+              onClick={onCancel}
+              className="absolute top-3.5 right-3.5 flex size-7 cursor-pointer items-center justify-center rounded text-ink/45 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/45 dark:hover:bg-white/10"
+            >
+              <X className="size-4" />
+            </button>
+          )}
+          {title && (
+            <div id={titleId} className={cx('px-6 pt-5 pb-2 text-base font-semibold', closable && 'pr-12')}>
+              {title}
+            </div>
+          )}
+          <div className={cx('px-6 py-3 text-sm leading-relaxed', !title && 'pt-6', footer === null && 'pb-6')}>{children}</div>
+          {footer !== null && <div className="flex justify-end gap-2 px-6 pt-2 pb-5">{footer ?? defaultFooter}</div>}
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+}
+
+// ---- Modal.confirm / info / success / warning / error -----------------------------------------
+
+const TYPE_ICONS = {
+  confirm: <CircleAlert className="text-warning" />,
+  warning: <CircleAlert className="text-warning" />,
+  info: <Info className="text-primary" />,
+  success: <CircleCheck className="text-success" />,
+  error: <CircleX className="text-danger" />,
+};
+
+function ConfirmDialog({ config, open, close }) {
+  const [loading, setLoading] = useState(false);
+  const { type, title, content, icon, okText = 'OK', cancelText = 'Cancel', okType, okButtonProps, onOk, onCancel, width = 416 } = config;
+  const withCancel = type === 'confirm' || config.okCancel;
+
+  const ok = async () => {
+    const result = onOk?.();
+    if (result && typeof result.then === 'function') {
+      setLoading(true);
+      try {
+        await result;
+        close();
+      } catch {
+        setLoading(false); // a rejected promise keeps the dialog open
+      }
+    } else {
+      close();
+    }
+  };
+  const cancel = () => {
+    onCancel?.();
+    close();
+  };
+
+  return (
+    <Modal
+      open={open}
+      width={width}
+      closable={false}
+      maskClosable={false}
+      footer={
+        <>
+          {withCancel && <Button onClick={cancel}>{cancelText}</Button>}
+          <Button type={okType ?? 'primary'} danger={config.okButtonDanger} loading={loading} {...okButtonProps} onClick={ok}>
+            {okText}
+          </Button>
+        </>
+      }
+      onCancel={withCancel ? cancel : ok}
+      afterClose={config.afterClose}
+      destroyOnHidden
+    >
+      <div className="flex gap-3 pt-3">
+        <span className="mt-0.5 shrink-0 [&_svg]:size-[22px]">{icon ?? TYPE_ICONS[type]}</span>
+        <div className="min-w-0">
+          {title && <div className="mb-2 text-base font-semibold">{title}</div>}
+          <div className="text-ink/80 dark:text-ink-dark/80">{content}</div>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+/** Opens a dialog without JSX. Returns { destroy, update }. */
+function openStatic(type, config) {
+  const host = document.createElement('div');
+  document.body.appendChild(host);
+  const root = createRoot(host);
+  let current = { ...config, type };
+  let open = true;
+
+  const render = () =>
+    root.render(<ConfirmDialog config={{ ...current, afterClose: cleanup }} open={open} close={close} />);
+  function close() {
+    open = false;
+    render();
+  }
+  function cleanup() {
+    current.afterClose?.();
+    setTimeout(() => {
+      root.unmount();
+      host.remove();
+    });
+  }
+  render();
+
+  return {
+    destroy: close,
+    update: (next) => {
+      current = { ...current, ...(typeof next === 'function' ? next(current) : next) };
+      render();
+    },
+  };
+}
+
+Modal.confirm = (config) => openStatic('confirm', config);
+Modal.info = (config) => openStatic('info', config);
+Modal.success = (config) => openStatic('success', config);
+Modal.warning = (config) => openStatic('warning', config);
+Modal.error = (config) => openStatic('error', config);

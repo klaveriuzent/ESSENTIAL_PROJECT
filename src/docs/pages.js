@@ -1,0 +1,1456 @@
+/*
+ * Documentation pages.
+ * - id      : demo folder name in src/docs/demos/<id>/ and the URL (#/<id>)
+ * - group   : key of the left-menu group (see `groups` below)
+ * - api     : props tables; a page may have several tables
+ * - content : (guide pages only) page body per language, replaces demos + API
+ *
+ * Translatable text is written as { id: '...', en: '...' }.
+ * Adding a component = add one entry to `entries` + create its demo folder, then put it in `pages`
+ * (on its own, or as a section of a combined page).
+ */
+import GettingStarted from './guides/GettingStarted.jsx';
+import Introduction from './guides/Introduction.jsx';
+import Memulai from './guides/Memulai.jsx';
+import Pengantar from './guides/Pengantar.jsx';
+
+export const groups = {
+  guides: { id: 'Panduan', en: 'Guides' },
+  layout: { id: 'Layout', en: 'Layout' },
+  navigation: { id: 'Navigasi', en: 'Navigation' },
+  dataEntry: { id: 'Input Data', en: 'Data Entry' },
+  dataDisplay: { id: 'Tampilan Data', en: 'Data Display' },
+  feedback: { id: 'Umpan Balik', en: 'Feedback' },
+};
+
+const THEME_COLORS = "'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info'";
+
+/** One entry per component (or guide). The menu below groups some of them on one page. */
+const entries = [
+  {
+    id: 'introduction',
+    group: 'guides',
+    title: { id: 'Pengantar', en: 'Introduction' },
+    description: {
+      id: 'Apa itu ESSENTIAL UI, kenapa dibuat, dan dari mana inspirasinya.',
+      en: 'What ESSENTIAL UI is, why it was built, and where its ideas come from.',
+    },
+    content: { id: Pengantar, en: Introduction },
+  },
+  {
+    id: 'getting-started',
+    group: 'guides',
+    title: { id: 'Memulai', en: 'Getting Started' },
+    description: {
+      id: 'Prasyarat yang perlu dipasang, cara menjalankan project, dan struktur folder.',
+      en: 'What to install, how to run the project, and the folder structure.',
+    },
+    content: { id: Memulai, en: GettingStarted },
+  },
+  {
+    id: 'button',
+    group: 'general',
+    title: 'Button',
+    description: {
+      id: 'Tombol untuk memicu sebuah aksi. Props utama: type, danger, size, icon, loading.',
+      en: "A button triggers an action. Main props: type, danger, size, icon, loading.",
+    },
+    api: [
+      {
+        name: 'Button',
+        props: [
+          ['type', { id: 'Jenis tombol', en: 'Button kind' }, "'primary' | 'default' | 'dashed' | 'text' | 'link'", "'default'"],
+          ['danger', { id: 'Versi merah dari type', en: 'Red version of the type' }, 'boolean', 'false'],
+          ['size', { id: 'Ukuran tombol', en: 'Button size' }, "'large' | 'middle' | 'small'", "'middle'"],
+          ['icon', { id: 'Ikon di depan teks, mis. icon={<Plus />}', en: 'Icon before the text, e.g. icon={<Plus />}' }, 'ReactNode', '-'],
+          ['shape', { id: 'Bentuk tombol', en: 'Button shape' }, "'default' | 'circle' | 'round'", "'default'"],
+          ['loading', { id: 'Tampilkan putaran dan tahan klik', en: 'Show a spinner and block clicks' }, 'boolean', 'false'],
+          ['disabled', { id: 'Tombol tidak bisa diklik', en: 'Makes the button unclickable' }, 'boolean', 'false'],
+          ['block', { id: 'Lebar penuh', en: 'Full width' }, 'boolean', 'false'],
+          ['htmlType', { id: 'Atribut type pada <button>', en: 'The type attribute of <button>' }, "'button' | 'submit' | 'reset'", "'button'"],
+          ['href', { id: 'Jadikan link <a>', en: 'Render as an <a> link' }, 'string', '-'],
+          ['onClick', { id: 'Dipanggil saat tombol diklik', en: 'Called when the button is clicked' }, '(event) => void', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'form',
+    group: 'dataEntry',
+    title: 'Form',
+    description: {
+      id: 'Form dengan validasi: Form.Item menghubungkan field lewat name, rules memeriksa isian, onFinish menerima semua nilai.',
+      en: "A form with validation: Form.Item connects a field through name, rules check the input, onFinish receives all values.",
+    },
+    api: [
+      {
+        name: 'Form',
+        props: [
+          ['form', { id: 'Objek dari Form.useForm(), untuk mengatur form dari kode', en: 'Instance from Form.useForm(), to control the form from code' }, 'FormInstance', '-'],
+          ['initialValues', { id: 'Nilai awal', en: 'Initial values' }, 'object', '-'],
+          ['onFinish', { id: 'Dipanggil dengan semua nilai bila validasi lolos', en: 'Called with all values when validation passes' }, '(values) => void', '-'],
+          ['onFinishFailed', { id: 'Dipanggil bila ada field yang salah', en: 'Called when some fields are invalid' }, '({ values, errorFields }) => void', '-'],
+          ['onValuesChange', { id: 'Dipanggil setiap nilai berubah', en: 'Called whenever a value changes' }, '(changedValues, allValues) => void', '-'],
+          ['layout', { id: 'Posisi label', en: 'Label position' }, "'horizontal' | 'vertical' | 'inline'", "'horizontal'"],
+          ['labelCol', { id: 'Lebar label dari 24 kolom (layout horizontal)', en: 'Label width out of 24 columns (horizontal layout)' }, '{ span }', '-'],
+          ['wrapperCol', { id: 'Lebar field dari 24 kolom (layout horizontal)', en: 'Field width out of 24 columns (horizontal layout)' }, '{ span }', '-'],
+          ['labelAlign', { id: 'Rata label', en: 'Label alignment' }, "'left' | 'right'", "'right'"],
+          ['size', { id: 'Ukuran semua field', en: 'Size of every field' }, "'large' | 'middle' | 'small'", '-'],
+          ['disabled', { id: 'Nonaktifkan semua field', en: 'Disable every field' }, 'boolean', 'false'],
+          ['requiredMark', { id: 'Tampilkan * pada field wajib', en: 'Show * on required fields' }, 'boolean', 'true'],
+          ['colon', { id: 'Tampilkan ":" setelah label (horizontal)', en: 'Show ":" after labels (horizontal)' }, 'boolean', 'true'],
+        ],
+      },
+      {
+        name: 'Form.Item',
+        props: [
+          ['name', { id: 'Nama field di nilai form', en: 'Field name in the form values' }, 'string', '-'],
+          ['label', { id: 'Label field', en: 'Field label' }, 'ReactNode', '-'],
+          ['rules', { id: 'Aturan validasi', en: 'Validation rules' }, 'Rule[]', '-'],
+          ['required', { id: 'Tampilkan * tanpa rule required', en: 'Show * without a required rule' }, 'boolean', '-'],
+          ['valuePropName', { id: "Nama prop nilai anak; 'checked' untuk Checkbox/Switch", en: "Child's value prop; 'checked' for Checkbox/Switch" }, 'string', "'value'"],
+          ['trigger', { id: 'Nama event perubahan nilai pada anak', en: "Child's change event prop" }, 'string', "'onChange'"],
+          ['extra', { id: 'Petunjuk di bawah field', en: 'Hint below the field' }, 'ReactNode', '-'],
+          ['help', { id: 'Teks di bawah field, menggantikan pesan error', en: 'Text below the field, replaces error messages' }, 'ReactNode', '-'],
+          ['validateStatus', { id: 'Paksa status tampilan', en: 'Force a status' }, "'error' | 'warning'", '-'],
+          ['labelCol / wrapperCol', { id: 'Ganti lebar kolom untuk item ini', en: 'Override the column widths for this item' }, '{ span }', '-'],
+          ['noStyle', { id: 'Hanya hubungkan field, tanpa label & jarak', en: 'Only connect the field, no label or spacing' }, 'boolean', 'false'],
+        ],
+      },
+      {
+        name: 'Rule',
+        props: [
+          ['required', { id: 'Wajib diisi', en: 'Must be filled' }, 'boolean', '-'],
+          ['message', { id: 'Pesan error kustom', en: 'Custom error message' }, 'string', '-'],
+          ['type', { id: 'Jenis isian', en: 'Value type' }, "'email' | 'url' | 'number'", '-'],
+          ['min / max / len', { id: 'Batas panjang teks atau nilai angka', en: 'Text length or number value limits' }, 'number', '-'],
+          ['pattern', { id: 'Harus cocok dengan regex', en: 'Must match a regex' }, 'RegExp', '-'],
+          ['whitespace', { id: 'Spasi saja dianggap kosong', en: 'Whitespace only counts as empty' }, 'boolean', '-'],
+          ['validator', { id: 'Validasi sendiri; reject = error', en: 'Custom check; reject = error' }, '(rule, value) => Promise', '-'],
+        ],
+      },
+      {
+        name: 'FormInstance (Form.useForm)',
+        props: [
+          ['getFieldValue / getFieldsValue', { id: 'Baca nilai', en: 'Read values' }, '(name?) => any', '-'],
+          ['setFieldValue / setFieldsValue', { id: 'Ubah nilai', en: 'Change values' }, '(name, value) / (values) => void', '-'],
+          ['resetFields', { id: 'Kembalikan ke initialValues', en: 'Back to initialValues' }, '(names?) => void', '-'],
+          ['validateFields', { id: 'Validasi; resolve nilai atau reject { errorFields }', en: 'Validate; resolves values or rejects { errorFields }' }, '(names?) => Promise', '-'],
+          ['getFieldError', { id: 'Pesan error sebuah field', en: "A field's error messages" }, '(name) => string[]', '-'],
+          ['submit', { id: 'Kirim form (validasi lalu onFinish)', en: 'Submit (validate, then onFinish)' }, '() => void', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'input',
+    group: 'dataEntry',
+    title: 'Input',
+    description: {
+      id: 'Kotak isian teks, termasuk Input.Password, Input.TextArea, dan Input.Search.',
+      en: "A text field, including Input.Password, Input.TextArea, and Input.Search.",
+    },
+    api: [
+      {
+        name: 'Input',
+        props: [
+          ['value / defaultValue', { id: 'Isi (controlled / awal)', en: 'Content (controlled / initial)' }, 'string', '-'],
+          ['onChange', { id: 'Dipanggil saat isi berubah', en: 'Called when the content changes' }, '(e) => void', '-'],
+          ['onPressEnter', { id: 'Dipanggil saat Enter ditekan', en: 'Called when Enter is pressed' }, '(e) => void', '-'],
+          ['placeholder', { id: 'Teks petunjuk', en: 'Placeholder text' }, 'string', '-'],
+          ['size', { id: 'Ukuran', en: 'Size' }, "'large' | 'middle' | 'small'", "'middle'"],
+          ['status', { id: 'Warna status', en: 'Status color' }, "'error' | 'warning'", '-'],
+          ['prefix / suffix', { id: 'Ikon/teks di dalam kotak', en: 'Icon/text inside the box' }, 'ReactNode', '-'],
+          ['addonBefore / addonAfter', { id: 'Kotak abu-abu di luar', en: 'Grey boxes outside' }, 'ReactNode', '-'],
+          ['allowClear', { id: 'Tombol hapus isi', en: 'Clear button' }, 'boolean', 'false'],
+          ['maxLength / showCount', { id: 'Batas & hitungan karakter', en: 'Character limit & count' }, 'number / boolean', '-'],
+          ['disabled', { id: 'Nonaktif', en: 'Disabled' }, 'boolean', 'false'],
+        ],
+      },
+      {
+        name: 'Input.TextArea',
+        props: [
+          ['rows', { id: 'Jumlah baris', en: 'Number of rows' }, 'number', '4'],
+          ['autoSize', { id: 'Tinggi mengikuti isi', en: 'Height follows the content' }, 'boolean', 'false'],
+          ['maxLength / showCount', { id: 'Batas & hitungan karakter', en: 'Character limit & count' }, 'number / boolean', '-'],
+        ],
+      },
+      {
+        name: 'Input.Search',
+        props: [
+          ['onSearch', { id: 'Dipanggil saat Enter atau tombol cari diklik', en: 'Called on Enter or search button click' }, '(value, e) => void', '-'],
+          ['enterButton', { id: 'Tombol biru di kanan; isi teks untuk labelnya', en: 'Blue button on the right; pass text for its label' }, 'boolean | ReactNode', 'false'],
+          ['loading', { id: 'Ikon putar', en: 'Spinner icon' }, 'boolean', 'false'],
+        ],
+      },
+      {
+        name: 'Input.Password',
+        props: [['visibilityToggle', { id: 'Tombol lihat/sembunyikan', en: 'Show/hide toggle' }, 'boolean', 'true']],
+      },
+    ],
+  },
+  {
+    id: 'inputnumber',
+    group: 'dataEntry',
+    title: 'InputNumber',
+    description: {
+      id: 'Kotak isian angka dengan tombol naik/turun.',
+      en: "A number field with up/down buttons.",
+    },
+    api: [
+      {
+        name: 'InputNumber',
+        props: [
+          ['value / defaultValue', { id: 'Nilai (controlled / awal)', en: 'Value (controlled / initial)' }, 'number | null', '-'],
+          ['onChange', { id: 'Menerima angka, atau null bila kosong', en: 'Receives a number, or null when empty' }, '(value) => void', '-'],
+          ['min / max', { id: 'Batas nilai', en: 'Value limits' }, 'number', '-'],
+          ['step', { id: 'Kenaikan tombol & panah keyboard', en: 'Increment of buttons & arrow keys' }, 'number', '1'],
+          ['precision', { id: 'Jumlah desimal', en: 'Decimal places' }, 'number', '-'],
+          ['controls', { id: 'Tampilkan tombol ▲▼', en: 'Show the ▲▼ buttons' }, 'boolean', 'true'],
+          ['prefix', { id: 'Teks/ikon di dalam kotak', en: 'Text/icon inside the box' }, 'ReactNode', '-'],
+          ['addonBefore / addonAfter', { id: 'Kotak abu-abu di luar', en: 'Grey boxes outside' }, 'ReactNode', '-'],
+          ['size / status / disabled', { id: 'Sama seperti Input', en: 'Same as Input' }, '-', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'select',
+    group: 'dataEntry',
+    title: 'Select',
+    description: {
+      id: 'Pilihan dropdown dengan pencarian dan pilihan ganda.',
+      en: "A dropdown with search and multiple selection.",
+    },
+    api: [
+      {
+        name: 'Select',
+        props: [
+          ['options', { id: 'Daftar pilihan', en: 'Options' }, '{ label, value, disabled? }[]', '[]'],
+          ['value / defaultValue', { id: 'Nilai terpilih; array pada mode multiple', en: 'Selected value; an array in multiple mode' }, 'any', '-'],
+          ['onChange', { id: 'Dipanggil saat pilihan berubah', en: 'Called when the selection changes' }, '(value, option) => void', '-'],
+          ['mode', { id: 'Pilihan ganda', en: 'Multiple selection' }, "'multiple'", '-'],
+          ['showSearch', { id: 'Ketik untuk menyaring (selalu aktif di multiple)', en: 'Type to filter (always on in multiple)' }, 'boolean', 'false'],
+          ['filterOption', { id: 'false = tanpa saring, atau fungsi sendiri', en: 'false = no filtering, or your own function' }, 'boolean | (input, option) => boolean', 'true'],
+          ['allowClear', { id: 'Tombol hapus pilihan', en: 'Clear button' }, 'boolean', 'false'],
+          ['placeholder', { id: 'Teks petunjuk', en: 'Placeholder text' }, 'ReactNode', '-'],
+          ['loading', { id: 'Ikon putar', en: 'Spinner icon' }, 'boolean', 'false'],
+          ['notFoundContent', { id: 'Teks saat tidak ada pilihan', en: 'Text when nothing matches' }, 'ReactNode', "'No data'"],
+          ['listHeight', { id: 'Tinggi maksimum daftar', en: 'Max list height' }, 'number', '256'],
+          ['size / status / disabled', { id: 'Sama seperti Input', en: 'Same as Input' }, '-', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'checkbox',
+    group: 'dataEntry',
+    title: 'Checkbox',
+    description: {
+      id: 'Kotak centang tunggal atau grup.',
+      en: "A single checkbox or a group.",
+    },
+    api: [
+      {
+        name: 'Checkbox',
+        props: [
+          ['checked / defaultChecked', { id: 'Status centang', en: 'Checked state' }, 'boolean', 'false'],
+          ['onChange', { id: 'Dipanggil saat berubah; e.target.checked', en: 'Called on change; e.target.checked' }, '(e) => void', '-'],
+          ['indeterminate', { id: 'Tampilan "sebagian"', en: '"Partly checked" look' }, 'boolean', 'false'],
+          ['disabled', { id: 'Nonaktif', en: 'Disabled' }, 'boolean', 'false'],
+          ['children', { id: 'Label', en: 'Label' }, 'ReactNode', '-'],
+        ],
+      },
+      {
+        name: 'Checkbox.Group',
+        props: [
+          ['options', { id: 'Daftar pilihan', en: 'Options' }, '(string | { label, value, disabled? })[]', '[]'],
+          ['value / defaultValue', { id: 'Nilai yang dicentang', en: 'Checked values' }, 'any[]', '[]'],
+          ['onChange', { id: 'Menerima array nilai', en: 'Receives the array of values' }, '(checkedValues) => void', '-'],
+          ['disabled', { id: 'Nonaktifkan semua', en: 'Disable all' }, 'boolean', 'false'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'radio',
+    group: 'dataEntry',
+    title: 'Radio',
+    description: {
+      id: 'Pilih satu dari beberapa pilihan, sebagai radio biasa atau tombol bersambung.',
+      en: "Pick one of several options, as plain radios or joined buttons.",
+    },
+    api: [
+      {
+        name: 'Radio.Group',
+        props: [
+          ['options', { id: 'Daftar pilihan', en: 'Options' }, '(string | { label, value, disabled? })[]', '-'],
+          ['value / defaultValue', { id: 'Nilai terpilih', en: 'Selected value' }, 'any', '-'],
+          ['onChange', { id: 'e.target.value berisi nilai terpilih', en: 'e.target.value holds the selected value' }, '(e) => void', '-'],
+          ['optionType', { id: "'button' = tombol bersambung", en: "'button' = joined buttons" }, "'default' | 'button'", "'default'"],
+          ['buttonStyle', { id: 'Gaya tombol terpilih', en: 'Selected button style' }, "'outline' | 'solid'", "'outline'"],
+          ['size', { id: 'Ukuran (gaya tombol)', en: 'Size (button style)' }, "'large' | 'middle' | 'small'", "'middle'"],
+          ['disabled', { id: 'Nonaktifkan semua', en: 'Disable all' }, 'boolean', 'false'],
+        ],
+      },
+      {
+        name: 'Radio / Radio.Button',
+        props: [
+          ['value', { id: 'Nilai pilihan', en: 'Option value' }, 'any', '-'],
+          ['disabled', { id: 'Nonaktif', en: 'Disabled' }, 'boolean', 'false'],
+          ['children', { id: 'Label', en: 'Label' }, 'ReactNode', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'switch',
+    group: 'dataEntry',
+    title: 'Switch',
+    description: {
+      id: 'Tombol geser untuk nilai hidup/mati.',
+      en: "A toggle for on/off values.",
+    },
+    api: [
+      {
+        name: 'Switch',
+        props: [
+          ['checked / defaultChecked', { id: 'Status hidup', en: 'On state' }, 'boolean', 'false'],
+          ['onChange', { id: 'Dipanggil saat berubah', en: 'Called on change' }, '(checked, e) => void', '-'],
+          ['size', { id: 'Ukuran', en: 'Size' }, "'default' | 'small'", "'default'"],
+          ['loading', { id: 'Ikon putar & tidak bisa diklik', en: 'Spinner & not clickable' }, 'boolean', 'false'],
+          ['checkedChildren / unCheckedChildren', { id: 'Teks di dalam switch', en: 'Text inside the switch' }, 'ReactNode', '-'],
+          ['disabled', { id: 'Nonaktif', en: 'Disabled' }, 'boolean', 'false'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'datepicker',
+    group: 'dataEntry',
+    title: 'DatePicker',
+    description: {
+      id: "Pilih tanggal, minggu, bulan, atau jam. Tanggal memakai panel kalender sendiri; minggu, bulan, dan jam memakai input bawaan browser. Nilainya berupa teks biasa ('YYYY-MM-DD').",
+      en: "Pick a date, week, month, or time. Dates use their own calendar panel; week, month, and time use the browser's input. Values are plain strings ('YYYY-MM-DD').",
+    },
+    api: [
+      {
+        name: 'DatePicker',
+        props: [
+          ['value / defaultValue', { id: 'Nilai teks sesuai picker', en: 'String value matching the picker' }, 'string | null', '-'],
+          ['onChange', { id: 'Menerima teks, atau null bila dihapus', en: 'Receives the string, or null when cleared' }, '(value, dateString) => void', '-'],
+          ['picker', { id: 'Jenis pilihan', en: 'Picker type' }, "'date' | 'week' | 'month' | 'time'", "'date'"],
+          ['showTime', { id: 'Tanggal + jam (YYYY-MM-DDTHH:mm)', en: 'Date + time (YYYY-MM-DDTHH:mm)' }, 'boolean', 'false'],
+          ['min / max', { id: 'Batas nilai yang bisa dipilih', en: 'Selectable range' }, 'string', '-'],
+          ['allowClear', { id: 'Tombol hapus', en: 'Clear button' }, 'boolean', 'true'],
+          [
+            'locale',
+            {
+              id: "Teks panel kalender: placeholder, today, months (12 nama), weekdays (Minggu dulu), prevMonth/nextMonth/prevYear/nextYear",
+              en: 'Calendar panel texts: placeholder, today, months (12 names), weekdays (Sunday first), prevMonth/nextMonth/prevYear/nextYear',
+            },
+            'object',
+            "{ placeholder: 'Select date', today: 'Today', ... }",
+          ],
+          ['size / status / disabled', { id: 'Sama seperti Input', en: 'Same as Input' }, '-', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'avatar',
+    group: 'dataDisplay',
+    title: 'Avatar',
+    description: {
+      id: 'Foto, ikon, atau inisial user.',
+      en: "A user's photo, icon, or initials.",
+    },
+    api: [
+      {
+        name: 'Avatar',
+        props: [
+          ['src', { id: 'URL gambar', en: 'Image URL' }, 'string', '-'],
+          ['icon', { id: 'Ikon bila tidak ada gambar', en: 'Icon when there is no image' }, 'ReactNode', '-'],
+          ['children', { id: 'Teks bila tidak ada gambar & ikon, mis. inisial', en: 'Text when there is no image or icon, e.g. initials' }, 'ReactNode', '-'],
+          ['size', { id: 'Ukuran', en: 'Size' }, "'large' | 'default' | 'small' | number", "'default'"],
+          ['shape', { id: 'Bentuk', en: 'Shape' }, "'circle' | 'square'", "'circle'"],
+          ['alt', { id: 'Teks alternatif gambar', en: 'Image alt text' }, 'string', "''"],
+        ],
+      },
+      {
+        name: 'initialsOf(name)',
+        props: [['name', { id: 'Mengembalikan maksimal 2 inisial, mis. "AD"', en: 'Returns up to 2 initials, e.g. "AD"' }, 'string', '-']],
+      },
+    ],
+  },
+  {
+    id: 'badge',
+    group: 'dataDisplay',
+    title: 'Badge',
+    description: {
+      id: 'Angka atau titik kecil di pojok elemen, atau label kecil yang berdiri sendiri.',
+      en: "A small number or dot on an element's corner, or a standalone small label.",
+    },
+    api: [
+      {
+        name: 'Badge',
+        props: [
+          ['count', { id: 'Angka atau teks pendek', en: 'Number or short text' }, 'ReactNode', '-'],
+          ['dot', { id: 'Tampilkan titik saja', en: 'Show only a dot' }, 'boolean', 'false'],
+          ['color', { id: 'Warna', en: 'Color' }, THEME_COLORS, "'danger'"],
+          ['overflowCount', { id: 'Angka di atas ini tampil "99+"', en: 'Numbers above this show as "99+"' }, 'number', '99'],
+          ['showZero', { id: 'Tetap tampil saat count 0', en: 'Show when count is 0' }, 'boolean', 'false'],
+          ['title', { id: 'Teks tooltip', en: 'Tooltip text' }, 'string', 'count'],
+          ['children', { id: 'Elemen yang diberi badge; tanpa ini badge berdiri sendiri', en: 'Element that gets the badge; without it the badge stands alone' }, 'ReactNode', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'card',
+    group: 'dataDisplay',
+    title: 'Card',
+    description: {
+      id: 'Wadah konten dengan judul, isi di kanan judul (extra), dan baris aksi di bawah.',
+      en: "A content container with a title, content on the right of the title (extra), and a bottom action bar.",
+    },
+    api: [
+      {
+        name: 'Card',
+        props: [
+          ['title', { id: 'Judul kartu', en: 'Card title' }, 'ReactNode', '-'],
+          ['extra', { id: 'Isi di kanan judul, mis. link atau tombol', en: 'Content on the right of the title, e.g. a link or button' }, 'ReactNode', '-'],
+          ['actions', { id: 'Baris aksi di bawah, dibagi rata', en: 'Bottom action bar, split evenly' }, 'ReactNode[]', '-'],
+          ['bordered', { id: 'Garis tepi; false = bayangan', en: 'Border; false = shadow' }, 'boolean', 'true'],
+          ['size', { id: 'Kerapatan', en: 'Density' }, "'default' | 'small'", "'default'"],
+          ['loading', { id: 'Tampilkan placeholder', en: 'Show a placeholder' }, 'boolean', 'false'],
+          ['hoverable', { id: 'Efek saat kursor di atas kartu', en: 'Effect when the pointer is over the card' }, 'boolean', 'false'],
+          ['className', { id: 'Class tambahan', en: 'Extra classes' }, 'string', '-'],
+          ['children', { id: 'Isi kartu', en: 'Card content' }, 'ReactNode', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'statistic',
+    group: 'dataDisplay',
+    title: 'Statistic',
+    description: {
+      id: 'Menampilkan angka penting beserta judulnya. Untuk kotak dashboard, taruh di dalam Card.',
+      en: "Shows a key number with its title. For dashboard tiles, put it inside a Card.",
+    },
+    api: [
+      {
+        name: 'Statistic',
+        props: [
+          ['title', { id: 'Judul di atas angka', en: 'Title above the value' }, 'ReactNode', '-'],
+          ['value', { id: 'Nilai yang ditampilkan', en: 'Value to display' }, 'number | string', '-'],
+          ['prefix', { id: 'Sebelum angka, mis. "Rp" atau ikon', en: 'Before the value, e.g. "Rp" or an icon' }, 'ReactNode', '-'],
+          ['suffix', { id: 'Sesudah angka, mis. "%"', en: 'After the value, e.g. "%"' }, 'ReactNode', '-'],
+          ['precision', { id: 'Jumlah angka desimal', en: 'Decimal places' }, 'number', '-'],
+          ['groupSeparator', { id: 'Pemisah ribuan', en: 'Thousands separator' }, 'string', "','"],
+          ['decimalSeparator', { id: 'Pemisah desimal', en: 'Decimal separator' }, 'string', "'.'"],
+          ['valueStyle', { id: 'Style angka, mis. warna', en: 'Value style, e.g. color' }, 'CSSProperties', '-'],
+          ['formatter', { id: 'Tampilan angka kustom', en: 'Custom value rendering' }, '(value) => ReactNode', '-'],
+          ['loading', { id: 'Tampilkan placeholder', en: 'Show a placeholder' }, 'boolean', 'false'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'table',
+    group: 'dataDisplay',
+    title: 'Table',
+    description: {
+      id: 'Tabel data: urutkan, filter, paging, dan pilih baris, ditambah baris filter di bawah judul kolom. Semua diproses di browser dari dataSource.',
+      en: 'A data table: sorting, filters, paging, and row selection, plus a filter row below the column titles. Everything is processed in the browser from dataSource.',
+    },
+    api: [
+      {
+        name: 'Table',
+        props: [
+          ['dataSource', { id: 'Data yang ditampilkan', en: 'Rows to display' }, 'object[]', '[]'],
+          ['columns', { id: 'Daftar kolom', en: 'Column definitions' }, 'Column[]', '[]'],
+          [
+            'rowKey',
+            { id: 'Field unik tiap baris, atau fungsi yang mengembalikan kunci', en: 'Unique field of each row, or a function returning the key' },
+            'string | (record) => key',
+            "'key'",
+          ],
+          ['pagination', { id: 'Pengaturan paging; false untuk mematikan', en: 'Paging settings; false turns it off' }, 'Pagination | false', '{}'],
+          ['rowSelection', { id: 'Aktifkan pilih baris', en: 'Enables row selection' }, 'RowSelection', '-'],
+          [
+            'scroll',
+            { id: 'x = lebar minimum tabel (scroll ke samping), y = tinggi maksimum (judul tetap terlihat)', en: 'x = minimum table width (horizontal scroll), y = maximum height (titles stay visible)' },
+            "{ x?: number | 'max-content', y?: number }",
+            '-',
+          ],
+          ['size', { id: 'Kerapatan baris', en: 'Row density' }, "'large' | 'middle' | 'small'", "'large'"],
+          ['bordered', { id: 'Garis di semua sisi sel', en: 'Borders around every cell' }, 'boolean', 'false'],
+          ['loading', { id: 'Tampilkan indikator muat', en: 'Show a loading indicator' }, 'boolean', 'false'],
+          [
+            'filterRow',
+            {
+              id: "Baris filter di bawah judul kolom. 'menu' menambah tombol menu operator di tiap sel",
+              en: "Filter row below the column titles. 'menu' adds an operator menu button to every cell",
+            },
+            "boolean | 'menu'",
+            'false',
+          ],
+          ['title', { id: 'Isi di atas tabel, mis. tombol aksi', en: 'Content above the table, e.g. action buttons' }, '(pageData) => ReactNode', '-'],
+          ['footer', { id: 'Isi di bawah tabel', en: 'Content below the table' }, '(pageData) => ReactNode', '-'],
+          ['onRow', { id: 'Props tambahan untuk tiap baris, mis. onClick', en: 'Extra props for each row, e.g. onClick' }, '(record, index) => object', '-'],
+          [
+            'onChange',
+            { id: 'Dipanggil saat halaman, filter, atau urutan berubah', en: 'Called when the page, filters, or sorting change' },
+            '(pagination, filters, sorter) => void',
+            '-',
+          ],
+          ['locale', { id: 'Ganti teks bawaan, mis. untuk terjemahan', en: 'Override built-in texts, e.g. for translation' }, 'Locale', '-'],
+        ],
+      },
+      {
+        name: 'Column',
+        props: [
+          ['title', { id: 'Judul kolom', en: 'Column title' }, 'ReactNode', '-'],
+          [
+            'dataIndex',
+            { id: "Field data; pakai array untuk field bertingkat, mis. ['vendor', 'name']", en: "Data field; use an array for nested fields, e.g. ['vendor', 'name']" },
+            'string | string[]',
+            '-',
+          ],
+          ['key', { id: 'Kunci unik kolom; wajib bila tidak ada dataIndex', en: 'Unique column key; required without dataIndex' }, 'string', 'dataIndex'],
+          ['render', { id: 'Ubah isi sel', en: 'Customizes the cell content' }, '(value, record, index) => ReactNode', '-'],
+          ['width', { id: 'Lebar kolom', en: 'Column width' }, 'number | string', '-'],
+          ['align', { id: 'Rata teks', en: 'Text alignment' }, "'left' | 'center' | 'right'", "'left'"],
+          ['ellipsis', { id: 'Potong teks panjang dengan …', en: 'Truncates long text with …' }, 'boolean', 'false'],
+          [
+            'sorter',
+            { id: 'true = urut otomatis, atau fungsi pembanding sendiri', en: 'true = automatic sorting, or your own compare function' },
+            'boolean | (a, b) => number',
+            '-',
+          ],
+          ['defaultSortOrder', { id: 'Urutan awal', en: 'Initial sort order' }, "'ascend' | 'descend'", '-'],
+          ['filters', { id: 'Pilihan di menu filter kolom', en: 'Options of the column filter menu' }, '{ text, value }[]', '-'],
+          [
+            'onFilter',
+            { id: 'Tentukan baris yang lolos filter; default membandingkan nilai dataIndex', en: 'Decides which rows pass; defaults to comparing the dataIndex value' },
+            '(value, record) => boolean',
+            '-',
+          ],
+          ['defaultFilteredValue', { id: 'Filter yang aktif saat awal', en: 'Filters active at the start' }, 'any[]', '-'],
+          [
+            'filterType',
+            { id: 'Jenis input di filterRow; false untuk mematikan', en: 'Input type in filterRow; false turns it off' },
+            "'text' | 'number' | 'date' | 'boolean' | false",
+            "'text'",
+          ],
+        ],
+      },
+      {
+        name: 'Pagination',
+        props: [
+          ['pageSize', { id: 'Jumlah baris per halaman', en: 'Rows per page' }, 'number', '10'],
+          ['current', { id: 'Halaman aktif (controlled)', en: 'Current page (controlled)' }, 'number', '-'],
+          ['defaultCurrent', { id: 'Halaman awal', en: 'Initial page' }, 'number', '1'],
+          ['pageSizeOptions', { id: 'Pilihan jumlah baris', en: 'Page size options' }, 'number[]', '[10, 20, 50, 100]'],
+          ['showSizeChanger', { id: 'Tampilkan pilihan jumlah baris', en: 'Show the page size select' }, 'boolean', 'total > 50'],
+          ['showTotal', { id: 'Teks jumlah data', en: 'Item count text' }, '(total, [from, to]) => ReactNode', '-'],
+          ['onChange', { id: 'Dipanggil saat halaman berubah', en: 'Called when the page changes' }, '(page, pageSize) => void', '-'],
+          ['showQuickJumper / simple / size / align ...', { id: 'Semua props Pagination lain juga bisa', en: 'Any other Pagination prop works too' }, '-', '-'],
+        ],
+      },
+      {
+        name: 'RowSelection',
+        props: [
+          ['type', { id: 'Jenis pilihan', en: 'Selection type' }, "'checkbox' | 'radio'", "'checkbox'"],
+          ['selectedRowKeys', { id: 'Kunci baris terpilih (controlled)', en: 'Selected row keys (controlled)' }, 'key[]', '-'],
+          ['defaultSelectedRowKeys', { id: 'Pilihan awal', en: 'Initial selection' }, 'key[]', '[]'],
+          ['onChange', { id: 'Dipanggil saat pilihan berubah', en: 'Called when the selection changes' }, '(selectedRowKeys, selectedRows) => void', '-'],
+          ['getCheckboxProps', { id: 'Mis. nonaktifkan baris tertentu', en: 'E.g. disable some rows' }, '(record) => { disabled? }', '-'],
+        ],
+      },
+      {
+        name: 'Locale',
+        props: [
+          ['emptyText', { id: 'Teks saat data kosong', en: 'Text when there is no data' }, 'string', "'No data'"],
+          ['filterConfirm / filterReset', { id: 'Tombol menu filter', en: 'Filter menu buttons' }, 'string', "'OK' / 'Reset'"],
+          ['itemsPerPage', { id: 'Teks di pilihan jumlah baris', en: 'Page size select text' }, 'string', "'/ page'"],
+          ['prevPage / nextPage', { id: 'Label tombol halaman', en: 'Page button labels' }, 'string', '-'],
+          ['all / yes / no', { id: 'Teks filter boolean di filterRow', en: 'Boolean filter texts in filterRow' }, 'string', "'All' / 'Yes' / 'No'"],
+          [
+            'filterOperators',
+            {
+              id: "Nama operator di menu filterRow=\"menu\"; cukup isi yang ingin diganti, mis. { contains: 'Mengandung' }",
+              en: "Operator names in the filterRow=\"menu\" menu; set only the ones to change, e.g. { contains: 'Mengandung' }",
+            },
+            'Record<operator, string>',
+            "{ contains: 'Contains', ... }",
+          ],
+          ['filterClear', { id: 'Pilihan hapus filter di menu filterRow="menu"', en: 'Clear item in the filterRow="menu" menu' }, 'string', "'Clear'"],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'modal',
+    group: 'feedback',
+    title: 'Modal',
+    description: {
+      id: 'Jendela dialog di atas halaman, untuk konfirmasi atau form singkat. Termasuk Modal.confirm.',
+      en: "A dialog window above the page, for confirmations or short forms. Includes Modal.confirm.",
+    },
+    api: [
+      {
+        name: 'Modal',
+        props: [
+          ['open', { id: 'Tampilkan modal', en: 'Show the modal' }, 'boolean', 'false'],
+          ['title', { id: 'Judul', en: 'Title' }, 'ReactNode', '-'],
+          ['onOk', { id: 'Tombol OK diklik', en: 'OK button clicked' }, '(e) => void', '-'],
+          ['onCancel', { id: 'Tombol Cancel, ×, klik di luar, atau Esc', en: 'Cancel, ×, outside click, or Esc' }, '(e) => void', '-'],
+          ['okText / cancelText', { id: 'Teks tombol', en: 'Button texts' }, 'ReactNode', "'OK' / 'Cancel'"],
+          ['okType', { id: 'Jenis tombol OK', en: 'OK button type' }, 'ButtonType', "'primary'"],
+          ['confirmLoading', { id: 'Putaran di tombol OK', en: 'Spinner on the OK button' }, 'boolean', 'false'],
+          ['footer', { id: 'Footer kustom; null untuk menyembunyikan', en: 'Custom footer; null hides it' }, 'ReactNode | null', '-'],
+          ['width', { id: 'Lebar', en: 'Width' }, 'number | string', '520'],
+          ['centered', { id: 'Di tengah layar secara vertikal', en: 'Vertically centered' }, 'boolean', 'false'],
+          ['closable', { id: 'Tampilkan tombol ×', en: 'Show the × button' }, 'boolean', 'true'],
+          ['maskClosable', { id: 'Klik di luar menutup modal', en: 'Clicking outside closes it' }, 'boolean', 'true'],
+          ['keyboard', { id: 'Esc menutup modal', en: 'Esc closes it' }, 'boolean', 'true'],
+          ['destroyOnHidden', { id: 'Hapus isi saat tertutup (destroyOnClose juga bisa)', en: 'Unmount content when closed (destroyOnClose works too)' }, 'boolean', 'false'],
+          ['okButtonProps / cancelButtonProps', { id: 'Props tambahan untuk tombol', en: 'Extra props for the buttons' }, 'ButtonProps', '-'],
+          ['afterClose', { id: 'Setelah animasi tutup selesai', en: 'After the close animation' }, '() => void', '-'],
+          ['zIndex', { id: 'Lapisan tampilan', en: 'Stacking order' }, 'number', '1000'],
+        ],
+      },
+      {
+        name: 'Modal.confirm / info / success / warning / error',
+        props: [
+          ['title / content', { id: 'Judul dan isi', en: 'Title and content' }, 'ReactNode', '-'],
+          ['onOk', { id: 'Bila mengembalikan Promise, tombol OK berputar sampai selesai', en: 'If it returns a Promise, OK spins until it settles' }, '() => void | Promise', '-'],
+          ['onCancel', { id: 'Tombol Cancel (hanya confirm)', en: 'Cancel button (confirm only)' }, '() => void', '-'],
+          ['okText / cancelText', { id: 'Teks tombol', en: 'Button texts' }, 'ReactNode', '-'],
+          ['okButtonDanger', { id: 'Tombol OK merah', en: 'Red OK button' }, 'boolean', 'false'],
+          ['icon', { id: 'Ganti ikon', en: 'Replace the icon' }, 'ReactNode', '-'],
+          ['width', { id: 'Lebar', en: 'Width' }, 'number', '416'],
+          ['(return)', { id: 'Objek untuk menutup / mengubah dialog', en: 'Object to close / update the dialog' }, '{ destroy(), update(config) }', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'drawer',
+    group: 'feedback',
+    title: 'Drawer',
+    description: {
+      id: 'Panel yang muncul dari tepi layar, cocok untuk form panjang atau detail data tanpa meninggalkan halaman.',
+      en: "A panel that slides in from a screen edge, good for long forms or record details without leaving the page.",
+    },
+    api: [
+      {
+        name: 'Drawer',
+        props: [
+          ['open', { id: 'Tampilkan drawer', en: 'Show the drawer' }, 'boolean', 'false'],
+          ['title', { id: 'Judul', en: 'Title' }, 'ReactNode', '-'],
+          ['onClose', { id: 'Tombol ×, klik di luar, atau Esc', en: '×, outside click, or Esc' }, '(e) => void', '-'],
+          ['placement', { id: 'Sisi munculnya', en: 'Edge it slides in from' }, "'right' | 'left' | 'top' | 'bottom'", "'right'"],
+          ['size', { id: 'default 378px, large 736px', en: 'default 378px, large 736px' }, "'default' | 'large'", "'default'"],
+          ['width / height', { id: 'Ukuran sendiri (kiri/kanan pakai width, atas/bawah pakai height)', en: 'Custom size (left/right use width, top/bottom use height)' }, 'number | string', '-'],
+          ['extra', { id: 'Tombol di kanan judul', en: 'Buttons on the right of the title' }, 'ReactNode', '-'],
+          ['footer', { id: 'Bagian bawah', en: 'Bottom section' }, 'ReactNode', '-'],
+          ['closable', { id: 'Tampilkan tombol ×', en: 'Show the × button' }, 'boolean', 'true'],
+          ['mask / maskClosable', { id: 'Lapisan gelap & klik di luar menutup', en: 'Dark mask & outside click closes' }, 'boolean', 'true'],
+          ['keyboard', { id: 'Esc menutup drawer', en: 'Esc closes it' }, 'boolean', 'true'],
+          ['destroyOnHidden', { id: 'Hapus isi saat tertutup (destroyOnClose juga bisa)', en: 'Unmount content when closed (destroyOnClose works too)' }, 'boolean', 'false'],
+          ['afterOpenChange', { id: 'Setelah animasi buka/tutup selesai', en: 'After the open/close animation' }, '(open) => void', '-'],
+          ['zIndex', { id: 'Lapisan tampilan', en: 'Stacking order' }, 'number', '1000'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'adminlayout',
+    group: 'layout',
+    title: 'AdminLayout',
+    description: {
+      id: 'Kerangka halaman admin: sider kiri, header atas, judul + breadcrumb, konten, dan footer. Mengatur buka/tutup sidebar di desktop maupun mobile. Coba tombol Desktop/Mobile di bawah tiap contoh.',
+      en: 'The admin page shell: left sider, top header, title + breadcrumb, content, and footer. Handles opening/closing the sidebar on both desktop and mobile. Try the Desktop/Mobile buttons below each example.',
+    },
+    api: [
+      {
+        name: 'AdminLayout',
+        props: [
+          ['header', { id: 'Header halaman, biasanya <AppHeader />', en: 'Page header, usually <AppHeader />' }, 'ReactNode', '-'],
+          ['sider', { id: 'Sidebar, biasanya <AppSidebar />', en: 'Sidebar, usually <AppSidebar />' }, 'ReactNode', '-'],
+          ['footer', { id: 'Footer, biasanya <AppFooter />', en: 'Footer, usually <AppFooter />' }, 'ReactNode', '-'],
+          ['title', { id: 'Judul halaman di atas konten', en: 'Page title above the content' }, 'ReactNode', '-'],
+          ['breadcrumb', { id: 'Jejak navigasi di kanan judul (bentuk item Breadcrumb)', en: "Breadcrumb trail on the right of the title (Breadcrumb item shape)" }, '{ title, href? }[]', '[]'],
+          ['theme', { id: 'Tema warna seluruh halaman', en: 'Color theme for the whole page' }, "'light' | 'dark'", "'light'"],
+          ['collapsed', { id: 'Sidebar desktop tertutup (controlled)', en: 'Desktop sidebar collapsed (controlled)' }, 'boolean', '-'],
+          ['defaultCollapsed', { id: 'Sidebar desktop tertutup saat awal', en: 'Desktop sidebar starts collapsed' }, 'boolean', 'false'],
+          ['onCollapse', { id: 'Dipanggil saat sidebar desktop dibuka/ditutup', en: 'Called when the desktop sidebar collapses/expands' }, '(collapsed) => void', '-'],
+          ['children', { id: 'Isi halaman', en: 'Page content' }, 'ReactNode', '-'],
+        ],
+      },
+      {
+        name: 'AppFooter',
+        props: [
+          ['children', { id: 'Isi kiri, mis. copyright', en: 'Left content, e.g. copyright' }, 'ReactNode', '-'],
+          ['extra', { id: 'Isi kanan, disembunyikan di layar sangat kecil', en: 'Right content, hidden on very small screens' }, 'ReactNode', '-'],
+        ],
+      },
+      {
+        name: 'useAdminLayout()',
+        props: [
+          ['isMobile', { id: 'Layar di bawah 1024px', en: 'Screen is narrower than 1024px' }, 'boolean', '-'],
+          ['collapsed', { id: 'Sidebar desktop sedang tertutup', en: 'Desktop sidebar is collapsed' }, 'boolean', '-'],
+          ['mobileOpen', { id: 'Sidebar sedang terbuka di mobile', en: 'Sidebar is open on mobile' }, 'boolean', '-'],
+          ['toggle', { id: 'Buka/tutup sidebar (desktop atau mobile)', en: 'Open/close the sidebar (desktop or mobile)' }, '() => void', '-'],
+          ['open', { id: 'Buka sidebar', en: 'Open the sidebar' }, '() => void', '-'],
+          ['closeMobile', { id: 'Tutup sidebar di mobile', en: 'Close the sidebar on mobile' }, '() => void', '-'],
+          ['setCollapsed', { id: 'Atur status tertutup di desktop', en: 'Set the desktop collapsed state' }, '(collapsed) => void', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'appsidebar',
+    group: 'layout',
+    title: 'AppSidebar',
+    description: {
+      id: 'Sidebar berisi logo, judul aplikasi, dan menu bertingkat. Props menu: items, selectedKeys, openKeys, onClick. Harus dipakai di dalam AdminLayout.',
+      en: "A sidebar with a logo, app title, and nested menu. Menu props: items, selectedKeys, openKeys, onClick. Must be used inside AdminLayout.",
+    },
+    api: [
+      {
+        name: 'AppSidebar',
+        props: [
+          ['title', { id: 'Nama aplikasi di atas', en: 'App name at the top' }, 'ReactNode', '-'],
+          ['logo', { id: 'URL gambar atau elemen; tanpa logo tampil huruf pertama title', en: 'Image URL or element; without it, the first letter of title is shown' }, 'string | ReactNode', '-'],
+          ['href', { id: 'Link logo & judul', en: 'Link of the logo & title' }, 'string', "'#'"],
+          ['items', { id: 'Isi menu', en: 'Menu items' }, 'MenuItem[]', '[]'],
+          ['selectedKeys', { id: 'Menu terpilih (controlled)', en: 'Selected item (controlled)' }, 'string[]', '-'],
+          ['defaultSelectedKeys', { id: 'Menu terpilih saat awal', en: 'Initially selected item' }, 'string[]', '[]'],
+          ['openKeys', { id: 'Sub-menu terbuka (controlled)', en: 'Open submenus (controlled)' }, 'string[]', '-'],
+          ['defaultOpenKeys', { id: 'Sub-menu terbuka saat awal; default induk menu terpilih', en: 'Initially open submenus; defaults to the parents of the selected item' }, 'string[]', '-'],
+          ['onOpenChange', { id: 'Dipanggil saat sub-menu dibuka/ditutup', en: 'Called when a submenu opens/closes' }, '(openKeys) => void', '-'],
+          ['onClick', { id: 'Dipanggil saat menu diklik', en: 'Called when an item is clicked' }, '({ key, keyPath, item, domEvent }) => void', '-'],
+          ['onSelect', { id: 'Dipanggil saat menu lain terpilih', en: 'Called when another item gets selected' }, '({ key, keyPath, item, selectedKeys }) => void', '-'],
+          ['theme', { id: 'dark = selalu gelap, light = ikut tema halaman', en: 'dark = always dark, light = follows the page theme' }, "'dark' | 'light'", "'dark'"],
+          ['width', { id: 'Lebar sidebar', en: 'Sidebar width' }, 'number | string', '250'],
+          ['collapsedWidth', { id: 'Lebar saat tertutup di desktop; 0 = hilang sepenuhnya', en: 'Width when collapsed on desktop; 0 = fully hidden' }, 'number | string', '72'],
+        ],
+      },
+      {
+        name: 'MenuItem',
+        props: [
+          ['key', { id: 'Penanda unik', en: 'Unique key' }, 'string', '-'],
+          ['label', { id: 'Teks menu', en: 'Item text' }, 'ReactNode', '-'],
+          ['icon', { id: 'Ikon, mis. icon: <Gauge />', en: 'Icon, e.g. icon: <Gauge />' }, 'ReactNode', '-'],
+          ['children', { id: 'Sub-menu', en: 'Submenu' }, 'MenuItem[]', '-'],
+          ['extra', { id: 'Isi di kanan, mis. <Badge count={3} />', en: 'Content on the right, e.g. <Badge count={3} />' }, 'ReactNode', '-'],
+          ['disabled', { id: 'Menu tidak bisa diklik', en: 'Item cannot be clicked' }, 'boolean', 'false'],
+          ['href', { id: 'Alamat link; tanpa href, klik tidak berpindah halaman', en: 'Link URL; without it, clicking does not navigate' }, 'string', '-'],
+          ['type', { id: "'group' = grup berjudul berisi children, 'divider' = garis", en: "'group' = titled group with children, 'divider' = line" }, "'group' | 'divider'", '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'appheader',
+    group: 'layout',
+    title: 'AppHeader',
+    description: {
+      id: 'Navbar atas berisi tombol sidebar, menu link, tombol aksi (mis. notifikasi), tombol layar penuh, dan menu user. Harus dipakai di dalam AdminLayout.',
+      en: 'The top navbar with the sidebar toggle, menu links, action buttons (e.g. notifications), a fullscreen button, and the user menu. Must be used inside AdminLayout.',
+    },
+    api: [
+      {
+        name: 'AppHeader',
+        props: [
+          ['menuItems', { id: 'Link di kiri (disembunyikan di layar kecil)', en: 'Links on the left (hidden on small screens)' }, '{ key, label, href? }[]', '[]'],
+          ['selectedKeys', { id: 'menuItems yang ditandai aktif', en: 'menuItems marked as current' }, 'string[]', '[]'],
+          ['actions', { id: 'Tombol ikon di kanan, mis. notifikasi', en: 'Icon buttons on the right, e.g. notifications' }, 'HeaderAction[]', '[]'],
+          ['user', { id: 'Data user; tanpa user, menu user tidak tampil', en: 'User data; without it there is no user menu' }, '{ name, src?, description? }', '-'],
+          ['userMenu', { id: 'Isi dropdown user, bentuk menu Dropdown', en: "User dropdown content, Dropdown menu shape" }, '{ items, onClick? }', '-'],
+          ['showFullscreen', { id: 'Tampilkan tombol layar penuh', en: 'Show the fullscreen button' }, 'boolean', 'true'],
+          ['children', { id: 'Isi bebas di kanan sebelum actions, mis. kotak pencarian', en: 'Free content on the right before the actions, e.g. a search box' }, 'ReactNode', '-'],
+        ],
+      },
+      {
+        name: 'HeaderAction',
+        props: [
+          ['key', { id: 'Penanda unik', en: 'Unique key' }, 'string', '-'],
+          ['icon', { id: 'Ikon, mis. <Bell />', en: 'Icon, e.g. <Bell />' }, 'ReactNode', '-'],
+          ['title', { id: 'Nama tombol, tampil sebagai tooltip', en: 'Button name, shown as a tooltip' }, 'string', '-'],
+          ['badge', { id: 'Props Badge, mis. { count: 5 } atau { dot: true }', en: 'Badge props, e.g. { count: 5 } or { dot: true }' }, 'BadgeProps', '-'],
+          ['onClick', { id: 'Dipanggil saat diklik', en: 'Called when clicked' }, '() => void', '-'],
+          ['href', { id: 'Jadikan link', en: 'Turns it into a link' }, 'string', '-'],
+        ],
+      },
+      {
+        name: 'userMenu.items[]',
+        props: [
+          ['key', { id: 'Penanda unik, dikirim ke onClick', en: 'Unique key, passed to onClick' }, 'string', '-'],
+          ['label', { id: 'Teks menu', en: 'Item text' }, 'ReactNode', '-'],
+          ['icon', { id: 'Ikon', en: 'Icon' }, 'ReactNode', '-'],
+          ['danger', { id: 'Warna merah, mis. untuk Sign out', en: 'Red color, e.g. for Sign out' }, 'boolean', 'false'],
+          ['disabled', { id: 'Tidak bisa diklik', en: 'Cannot be clicked' }, 'boolean', 'false'],
+          ['type', { id: "'divider' untuk garis pemisah", en: "'divider' for a separator line" }, "'divider'", '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'tabs',
+    group: 'navigation',
+    title: 'Tabs',
+    description: {
+      id: 'Membagi isi menjadi beberapa tab.',
+      en: "Splits content into tabs.",
+    },
+    api: [
+      {
+        name: 'Tabs',
+        props: [
+          ['items', { id: 'Daftar tab', en: 'Tab list' }, 'TabItem[]', '[]'],
+          ['activeKey / defaultActiveKey', { id: 'Tab aktif (controlled / awal)', en: 'Active tab (controlled / initial)' }, 'string', 'first tab'],
+          ['onChange', { id: 'Dipanggil saat tab berganti', en: 'Called when the tab changes' }, '(key) => void', '-'],
+          ['type', { id: 'Gaya tab', en: 'Tab style' }, "'line' | 'card' | 'editable-card'", "'line'"],
+          ['size', { id: 'Ukuran', en: 'Size' }, "'large' | 'middle' | 'small'", "'middle'"],
+          ['tabPosition', { id: 'Posisi bar tab', en: 'Tab bar position' }, "'top' | 'bottom' | 'left' | 'right'", "'top'"],
+          ['centered', { id: 'Tab di tengah', en: 'Center the tabs' }, 'boolean', 'false'],
+          ['tabBarExtraContent', { id: 'Isi di ujung bar', en: 'Content at the end of the bar' }, 'ReactNode | { left?, right? }', '-'],
+          ['onEdit', { id: 'editable-card: tombol + atau × diklik', en: 'editable-card: + or × clicked' }, "(key, 'add' | 'remove') => void", '-'],
+          ['hideAdd', { id: 'Sembunyikan tombol +', en: 'Hide the + button' }, 'boolean', 'false'],
+          ['destroyOnHidden', { id: 'Hapus isi tab yang tidak aktif (default: tab yang pernah dibuka tetap tersimpan)', en: 'Unmount inactive panes (default: visited panes stay mounted)' }, 'boolean', 'false'],
+        ],
+      },
+      {
+        name: 'TabItem',
+        props: [
+          ['key', { id: 'Penanda unik', en: 'Unique key' }, 'string', '-'],
+          ['label', { id: 'Judul tab', en: 'Tab title' }, 'ReactNode', '-'],
+          ['children', { id: 'Isi tab', en: 'Tab content' }, 'ReactNode', '-'],
+          ['icon', { id: 'Ikon', en: 'Icon' }, 'ReactNode', '-'],
+          ['disabled', { id: 'Tab tidak bisa dipilih', en: 'Tab cannot be selected' }, 'boolean', 'false'],
+          ['closable', { id: 'editable-card: tampilkan ×', en: 'editable-card: show ×' }, 'boolean', 'true'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'dropdown',
+    group: 'navigation',
+    title: 'Dropdown',
+    description: {
+      id: 'Menu yang muncul dari sebuah tombol atau area, untuk daftar aksi.',
+      en: "A menu that pops out of a button or area, for lists of actions.",
+    },
+    api: [
+      {
+        name: 'Dropdown',
+        props: [
+          ['menu', { id: 'Isi menu', en: 'Menu content' }, '{ items, onClick?, selectable?, selectedKeys?, onSelect? }', '-'],
+          ['trigger', { id: 'Cara membuka', en: 'How it opens' }, "('hover' | 'click' | 'contextMenu')[]", "['hover']"],
+          ['placement', { id: 'Posisi menu; pindah otomatis bila tidak muat', en: 'Menu position; flips when it does not fit' }, "'bottomLeft' | 'bottom' | 'bottomRight' | 'topLeft' | 'top' | 'topRight'", "'bottomLeft'"],
+          ['arrow', { id: 'Panah kecil ke arah tombol', en: 'Small pointer to the trigger' }, 'boolean', 'false'],
+          ['open / onOpenChange', { id: 'Status terbuka (controlled)', en: 'Open state (controlled)' }, 'boolean / (open) => void', '-'],
+          ['popupRender', { id: 'Bungkus atau ganti isi menu (dropdownRender juga bisa)', en: 'Wrap or replace the menu (dropdownRender works too)' }, '(menuNode) => ReactNode', '-'],
+          ['disabled', { id: 'Nonaktif', en: 'Disabled' }, 'boolean', 'false'],
+          ['children', { id: 'Elemen pemicu', en: 'Trigger element' }, 'ReactNode', '-'],
+        ],
+      },
+      {
+        name: 'menu.items[]',
+        props: [
+          ['key', { id: 'Penanda unik', en: 'Unique key' }, 'string', '-'],
+          ['label', { id: 'Teks', en: 'Text' }, 'ReactNode', '-'],
+          ['icon', { id: 'Ikon', en: 'Icon' }, 'ReactNode', '-'],
+          ['extra', { id: 'Teks kecil di kanan, mis. shortcut', en: 'Small text on the right, e.g. a shortcut' }, 'ReactNode', '-'],
+          ['danger / disabled', { id: 'Merah / tidak bisa diklik', en: 'Red / not clickable' }, 'boolean', 'false'],
+          ['children', { id: 'Sub-menu', en: 'Submenu' }, 'MenuItem[]', '-'],
+          ['type', { id: "'divider' = garis, 'group' = grup berjudul", en: "'divider' = line, 'group' = titled group" }, "'divider' | 'group'", '-'],
+          ['onClick', { id: 'Dipanggil saat item ini diklik', en: 'Called when this item is clicked' }, '({ key, keyPath, domEvent }) => void', '-'],
+        ],
+      },
+      {
+        name: 'Dropdown.Button',
+        props: [
+          ['onClick', { id: 'Tombol utama diklik', en: 'Main button clicked' }, '(e) => void', '-'],
+          ['menu / trigger / placement', { id: 'Sama seperti Dropdown', en: 'Same as Dropdown' }, '-', "trigger ['click'], placement 'bottomRight'"],
+          ['type / danger / size / disabled / loading', { id: 'Sama seperti Button', en: 'Same as Button' }, '-', '-'],
+          ['icon', { id: 'Ikon tombol panah', en: 'Arrow button icon' }, 'ReactNode', '<ChevronDown />'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'breadcrumb',
+    group: 'navigation',
+    title: 'Breadcrumb',
+    description: {
+      id: 'Jejak lokasi halaman saat ini dalam struktur aplikasi. AdminLayout memakai komponen ini.',
+      en: "Shows where the current page sits in the app. AdminLayout uses this component.",
+    },
+    api: [
+      {
+        name: 'Breadcrumb',
+        props: [
+          ['items', { id: 'Daftar jejak', en: 'Trail items' }, 'BreadcrumbItem[]', '[]'],
+          ['separator', { id: 'Tanda pemisah', en: 'Divider' }, 'ReactNode', "'/'"],
+          ['itemRender', { id: 'Tampilan item kustom, mis. link router', en: 'Custom item rendering, e.g. router links' }, '(item, params, items, paths) => ReactNode', '-'],
+          ['params', { id: 'Diteruskan ke itemRender', en: 'Passed to itemRender' }, 'object', '{}'],
+        ],
+      },
+      {
+        name: 'BreadcrumbItem',
+        props: [
+          ['title', { id: 'Teks, boleh berisi ikon', en: 'Text, may contain an icon' }, 'ReactNode', '-'],
+          ['href', { id: 'Alamat link', en: 'Link URL' }, 'string', '-'],
+          ['path', { id: 'Potongan alamat; digabung dengan item sebelumnya', en: 'Path segment; joined with the previous items' }, 'string', '-'],
+          ['onClick', { id: 'Dipanggil saat diklik', en: 'Called when clicked' }, '(e) => void', '-'],
+          ['menu', { id: 'Menu dropdown halaman sejenis (bentuk menu Dropdown)', en: 'Dropdown menu of sibling pages (Dropdown menu shape)' }, '{ items, onClick? }', '-'],
+          ['separator', { id: 'Pemisah khusus setelah item ini', en: 'Custom divider after this item' }, 'ReactNode', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'pagination',
+    group: 'navigation',
+    title: 'Pagination',
+    description: {
+      id: 'Navigasi halaman untuk data yang panjang. Table memakai komponen ini untuk prop pagination.',
+      en: "Page navigation for long lists. Table uses this component for its pagination prop.",
+    },
+    api: [
+      {
+        name: 'Pagination',
+        props: [
+          ['current / defaultCurrent', { id: 'Halaman aktif (controlled / awal)', en: 'Current page (controlled / initial)' }, 'number', '1'],
+          ['pageSize / defaultPageSize', { id: 'Jumlah per halaman', en: 'Items per page' }, 'number', '10'],
+          ['total', { id: 'Jumlah seluruh data', en: 'Total number of items' }, 'number', '0'],
+          ['onChange', { id: 'Dipanggil saat halaman atau jumlah per halaman berubah', en: 'Called when the page or page size changes' }, '(page, pageSize) => void', '-'],
+          ['onShowSizeChange', { id: 'Dipanggil saat jumlah per halaman berubah', en: 'Called when the page size changes' }, '(current, size) => void', '-'],
+          ['showSizeChanger', { id: 'Pilihan jumlah per halaman', en: 'Page size select' }, 'boolean', 'total > 50'],
+          ['pageSizeOptions', { id: 'Pilihan jumlah per halaman', en: 'Page size options' }, 'number[]', '[10, 20, 50, 100]'],
+          ['showQuickJumper', { id: 'Kotak "Go to" untuk lompat halaman', en: '"Go to" box to jump to a page' }, 'boolean', 'false'],
+          ['showTotal', { id: 'Teks jumlah data', en: 'Item count text' }, '(total, [from, to]) => ReactNode', '-'],
+          ['simple', { id: 'Versi ringkas "< 3 / 12 >"', en: 'Compact "< 3 / 12 >" version' }, 'boolean', 'false'],
+          ['size', { id: 'Ukuran', en: 'Size' }, "'default' | 'small'", "'default'"],
+          ['align', { id: 'Posisi', en: 'Alignment' }, "'start' | 'center' | 'end'", "'end'"],
+          ['hideOnSinglePage', { id: 'Sembunyikan bila hanya satu halaman', en: 'Hide when there is only one page' }, 'boolean', 'false'],
+          ['disabled', { id: 'Nonaktif', en: 'Disabled' }, 'boolean', 'false'],
+          ['locale', { id: 'Ganti teks bawaan', en: 'Override built-in texts' }, '{ itemsPerPage, jumpTo, prevPage, nextPage }', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'tooltip',
+    group: 'feedback',
+    title: 'Tooltip',
+    description: {
+      id: 'Petunjuk kecil saat kursor diarahkan atau elemen difokus.',
+      en: "A small hint on hover or keyboard focus.",
+    },
+    api: [
+      {
+        name: 'Tooltip',
+        props: [
+          ['title', { id: 'Isi petunjuk; kosong = tidak tampil', en: 'Hint content; empty = not shown' }, 'ReactNode', '-'],
+          ['placement', { id: '12 posisi; pindah otomatis bila tidak muat', en: '12 positions; flips when it does not fit' }, "'top' | 'topLeft' | 'topRight' | 'bottom...' | 'left...' | 'right...'", "'top'"],
+          ['trigger', { id: 'Cara membuka (hover juga membuka saat fokus keyboard)', en: 'How it opens (hover also opens on keyboard focus)' }, "'hover' | 'focus' | 'click' | array", "'hover'"],
+          ['open / onOpenChange', { id: 'Status terbuka (controlled)', en: 'Open state (controlled)' }, 'boolean / (open) => void', '-'],
+          ['color', { id: 'Nama warna tema atau warna CSS', en: 'Theme color name or any CSS color' }, 'string', '-'],
+          ['arrow', { id: 'Tampilkan panah', en: 'Show the arrow' }, 'boolean', 'true'],
+          ['mouseEnterDelay / mouseLeaveDelay', { id: 'Jeda muncul / hilang (detik)', en: 'Show / hide delay (seconds)' }, 'number', '0.1'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'popover',
+    group: 'feedback',
+    title: 'Popover',
+    description: {
+      id: 'Kartu kecil berisi judul dan konten bebas, muncul di samping elemen.',
+      en: "A small card with a title and any content, shown next to an element.",
+    },
+    api: [
+      {
+        name: 'Popover',
+        props: [
+          ['title', { id: 'Judul', en: 'Title' }, 'ReactNode', '-'],
+          ['content', { id: 'Isi', en: 'Content' }, 'ReactNode', '-'],
+          ['trigger', { id: 'Cara membuka', en: 'How it opens' }, "'hover' | 'focus' | 'click' | array", "'hover'"],
+          ['placement / open / onOpenChange / arrow', { id: 'Sama seperti Tooltip', en: 'Same as Tooltip' }, '-', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'popconfirm',
+    group: 'feedback',
+    title: 'Popconfirm',
+    description: {
+      id: 'Konfirmasi singkat yang muncul di samping tombol saat diklik.',
+      en: "A quick confirmation that pops up next to a button on click.",
+    },
+    api: [
+      {
+        name: 'Popconfirm',
+        props: [
+          ['title / description', { id: 'Pertanyaan dan penjelasan', en: 'Question and explanation' }, 'ReactNode', '-'],
+          ['onConfirm', { id: 'OK diklik; Promise = tombol berputar sampai selesai', en: 'OK clicked; a Promise spins the button until it settles' }, '(e) => void | Promise', '-'],
+          ['onCancel', { id: 'Cancel diklik', en: 'Cancel clicked' }, '(e) => void', '-'],
+          ['okText / cancelText', { id: 'Teks tombol', en: 'Button texts' }, 'ReactNode', "'OK' / 'Cancel'"],
+          ['okType', { id: 'Jenis tombol OK', en: 'OK button type' }, 'ButtonType', "'primary'"],
+          ['okButtonProps / cancelButtonProps', { id: 'Props tambahan tombol, mis. { danger: true }', en: 'Extra button props, e.g. { danger: true }' }, 'ButtonProps', '-'],
+          ['icon', { id: 'Ikon di depan judul', en: 'Icon before the title' }, 'ReactNode', '<CircleAlert />'],
+          ['showCancel', { id: 'Tampilkan tombol Cancel', en: 'Show the Cancel button' }, 'boolean', 'true'],
+          ['placement', { id: 'Posisi', en: 'Placement' }, 'string', "'top'"],
+          ['open / onOpenChange', { id: 'Status terbuka (controlled)', en: 'Open state (controlled)' }, 'boolean / (open) => void', '-'],
+          ['disabled', { id: 'Klik tidak membuka konfirmasi', en: 'Clicking does not open it' }, 'boolean', 'false'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'upload',
+    group: 'dataEntry',
+    title: 'Upload',
+    description: {
+      id: 'Unggah file dengan tombol atau seret-lepas, lengkap dengan progres dan daftar file.',
+      en: "Upload files with a button or drag and drop, with progress and a file list.",
+    },
+    api: [
+      {
+        name: 'Upload',
+        props: [
+          ['action', { id: 'URL server; file dikirim multipart POST dengan progres', en: 'Server URL; files are sent as multipart POST with progress' }, 'string', '-'],
+          ['customRequest', { id: 'Upload sendiri: panggil onProgress / onSuccess / onError', en: 'Your own upload: call onProgress / onSuccess / onError' }, '(options) => { abort? }', '-'],
+          ['fileList / defaultFileList', { id: 'Daftar file (controlled / awal)', en: 'File list (controlled / initial)' }, 'UploadFile[]', '[]'],
+          ['onChange', { id: 'Setiap file ditambah, berprogres, selesai, atau dihapus', en: 'Every add, progress, finish, or removal' }, '({ file, fileList }) => void', '-'],
+          [
+            'beforeUpload',
+            { id: 'false = tambah tanpa upload; Upload.LIST_IGNORE = abaikan file; Promise ditolak = batal', en: 'false = add without uploading; Upload.LIST_IGNORE = drop the file; rejected Promise = skip' },
+            '(file, fileList) => boolean | Promise | LIST_IGNORE',
+            '-',
+          ],
+          ['accept', { id: 'Jenis file yang boleh, mis. ".pdf,image/*"', en: 'Allowed file types, e.g. ".pdf,image/*"' }, 'string', '-'],
+          ['multiple', { id: 'Boleh pilih beberapa file', en: 'Allow several files' }, 'boolean', 'false'],
+          ['maxCount', { id: 'Batas jumlah file; 1 = file baru menggantikan', en: 'Max files; 1 = a new file replaces the old one' }, 'number', '-'],
+          ['listType', { id: 'Gaya daftar file', en: 'File list style' }, "'text' | 'picture' | 'picture-card'", "'text'"],
+          ['showUploadList', { id: 'Tampilkan daftar file', en: 'Show the file list' }, 'boolean', 'true'],
+          ['onRemove', { id: 'Kembalikan false untuk membatalkan hapus', en: 'Return false to keep the file' }, '(file) => boolean | void', '-'],
+          ['onPreview', { id: 'Klik nama / tombol pratinjau', en: 'Name or preview button clicked' }, '(file) => void', '-'],
+          ['name / data / headers / withCredentials', { id: 'Pengaturan request bawaan', en: 'Built-in request settings' }, '-', "name: 'file'"],
+          ['disabled', { id: 'Nonaktif', en: 'Disabled' }, 'boolean', 'false'],
+        ],
+      },
+      {
+        name: 'UploadFile',
+        props: [
+          ['uid / name', { id: 'Penanda unik dan nama file', en: 'Unique id and file name' }, 'string', '-'],
+          ['status', { id: 'Status upload', en: 'Upload status' }, "'uploading' | 'done' | 'error'", '-'],
+          ['percent', { id: 'Progres 0-100', en: 'Progress 0-100' }, 'number', '-'],
+          ['url / thumbUrl', { id: 'Link file / gambar kecil', en: 'File link / thumbnail' }, 'string', '-'],
+          ['response / error', { id: 'Balasan server / error', en: 'Server response / error' }, 'any', '-'],
+          ['originFileObj', { id: 'File asli dari browser', en: 'The original browser File' }, 'File', '-'],
+        ],
+      },
+      {
+        name: 'Upload.Dragger',
+        props: [['children', { id: 'Isi area seret-lepas; props lain sama seperti Upload', en: 'Content of the drop area; other props same as Upload' }, 'ReactNode', '-']],
+      },
+    ],
+  },
+  {
+    id: 'steps',
+    group: 'navigation',
+    title: 'Steps',
+    description: {
+      id: 'Menunjukkan urutan proses dan posisi saat ini, mis. alur approval atau form bertahap.',
+      en: "Shows a sequence of steps and where you are, e.g. an approval flow or a multi-step form.",
+    },
+    api: [
+      {
+        name: 'Steps',
+        props: [
+          ['items', { id: 'Daftar langkah', en: 'Step list' }, 'StepItem[]', '[]'],
+          ['current', { id: 'Langkah yang sedang berjalan (mulai 0)', en: 'Step in progress (0-based)' }, 'number', '0'],
+          ['status', { id: 'Status langkah yang sedang berjalan', en: 'Status of the current step' }, "'wait' | 'process' | 'finish' | 'error'", "'process'"],
+          ['onChange', { id: 'Membuat langkah bisa diklik', en: 'Makes the steps clickable' }, '(current) => void', '-'],
+          ['direction', { id: 'Arah susunan', en: 'Layout direction' }, "'horizontal' | 'vertical'", "'horizontal'"],
+          ['labelPlacement', { id: 'Teks di samping atau di bawah ikon', en: 'Text beside or under the icons' }, "'horizontal' | 'vertical'", "'horizontal'"],
+          ['size', { id: 'Ukuran', en: 'Size' }, "'default' | 'small'", "'default'"],
+          ['progressDot', { id: 'Titik sebagai pengganti angka', en: 'Dots instead of numbers' }, 'boolean', 'false'],
+          ['initial', { id: 'Angka awal - 1', en: 'Starting number - 1' }, 'number', '0'],
+          ['responsive', { id: 'Jadi vertikal bila lebar < 532px', en: 'Turns vertical below 532px wide' }, 'boolean', 'true'],
+        ],
+      },
+      {
+        name: 'StepItem',
+        props: [
+          ['title / subTitle / description', { id: 'Judul, keterangan kecil, penjelasan', en: 'Title, small note, description' }, 'ReactNode', '-'],
+          ['status', { id: 'Paksa status langkah ini', en: 'Force the status of this step' }, "'wait' | 'process' | 'finish' | 'error'", '-'],
+          ['icon', { id: 'Ganti lingkaran angka', en: 'Replaces the numbered circle' }, 'ReactNode', '-'],
+          ['disabled', { id: 'Tidak bisa diklik', en: 'Not clickable' }, 'boolean', 'false'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'collapse',
+    group: 'dataDisplay',
+    title: { id: 'Collapse (Accordion)', en: 'Collapse (Accordion)' },
+    description: {
+      id: 'Panel yang bisa dibuka-tutup untuk menyembunyikan isi panjang. Nama komponennya Collapse; prop accordion membuatnya hanya satu panel terbuka.',
+      en: 'Panels that open and close to hide long content. The component is called Collapse; the accordion prop keeps only one panel open.',
+    },
+    api: [
+      {
+        name: 'Collapse',
+        props: [
+          ['items', { id: 'Daftar panel', en: 'Panels' }, 'CollapseItem[]', '[]'],
+          ['accordion', { id: 'Hanya satu panel terbuka', en: 'Only one panel open' }, 'boolean', 'false'],
+          ['activeKey / defaultActiveKey', { id: 'Panel terbuka (controlled / awal)', en: 'Open panels (controlled / initial)' }, 'string | string[]', '-'],
+          ['onChange', { id: 'Array key terbuka; di mode accordion satu key', en: 'Array of open keys; a single key in accordion mode' }, '(keys) => void', '-'],
+          ['bordered', { id: 'Garis luar', en: 'Outer border' }, 'boolean', 'true'],
+          ['ghost', { id: 'Tanpa latar dan garis', en: 'No background or borders' }, 'boolean', 'false'],
+          ['size', { id: 'Kerapatan', en: 'Density' }, "'large' | 'middle' | 'small'", "'middle'"],
+          ['expandIconPosition', { id: 'Posisi panah', en: 'Arrow position' }, "'start' | 'end'", "'start'"],
+          ['expandIcon', { id: 'Panah kustom', en: 'Custom arrow' }, '({ isActive }) => ReactNode', '-'],
+          ['collapsible', { id: "Bagian yang membuka panel; 'disabled' = terkunci", en: "Which part toggles; 'disabled' = locked" }, "'header' | 'icon' | 'disabled'", "'header'"],
+          ['destroyOnHidden', { id: 'Hapus isi panel yang tertutup', en: 'Unmount closed panels' }, 'boolean', 'false'],
+        ],
+      },
+      {
+        name: 'CollapseItem',
+        props: [
+          ['key', { id: 'Penanda unik', en: 'Unique key' }, 'string', '-'],
+          ['label', { id: 'Judul panel', en: 'Panel title' }, 'ReactNode', '-'],
+          ['children', { id: 'Isi panel', en: 'Panel content' }, 'ReactNode', '-'],
+          ['extra', { id: 'Isi di kanan judul (tidak membuka panel)', en: 'Content right of the title (does not toggle)' }, 'ReactNode', '-'],
+          ['showArrow', { id: 'Tampilkan panah', en: 'Show the arrow' }, 'boolean', 'true'],
+          ['collapsible', { id: 'Sama seperti di Collapse, untuk panel ini saja', en: 'Same as on Collapse, for this panel only' }, "'header' | 'icon' | 'disabled'", '-'],
+          ['forceRender', { id: 'Render isi walau belum pernah dibuka', en: 'Render content even if never opened' }, 'boolean', 'false'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'descriptions',
+    group: 'dataDisplay',
+    title: 'Descriptions',
+    description: {
+      id: 'Daftar label dan nilai untuk menampilkan detail satu data (read-only).',
+      en: "A list of labels and values to show the details of one record (read-only).",
+    },
+    api: [
+      {
+        name: 'Descriptions',
+        props: [
+          ['items', { id: 'Daftar label dan nilai', en: 'Labels and values' }, 'DescriptionsItem[]', '[]'],
+          ['title / extra', { id: 'Judul dan isi di kanan judul', en: 'Title and content on its right' }, 'ReactNode', '-'],
+          ['bordered', { id: 'Tampilan seperti tabel', en: 'Table-like look' }, 'boolean', 'false'],
+          ['column', { id: 'Jumlah item per baris, tetap atau per ukuran layar', en: 'Items per row, fixed or per screen size' }, 'number | { xs, sm, md, lg, xl, xxl }', '{ xs: 1, sm: 2, md: 3, lg: 3, xl: 3, xxl: 4 }'],
+          ['layout', { id: 'Label di samping atau di atas nilai', en: 'Label beside or above the value' }, "'horizontal' | 'vertical'", "'horizontal'"],
+          ['size', { id: 'Kerapatan', en: 'Density' }, "'default' | 'middle' | 'small'", "'default'"],
+          ['colon', { id: 'Tanda ":" setelah label (tanpa bordered)', en: '":" after labels (not bordered)' }, 'boolean', 'true'],
+          ['labelStyle / contentStyle', { id: 'Style label / nilai', en: 'Label / value style' }, 'CSSProperties', '-'],
+        ],
+      },
+      {
+        name: 'DescriptionsItem',
+        props: [
+          ['label', { id: 'Label', en: 'Label' }, 'ReactNode', '-'],
+          ['children', { id: 'Nilai', en: 'Value' }, 'ReactNode', '-'],
+          ['span', { id: "Jumlah kolom yang dipakai; 'filled' = sisa baris", en: "Columns this item takes; 'filled' = rest of the row" }, "number | 'filled'", '1'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'timeline',
+    group: 'dataDisplay',
+    title: 'Timeline',
+    description: {
+      id: 'Urutan kejadian dari waktu ke waktu, mis. riwayat approval.',
+      en: "Events in time order, e.g. an approval history.",
+    },
+    api: [
+      {
+        name: 'Timeline',
+        props: [
+          ['items', { id: 'Daftar kejadian', en: 'Events' }, 'TimelineItem[]', '[]'],
+          ['mode', { id: 'Posisi isi terhadap garis', en: 'Content position relative to the line' }, "'left' | 'alternate' | 'right'", '-'],
+          ['pending', { id: 'Tambah langkah terakhir yang sedang berjalan', en: 'Adds a last in-progress step' }, 'boolean | ReactNode', '-'],
+          ['pendingDot', { id: 'Ikon langkah pending', en: 'Icon of the pending step' }, 'ReactNode', '<Loader2 />'],
+          ['reverse', { id: 'Urutan terbalik (terbaru di atas)', en: 'Reverse order (newest first)' }, 'boolean', 'false'],
+        ],
+      },
+      {
+        name: 'TimelineItem',
+        props: [
+          ['children', { id: 'Isi kejadian', en: 'Event content' }, 'ReactNode', '-'],
+          ['label', { id: 'Teks di sisi lain garis, mis. tanggal', en: 'Text on the other side of the line, e.g. a date' }, 'ReactNode', '-'],
+          ['color', { id: 'Warna titik', en: 'Dot color' }, "'blue' | 'green' | 'red' | 'gray' | theme color | CSS color", "'blue'"],
+          ['dot', { id: 'Ikon pengganti titik', en: 'Icon instead of the dot' }, 'ReactNode', '-'],
+          ['position', { id: 'Paksa sisi isi (mode alternate/right)', en: 'Force the content side (alternate/right mode)' }, "'left' | 'right'", '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'alert',
+    group: 'feedback',
+    title: 'Alert',
+    description: {
+      id: 'Kotak pesan untuk informasi penting yang tetap tampil di halaman.',
+      en: "A message box for important information that stays on the page.",
+    },
+    api: [
+      {
+        name: 'Alert',
+        props: [
+          ['type', { id: 'Jenis pesan', en: 'Message type' }, "'success' | 'info' | 'warning' | 'error'", "'info'"],
+          ['message', { id: 'Pesan utama (boleh juga title)', en: 'Main text (title also works)' }, 'ReactNode', '-'],
+          ['description', { id: 'Penjelasan di bawah pesan', en: 'Explanation below the message' }, 'ReactNode', '-'],
+          ['showIcon', { id: 'Tampilkan ikon', en: 'Show an icon' }, 'boolean', 'false (true for banner)'],
+          ['icon', { id: 'Ikon kustom', en: 'Custom icon' }, 'ReactNode', '-'],
+          ['closable / closeIcon', { id: 'Tombol tutup', en: 'Close button' }, 'boolean / ReactNode', 'false'],
+          ['onClose / afterClose', { id: 'Saat ditutup / setelah animasi selesai', en: 'On close / after the animation' }, '(e) => void / () => void', '-'],
+          ['action', { id: 'Isi di kanan, mis. tombol', en: 'Content on the right, e.g. a button' }, 'ReactNode', '-'],
+          ['banner', { id: 'Bar selebar halaman tanpa sudut bulat', en: 'Full-width bar without rounded corners' }, 'boolean', 'false'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'progress',
+    group: 'feedback',
+    title: 'Progress',
+    description: {
+      id: 'Menunjukkan kemajuan suatu proses dalam bentuk bar atau lingkaran.',
+      en: "Shows how far a process has gone, as a bar or a circle.",
+    },
+    api: [
+      {
+        name: 'Progress',
+        props: [
+          ['percent', { id: 'Persentase 0-100', en: 'Percentage 0-100' }, 'number', '0'],
+          ['type', { id: 'Bentuk', en: 'Shape' }, "'line' | 'circle' | 'dashboard'", "'line'"],
+          ['status', { id: 'Status; 100% otomatis success', en: 'Status; 100% becomes success automatically' }, "'normal' | 'active' | 'success' | 'exception'", '-'],
+          ['showInfo', { id: 'Tampilkan persentase / ikon', en: 'Show the percentage / icon' }, 'boolean', 'true'],
+          ['format', { id: 'Teks kustom', en: 'Custom text' }, '(percent, successPercent) => ReactNode', '-'],
+          ['strokeColor', { id: 'Warna atau gradasi', en: 'Color or gradient' }, 'string | { from, to }', '-'],
+          ['trailColor', { id: 'Warna latar bar', en: 'Bar background color' }, 'string', '-'],
+          ['strokeLinecap', { id: 'Ujung bar', en: 'Bar ends' }, "'round' | 'square' | 'butt'", "'round'"],
+          ['size', { id: 'Bar: tinggi atau [lebar, tinggi]; lingkaran: diameter', en: 'Bar: height or [width, height]; circle: diameter' }, "'default' | 'small' | number | [w, h]", "'default'"],
+          ['steps', { id: 'Bar dipecah menjadi blok', en: 'Split the bar into blocks' }, 'number', '-'],
+          ['success', { id: 'Bagian hijau di depan', en: 'Green segment in front' }, '{ percent, strokeColor? }', '-'],
+          ['gapDegree', { id: 'Dashboard: besar celah bawah', en: 'Dashboard: size of the bottom gap' }, 'number', '75'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'skeleton',
+    group: 'feedback',
+    title: 'Skeleton',
+    description: {
+      id: 'Kerangka abu-abu yang tampil selama data dimuat.',
+      en: "Grey placeholders shown while data loads.",
+    },
+    api: [
+      {
+        name: 'Skeleton',
+        props: [
+          ['loading', { id: 'true = kerangka, false = children', en: 'true = placeholder, false = children' }, 'boolean', 'true'],
+          ['active', { id: 'Efek kilau', en: 'Shimmer animation' }, 'boolean', 'false'],
+          ['avatar', { id: 'Lingkaran avatar di kiri', en: 'Avatar circle on the left' }, "boolean | { size?, shape? }", 'false'],
+          ['title', { id: 'Baris judul', en: 'Title line' }, 'boolean | { width? }', 'true'],
+          ['paragraph', { id: 'Baris paragraf; width per baris atau baris terakhir', en: 'Paragraph lines; width per row or of the last row' }, 'boolean | { rows?, width? }', 'true'],
+          ['round', { id: 'Baris membulat', en: 'Rounded lines' }, 'boolean', 'false'],
+          ['children', { id: 'Isi asli, tampil saat loading={false}', en: 'Real content, shown when loading={false}' }, 'ReactNode', '-'],
+        ],
+      },
+      {
+        name: 'Skeleton.Avatar / Button / Input / Image / Node',
+        props: [
+          ['active', { id: 'Efek kilau', en: 'Shimmer animation' }, 'boolean', 'false'],
+          ['size', { id: 'Ukuran (Avatar, Button, Input)', en: 'Size (Avatar, Button, Input)' }, "'large' | 'default' | 'small' | number", "'default'"],
+          ['shape', { id: 'Bentuk (Avatar: circle/square, Button: default/circle/round)', en: 'Shape (Avatar: circle/square, Button: default/circle/round)' }, 'string', '-'],
+          ['block', { id: 'Lebar penuh (Button, Input)', en: 'Full width (Button, Input)' }, 'boolean', 'false'],
+        ],
+      },
+    ],
+  },
+];
+
+/*
+ * Menu pages, grouped by the part of an app you are building.
+ * Similar components share one page; each component becomes a section with its own
+ * title, examples, and API tables. The menu lists the component names under each page,
+ * and old URLs (#/pagination, #/navigation, ...) still open the right page and section.
+ */
+const byId = Object.fromEntries(entries.map((p) => [p.id, p]));
+
+const section = (id) => ({ id, title: byId[id].title, description: byId[id].description, api: byId[id].api });
+
+/** A menu page holding one or more component sections. */
+const page = (id, group, title, description, ids, aliases = []) => ({ id, group, title, description, sections: ids.map(section), aliases });
+
+export const pages = [
+  byId.introduction,
+  byId['getting-started'],
+
+  page(
+    'admin-layout',
+    'layout',
+    { id: 'Kerangka Admin', en: 'Admin Shell' },
+    {
+      id: 'Kerangka halaman aplikasi admin: AdminLayout sebagai wadah, AppSidebar untuk menu samping, AppHeader untuk navbar atas, dan AppFooter.',
+      en: 'The admin app page shell: AdminLayout as the frame, AppSidebar for the side menu, AppHeader for the top navbar, and AppFooter.',
+    },
+    ['adminlayout', 'appsidebar', 'appheader']
+  ),
+
+  page(
+    'tabs-menu',
+    'navigation',
+    { id: 'Tab & Menu', en: 'Tabs & Menus' },
+    {
+      id: 'Tabs untuk membagi isi dalam satu halaman, Dropdown untuk daftar aksi dari sebuah tombol.',
+      en: 'Tabs to split content within a page, Dropdown for a list of actions from a button.',
+    },
+    ['tabs', 'dropdown'],
+    ['navigation', 'tabs-dropdown']
+  ),
+  page(
+    'trail-paging',
+    'navigation',
+    { id: 'Jejak & Halaman', en: 'Trail & Paging' },
+    {
+      id: 'Menunjukkan posisi pengguna: Breadcrumb untuk lokasi halaman, Pagination untuk berpindah halaman data, Steps untuk tahapan proses.',
+      en: 'Showing where the user is: Breadcrumb for the page location, Pagination for moving through data pages, Steps for process stages.',
+    },
+    ['breadcrumb', 'pagination', 'steps']
+  ),
+
+  page(
+    'button',
+    'dataEntry',
+    { id: 'Tombol', en: 'Button' },
+    byId.button.description,
+    ['button']
+  ),
+  page(
+    'form',
+    'dataEntry',
+    { id: 'Form', en: 'Form' },
+    {
+      id: 'Form dengan validasi (Form, Form.Item, useForm) dan Upload untuk melampirkan file, yang juga bisa dipakai di dalam form.',
+      en: 'Forms with validation (Form, Form.Item, useForm) and Upload for attaching files, which works inside forms too.',
+    },
+    ['form', 'upload']
+  ),
+  page(
+    'text-input',
+    'dataEntry',
+    { id: 'Isian', en: 'Fields' },
+    {
+      id: 'Kotak isian untuk teks, angka, dan tanggal: Input (termasuk Password, TextArea, Search), InputNumber, dan DatePicker.',
+      en: 'Fields for text, numbers, and dates: Input (including Password, TextArea, Search), InputNumber, and DatePicker.',
+    },
+    ['input', 'inputnumber', 'datepicker']
+  ),
+  page(
+    'selection',
+    'dataEntry',
+    { id: 'Pilihan', en: 'Choices' },
+    {
+      id: 'Komponen untuk memilih dari beberapa opsi: Select (dropdown), Checkbox, Radio, dan Switch.',
+      en: 'Components for choosing between options: Select (dropdown), Checkbox, Radio, and Switch.',
+    },
+    ['select', 'checkbox', 'radio', 'switch']
+  ),
+
+  page('table', 'dataDisplay', { id: 'Tabel', en: 'Table' }, byId.table.description, ['table']),
+  page(
+    'card-statistic',
+    'dataDisplay',
+    { id: 'Kartu', en: 'Cards' },
+    {
+      id: 'Wadah konten: Card untuk kotak berjudul, Statistic untuk angka penting (taruh di dalam Card untuk kotak dashboard), dan Collapse/accordion untuk panel yang bisa dibuka-tutup.',
+      en: 'Content containers: Card for titled boxes, Statistic for key numbers (put it in a Card for dashboard tiles), and Collapse/accordion for panels that open and close.',
+    },
+    ['card', 'statistic', 'collapse']
+  ),
+  page(
+    'descriptions-timeline',
+    'dataDisplay',
+    { id: 'Detail', en: 'Details' },
+    {
+      id: 'Untuk halaman detail data: Descriptions menampilkan rincian satu data, Timeline menampilkan riwayatnya.',
+      en: 'For record detail pages: Descriptions shows the details of one record, Timeline shows its history.',
+    },
+    ['descriptions', 'timeline']
+  ),
+  page(
+    'avatar-badge',
+    'dataDisplay',
+    'Avatar & Badge',
+    {
+      id: 'Avatar menampilkan foto, ikon, atau inisial user; Badge memberi angka atau titik kecil di pojok elemen.',
+      en: "Avatar shows a user's photo, icon, or initials; Badge puts a small number or dot on an element's corner.",
+    },
+    ['avatar', 'badge']
+  ),
+
+  page(
+    'status',
+    'feedback',
+    { id: 'Status', en: 'Status' },
+    {
+      id: 'Memberi tahu keadaan: Alert untuk pesan penting, Progress untuk kemajuan proses, Skeleton sebagai kerangka selama data dimuat.',
+      en: 'Telling users what is going on: Alert for important messages, Progress for how far a process has gone, Skeleton as a placeholder while data loads.',
+    },
+    ['alert', 'progress', 'skeleton'],
+    ['alert-progress']
+  ),
+  page(
+    'popups',
+    'feedback',
+    { id: 'Popup', en: 'Popups' },
+    {
+      id: 'Gelembung kecil di samping elemen: Tooltip untuk petunjuk singkat, Popover untuk kartu informasi, Popconfirm untuk konfirmasi cepat.',
+      en: 'Small bubbles next to an element: Tooltip for short hints, Popover for info cards, Popconfirm for quick confirmations.',
+    },
+    ['tooltip', 'popover', 'popconfirm']
+  ),
+  page(
+    'modal-drawer',
+    'feedback',
+    { id: 'Dialog', en: 'Dialogs' },
+    {
+      id: 'Jendela di atas halaman: Modal untuk dialog dan konfirmasi di tengah layar, Drawer untuk panel yang muncul dari tepi layar.',
+      en: 'Windows above the page: Modal for dialogs and confirmations in the middle of the screen, Drawer for panels that slide in from an edge.',
+    },
+    ['modal', 'drawer']
+  ),
+];
+
+/** Component names on a page, shown under its menu item so every component is easy to find. */
+export const componentsOf = (p) => (p.sections ?? []).map((s) => (typeof s.title === 'string' ? s.title : s.title.en));
+
+/** Finds the page for a URL id: a page id or alias, or the id of a section inside a page. */
+export function findPage(id) {
+  const found = pages.find((p) => p.id === id || p.aliases?.includes(id));
+  if (found) return { page: found };
+  const parent = pages.find((p) => p.sections?.some((s) => s.id === id));
+  return parent ? { page: parent, sectionId: id } : { page: pages[0] };
+}

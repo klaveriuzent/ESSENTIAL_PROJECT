@@ -1,0 +1,74 @@
+import { Fragment } from 'react';
+import { ChevronDown } from 'lucide-react';
+import { cx } from '../../lib/cx.js';
+import Dropdown from '../Dropdown/Dropdown.jsx';
+
+const linkClass =
+  'inline-flex items-center gap-1 rounded px-1 -mx-1 text-ink/55 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/55 dark:hover:bg-white/10 dark:hover:text-ink-dark [&_svg]:size-4';
+
+/**
+ * Breadcrumb trail.
+ *
+ * @param {{title, href?, onClick?, menu?, className?}[]} items
+ *        menu = Dropdown menu ({ items, onClick }) to jump to sibling pages
+ * @param {React.ReactNode} separator
+ * @param {(item, params, items, paths) => React.ReactNode} itemRender  custom rendering, e.g. router links
+ * @param {object} params        passed to itemRender
+ */
+export default function Breadcrumb({ items = [], separator = '/', itemRender, params = {}, className }) {
+  const paths = [];
+
+  return (
+    <nav aria-label="Breadcrumb" className={cx('text-sm', className)}>
+      <ol className="flex flex-wrap items-center gap-y-1">
+        {items.map((item, i) => {
+          const last = i === items.length - 1;
+          if (item.path) paths.push(item.path.replace(/^\//, ''));
+          const href = item.href ?? (item.path ? `#/${paths.join('/')}` : undefined);
+
+          let node;
+          if (itemRender) {
+            node = itemRender(item, params, items, [...paths]);
+          } else if (last) {
+            node = (
+              <span aria-current="page" className="inline-flex items-center gap-1 text-ink dark:text-ink-dark [&_svg]:size-4">
+                {item.title}
+              </span>
+            );
+          } else if (href || item.onClick) {
+            node = (
+              <a href={href ?? '#'} onClick={item.onClick} className={linkClass}>
+                {item.title}
+              </a>
+            );
+          } else {
+            node = <span className="inline-flex items-center gap-1 text-ink/55 dark:text-ink-dark/55 [&_svg]:size-4">{item.title}</span>;
+          }
+
+          if (item.menu && !itemRender) {
+            // the title itself opens the menu; no extra link styling around it
+            node = (
+              <Dropdown menu={item.menu} placement="bottomLeft">
+                <span className={cx(linkClass, 'cursor-pointer', last && 'text-ink dark:text-ink-dark')}>
+                  {item.title}
+                  <ChevronDown className="!size-3.5" />
+                </span>
+              </Dropdown>
+            );
+          }
+
+          return (
+            <Fragment key={item.key ?? i}>
+              <li className={cx('inline-flex items-center', item.className)}>{node}</li>
+              {!last && (
+                <li aria-hidden="true" className="mx-2 inline-flex items-center text-ink/40 dark:text-ink-dark/40 [&_svg]:size-3.5">
+                  {item.separator ?? separator}
+                </li>
+              )}
+            </Fragment>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}

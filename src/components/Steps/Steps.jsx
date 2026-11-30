@@ -1,0 +1,179 @@
+import { useLayoutEffect, useRef, useState } from 'react';
+import { Check, X } from 'lucide-react';
+import { cx } from '../../lib/cx.js';
+
+/** Becomes true when the element is narrower than `px` (horizontal steps turn vertical below 532px). */
+function useNarrow(ref, px, enabled) {
+  const [narrow, setNarrow] = useState(false);
+  useLayoutEffect(() => {
+    if (!enabled || !ref.current) return;
+    const ro = new ResizeObserver(([entry]) => setNarrow(entry.contentRect.width < px));
+    ro.observe(ref.current);
+    return () => ro.disconnect();
+  }, [ref, px, enabled]);
+  return enabled && narrow;
+}
+
+const CIRCLE = {
+  finish: 'border-primary bg-surface text-primary dark:bg-surface-dark',
+  process: 'border-primary bg-primary text-white',
+  wait: 'border-line bg-surface text-ink/45 dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark/45',
+  error: 'border-danger bg-surface text-danger dark:bg-surface-dark',
+};
+const TITLE = {
+  finish: 'text-ink dark:text-ink-dark',
+  process: 'font-medium text-ink dark:text-ink-dark',
+  wait: 'text-ink/50 dark:text-ink-dark/50',
+  error: 'text-danger',
+};
+
+function StepIcon({ status, index, icon, small, dot }) {
+  if (dot) {
+    return (
+      <span
+        className={cx(
+          'block rounded-full',
+          status === 'process' ? 'size-2.5' : 'size-2',
+          status === 'error' ? 'bg-danger' : status === 'wait' ? 'bg-black/20 dark:bg-white/25' : 'bg-primary'
+        )}
+      />
+    );
+  }
+  if (icon) {
+    return (
+      <span className={cx('flex items-center justify-center', small ? 'size-6 [&_svg]:size-5' : 'size-8 [&_svg]:size-6', status === 'wait' ? 'text-ink/40' : status === 'error' ? 'text-danger' : 'text-primary')}>
+        {icon}
+      </span>
+    );
+  }
+  return (
+    <span className={cx('flex items-center justify-center rounded-full border transition-colors', small ? 'size-6 text-xs' : 'size-8 text-sm', CIRCLE[status])}>
+      {status === 'finish' ? <Check className={small ? 'size-3.5' : 'size-4'} /> : status === 'error' ? <X className={small ? 'size-3.5' : 'size-4'} /> : index + 1}
+    </span>
+  );
+}
+
+/**
+ * Progress through a sequence of steps.
+ *
+ * @param {{title, description?, subTitle?, status?, icon?, disabled?}[]} items
+ * @param {number} current                      index of the current step (0-based)
+ * @param {'wait'|'process'|'finish'|'error'} status   status of the current step
+ * @param {'horizontal'|'vertical'} direction
+ * @param {'horizontal'|'vertical'} labelPlacement     labels beside or below the icons (horizontal only)
+ * @param {'default'|'small'} size
+ * @param {boolean} progressDot                 dots instead of numbered circles
+ * @param {(current) => void} onChange          makes steps clickable
+ * @param {number} initial                      number shown on the first step - 1
+ * @param {boolean} responsive                  switch to vertical when narrower than 532px
+ */
+export default function Steps({
+  items = [],
+  current = 0,
+  status = 'process',
+  direction = 'horizontal',
+  labelPlacement = 'horizontal',
+  size = 'default',
+  progressDot = false,
+  onChange,
+  initial = 0,
+  responsive = true,
+  className,
+}) {
+  const ref = useRef(null);
+  const narrow = useNarrow(ref, 532, responsive && direction === 'horizontal');
+  const vertical = direction === 'vertical' || narrow;
+  const below = !vertical && (labelPlacement === 'vertical' || progressDot);
+  const small = size === 'small';
+  const iconBox = progressDot ? (small ? 'size-6' : 'size-8') : small ? 'size-6' : 'size-8';
+
+  const statusOf = (item, i) => item.status ?? (i < current ? 'finish' : i === current ? status : 'wait');
+  const line = (done) => (done ? 'bg-primary' : 'bg-line dark:bg-line-dark');
+
+  return (
+    <div ref={ref} role="list" className={cx('flex', vertical ? 'flex-col' : 'items-start', className)}>
+      {items.map((item, i) => {
+        const st = statusOf(item, i);
+        const last = i === items.length - 1;
+        const doneLine = statusOf(item, i) === 'finish';
+        const clickable = onChange && !item.disabled && i !== current;
+        const Tag = clickable ? 'button' : 'div';
+        const icon = (
+          <span className={cx('flex shrink-0 items-center justify-center', iconBox)}>
+            <StepIcon status={st} index={i + initial} icon={item.icon} small={small} dot={progressDot} />
+          </span>
+        );
+        const title = (
+          <span className={cx('leading-8', small ? 'text-sm leading-6' : 'text-base', TITLE[st])}>
+            {item.title}
+            {item.subTitle && <span className="ml-2 text-sm font-normal text-ink/45 dark:text-ink-dark/45">{item.subTitle}</span>}
+          </span>
+        );
+        const description = item.description && (
+          <span className={cx('block text-sm', st === 'error' ? 'text-danger/80' : 'text-ink/55 dark:text-ink-dark/55', below && 'mt-0.5')}>
+            {item.description}
+          </span>
+        );
+
+        const body = vertical ? (
+          // vertical: icon column with a line down to the next step
+          <span className="flex gap-3 text-left">
+            <span className="flex flex-col items-center">
+              {icon}
+              {!last && <span className={cx('my-1 min-h-6 w-px flex-1', line(doneLine))} />}
+            </span>
+            <span className={cx('min-w-0', !last && 'pb-5')}>
+              {title}
+              {description}
+            </span>
+          </span>
+        ) : below ? (
+          // labels below the icons: line between icons, text centered underneath
+          <span className="flex flex-col items-center text-center">
+            <span className="relative flex w-full items-center justify-center">
+              {i > 0 && <span className={cx('absolute top-1/2 right-1/2 left-0 mr-5 h-px', line(statusOf(items[i - 1], i - 1) === 'finish'))} />}
+              {icon}
+              {!last && <span className={cx('absolute top-1/2 right-0 left-1/2 ml-5 h-px', line(doneLine))} />}
+            </span>
+            <span className="mt-2 px-2">
+              {title}
+              {description}
+            </span>
+          </span>
+        ) : (
+          // default: icon, title, then a line filling the rest of the row
+          <span className="flex items-start gap-2 text-left">
+            {icon}
+            <span className="min-w-0 flex-1">
+              <span className="flex items-center gap-3">
+                <span className="shrink-0">{title}</span>
+                {!last && <span className={cx('h-px min-w-6 flex-1', line(doneLine))} />}
+              </span>
+              {description}
+            </span>
+          </span>
+        );
+
+        return (
+          <div
+            key={item.key ?? i}
+            role="listitem"
+            aria-current={i === current ? 'step' : undefined}
+            className={cx(vertical ? '' : below ? 'min-w-0 flex-1' : cx('min-w-0', last ? 'flex-none' : 'flex-1', !last && 'mr-3'))}
+          >
+            <Tag
+              {...(clickable ? { type: 'button', onClick: () => onChange(i) } : {})}
+              className={cx(
+                'block w-full',
+                clickable && 'cursor-pointer rounded-md outline-none transition-opacity hover:opacity-75 focus-visible:ring-2 focus-visible:ring-primary/30',
+                item.disabled && 'cursor-not-allowed opacity-50'
+              )}
+            >
+              {body}
+            </Tag>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

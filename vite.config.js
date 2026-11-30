@@ -1,0 +1,18 @@
+import { fileURLToPath, URL } from 'node:url';
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    // `@/` = the src/ folder, e.g. import { Card } from '@/components'
+    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+  },
+  build: {
+    rolldownOptions: {
+      // index.html = docs site, preview.html = demo page inside the iframe
+      input: { main: 'index.html', preview: 'preview.html' },
+    },
+  },
+});

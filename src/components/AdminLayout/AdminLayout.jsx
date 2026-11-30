@@ -1,0 +1,151 @@
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { cx } from '../../lib/cx.js';
+import Breadcrumb from '../Breadcrumb/Breadcrumb.jsx';
+
+// Below Tailwind's `lg` breakpoint (1024px) the sidebar becomes off-canvas
+// (floating over the content).
+const MOBILE_QUERY = '(max-width: 1023.98px)';
+
+const LayoutContext = createContext(null);
+
+/**
+ * Layout state for AppHeader / AppSidebar / your own components:
+ *  - isMobile     : screen is below lg
+ *  - collapsed    : desktop sidebar is collapsed
+ *  - mobileOpen   : sidebar is open on mobile
+ *  - animate      : false right after mount, so nothing animates on first render
+ *  - toggle()     : collapse/expand (desktop) or open/close (mobile)
+ *  - open()       : expand (desktop) or open (mobile)
+ *  - closeMobile(): close the mobile sidebar
+ *  - setCollapsed(boolean)
+ */
+export function useAdminLayout() {
+  const ctx = useContext(LayoutContext);
+  if (!ctx) throw new Error('useAdminLayout must be used inside <AdminLayout>');
+  return ctx;
+}
+
+function useMediaQuery(query) {
+  const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const onChange = (e) => setMatches(e.matches);
+    setMatches(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, [query]);
+  return matches;
+}
+
+function PageHeader({ title, breadcrumb }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-4">
+      <h1 className="text-[1.75rem] leading-tight font-medium">{title}</h1>
+      {breadcrumb.length > 0 && <Breadcrumb items={breadcrumb} />}
+    </div>
+  );
+}
+
+/**
+ * Admin page shell: left sider, top header, page title + breadcrumb, content, footer.
+ *
+ * @param {React.ReactNode} header    usually <AppHeader />
+ * @param {React.ReactNode} sider     usually <AppSidebar />
+ * @param {React.ReactNode} footer    usually <AppFooter />
+ * @param {React.ReactNode} title     page title above the content
+ * @param {object[]} breadcrumb      Breadcrumb items: { title, href?, menu? }
+ * @param {'light'|'dark'} theme      color theme for the whole page
+ * @param {boolean} collapsed         desktop sidebar collapsed (controlled)
+ * @param {boolean} defaultCollapsed  initial desktop state (uncontrolled)
+ * @param {(collapsed: boolean) => void} onCollapse
+ */
+export default function AdminLayout({
+  header,
+  sider,
+  footer,
+  title,
+  breadcrumb = [],
+  theme = 'light',
+  collapsed: collapsedProp,
+  defaultCollapsed = false,
+  onCollapse,
+  children,
+}) {
+  const isMobile = useMediaQuery(MOBILE_QUERY);
+  const [innerCollapsed, setInnerCollapsed] = useState(defaultCollapsed);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [animate, setAnimate] = useState(false);
+  const desktopCollapsed = collapsedProp ?? innerCollapsed;
+
+  // The mobile sidebar always starts closed after crossing the breakpoint.
+  useEffect(() => setMobileOpen(false), [isMobile]);
+
+  // Enable animations after the first render.
+  useEffect(() => {
+    const id = setTimeout(() => setAnimate(true), 100);
+    return () => clearTimeout(id);
+  }, []);
+
+  // Dark mode: "dark" class on <html> (applied before the browser paints).
+  useLayoutEffect(() => {
+    const html = document.documentElement;
+    html.classList.toggle('dark', theme === 'dark');
+    return () => html.classList.remove('dark');
+  }, [theme]);
+
+  const setCollapsed = useCallback(
+    (value) => {
+      if (collapsedProp === undefined) setInnerCollapsed(value);
+      onCollapse?.(value);
+    },
+    [collapsedProp, onCollapse]
+  );
+  const toggle = useCallback(() => {
+    if (isMobile) setMobileOpen((o) => !o);
+    else setCollapsed(!desktopCollapsed);
+  }, [isMobile, desktopCollapsed, setCollapsed]);
+  const open = useCallback(() => {
+    if (isMobile) setMobileOpen(true);
+    else setCollapsed(false);
+  }, [isMobile, setCollapsed]);
+  const closeMobile = useCallback(() => setMobileOpen(false), []);
+
+  const ctx = useMemo(
+    () => ({
+      isMobile,
+      collapsed: !isMobile && desktopCollapsed,
+      mobileOpen: isMobile && mobileOpen,
+      animate,
+      toggle,
+      open,
+      closeMobile,
+      setCollapsed,
+    }),
+    [isMobile, desktopCollapsed, mobileOpen, animate, toggle, open, closeMobile, setCollapsed]
+  );
+
+  return (
+    <LayoutContext.Provider value={ctx}>
+      <div className="flex min-h-screen">
+        {sider}
+        <div className="flex min-w-0 flex-1 flex-col">
+          {header}
+          <main className="flex-1">
+            {title && <PageHeader title={title} breadcrumb={breadcrumb} />}
+            <div className={cx('px-4 pb-4', !title && 'pt-4')}>{children}</div>
+          </main>
+          {footer}
+        </div>
+        {/* Backdrop behind the sidebar when open on mobile; click = close */}
+        <div
+          aria-hidden="true"
+          onClick={closeMobile}
+          className={cx(
+            'fixed inset-0 z-30 bg-black/20 transition-opacity duration-300 lg:hidden',
+            ctx.mobileOpen ? 'opacity-100' : 'pointer-events-none opacity-0'
+          )}
+        />
+      </div>
+    </LayoutContext.Provider>
+  );
+}

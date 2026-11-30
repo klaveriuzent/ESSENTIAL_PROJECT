@@ -1,0 +1,738 @@
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Check, ChevronDown, ChevronUp, Filter, Loader2, X } from 'lucide-react';
+import { cx } from '../../lib/cx.js';
+import DatePicker from '../DatePicker/DatePicker.jsx';
+import Input from '../Input/Input.jsx';
+import InputNumber from '../InputNumber/InputNumber.jsx';
+import Pagination from '../Pagination/Pagination.jsx';
+import Select from '../Select/Select.jsx';
+
+/*
+ * Table (dataSource, columns, rowKey, pagination, rowSelection, ...),
+ * plus an optional filter row (filterRow + column.filterType). filterRow="menu" adds an
+ * operator menu button to every filter cell (contains, starts with, is empty, ...).
+ * All sorting, filtering, and paging happen on the client.
+ */
+
+const DEFAULT_LOCALE = {
+  emptyText: 'No data',
+  filterTitle: 'Filter',
+  filterConfirm: 'OK',
+  filterReset: 'Reset',
+  selectAll: 'Select all rows on this page',
+  selectRow: 'Select row',
+  itemsPerPage: '/ page',
+  prevPage: 'Previous page',
+  nextPage: 'Next page',
+  all: 'All',
+  yes: 'Yes',
+  no: 'No',
+  filterClear: 'Clear',
+  filterOperators: {
+    contains: 'Contains',
+    doesnotcontain: 'Does not contain',
+    startswith: 'Starts with',
+    endswith: 'Ends with',
+    eq: 'Is equal to',
+    neq: 'Is not equal to',
+    gt: 'Is greater than',
+    gte: 'Is greater than or equal to',
+    lt: 'Is less than',
+    lte: 'Is less than or equal to',
+    isempty: 'Is empty',
+    isnotempty: 'Is not empty',
+  },
+};
+
+const SIZES = {
+  large: 'px-4 py-3',
+  middle: 'px-3 py-2',
+  small: 'px-2 py-1',
+};
+
+const OPERATOR_OPTIONS = Object.entries({ eq: '=', neq: '≠', gt: '>', gte: '≥', lt: '<', lte: '≤' }).map(([value, label]) => ({
+  value,
+  label,
+}));
+
+/** Operators offered by the filterRow="menu" button, per filterType. */
+const MENU_OPERATORS = {
+  text: ['contains', 'doesnotcontain', 'startswith', 'endswith', 'eq', 'neq', 'isempty', 'isnotempty'],
+  number: ['eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'isempty', 'isnotempty'],
+  date: ['eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'isempty', 'isnotempty'],
+  boolean: ['isempty', 'isnotempty'],
+};
+
+const VALUELESS = ['isempty', 'isnotempty'];
+const defaultOperator = (type) => (type === 'text' ? 'contains' : 'eq');
+
+/** dataIndex 'name' reads record.name, ['vendor', 'name'] reads record.vendor.name. */
+const getValue = (record, dataIndex) =>
+  dataIndex === undefined ? undefined : [].concat(dataIndex).reduce((v, k) => v?.[k], record);
+
+const columnKey = (col, i) => col.key ?? (col.dataIndex !== undefined ? [].concat(col.dataIndex).join('.') : `col-${i}`);
+
+/** Default comparison for `sorter: true`: numbers numerically, everything else as text. */
+function defaultCompare(a, b) {
+  if (a === b) return 0;
+  if (a === null || a === undefined || a === '') return 1;
+  if (b === null || b === undefined || b === '') return -1;
+  if (typeof a === 'number' && typeof b === 'number') return a - b;
+  if (typeof a === 'boolean' && typeof b === 'boolean') return Number(a) - Number(b);
+  return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
+}
+
+/** Filter row matching, per column filterType. */
+function matchesRowFilter(value, filter, type) {
+  if (!filter) return true;
+  const operator = filter.operator ?? defaultOperator(type);
+  const empty = value === null || value === undefined || value === '';
+  if (operator === 'isempty') return empty;
+  if (operator === 'isnotempty') return !empty;
+  if (filter.value === '' || filter.value === undefined) return true;
+  if (type === 'boolean') return Boolean(value) === (filter.value === 'true');
+  if (type === 'number' || type === 'date') {
+    const norm = (v) => {
+      if (v === null || v === undefined || v === '') return null;
+      if (type === 'number') return Number(v);
+      const d = new Date(v);
+      d.setHours(0, 0, 0, 0);
+      return d.getTime();
+    };
+    const x = norm(value);
+    const y = norm(filter.value);
+    if (y === null || Number.isNaN(y)) return true;
+    if (x === null) return false;
+    switch (operator) {
+      case 'neq': return x !== y;
+      case 'gt': return x > y;
+      case 'gte': return x >= y;
+      case 'lt': return x < y;
+      case 'lte': return x <= y;
+      default: return x === y;
+    }
+  }
+  const a = String(value ?? '').toLowerCase();
+  const b = String(filter.value).toLowerCase();
+  switch (operator) {
+    case 'doesnotcontain': return !a.includes(b);
+    case 'startswith': return a.startsWith(b);
+    case 'endswith': return a.endsWith(b);
+    case 'eq': return a === b;
+    case 'neq': return a !== b;
+    default: return a.includes(b);
+  }
+}
+
+/**
+ * The value control of a filter cell, using the kit's own fields (Select / InputNumber / DatePicker / Input).
+ * Values are kept as strings ('' = empty) so matchesRowFilter treats every type the same way.
+ */
+function FilterValueInput({ type, value, onChange, locale, disabled, placeholder }) {
+  if (type === 'boolean') {
+    return (
+      <Select
+        value={value}
+        disabled={disabled}
+        onChange={(v) => onChange(v)}
+        options={[
+          { value: '', label: locale.all },
+          { value: 'true', label: locale.yes },
+          { value: 'false', label: locale.no },
+        ]}
+      />
+    );
+  }
+  if (type === 'number') {
+    return (
+      <InputNumber
+        controls={false}
+        value={value === '' ? null : Number(value)}
+        disabled={disabled}
+        placeholder={placeholder}
+        onChange={(n) => onChange(n === null ? '' : String(n))}
+      />
+    );
+  }
+  if (type === 'date') {
+    return <DatePicker value={value || null} disabled={disabled} placeholder={placeholder} onChange={(v) => onChange(v ?? '')} />;
+  }
+  return <Input allowClear value={value} disabled={disabled} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />;
+}
+
+function Checkbox({ checked, indeterminate = false, type = 'checkbox', ...props }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (ref.current) ref.current.indeterminate = indeterminate;
+  }, [indeterminate]);
+  return (
+    <input
+      ref={ref}
+      type={type}
+      checked={checked}
+      className="size-4 cursor-pointer accent-primary disabled:cursor-not-allowed disabled:opacity-40"
+      {...props}
+    />
+  );
+}
+
+/**
+ * Shared logic for the filter popups: a button that opens a panel rendered in a portal (so the table's
+ * scroll box can't clip it), right-aligned to the button, kept inside the viewport, closed on outside
+ * click / Escape / scroll / resize.
+ */
+function usePopover({ onOpen } = {}) {
+  const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState(null);
+  const buttonRef = useRef(null);
+  const panelRef = useRef(null);
+
+  const close = useCallback(() => setOpen(false), []);
+
+  const toggle = (e) => {
+    e.stopPropagation();
+    if (!open) {
+      const r = buttonRef.current.getBoundingClientRect();
+      setPos({ top: r.bottom + 4, left: r.right });
+      onOpen?.();
+    }
+    setOpen((o) => !o);
+  };
+
+  // Keep the panel inside the viewport.
+  useLayoutEffect(() => {
+    if (!open || !panelRef.current || !pos) return;
+    const w = panelRef.current.offsetWidth;
+    const left = Math.max(8, Math.min(pos.left - w, window.innerWidth - w - 8));
+    panelRef.current.style.left = `${left}px`;
+  }, [open, pos]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e) =>
+      !panelRef.current?.contains(e.target) && !buttonRef.current?.contains(e.target) && close();
+    const onKey = (e) => e.key === 'Escape' && close();
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('resize', close);
+    window.addEventListener('scroll', close, true);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', close);
+      window.removeEventListener('scroll', close, true);
+    };
+  }, [open, close]);
+
+  return { open, pos, close, toggle, buttonRef, panelRef };
+}
+
+const panelClass =
+  'z-[1050] overflow-hidden rounded-md border border-line bg-surface text-sm text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark';
+
+/** Filter dropdown: checkbox list + Reset / OK. */
+function FilterDropdown({ column, value, onConfirm, locale }) {
+  const [draft, setDraft] = useState(value);
+  const { open, pos, close, toggle, buttonRef, panelRef } = usePopover({ onOpen: () => setDraft(value) });
+  const active = value.length > 0;
+
+  const toggleValue = (v) => setDraft((d) => (d.includes(v) ? d.filter((x) => x !== v) : [...d, v]));
+
+  return (
+    <>
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-label={locale.filterTitle}
+        aria-expanded={open}
+        onClick={toggle}
+        className={cx(
+          'ml-1 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded transition-colors hover:bg-black/5 dark:hover:bg-white/10',
+          active ? 'text-primary' : 'text-ink/40 dark:text-ink-dark/40'
+        )}
+      >
+        <Filter className={cx('size-3.5', active && 'fill-current')} />
+      </button>
+      {open &&
+        createPortal(
+          <div
+            ref={panelRef}
+            style={{ position: 'fixed', top: pos.top, left: pos.left }}
+            className={cx(panelClass, 'min-w-40')}
+          >
+            <ul className="max-h-64 overflow-auto py-1">
+              {column.filters.map((f) => (
+                <li key={String(f.value)}>
+                  <label className="flex cursor-pointer items-center gap-2 px-3 py-1.5 hover:bg-black/5 dark:hover:bg-white/10">
+                    <Checkbox checked={draft.includes(f.value)} onChange={() => toggleValue(f.value)} />
+                    {f.text}
+                  </label>
+                </li>
+              ))}
+            </ul>
+            <div className="flex justify-between gap-2 border-t border-line px-2 py-2 dark:border-line-dark">
+              <button
+                type="button"
+                disabled={draft.length === 0}
+                onClick={() => setDraft([])}
+                className="cursor-pointer rounded px-2 py-1 text-primary hover:bg-primary/10 disabled:cursor-default disabled:text-ink/30 disabled:hover:bg-transparent dark:disabled:text-ink-dark/30"
+              >
+                {locale.filterReset}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onConfirm(draft);
+                  close();
+                }}
+                className="cursor-pointer rounded bg-primary px-3 py-1 text-white hover:bg-primary/90"
+              >
+                {locale.filterConfirm}
+              </button>
+            </div>
+          </div>,
+          document.body
+        )}
+    </>
+  );
+}
+
+/** Filter row input, chosen by column.filterType. */
+function FilterRowCell({ type, filter, onChange, locale }) {
+  const set = (patch) => onChange({ operator: filter?.operator ?? defaultOperator(type), value: filter?.value ?? '', ...patch });
+  const input = <FilterValueInput type={type} value={filter?.value ?? ''} onChange={(value) => set({ value })} locale={locale} />;
+
+  if (type !== 'number' && type !== 'date') return input;
+  return (
+    <div className="flex gap-1">
+      <Select className="w-16 shrink-0" value={filter?.operator ?? 'eq'} onChange={(operator) => set({ operator })} options={OPERATOR_OPTIONS} />
+      <div className="min-w-0 flex-1">{input}</div>
+    </div>
+  );
+}
+
+/** filterRow="menu" cell: value input + filter button that opens an operator menu. */
+function FilterMenuCell({ type, filter, onChange, locale }) {
+  const operator = filter?.operator ?? defaultOperator(type);
+  const value = filter?.value ?? '';
+  const valueless = VALUELESS.includes(operator);
+  const active = valueless || value !== '';
+  const { open, pos, close, toggle, buttonRef, panelRef } = usePopover();
+
+  const setValue = (v) => onChange({ operator, value: v });
+  const pickOperator = (op) => {
+    onChange({ operator: op, value: VALUELESS.includes(op) ? '' : value });
+    close();
+  };
+  const clear = () => {
+    onChange(undefined);
+    close();
+  };
+
+  const itemClass =
+    'flex w-full cursor-pointer items-center gap-2 px-3 py-1.5 text-left whitespace-nowrap hover:bg-black/5 dark:hover:bg-white/10';
+
+  return (
+    <div className="flex gap-1">
+      <div className="min-w-0 flex-1">
+        <FilterValueInput
+          type={type}
+          value={value}
+          onChange={setValue}
+          locale={locale}
+          disabled={valueless}
+          placeholder={valueless ? locale.filterOperators[operator] : undefined}
+        />
+      </div>
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-label={locale.filterTitle}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={toggle}
+        className={cx(
+          'inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md border transition-colors',
+          active
+            ? 'border-primary bg-primary/10 text-primary'
+            : 'border-line bg-page text-ink/70 hover:bg-black/5 dark:border-line-dark dark:bg-page-dark dark:text-ink-dark/70 dark:hover:bg-white/10'
+        )}
+      >
+        <Filter className={cx('size-3.5', active && 'fill-current')} />
+      </button>
+      {open &&
+        createPortal(
+          <div ref={panelRef} role="menu" style={{ position: 'fixed', top: pos.top, left: pos.left }} className={cx(panelClass, 'min-w-48 py-1')}>
+            {MENU_OPERATORS[type].map((op) => (
+              <button
+                key={op}
+                type="button"
+                role="menuitemradio"
+                aria-checked={op === operator}
+                onClick={() => pickOperator(op)}
+                className={cx(itemClass, op === operator && 'text-primary')}
+              >
+                <Check className={cx('size-3.5 shrink-0', op !== operator && 'invisible')} />
+                {locale.filterOperators[op]}
+              </button>
+            ))}
+            <div className="my-1 border-t border-line dark:border-line-dark" />
+            <button
+              type="button"
+              role="menuitem"
+              disabled={!filter}
+              onClick={clear}
+              className={cx(itemClass, 'disabled:cursor-default disabled:text-ink/30 disabled:hover:bg-transparent dark:disabled:text-ink-dark/30')}
+            >
+              <X className="size-3.5 shrink-0" />
+              {locale.filterClear}
+            </button>
+          </div>,
+          document.body
+        )}
+    </div>
+  );
+}
+
+/**
+ * @param {object[]} dataSource
+ * @param {object[]} columns          see the Column table in the docs
+ * @param {string|(record) => any} rowKey
+ * @param {false|object} pagination   Pagination props (pageSize, showSizeChanger, showTotal, showQuickJumper, ...); false hides it
+ * @param {object} rowSelection       { type?, selectedRowKeys?, defaultSelectedRowKeys?, onChange?, getCheckboxProps? }
+ * @param {{x?: number|string|true, y?: number|string}} scroll
+ * @param {'large'|'middle'|'small'} size
+ * @param {boolean} bordered
+ * @param {boolean} loading
+ * @param {boolean|'menu'} filterRow  filter row below the header; 'menu' adds an operator menu button per cell
+ * @param {(pageData) => ReactNode} title   content above the table
+ * @param {(pageData) => ReactNode} footer  content below the table
+ * @param {(record, index) => object} onRow props for each <tr>, e.g. { onClick }
+ * @param {(pagination, filters, sorter) => void} onChange
+ * @param {object} locale             override built-in texts
+ */
+export default function Table({
+  dataSource = [],
+  columns = [],
+  rowKey = 'key',
+  pagination: paginationProp,
+  rowSelection,
+  scroll,
+  size = 'large',
+  bordered = false,
+  loading = false,
+  filterRow = false,
+  title,
+  footer,
+  onRow,
+  onChange,
+  locale: localeProp,
+}) {
+  const locale = {
+    ...DEFAULT_LOCALE,
+    ...localeProp,
+    filterOperators: { ...DEFAULT_LOCALE.filterOperators, ...localeProp?.filterOperators },
+  };
+  const FilterCell = filterRow === 'menu' ? FilterMenuCell : FilterRowCell;
+  const pagination = paginationProp === false ? null : { ...paginationProp };
+  const getKey = (record, i) => (typeof rowKey === 'function' ? rowKey(record) : (record[rowKey] ?? i));
+
+  const cols = columns.map((c, i) => ({ ...c, _key: columnKey(c, i) }));
+
+  // --- state (uncontrolled, "default*" props seed it) ---
+  const [sorter, setSorter] = useState(() => {
+    const c = cols.find((col) => col.defaultSortOrder);
+    return c ? { columnKey: c._key, order: c.defaultSortOrder } : null;
+  });
+  const [filters, setFilters] = useState(() =>
+    Object.fromEntries(cols.filter((c) => c.defaultFilteredValue).map((c) => [c._key, c.defaultFilteredValue]))
+  );
+  const [rowFilters, setRowFilters] = useState({});
+  const [innerPage, setInnerPage] = useState(pagination?.defaultCurrent ?? 1);
+  const [innerPageSize, setInnerPageSize] = useState(pagination?.pageSize ?? pagination?.defaultPageSize ?? 10);
+  const [innerSelected, setInnerSelected] = useState(rowSelection?.defaultSelectedRowKeys ?? []);
+
+  // pagination.pageSize seeds the size and follows prop changes; the size changer can still change it.
+  useEffect(() => {
+    if (pagination?.pageSize) setInnerPageSize(pagination.pageSize);
+  }, [pagination?.pageSize]);
+  const pageSize = innerPageSize;
+  const selectedKeys = rowSelection?.selectedRowKeys ?? innerSelected;
+
+  // --- data pipeline: filter -> sort -> page ---
+  const processed = useMemo(() => {
+    let rows = dataSource.filter((record) =>
+      cols.every((c) => {
+        const chosen = filters[c._key];
+        if (chosen?.length && c.filters) {
+          const test = c.onFilter ?? ((v, r) => getValue(r, c.dataIndex) === v);
+          if (!chosen.some((v) => test(v, record))) return false;
+        }
+        if (filterRow && c.filterType !== false && c.dataIndex !== undefined) {
+          return matchesRowFilter(getValue(record, c.dataIndex), rowFilters[c._key], c.filterType ?? 'text');
+        }
+        return true;
+      })
+    );
+    const sortCol = sorter && cols.find((c) => c._key === sorter.columnKey);
+    if (sortCol) {
+      const cmp =
+        typeof sortCol.sorter === 'function'
+          ? sortCol.sorter
+          : (a, b) => defaultCompare(getValue(a, sortCol.dataIndex), getValue(b, sortCol.dataIndex));
+      const dir = sorter.order === 'descend' ? -1 : 1;
+      rows = [...rows].sort((a, b) => dir * cmp(a, b));
+    }
+    return rows;
+    // cols is rebuilt every render; columns identity is what matters
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dataSource, columns, filters, rowFilters, filterRow, sorter]);
+
+  const total = processed.length;
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+  const current = Math.min(pagination?.current ?? innerPage, pageCount);
+  const pageData = pagination ? processed.slice((current - 1) * pageSize, current * pageSize) : processed;
+
+  // --- change handlers (onChange signature: pagination, filters, sorter, extra) ---
+  const emit = (next) => {
+    const p = { current: next.current ?? current, pageSize: next.pageSize ?? pageSize };
+    const s = next.sorter !== undefined ? next.sorter : sorter;
+    const col = s && cols.find((c) => c._key === s.columnKey);
+    onChange?.(p, next.filters ?? filters, s ? { column: col, columnKey: s.columnKey, field: col?.dataIndex, order: s.order } : {});
+  };
+
+  const changePage = (page, size) => {
+    setInnerPage(page);
+    setInnerPageSize(size);
+    pagination?.onChange?.(page, size);
+    emit({ current: page, pageSize: size });
+  };
+
+  const toggleSort = (col) => {
+    const order = sorter?.columnKey !== col._key ? 'ascend' : sorter.order === 'ascend' ? 'descend' : null;
+    const next = order ? { columnKey: col._key, order } : null;
+    setSorter(next);
+    emit({ sorter: next });
+  };
+
+  const confirmFilter = (col, values) => {
+    const next = { ...filters, [col._key]: values };
+    setFilters(next);
+    setInnerPage(1);
+    emit({ filters: next, current: 1 });
+  };
+
+  const changeRowFilter = (col, value) => {
+    setRowFilters((f) => ({ ...f, [col._key]: value }));
+    setInnerPage(1);
+  };
+
+  // --- selection ---
+  const isRadio = rowSelection?.type === 'radio';
+  const setSelection = (keys) => {
+    if (rowSelection?.selectedRowKeys === undefined) setInnerSelected(keys);
+    const rows = dataSource.filter((r, i) => keys.includes(getKey(r, i)));
+    rowSelection?.onChange?.(keys, rows);
+  };
+  const selectableOnPage = pageData
+    .map((r, i) => ({ key: getKey(r, i), disabled: rowSelection?.getCheckboxProps?.(r)?.disabled }))
+    .filter((r) => !r.disabled)
+    .map((r) => r.key);
+  const selectedOnPage = selectableOnPage.filter((k) => selectedKeys.includes(k)).length;
+  const toggleAll = () =>
+    setSelection(
+      selectedOnPage === selectableOnPage.length
+        ? selectedKeys.filter((k) => !selectableOnPage.includes(k))
+        : [...new Set([...selectedKeys, ...selectableOnPage])]
+    );
+  const toggleRow = (key) =>
+    setSelection(isRadio ? [key] : selectedKeys.includes(key) ? selectedKeys.filter((k) => k !== key) : [...selectedKeys, key]);
+
+  // --- rendering ---
+  const pad = SIZES[size] ?? SIZES.large;
+  const cellBorder = cx('border-b border-line dark:border-line-dark', bordered && 'border-r last:border-r-0');
+  const alignClass = { left: 'text-left', center: 'text-center', right: 'text-right' };
+  const colCount = cols.length + (rowSelection ? 1 : 0);
+  const tableMinWidth = scroll?.x === true ? 'max-content' : scroll?.x;
+
+  return (
+    <div className="text-sm text-ink dark:text-ink-dark">
+      {title && (
+        <div className={cx('mb-2 flex flex-wrap items-center gap-2', bordered && 'mb-0 rounded-t-md border border-b-0 border-line px-3 py-2 dark:border-line-dark')}>
+          {title(pageData)}
+        </div>
+      )}
+
+      <div
+        className={cx(
+          'relative overflow-hidden bg-surface dark:bg-surface-dark',
+          bordered ? 'border border-line dark:border-line-dark' : 'rounded-md',
+          bordered && !title && 'rounded-t-md',
+          bordered && !footer && 'rounded-b-md'
+        )}
+      >
+        <div className="overflow-auto" style={scroll?.y ? { maxHeight: scroll.y } : undefined}>
+          <table className="w-full border-separate border-spacing-0" style={tableMinWidth ? { minWidth: tableMinWidth } : undefined}>
+            <colgroup>
+              {rowSelection && <col style={{ width: 48 }} />}
+              {cols.map((c) => (
+                <col key={c._key} style={c.width ? { width: c.width } : undefined} />
+              ))}
+            </colgroup>
+            <thead className="sticky top-0 z-10 bg-page dark:bg-page-dark">
+              <tr>
+                {rowSelection && (
+                  <th className={cx(cellBorder, pad, 'text-center')}>
+                    {!isRadio && (
+                      <Checkbox
+                        aria-label={locale.selectAll}
+                        checked={selectableOnPage.length > 0 && selectedOnPage === selectableOnPage.length}
+                        indeterminate={selectedOnPage > 0 && selectedOnPage < selectableOnPage.length}
+                        onChange={toggleAll}
+                      />
+                    )}
+                  </th>
+                )}
+                {cols.map((c) => {
+                  const order = sorter?.columnKey === c._key ? sorter.order : null;
+                  const align = alignClass[c.align ?? 'left'];
+                  return (
+                    <th
+                      key={c._key}
+                      aria-sort={order ? (order === 'ascend' ? 'ascending' : 'descending') : undefined}
+                      className={cx(cellBorder, pad, align, 'font-semibold whitespace-nowrap')}
+                    >
+                      <div className={cx('flex items-center', c.align === 'right' ? 'justify-end' : c.align === 'center' && 'justify-center')}>
+                        {c.sorter ? (
+                          <button
+                            type="button"
+                            onClick={() => toggleSort(c)}
+                            className="inline-flex cursor-pointer items-center gap-1.5 hover:text-primary"
+                          >
+                            {c.title}
+                            <span className="flex flex-col text-ink/30 dark:text-ink-dark/30" aria-hidden="true">
+                              <ChevronUp className={cx('-mb-1 size-3', order === 'ascend' && 'text-primary')} strokeWidth={3} />
+                              <ChevronDown className={cx('size-3', order === 'descend' && 'text-primary')} strokeWidth={3} />
+                            </span>
+                          </button>
+                        ) : (
+                          c.title
+                        )}
+                        {c.filters?.length > 0 && (
+                          <FilterDropdown
+                            column={c}
+                            value={filters[c._key] ?? []}
+                            onConfirm={(values) => confirmFilter(c, values)}
+                            locale={locale}
+                          />
+                        )}
+                      </div>
+                    </th>
+                  );
+                })}
+              </tr>
+              {filterRow && (
+                <tr>
+                  {rowSelection && <th className={cx(cellBorder, 'px-2 py-1.5')} />}
+                  {cols.map((c) => (
+                    <th key={c._key} className={cx(cellBorder, 'px-2 py-1.5 text-left font-normal')}>
+                      {c.dataIndex !== undefined && c.filterType !== false && (
+                        <FilterCell
+                          type={c.filterType ?? 'text'}
+                          filter={rowFilters[c._key]}
+                          onChange={(v) => changeRowFilter(c, v)}
+                          locale={locale}
+                        />
+                      )}
+                    </th>
+                  ))}
+                </tr>
+              )}
+            </thead>
+            <tbody>
+              {pageData.length === 0 ? (
+                <tr>
+                  <td colSpan={colCount} className="border-b border-line px-4 py-10 text-center text-ink/50 dark:border-line-dark dark:text-ink-dark/50">
+                    {locale.emptyText}
+                  </td>
+                </tr>
+              ) : (
+                pageData.map((record, i) => {
+                  const key = getKey(record, i);
+                  const selected = selectedKeys.includes(key);
+                  const rowProps = onRow?.(record, i) ?? {};
+                  const checkboxProps = rowSelection?.getCheckboxProps?.(record) ?? {};
+                  return (
+                    <tr
+                      key={key}
+                      {...rowProps}
+                      aria-selected={rowSelection ? selected : undefined}
+                      className={cx(
+                        'transition-colors',
+                        selected ? 'bg-primary/10 hover:bg-primary/15' : 'hover:bg-black/[0.03] dark:hover:bg-white/[0.04]',
+                        rowProps.onClick && 'cursor-pointer',
+                        rowProps.className
+                      )}
+                    >
+                      {rowSelection && (
+                        <td className={cx(cellBorder, pad, 'text-center')}>
+                          <Checkbox
+                            type={isRadio ? 'radio' : 'checkbox'}
+                            aria-label={locale.selectRow}
+                            checked={selected}
+                            disabled={checkboxProps.disabled}
+                            onClick={(e) => e.stopPropagation()}
+                            onChange={() => toggleRow(key)}
+                          />
+                        </td>
+                      )}
+                      {cols.map((c) => {
+                        const value = getValue(record, c.dataIndex);
+                        const content = c.render ? c.render(value, record, i) : value;
+                        return (
+                          <td
+                            key={c._key}
+                            title={c.ellipsis && typeof content !== 'object' ? String(content ?? '') : undefined}
+                            className={cx(cellBorder, pad, alignClass[c.align ?? 'left'], c.ellipsis && 'max-w-0 truncate')}
+                          >
+                            {content}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {loading && (
+          <div className="absolute inset-0 z-20 flex items-center justify-center bg-surface/60 dark:bg-surface-dark/60">
+            <Loader2 className="size-6 animate-spin text-primary" />
+          </div>
+        )}
+      </div>
+
+      {footer && (
+        <div className={cx('bg-page px-4 py-3 dark:bg-page-dark', bordered ? 'rounded-b-md border border-t-0 border-line dark:border-line-dark' : 'mt-0')}>
+          {footer(pageData)}
+        </div>
+      )}
+
+      {pagination && (
+        // Any Pagination prop works here (showQuickJumper, simple, size, align...); paging state stays in the Table.
+        <Pagination
+          {...pagination}
+          current={current}
+          pageSize={pageSize}
+          total={total}
+          onChange={changePage}
+          locale={{ itemsPerPage: locale.itemsPerPage, prevPage: locale.prevPage, nextPage: locale.nextPage, ...pagination.locale }}
+          className={cx('py-3', pagination.className)}
+        />
+      )}
+    </div>
+  );
+}

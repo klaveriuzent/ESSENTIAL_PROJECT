@@ -1,0 +1,28 @@
+/**
+ * title: Dasar
+ * title.en: Basic
+ * description: Isi children dengan tombol, lalu pilih file. action berisi URL server (upload multipart dengan progres); di docs ini dipakai customRequest tiruan. onChange menerima { file, fileList } setiap ada perubahan. Nama file yang mengandung "fail" akan gagal.
+ * description.en: Put a button in children, then pick a file. action holds the server URL (multipart upload with progress); these docs use a fake customRequest. onChange receives { file, fileList } on every change. File names containing "fail" will fail.
+ */
+import { useState } from 'react';
+import { Upload as UploadIcon } from 'lucide-react';
+import { Button, Upload } from '@/components';
+import { fakeRequest } from './_fakeRequest.js';
+
+export default function Demo() {
+  const [last, setLast] = useState('-');
+
+  return (
+    <div className="max-w-md">
+      <Upload
+        customRequest={fakeRequest}
+        multiple
+        defaultFileList={[{ uid: 'q1', name: 'quotation-PT-Sinar-Jaya.pdf', status: 'done', url: '#' }]}
+        onChange={({ file }) => setLast(`${file.name}: ${file.status}${file.status === 'uploading' ? ` ${Math.round(file.percent)}%` : ''}`)}
+      >
+        <Button icon={<UploadIcon />}>Upload files</Button>
+      </Upload>
+      <p className="mt-3 text-sm text-ink/60">last change: {last}</p>
+    </div>
+  );
+}

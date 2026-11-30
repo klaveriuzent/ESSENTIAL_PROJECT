@@ -1,0 +1,240 @@
+import { useLayoutEffect, useRef, useState } from 'react';
+import { Plus, X } from 'lucide-react';
+import { cx } from '../../lib/cx.js';
+import { useControlled } from '../Form/context.js';
+
+const SIZES = {
+  small: 'px-3 py-1.5 text-sm',
+  middle: 'px-4 py-2.5 text-sm',
+  large: 'px-4 py-3 text-base',
+};
+
+/**
+ * Tabs.
+ *
+ * @param {{key, label, children, icon?, disabled?, closable?}[]} items
+ * @param {string} activeKey                 controlled
+ * @param {string} defaultActiveKey          first enabled tab by default
+ * @param {(key) => void} onChange
+ * @param {'line'|'card'|'editable-card'} type
+ * @param {'large'|'middle'|'small'} size
+ * @param {'top'|'left'|'right'|'bottom'} tabPosition
+ * @param {boolean} centered
+ * @param {React.ReactNode|{left?, right?}} tabBarExtraContent
+ * @param {(targetKey, action: 'add'|'remove') => void} onEdit   editable-card only
+ * @param {boolean} hideAdd                  editable-card: hide the + button
+ * @param {boolean} destroyOnHidden          unmount inactive panes (by default visited panes stay mounted)
+ */
+export default function Tabs({
+  items = [],
+  activeKey: activeKeyProp,
+  defaultActiveKey,
+  onChange,
+  type = 'line',
+  size = 'middle',
+  tabPosition = 'top',
+  centered = false,
+  tabBarExtraContent,
+  onEdit,
+  hideAdd = false,
+  destroyOnHidden,
+  destroyInactiveTabPane,
+  className,
+}) {
+  const firstKey = items.find((i) => !i.disabled)?.key;
+  const [current, setCurrent] = useControlled(activeKeyProp, defaultActiveKey ?? firstKey);
+  const activeKey = items.some((i) => i.key === current) ? current : firstKey;
+  const [visited, setVisited] = useState(() => new Set([activeKey]));
+  const tabRefs = useRef({});
+  const listRef = useRef(null);
+  const [ink, setInk] = useState(null);
+
+  const vertical = tabPosition === 'left' || tabPosition === 'right';
+  const card = type === 'card' || type === 'editable-card';
+  const destroy = destroyOnHidden ?? destroyInactiveTabPane;
+
+  if (!visited.has(activeKey)) setVisited(new Set([...visited, activeKey]));
+
+  const select = (key) => {
+    if (key === activeKey) return;
+    setCurrent(key);
+    onChange?.(key);
+  };
+
+  // Line type: slide the ink bar under / next to the active tab.
+  useLayoutEffect(() => {
+    const el = tabRefs.current[activeKey];
+    if (!el || card) return;
+    setInk(vertical ? { top: el.offsetTop, height: el.offsetHeight } : { left: el.offsetLeft, width: el.offsetWidth });
+    el.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [activeKey, vertical, card, items.length, size]);
+
+  const onKeyDown = (e) => {
+    const enabled = items.filter((i) => !i.disabled);
+    const idx = enabled.findIndex((i) => i.key === activeKey);
+    const next = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    let target;
+    if (next) target = enabled[(idx + next + enabled.length) % enabled.length];
+    else if (e.key === 'Home') target = enabled[0];
+    else if (e.key === 'End') target = enabled.at(-1);
+    if (!target) return;
+    e.preventDefault();
+    select(target.key);
+    tabRefs.current[target.key]?.focus();
+  };
+
+  const extra = tabBarExtraContent && typeof tabBarExtraContent === 'object' && ('left' in tabBarExtraContent || 'right' in tabBarExtraContent)
+    ? tabBarExtraContent
+    : { right: tabBarExtraContent };
+
+  // The bar's line is an inset shadow: it is painted under the tabs, so the active card tab simply covers it.
+  const barLine = {
+    top: 'shadow-[inset_0_-1px_0_var(--color-line)] dark:shadow-[inset_0_-1px_0_var(--color-line-dark)]',
+    bottom: 'shadow-[inset_0_1px_0_var(--color-line)] dark:shadow-[inset_0_1px_0_var(--color-line-dark)]',
+    left: 'shadow-[inset_-1px_0_0_var(--color-line)] dark:shadow-[inset_-1px_0_0_var(--color-line-dark)]',
+    right: 'shadow-[inset_1px_0_0_var(--color-line)] dark:shadow-[inset_1px_0_0_var(--color-line-dark)]',
+  }[tabPosition];
+  // Card tabs draw every side except the one facing the panel.
+  const cardSides = { top: 'border-t border-x', bottom: 'border-b border-x', left: 'border-l border-y', right: 'border-r border-y' }[tabPosition];
+
+  const tabBar = (
+    <div
+      className={cx(
+        'flex shrink-0',
+        vertical ? 'flex-col' : 'items-center',
+        barLine
+      )}
+    >
+      {extra.left && <div className={cx('shrink-0', vertical ? 'pb-2' : 'pr-3')}>{extra.left}</div>}
+      <div
+        ref={listRef}
+        role="tablist"
+        aria-orientation={vertical ? 'vertical' : 'horizontal'}
+        onKeyDown={onKeyDown}
+        className={cx(
+          'relative flex min-w-0',
+          vertical ? 'flex-col overflow-y-auto' : 'flex-1 self-stretch overflow-x-auto [scrollbar-width:none]',
+          centered && !vertical && 'justify-center',
+          card && !vertical && 'gap-0.5',
+          card && vertical && 'gap-0.5'
+        )}
+      >
+        {items.map((item) => {
+          const active = item.key === activeKey;
+          const closable = type === 'editable-card' && item.closable !== false;
+          return (
+            <div
+              key={item.key}
+              className={cx(
+                'relative flex shrink-0 items-center',
+                card &&
+                  cx(
+                    'rounded-t-md border-line dark:border-line-dark',
+                    // inactive tabs draw all four sides; the active one leaves its panel side open
+                    active ? cardSides : 'border',
+                    tabPosition === 'bottom' && 'rounded-t-none rounded-b-md',
+                    tabPosition === 'left' && 'rounded-t-none rounded-l-md',
+                    tabPosition === 'right' && 'rounded-t-none rounded-r-md',
+                    active ? 'z-10 bg-surface dark:bg-surface-dark' : 'bg-page dark:bg-page-dark'
+                  )
+              )}
+            >
+              <button
+                ref={(el) => (tabRefs.current[item.key] = el)}
+                type="button"
+                role="tab"
+                id={`tab-${item.key}`}
+                aria-selected={active}
+                aria-controls={`tabpanel-${item.key}`}
+                tabIndex={active ? 0 : -1}
+                disabled={item.disabled}
+                onClick={() => select(item.key)}
+                className={cx(
+                  'flex cursor-pointer items-center gap-2 whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-4',
+                  SIZES[size] ?? SIZES.middle,
+                  closable && 'pr-1',
+                  active ? 'text-primary' : 'text-ink/80 hover:text-primary dark:text-ink-dark/80'
+                )}
+              >
+                {item.icon}
+                {item.label}
+              </button>
+              {closable && (
+                <button
+                  type="button"
+                  aria-label={`Close ${typeof item.label === 'string' ? item.label : 'tab'}`}
+                  onClick={() => onEdit?.(item.key, 'remove')}
+                  className="mr-2 flex size-5 cursor-pointer items-center justify-center rounded text-ink/45 hover:bg-black/5 hover:text-ink dark:hover:bg-white/10"
+                >
+                  <X className="size-3" />
+                </button>
+              )}
+            </div>
+          );
+        })}
+        {!card && ink && (
+          <span
+            aria-hidden="true"
+            className={cx(
+              'pointer-events-none absolute bg-primary transition-all duration-300',
+              vertical ? cx('w-0.5', tabPosition === 'left' ? 'right-0' : 'left-0') : cx('h-0.5', tabPosition === 'bottom' ? 'top-0' : 'bottom-0')
+            )}
+            style={ink}
+          />
+        )}
+      </div>
+      {type === 'editable-card' && !hideAdd && (
+        <button
+          type="button"
+          aria-label="Add tab"
+          onClick={() => onEdit?.(undefined, 'add')}
+          className={cx(
+            'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md border border-line bg-page text-ink/60 hover:text-primary dark:border-line-dark dark:bg-page-dark',
+            vertical ? 'mt-1' : 'ml-1'
+          )}
+        >
+          <Plus className="size-4" />
+        </button>
+      )}
+      {extra.right && <div className={cx('shrink-0', vertical ? 'pt-2' : 'ml-auto pl-3')}>{extra.right}</div>}
+    </div>
+  );
+
+  const panels = (
+    <div className={cx('min-w-0 flex-1', vertical ? (tabPosition === 'left' ? 'pl-6' : 'pr-6') : tabPosition === 'bottom' ? 'pb-4' : 'pt-4')}>
+      {items.map((item) => {
+        const active = item.key === activeKey;
+        if (!active && (destroy || !visited.has(item.key))) return null;
+        return (
+          <div
+            key={item.key}
+            role="tabpanel"
+            id={`tabpanel-${item.key}`}
+            aria-labelledby={`tab-${item.key}`}
+            hidden={!active}
+            tabIndex={0}
+            className="outline-none"
+          >
+            {item.children}
+          </div>
+        );
+      })}
+    </div>
+  );
+
+  return (
+    <div className={cx('flex', vertical ? 'flex-row' : 'flex-col', className)}>
+      {tabPosition === 'bottom' || tabPosition === 'right' ? (
+        <>
+          {panels}
+          {tabBar}
+        </>
+      ) : (
+        <>
+          {tabBar}
+          {panels}
+        </>
+      )}
+    </div>
+  );
+}

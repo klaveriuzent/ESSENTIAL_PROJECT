@@ -1,0 +1,27 @@
+# Dependencies (installed from package-lock.json with npm install)
+node_modules/
+
+# Build output (npm run build)
+dist/
+
+# Environment files: never commit secrets
+.env
+.env.*
+!.env.example
+
+# Logs and caches
+*.log
+npm-debug.log*
+.vite/
+*.tsbuildinfo
+
+# Editor and OS files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local Claude Code settings
+.claude/settings.local.json

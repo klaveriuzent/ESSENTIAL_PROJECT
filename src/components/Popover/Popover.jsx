@@ -1,0 +1,167 @@
+import { cloneElement, isValidElement, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { cx } from '../../lib/cx.js';
+import { arrowStyle, computePosition } from '../../lib/floating.js';
+
+/**
+ * Shared engine for Tooltip, Popover, and Popconfirm: trigger handling, positioning, and the arrow.
+ * Not exported from '@/components'; use the three components instead.
+ *
+ * trigger: 'hover' (also opens on keyboard focus), 'focus', or 'click' (single value or array).
+ */
+export function FloatingTrigger({
+  open: openProp,
+  onOpenChange,
+  trigger = 'hover',
+  placement = 'top',
+  arrow = true,
+  mouseEnterDelay = 0.1,
+  mouseLeaveDelay = 0.1,
+  disabled = false,
+  role = 'tooltip',
+  popup,
+  panelClassName,
+  panelStyle,
+  arrowClassName,
+  zIndex = 1070,
+  autoFocusPanel = false,
+  children,
+}) {
+  const [innerOpen, setInnerOpen] = useState(false);
+  const open = !disabled && (openProp ?? innerOpen) && popup !== null && popup !== undefined && popup !== '';
+  const [pos, setPos] = useState(null);
+  const triggerRef = useRef(null);
+  const panelRef = useRef(null);
+  const timer = useRef(null);
+  const id = useId();
+  const triggers = [].concat(trigger);
+
+  const setOpen = useCallback(
+    (next) => {
+      clearTimeout(timer.current);
+      if (openProp === undefined) setInnerOpen(next);
+      onOpenChange?.(next);
+    },
+    [openProp, onOpenChange]
+  );
+  const later = (next, seconds) => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setOpen(next), seconds * 1000);
+  };
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  // Position once the panel has a size, and follow the trigger on scroll / resize.
+  useLayoutEffect(() => {
+    if (!open) {
+      setPos(null);
+      return;
+    }
+    const update = () => {
+      const rect = triggerRef.current?.getBoundingClientRect();
+      const el = panelRef.current;
+      if (rect && el) setPos(computePosition(rect, el.offsetWidth, el.offsetHeight, placement, arrow ? 10 : 6));
+    };
+    update();
+    window.addEventListener('resize', update);
+    window.addEventListener('scroll', update, true);
+    if (autoFocusPanel) requestAnimationFrame(() => panelRef.current?.querySelector('button')?.focus());
+    return () => {
+      window.removeEventListener('resize', update);
+      window.removeEventListener('scroll', update, true);
+    };
+  }, [open, placement, arrow, autoFocusPanel]);
+
+  // Click trigger: close on outside click; any trigger: close on Escape.
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e) =>
+      triggers.includes('click') && !triggerRef.current?.contains(e.target) && !panelRef.current?.contains(e.target) && setOpen(false);
+    const onKey = (e) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open, setOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const hover = triggers.includes('hover');
+  const focus = hover || triggers.includes('focus');
+  const arrowProps = arrowStyle(pos);
+
+  // Link the popup to the trigger element for screen readers.
+  const child = isValidElement(children) && role === 'tooltip' ? cloneElement(children, { 'aria-describedby': open ? id : undefined }) : children;
+
+  return (
+    <>
+      <span
+        ref={triggerRef}
+        // disabled buttons swallow mouse events; let the wrapper receive them instead
+        className="inline-flex [&>*:disabled]:pointer-events-none"
+        onMouseEnter={hover ? () => later(true, mouseEnterDelay) : undefined}
+        onMouseLeave={hover ? () => later(false, mouseLeaveDelay) : undefined}
+        onFocus={focus ? () => setOpen(true) : undefined}
+        onBlur={focus && !triggers.includes('click') ? () => setOpen(false) : undefined}
+        onClick={triggers.includes('click') ? () => setOpen(!open) : undefined}
+      >
+        {child}
+      </span>
+      {open &&
+        createPortal(
+          <div
+            ref={panelRef}
+            id={id}
+            role={role}
+            onMouseEnter={hover ? () => clearTimeout(timer.current) : undefined}
+            onMouseLeave={hover ? () => later(false, mouseLeaveDelay) : undefined}
+            style={{ position: 'fixed', top: pos?.top ?? -9999, left: pos?.left ?? -9999, zIndex, ...panelStyle }}
+            className={cx('transition-opacity duration-100 starting:opacity-0', !pos && 'invisible', panelClassName)}
+          >
+            {arrow && <span aria-hidden="true" style={{ ...arrowProps.style, ...(panelStyle?.background ? { background: panelStyle.background } : {}) }} className={cx(arrowProps.className, arrowClassName)} />}
+            <div className="relative">{popup}</div>
+          </div>,
+          document.body
+        )}
+    </>
+  );
+}
+
+/**
+ * Card-like bubble with a title and content.
+ *
+ * @param {React.ReactNode} title
+ * @param {React.ReactNode} content
+ * @param {'hover'|'focus'|'click'|string[]} trigger
+ * @param {string} placement      top, topLeft, topRight, bottom..., left, leftTop, leftBottom, right...
+ * @param {boolean} open / onOpenChange
+ * @param {boolean} arrow
+ */
+export default function Popover({ title, content, trigger = 'hover', placement = 'top', open, onOpenChange, arrow = true, mouseEnterDelay, mouseLeaveDelay, className, children }) {
+  const popup =
+    title || content ? (
+      // own background so it covers the inner half of the arrow
+      <div className={cx('max-w-80 min-w-44 rounded-lg bg-surface px-4 py-3 text-sm dark:bg-surface-dark', className)}>
+        {title && <div className="mb-1.5 font-semibold">{title}</div>}
+        {content && <div className="text-ink/80 dark:text-ink-dark/80">{content}</div>}
+      </div>
+    ) : null;
+
+  return (
+    <FloatingTrigger
+      trigger={trigger}
+      placement={placement}
+      open={open}
+      onOpenChange={onOpenChange}
+      arrow={arrow}
+      mouseEnterDelay={mouseEnterDelay}
+      mouseLeaveDelay={mouseLeaveDelay}
+      role="dialog"
+      zIndex={1030}
+      popup={popup}
+      panelClassName="rounded-lg border border-line bg-surface text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark"
+      arrowClassName="border border-line bg-surface dark:border-line-dark dark:bg-surface-dark"
+    >
+      {children}
+    </FloatingTrigger>
+  );
+}

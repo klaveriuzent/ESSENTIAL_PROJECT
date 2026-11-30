@@ -1,0 +1,85 @@
+// Simple text components for the guide pages (not part of the ESSENTIAL UI library).
+import { useState } from 'react';
+import { Check, Copy } from 'lucide-react';
+import { useLang } from '../i18n.jsx';
+
+export const H2 = ({ children }) => <h2 className="mt-10 mb-3 text-2xl font-semibold text-gray-900">{children}</h2>;
+export const H3 = ({ children }) => <h3 className="mt-6 mb-2 text-lg font-semibold text-gray-900">{children}</h3>;
+export const P = ({ children }) => <p className="mb-3 leading-relaxed text-gray-700">{children}</p>;
+export const UL = ({ children }) => <ul className="mb-4 list-disc space-y-1.5 pl-6 text-gray-700">{children}</ul>;
+export const OL = ({ children }) => <ol className="mb-4 list-decimal space-y-1.5 pl-6 text-gray-700">{children}</ol>;
+export const C = ({ children }) => (
+  <code className="rounded bg-gray-100 px-1.5 py-0.5 font-mono text-[13px] text-pink-700">{children}</code>
+);
+export const A = ({ href, children }) => (
+  <a href={href} target={href.startsWith('#') ? undefined : '_blank'} rel="noreferrer" className="text-blue-600 hover:underline">
+    {children}
+  </a>
+);
+
+/** Note box; type: info | warning */
+export function Note({ type = 'info', title, children }) {
+  const color = type === 'warning' ? 'border-amber-300 bg-amber-50' : 'border-blue-200 bg-blue-50';
+  return (
+    <div className={`mb-4 rounded-lg border px-4 py-3 text-gray-700 ${color}`}>
+      {title && <div className="mb-1 font-semibold text-gray-900">{title}</div>}
+      {children}
+    </div>
+  );
+}
+
+/** Code block with a copy button. */
+export function CodeBlock({ children }) {
+  const { t } = useLang();
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    await navigator.clipboard?.writeText(children).catch(() => {});
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+  return (
+    <div className="group relative mb-4">
+      <pre className="overflow-x-auto rounded-lg bg-gray-900 p-4 font-mono text-[13px] leading-relaxed text-gray-100">
+        <code>{children}</code>
+      </pre>
+      <button
+        type="button"
+        onClick={copy}
+        aria-label={t({ id: 'Salin', en: 'Copy' })}
+        className="absolute top-2 right-2 cursor-pointer rounded p-1.5 text-gray-400 opacity-0 transition group-hover:opacity-100 hover:bg-white/10 hover:text-white"
+      >
+        {copied ? <Check className="size-4 text-green-400" /> : <Copy className="size-4" />}
+      </button>
+    </div>
+  );
+}
+
+/** Simple table: head = ['Column', ...], rows = [[...], ...] */
+export function Table({ head, rows }) {
+  return (
+    <div className="mb-4 overflow-x-auto rounded-lg border border-gray-200">
+      <table className="w-full text-left text-sm">
+        <thead className="bg-gray-50 text-gray-900">
+          <tr>
+            {head.map((h) => (
+              <th key={h} className="px-4 py-2.5 font-semibold">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-gray-200 text-gray-700">
+          {rows.map((r, i) => (
+            <tr key={i}>
+              {r.map((cell, j) => (
+                <td key={j} className="px-4 py-2.5 align-top">
+                  {cell}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

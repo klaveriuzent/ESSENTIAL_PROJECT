@@ -1,0 +1,145 @@
+import { useEffect, useState } from 'react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
+import { cx } from '../../lib/cx.js';
+import { FIELD_SIZES, addonClass, fieldBox, fullWidthUnless, innerInput, useControlled, useFieldProps } from '../Form/context.js';
+
+const toText = (n, precision) => (n === null || n === undefined || Number.isNaN(n) ? '' : precision !== undefined ? n.toFixed(precision) : String(n));
+
+/**
+ * Number input. onChange receives the number (or null when empty).
+ *
+ * @param {number|null} value
+ * @param {number} defaultValue
+ * @param {(value: number|null) => void} onChange
+ * @param {number} min
+ * @param {number} max
+ * @param {number} step
+ * @param {number} precision   decimal places
+ * @param {boolean} controls   show the up/down buttons
+ */
+export default function InputNumber({
+  value: valueProp,
+  defaultValue = null,
+  onChange,
+  min = -Infinity,
+  max = Infinity,
+  step = 1,
+  precision,
+  controls = true,
+  prefix,
+  addonBefore,
+  addonAfter,
+  placeholder,
+  size: sizeProp,
+  status: statusProp,
+  disabled: disabledProp,
+  id: idProp,
+  className,
+  ...rest
+}) {
+  const { size, disabled, status, id } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp });
+  const [value, setValue] = useControlled(valueProp, defaultValue);
+  const [text, setText] = useState(() => toText(value, precision));
+  const [focused, setFocused] = useState(false);
+  const s = FIELD_SIZES[size];
+
+  // Show the formatted value whenever it changes from outside (and we are not typing).
+  useEffect(() => {
+    if (!focused) setText(toText(value, precision));
+  }, [value, precision, focused]);
+
+  const clamp = (n) => Math.min(max, Math.max(min, n));
+  const round = (n) => (precision !== undefined ? Number(n.toFixed(precision)) : Number(n.toFixed(10)));
+
+  const commit = (n) => {
+    const next = n === null ? null : round(clamp(n));
+    if (next !== value) {
+      setValue(next);
+      onChange?.(next);
+    }
+    return next;
+  };
+
+  const onText = (e) => {
+    const t = e.target.value;
+    if (!/^-?\d*[.,]?\d*$/.test(t)) return; // digits, one separator, optional minus
+    setText(t);
+    const n = Number(t.replace(',', '.'));
+    if (t === '' || t === '-') commit(null);
+    else if (!Number.isNaN(n) && n >= min && n <= max) commit(n);
+  };
+
+  const stepBy = (dir) => {
+    if (disabled) return;
+    const next = commit((value ?? 0) + dir * step);
+    setText(toText(next, precision));
+  };
+
+  const radius = addonBefore && addonAfter ? 'rounded-none' : addonBefore ? 'rounded-r-md' : addonAfter ? 'rounded-l-md' : 'rounded-md';
+  const box = (
+    <span
+      className={cx('group relative flex w-full items-center gap-2 overflow-hidden', s.h, controls ? s.pl : s.px, s.text, fieldBox({ status, disabled, rounded: radius }))}
+    >
+      {prefix && <span className="flex shrink-0 items-center text-ink/45 [&_svg]:size-4">{prefix}</span>}
+      <input
+        id={id}
+        inputMode="decimal"
+        role="spinbutton"
+        aria-valuemin={Number.isFinite(min) ? min : undefined}
+        aria-valuemax={Number.isFinite(max) ? max : undefined}
+        aria-valuenow={value ?? undefined}
+        aria-invalid={status === 'error' || undefined}
+        value={text}
+        placeholder={placeholder}
+        disabled={disabled}
+        onChange={onText}
+        onFocus={() => setFocused(true)}
+        onBlur={() => {
+          setFocused(false);
+          const n = Number(text.replace(',', '.'));
+          commit(text === '' || text === '-' || Number.isNaN(n) ? null : n);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            stepBy(1);
+          } else if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            stepBy(-1);
+          }
+        }}
+        className={innerInput}
+        {...rest}
+      />
+      {controls && !disabled && (
+        <span className="flex h-full w-6 shrink-0 flex-col border-l border-line opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 dark:border-line-dark">
+          {[
+            [1, ChevronUp, 'Increase'],
+            [-1, ChevronDown, 'Decrease'],
+          ].map(([dir, Icon, label]) => (
+            <button
+              key={label}
+              type="button"
+              tabIndex={-1}
+              aria-label={label}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => stepBy(dir)}
+              className="flex flex-1 cursor-pointer items-center justify-center text-ink/45 first:border-b first:border-line hover:bg-black/5 hover:text-primary dark:first:border-line-dark"
+            >
+              <Icon className="size-3" />
+            </button>
+          ))}
+        </span>
+      )}
+    </span>
+  );
+
+  if (!addonBefore && !addonAfter) return <span className={cx('inline-flex', fullWidthUnless(className), className)}>{box}</span>;
+  return (
+    <div className={cx('flex', fullWidthUnless(className), s.text, className)}>
+      {addonBefore && <span className={cx(addonClass, s.h, 'rounded-l-md border-r-0')}>{addonBefore}</span>}
+      {box}
+      {addonAfter && <span className={cx(addonClass, s.h, 'rounded-r-md border-l-0')}>{addonAfter}</span>}
+    </div>
+  );
+}

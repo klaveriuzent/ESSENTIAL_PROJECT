@@ -1,0 +1,19 @@
+/**
+ * title: Seret dan lepas
+ * title.en: Drag and drop
+ * description: Upload.Dragger membuat area besar untuk menyeret file ke dalamnya (atau klik untuk memilih). accept membatasi jenis file, misalnya hanya PDF dan Excel.
+ * description.en: Upload.Dragger makes a large area to drop files into (or click to pick). accept limits the file types, e.g. only PDF and Excel.
+ */
+import { CloudUpload } from 'lucide-react';
+import { Upload } from '@/components';
+import { fakeRequest } from './_fakeRequest.js';
+
+export default function Demo() {
+  return (
+    <Upload.Dragger customRequest={fakeRequest} multiple accept=".pdf,.xlsx,.xls" className="max-w-xl">
+      <CloudUpload className="mb-2 size-10 text-primary" />
+      <p className="text-base">Click or drag files here to upload</p>
+      <p className="mt-1 text-sm text-ink/55">PDF or Excel only. You can upload several files at once.</p>
+    </Upload.Dragger>
+  );
+}

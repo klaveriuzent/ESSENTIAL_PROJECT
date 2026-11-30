@@ -1,0 +1,198 @@
+import { useEffect, useState } from 'react';
+import { cx } from '@/lib/cx.js';
+import Demo from './Demo.jsx';
+import Search from './Search.jsx';
+import { demosFor } from './demos.js';
+import { LANGS, useLang } from './i18n.jsx';
+import { componentsOf, findPage, groups, pages } from './pages.js';
+
+const UI = {
+  examples: { id: 'Contoh', en: 'Examples' },
+  onThisPage: { id: 'Di halaman ini', en: 'On this page' },
+  apiHead: { id: ['Prop', 'Keterangan', 'Tipe', 'Default'], en: ['Prop', 'Description', 'Type', 'Default'] },
+  language: { id: 'Bahasa', en: 'Language' },
+};
+
+/** The current page lives in the URL hash (#/button) so it survives refresh and can be shared. */
+function useRoute() {
+  const read = () => location.hash.replace(/^#\/?/, '') || pages[0].id;
+  const [route, setRoute] = useState(read);
+  useEffect(() => {
+    const onChange = () => {
+      setRoute(read());
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener('hashchange', onChange);
+    return () => window.removeEventListener('hashchange', onChange);
+  }, []);
+  return route;
+}
+
+/** ID / EN switch. */
+function LangToggle() {
+  const { lang, setLang, t } = useLang();
+  return (
+    <div role="group" aria-label={t(UI.language)} className="flex shrink-0 rounded-md border border-gray-300 p-0.5 text-xs font-medium">
+      {LANGS.map((l) => (
+        <button
+          key={l}
+          type="button"
+          onClick={() => setLang(l)}
+          aria-pressed={lang === l}
+          className={cx(
+            'cursor-pointer rounded px-2 py-1 uppercase transition-colors',
+            lang === l ? 'bg-blue-600 text-white' : 'text-gray-500 hover:text-gray-900'
+          )}
+        >
+          {l}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function ApiTable({ name, props }) {
+  const { t } = useLang();
+  return (
+    <div className="mb-8">
+      <h3 className="mb-3 text-lg font-semibold text-gray-900">{name}</h3>
+      <div className="overflow-x-auto rounded-lg border border-gray-200">
+        <table className="w-full text-left text-sm">
+          <thead className="bg-gray-50 text-gray-900">
+            <tr>
+              {t(UI.apiHead).map((h) => (
+                <th key={h} className="px-4 py-2.5 font-semibold">
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-200">
+            {props.map(([prop, desc, type, def]) => (
+              <tr key={prop}>
+                <td className="px-4 py-2.5 font-mono text-[13px] text-gray-900">{prop}</td>
+                <td className="px-4 py-2.5 text-gray-600">{t(desc)}</td>
+                <td className="px-4 py-2.5 font-mono text-[13px] text-pink-700">{type}</td>
+                <td className="px-4 py-2.5 font-mono text-[13px] text-gray-600">{def}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+export default function DocsApp() {
+  const { t } = useLang();
+  const route = useRoute();
+  const { page, sectionId } = findPage(route);
+  const Content = t(page.content);
+  // A plain page is one untitled section; combined pages list several components.
+  const sections = page.sections ?? [{ id: page.id, api: page.api }];
+  const combined = sections.length > 1;
+
+  // Old links to a single component (#/inputnumber) scroll to its section.
+  useEffect(() => {
+    if (sectionId) document.getElementById(`section-${sectionId}`)?.scrollIntoView();
+  }, [sectionId]);
+
+  const scrollTo = (id) => document.getElementById(`section-${id}`)?.scrollIntoView({ behavior: 'smooth' });
+
+  return (
+    <div className="min-h-screen bg-white text-gray-800">
+      <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-gray-200 bg-white/90 px-4 backdrop-blur md:gap-4 md:px-6">
+        <a href="#/" className="shrink-0 font-semibold whitespace-nowrap text-gray-900">
+          ESSENTIAL UI
+        </a>
+        <span className="hidden rounded bg-gray-100 px-1.5 text-xs text-gray-500 sm:inline">v0.1</span>
+        {/* search; with an empty query it lists the whole menu, so it is also the menu on phones */}
+        <div className="flex min-w-0 flex-1 md:ml-8">
+          <Search currentPageId={page.id} />
+        </div>
+        <div className="shrink-0">
+          <LangToggle />
+        </div>
+      </header>
+
+      <div className="flex">
+        <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-60 shrink-0 overflow-y-auto border-r border-gray-200 py-4 md:block">
+          {Object.entries(groups).map(([key, label]) => (
+            <div key={key} className="mb-2">
+              <div className="px-6 py-2 text-xs text-gray-400">{t(label)}</div>
+              {pages
+                .filter((p) => p.group === key)
+                .map((p) => (
+                  <a
+                    key={p.id}
+                    href={`#/${p.id}`}
+                    className={cx(
+                      'mx-2 block rounded-md px-4 py-2 text-sm transition-colors',
+                      p.id === page.id ? 'bg-blue-50 font-medium text-blue-600' : 'text-gray-700 hover:bg-gray-100'
+                    )}
+                  >
+                    {t(p.title)}
+                    {/* the components on this page, so each one can be found from the menu */}
+                    {componentsOf(p).length > 0 && (componentsOf(p).length > 1 || componentsOf(p)[0] !== t(p.title)) && (
+                      <span className={cx('mt-0.5 block text-xs leading-snug', p.id === page.id ? 'text-blue-500/80' : 'text-gray-400')}>
+                        {componentsOf(p).join(' · ')}
+                      </span>
+                    )}
+                  </a>
+                ))}
+            </div>
+          ))}
+        </aside>
+
+        <main className="min-w-0 flex-1 px-6 py-8 md:px-12">
+          <div className="mx-auto max-w-5xl">
+            <h1 className="text-3xl font-semibold text-gray-900">{t(page.title)}</h1>
+            <p className="mt-3 text-gray-600">{t(page.description)}</p>
+
+            {Content ? (
+              <div className="mt-6">
+                <Content />
+              </div>
+            ) : (
+              <>
+                {combined && (
+                  <nav className="mt-6 flex flex-wrap items-center gap-2 text-sm" aria-label={t(UI.onThisPage)}>
+                    <span className="text-gray-400">{t(UI.onThisPage)}:</span>
+                    {sections.map((sec) => (
+                      <button
+                        key={sec.id}
+                        type="button"
+                        onClick={() => scrollTo(sec.id)}
+                        className="cursor-pointer rounded-full border border-gray-200 px-3 py-1 text-gray-700 transition-colors hover:border-blue-300 hover:text-blue-600"
+                      >
+                        {t(sec.title)}
+                      </button>
+                    ))}
+                  </nav>
+                )}
+                {sections.map((sec) => (
+                  <section key={sec.id} id={`section-${sec.id}`} className={cx('scroll-mt-20', combined && 'mt-14 first-of-type:mt-10')}>
+                    {combined && (
+                      <div className="mb-6 border-b border-gray-200 pb-3">
+                        <h2 className="text-2xl font-semibold text-gray-900">{t(sec.title)}</h2>
+                        <p className="mt-2 text-gray-600">{t(sec.description)}</p>
+                      </div>
+                    )}
+                    <h3 className={cx('mb-4 font-semibold text-gray-900', combined ? 'text-xl' : 'mt-10 text-2xl')}>{t(UI.examples)}</h3>
+                    {demosFor(sec.id).map((d) => (
+                      <Demo key={d.id} demo={d} />
+                    ))}
+                    <h3 className={cx('mt-10 mb-4 font-semibold text-gray-900', combined ? 'text-xl' : 'text-2xl')}>API</h3>
+                    {sec.api.map((tbl) => (
+                      <ApiTable key={tbl.name} {...tbl} />
+                    ))}
+                  </section>
+                ))}
+              </>
+            )}
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
