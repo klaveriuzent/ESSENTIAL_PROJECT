@@ -2,7 +2,7 @@ import { cloneElement, isValidElement, useCallback, useEffect, useId, useLayoutE
 import { createPortal } from 'react-dom';
 import { cx } from '../../lib/cx.js';
 import { arrowStyle, computePosition } from '../../lib/floating.js';
-import { useEscapeLayer } from '../../lib/overlay.js';
+import { inNestedPopup, useEscapeLayer } from '../../lib/overlay.js';
 
 /**
  * Shared engine for Tooltip, Popover, and Popconfirm: trigger handling, positioning, and the arrow.
@@ -34,8 +34,16 @@ export function FloatingTrigger({
   const triggerRef = useRef(null);
   const panelRef = useRef(null);
   const timer = useRef(null);
+  const overPanel = useRef(false); // pointer is over the panel
   const id = useId();
   const triggers = [].concat(trigger);
+
+  // An element child is wrapped in a box-less span (display: contents), so a full-width Input or
+  // <Button block> keeps its width. A disabled child needs a real box instead: disabled buttons
+  // swallow mouse events, so the wrapper has to receive them (a Tooltip on a disabled button).
+  const childDisabled = isValidElement(children) && !!children.props.disabled;
+  const boxless = isValidElement(children) && !childDisabled;
+  const anchor = () => (boxless ? triggerRef.current?.firstElementChild : null) ?? triggerRef.current;
 
   const setOpen = useCallback(
     (next) => {
@@ -57,20 +65,32 @@ export function FloatingTrigger({
       setPos(null);
       return;
     }
+    const panel = panelRef.current;
     const update = () => {
-      const rect = triggerRef.current?.getBoundingClientRect();
-      const el = panelRef.current;
-      if (rect && el) setPos(computePosition(rect, el.offsetWidth, el.offsetHeight, placement, arrow ? 10 : 6));
+      const rect = anchor()?.getBoundingClientRect();
+      if (rect && panel) setPos(computePosition(rect, panel.offsetWidth, panel.offsetHeight, placement, arrow ? 10 : 6));
     };
     update();
     window.addEventListener('resize', update);
     window.addEventListener('scroll', update, true);
-    if (autoFocusPanel) requestAnimationFrame(() => panelRef.current?.querySelector('button')?.focus());
+    // content that changes size (async content, a loading button) keeps the panel placed correctly
+    const ro = new ResizeObserver(update);
+    if (panel) ro.observe(panel);
+    if (autoFocusPanel) requestAnimationFrame(() => panel?.querySelector('button')?.focus());
     return () => {
+      ro.disconnect();
       window.removeEventListener('resize', update);
       window.removeEventListener('scroll', update, true);
+      overPanel.current = false; // no mouseleave when the panel disappears under the pointer
+      // the panel moved focus inside (Popconfirm): give it back to the trigger when it closes
+      const active = document.activeElement;
+      if (autoFocusPanel && (panel?.contains(active) || active === document.body || active === null)) {
+        const FOCUSABLE = 'button, a[href], input, [tabindex]';
+        const target = anchor();
+        (target?.matches(FOCUSABLE) ? target : target?.querySelector(FOCUSABLE))?.focus({ preventScroll: true });
+      }
     };
-  }, [open, placement, arrow, autoFocusPanel]);
+  }, [open, placement, arrow, autoFocusPanel]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Any trigger: close on Escape (only this popup, not a Modal around it).
   useEscapeLayer(open, () => setOpen(false));
@@ -79,7 +99,11 @@ export function FloatingTrigger({
   useEffect(() => {
     if (!open) return;
     const onDown = (e) =>
-      triggers.includes('click') && !triggerRef.current?.contains(e.target) && !panelRef.current?.contains(e.target) && setOpen(false);
+      triggers.includes('click') &&
+      !triggerRef.current?.contains(e.target) &&
+      !panelRef.current?.contains(e.target) &&
+      !inNestedPopup(e.target, panelRef.current) && // e.g. picking from a Select list inside the panel
+      setOpen(false);
     document.addEventListener('mousedown', onDown);
     return () => document.removeEventListener('mousedown', onDown);
   }, [open, setOpen]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -93,6 +117,14 @@ export function FloatingTrigger({
 
   const hover = triggers.includes('hover');
   const focus = hover || triggers.includes('focus');
+  const closeOnBlur = focus && !triggers.includes('click');
+  // Focus left the trigger or the panel: close, unless it went into the other one, or the pointer is
+  // on the panel (pressing a link / button / input inside it blurs the trigger first).
+  const onBlurClose = (e) => {
+    const to = e.relatedTarget;
+    if (triggerRef.current?.contains(to) || panelRef.current?.contains(to) || overPanel.current) return;
+    setOpen(false);
+  };
   const arrowProps = arrowStyle(pos);
 
   // Link the popup to the trigger element for screen readers.
@@ -102,12 +134,11 @@ export function FloatingTrigger({
     <>
       <span
         ref={triggerRef}
-        // disabled buttons swallow mouse events; let the wrapper receive them instead
-        className="inline-flex [&>*:disabled]:pointer-events-none"
+        className={boxless ? 'contents' : 'inline-flex [&>*:disabled]:pointer-events-none'}
         onMouseEnter={hover ? () => later(true, mouseEnterDelay) : undefined}
         onMouseLeave={hover ? () => later(false, mouseLeaveDelay) : undefined}
         onFocus={focus ? () => setOpen(true) : undefined}
-        onBlur={focus && !triggers.includes('click') ? () => setOpen(false) : undefined}
+        onBlur={closeOnBlur ? onBlurClose : undefined}
         onClick={triggers.includes('click') ? toggle : undefined}
       >
         {child}
@@ -119,8 +150,15 @@ export function FloatingTrigger({
             ref={panelRef}
             id={id}
             role={role}
-            onMouseEnter={hover ? () => clearTimeout(timer.current) : undefined}
-            onMouseLeave={hover ? () => later(false, mouseLeaveDelay) : undefined}
+            onMouseEnter={() => {
+              overPanel.current = true;
+              if (hover) clearTimeout(timer.current);
+            }}
+            onMouseLeave={() => {
+              overPanel.current = false;
+              if (hover) later(false, mouseLeaveDelay);
+            }}
+            onBlur={closeOnBlur ? onBlurClose : undefined}
             style={{ position: 'fixed', top: pos?.top ?? -9999, left: pos?.left ?? -9999, zIndex, ...panelStyle }}
             className={cx('transition-opacity duration-100 starting:opacity-0', !pos && 'invisible', panelClassName)}
           >

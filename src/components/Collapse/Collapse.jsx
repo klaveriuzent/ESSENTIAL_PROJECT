@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { cx } from '../../lib/cx.js';
 import { useControlled } from '../Form/context.js';
@@ -59,6 +59,20 @@ export default function Collapse({
 
   if (open.some((k) => !visited.has(k))) setVisited(new Set([...visited, ...open]));
 
+  // destroyOnHidden: a panel that just closed stays mounted for the close animation (200ms).
+  const [prevOpen, setPrevOpen] = useState(open);
+  const [closing, setClosing] = useState([]);
+  if (prevOpen.join(',') !== open.join(',')) {
+    const gone = prevOpen.filter((k) => !open.includes(k));
+    setPrevOpen(open);
+    if (destroyOnHidden && gone.length) setClosing((c) => [...c, ...gone]);
+  }
+  useEffect(() => {
+    if (!closing.length) return undefined;
+    const t = setTimeout(() => setClosing([]), 200);
+    return () => clearTimeout(t);
+  }, [closing]);
+
   const toggle = (key) => {
     const isOpen = open.includes(key);
     const next = accordion ? (isOpen ? [] : [key]) : isOpen ? open.filter((k) => k !== key) : [...open, key];
@@ -97,7 +111,7 @@ export default function Collapse({
               onClick: () => toggle(key),
               onKeyDown: (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), toggle(key)),
             };
-        const keep = isOpen || (!destroyOnHidden && (visited.has(key) || item.forceRender));
+        const keep = isOpen || closing.includes(key) || (!destroyOnHidden && (visited.has(key) || item.forceRender));
 
         return (
           <div key={key} className={cx(!ghost && i > 0 && 'border-t border-line dark:border-line-dark')}>
@@ -127,7 +141,7 @@ export default function Collapse({
               role="region"
               aria-labelledby={headerId}
               hidden={!keep}
-              className={cx('grid transition-[grid-template-rows] duration-200 ease-in-out', isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}
+              className={cx('grid transition-[grid-template-rows] duration-200 ease-in-out', isOpen ? 'grid-rows-[1fr] starting:grid-rows-[0fr]' : 'grid-rows-[0fr]')}
             >
               <div className="overflow-hidden" inert={!isOpen || undefined}>
                 {keep && (

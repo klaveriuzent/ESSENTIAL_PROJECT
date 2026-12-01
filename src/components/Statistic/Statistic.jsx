@@ -2,7 +2,9 @@
 function formatValue(value, precision, groupSeparator, decimalSeparator) {
   const num = typeof value === 'number' ? value : typeof value === 'string' && value.trim() !== '' ? Number(value) : NaN;
   if (Number.isNaN(num)) return { int: value, decimal: '' };
-  const fixed = precision !== undefined ? num.toFixed(precision) : String(num);
+  // toFixed only accepts 0..100; anything else (negative, NaN) would throw and break the page
+  const digits = Number.isFinite(precision) ? Math.min(100, Math.max(0, Math.trunc(precision))) : undefined;
+  const fixed = digits !== undefined ? num.toFixed(digits) : String(num);
   const [intPart, decimalPart] = fixed.split('.');
   const sign = intPart.startsWith('-') ? '-' : '';
   const grouped = intPart.replace('-', '').replace(/\B(?=(\d{3})+(?!\d))/g, groupSeparator);
@@ -43,7 +45,7 @@ export default function Statistic({
       {loading ? (
         <div className="h-8 w-32 animate-pulse rounded bg-black/10 dark:bg-white/10" aria-busy="true" />
       ) : (
-        <div className="flex items-center text-2xl leading-8 font-medium tabular-nums" style={valueStyle}>
+        <div className="flex flex-wrap items-center text-2xl leading-8 font-medium break-words tabular-nums" style={valueStyle}>
           {prefix && <span className="mr-1 inline-flex items-center [&_svg]:size-5">{prefix}</span>}
           {formatter ? (
             formatter(value)

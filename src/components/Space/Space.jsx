@@ -1,5 +1,5 @@
 import { Children, Fragment } from 'react';
-import { cx } from '../../lib/cx.js';
+import { DISPLAY, cx, unless } from '../../lib/cx.js';
 
 const SIZES = { small: 8, middle: 16, large: 24 };
 const ALIGN = { start: 'items-start', end: 'items-end', center: 'items-center', baseline: 'items-baseline' };
@@ -38,7 +38,7 @@ export default function Space({
   return (
     <div
       {...rest}
-      className={cx('inline-flex', isVertical ? 'flex-col' : 'flex-row', wrap && !isVertical && 'flex-wrap', ALIGN[alignment], className)}
+      className={cx(unless(className, 'inline-flex', DISPLAY), isVertical ? 'flex-col' : 'flex-row', wrap && !isVertical && 'flex-wrap', ALIGN[alignment], className)}
       style={{ columnGap: h, rowGap: v, ...style }}
     >
       {items.map((child, i) => (

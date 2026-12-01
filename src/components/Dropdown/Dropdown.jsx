@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { cx } from '../../lib/cx.js';
 import { arrowStyle, computePosition } from '../../lib/floating.js';
-import { useEscapeLayer } from '../../lib/overlay.js';
+import { inNestedPopup, useEscapeLayer } from '../../lib/overlay.js';
 import Button from '../Button/Button.jsx';
 
 /*
@@ -53,14 +53,25 @@ function MenuList({ items, menu, selectedKeys, onPick, parentKeys = [], nested =
     if (autoFocus) listRef.current?.querySelector(LEVEL_ITEMS)?.focus();
   }, [autoFocus]);
 
+  // A submenu that would leave the screen opens to the left instead, and moves up when it is too low.
+  const [fit, setFit] = useState({ left: false, top: 0 });
+  useLayoutEffect(() => {
+    if (!nested || !listRef.current) return;
+    const r = listRef.current.getBoundingClientRect();
+    const left = r.right > window.innerWidth - 8 && r.left - r.width - 8 > 0;
+    const top = Math.min(0, window.innerHeight - 8 - r.bottom);
+    if (left || top) setFit({ left, top });
+  }, [nested]);
+
   return (
     <ul
       ref={listRef}
       role="menu"
+      style={nested && fit.top ? { top: fit.top } : undefined}
       onKeyDown={onMenuKeyDown}
       className={cx(
         'min-w-40 rounded-md border border-line bg-surface p-1 text-sm text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark',
-        nested && 'absolute top-0 left-full ml-1'
+        nested && cx('absolute top-0', fit.left ? 'right-full mr-1' : 'left-full ml-1')
       )}
     >
       {items.map((item, i) => {
@@ -170,6 +181,7 @@ export default function Dropdown({
   const [innerOpen, setInnerOpen] = useState(false);
   const open = openProp ?? innerOpen;
   const [pos, setPos] = useState(null);
+  const [shownAt, setShownAt] = useState(0); // bumps on every show(), e.g. a new right-click while open
   const [selected, setSelected] = useState(menu?.defaultSelectedKeys ?? []);
   const triggerRef = useRef(null);
   const popupRef = useRef(null);
@@ -190,6 +202,7 @@ export default function Dropdown({
   const show = (rect) => {
     if (disabled) return;
     anchor.current = rect ?? triggerRef.current.getBoundingClientRect();
+    setShownAt((n) => n + 1);
     setOpen(true);
   };
   const hide = useCallback(() => setOpen(false), [setOpen]);
@@ -209,7 +222,7 @@ export default function Dropdown({
       window.removeEventListener('resize', update);
       window.removeEventListener('scroll', update, true);
     };
-  }, [open, placement, arrow]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, placement, arrow, shownAt]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Escape closes only this menu (not a Modal around it) and gives focus back to the trigger.
   useEscapeLayer(open, () => {
@@ -220,7 +233,8 @@ export default function Dropdown({
   // Close on outside click.
   useEffect(() => {
     if (!open) return;
-    const onDown = (e) => !triggerRef.current?.contains(e.target) && !popupRef.current?.contains(e.target) && hide();
+    const onDown = (e) =>
+      !triggerRef.current?.contains(e.target) && !popupRef.current?.contains(e.target) && !inNestedPopup(e.target, popupRef.current) && hide();
     document.addEventListener('mousedown', onDown);
     return () => document.removeEventListener('mousedown', onDown);
   }, [open, hide]);

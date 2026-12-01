@@ -126,7 +126,7 @@ export default function Modal({
               {title}
             </div>
           )}
-          <div className={cx('px-6 py-3 text-sm leading-relaxed', !title && 'pt-6', footer === null && 'pb-6')}>{children}</div>
+          <div className={cx('text-sm leading-relaxed', !title && closable ? 'pr-12 pl-6' : 'px-6', title ? 'pt-3' : 'pt-6', footer === null ? 'pb-6' : 'pb-3')}>{children}</div>
           {footer !== null && <div className="flex justify-end gap-2 px-6 pt-2 pb-5">{footer ?? defaultFooter}</div>}
         </div>
       </div>

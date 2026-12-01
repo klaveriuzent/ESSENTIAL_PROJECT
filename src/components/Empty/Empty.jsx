@@ -1,4 +1,4 @@
-import { cx } from '../../lib/cx.js';
+import { MARGIN_Y, cx, unless } from '../../lib/cx.js';
 
 /** Default picture: an open, empty box with a soft shadow. Colors follow the theme (currentColor tints). */
 function DefaultImage() {
@@ -47,7 +47,7 @@ const PRESENTED_IMAGE_SIMPLE = <SimpleImage />;
 export default function Empty({ image = PRESENTED_IMAGE_DEFAULT, imageStyle, description = 'No data', className, style, children }) {
   const simple = image === PRESENTED_IMAGE_SIMPLE;
   return (
-    <div className={cx('flex flex-col items-center px-2 text-center text-sm', simple ? 'my-2' : 'my-8', className)} style={style}>
+    <div className={cx('flex flex-col items-center px-2 text-center text-sm', unless(className, simple ? 'my-2' : 'my-8', MARGIN_Y), className)} style={style}>
       {image && (
         <div className={cx('mb-2 flex justify-center', simple ? 'h-10' : 'h-24')} style={imageStyle}>
           {typeof image === 'string' ? <img src={image} alt="" className="h-full w-auto" /> : image}

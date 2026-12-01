@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { cx } from '../../lib/cx.js';
+import { createPortal } from 'react-dom';
+import { DISPLAY, cx, unless } from '../../lib/cx.js';
 
 const SIZES = {
   small: { box: 'size-3.5', dot: 'size-1.5', text: 'text-xs' },
@@ -56,17 +57,19 @@ export default function Spin({ spinning = true, size = 'default', tip, delay, in
   );
 
   if (fullscreen) {
-    if (!shown) return null;
-    return (
+    if (!shown || typeof document === 'undefined') return null;
+    // portaled: a transformed / blurred ancestor would otherwise clip "fixed" to itself
+    return createPortal(
       <div className={cx('fixed inset-0 z-[1000] flex items-center justify-center bg-black/45 transition-opacity duration-200 starting:opacity-0', className)}>
         {spinner(true)}
-      </div>
+      </div>,
+      document.body
     );
   }
 
   if (children === undefined) {
     if (!shown) return null;
-    return <div className={cx('inline-flex', className)}>{spinner(false)}</div>;
+    return <div className={cx(unless(className, 'inline-flex', DISPLAY), className)}>{spinner(false)}</div>;
   }
 
   return (

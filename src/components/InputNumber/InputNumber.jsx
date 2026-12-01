@@ -36,6 +36,9 @@ export default function InputNumber({
   disabled: disabledProp,
   id: idProp,
   className,
+  onFocus,
+  onBlur,
+  onKeyDown,
   ...rest
 }) {
   const { size, disabled, status, id } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp });
@@ -71,6 +74,13 @@ export default function InputNumber({
     else if (!Number.isNaN(n) && n >= min && n <= max) commit(n);
   };
 
+  // Typed text -> clamped, rounded value (on blur and Enter). Shows the stored value afterwards.
+  const commitText = () => {
+    const n = Number(text.replace(',', '.'));
+    const next = commit(text === '' || text === '-' || Number.isNaN(n) ? null : n);
+    setText(toText(next, precision));
+  };
+
   const stepBy = (dir) => {
     if (disabled) return;
     const next = commit((value ?? 0) + dir * Number(step));
@@ -80,7 +90,7 @@ export default function InputNumber({
   const radius = addonBefore && addonAfter ? 'rounded-none' : addonBefore ? 'rounded-r-md' : addonAfter ? 'rounded-l-md' : 'rounded-md';
   const box = (
     <span
-      className={cx('group/field relative flex w-full items-center gap-2 overflow-hidden', s.h, controls ? s.pl : s.px, s.text, fieldBox({ status, disabled, rounded: radius }))}
+      className={cx('group/field relative flex w-full items-center gap-2 overflow-hidden', s.h, controls && !disabled ? s.pl : s.px, s.text, fieldBox({ status, disabled, rounded: radius }))}
     >
       {prefix && <span className="flex shrink-0 items-center text-ink/45 dark:text-ink-dark/45 [&_svg]:size-4">{prefix}</span>}
       <input
@@ -95,11 +105,16 @@ export default function InputNumber({
         placeholder={placeholder}
         disabled={disabled}
         onChange={onText}
-        onFocus={() => setFocused(true)}
-        onBlur={() => {
+        {...rest}
+        // the app's own handlers run too, instead of replacing these
+        onFocus={(e) => {
+          setFocused(true);
+          onFocus?.(e);
+        }}
+        onBlur={(e) => {
           setFocused(false);
-          const n = Number(text.replace(',', '.'));
-          commit(text === '' || text === '-' || Number.isNaN(n) ? null : n);
+          commitText();
+          onBlur?.(e);
         }}
         onKeyDown={(e) => {
           if (e.key === 'ArrowUp') {
@@ -108,13 +123,15 @@ export default function InputNumber({
           } else if (e.key === 'ArrowDown') {
             e.preventDefault();
             stepBy(-1);
+          } else if (e.key === 'Enter') {
+            commitText(); // an out-of-range number is clamped before a form submits
           }
+          onKeyDown?.(e);
         }}
         className={innerInput}
-        {...rest}
       />
       {controls && !disabled && (
-        <span className="flex h-full w-6 shrink-0 flex-col border-l border-line opacity-0 transition-opacity group-hover/field:opacity-100 group-focus-within/field:opacity-100 dark:border-line-dark">
+        <span className="flex h-full w-6 shrink-0 flex-col border-l border-line opacity-0 transition-opacity group-hover/field:opacity-100 group-focus-within/field:opacity-100 dark:border-line-dark [@media(hover:none)]:opacity-100">
           {[
             [1, ChevronUp, 'Increase'],
             [-1, ChevronDown, 'Decrease'],

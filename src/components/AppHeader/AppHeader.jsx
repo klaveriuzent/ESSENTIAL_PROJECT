@@ -23,8 +23,11 @@ function HeaderAction({ icon, title, badge, href, onClick }) {
   );
 }
 
+// iPhone Safari has no element fullscreen API: the button is left out there (and during SSR).
+const canFullscreen = () => typeof document !== 'undefined' && !!document.fullscreenEnabled && !!document.documentElement.requestFullscreen;
+
 function FullscreenButton() {
-  const [isFull, setIsFull] = useState(() => !!document.fullscreenElement);
+  const [isFull, setIsFull] = useState(() => typeof document !== 'undefined' && !!document.fullscreenElement);
 
   useEffect(() => {
     const onChange = () => setIsFull(!!document.fullscreenElement);
@@ -38,6 +41,7 @@ function FullscreenButton() {
     p?.catch(() => {});
   };
 
+  if (!canFullscreen()) return null;
   return <HeaderAction icon={isFull ? <Minimize /> : <Maximize />} title="Toggle fullscreen" onClick={toggle} />;
 }
 
@@ -88,7 +92,7 @@ function UserMenu({ user, menu }) {
 /**
  * Page header (top navbar). Must be used inside AdminLayout.
  *
- * @param {{key, label, href?}[]} menuItems   links on the left (hidden on small screens)
+ * @param {{key, label, href?, onClick?}[]} menuItems   links on the left (hidden on small screens)
  * @param {string[]} selectedKeys             highlighted menuItems
  * @param {{key?, icon, title, href?, onClick?, badge?}[]} actions  icon buttons on the right; badge = Badge props
  * @param {{name: string, src?: string, description?: React.ReactNode}} user  shows the user menu
@@ -120,6 +124,11 @@ export default function AppHeader({
               <a
                 key={m.key}
                 href={m.href ?? '#'}
+                // without href it is an action: do not jump to "#" (top of page / hash-router root)
+                onClick={(e) => {
+                  if (!m.href) e.preventDefault();
+                  m.onClick?.(e);
+                }}
                 aria-current={selected ? 'page' : undefined}
                 className={cx(
                   'rounded-md px-3 py-2 transition-colors hover:bg-black/5 dark:hover:bg-white/10',

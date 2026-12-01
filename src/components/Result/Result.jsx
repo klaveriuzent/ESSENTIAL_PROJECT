@@ -1,5 +1,5 @@
 import { CircleAlert, CircleCheck, CircleX, Info, Lock, SearchX, ServerCrash } from 'lucide-react';
-import { cx } from '../../lib/cx.js';
+import { PADDING, cx, unless } from '../../lib/cx.js';
 
 const ICONS = {
   success: <CircleCheck className="text-success" />,
@@ -42,14 +42,14 @@ export default function Result({ status = 'info', title, subTitle, extra, icon, 
   const code = String(status);
   const hasPicture = PICTURES[code] !== undefined;
   return (
-    <div className={cx('px-8 py-12 text-center text-ink dark:text-ink-dark', className)} style={style}>
+    <div className={cx(unless(className, 'px-4 py-12 sm:px-8', PADDING), 'text-center text-ink dark:text-ink-dark', className)} style={style}>
       <div className="mb-6">
         {hasPicture ? <CodePicture code={code} /> : <span className="inline-flex [&_svg]:size-[72px]">{icon ?? ICONS[code] ?? ICONS.info}</span>}
       </div>
       {title && <div className="text-2xl leading-snug">{title}</div>}
       {subTitle && <div className="mt-2 text-sm text-ink/45 dark:text-ink-dark/45">{subTitle}</div>}
       {extra && <div className="mt-6 flex flex-wrap items-center justify-center gap-2">{extra}</div>}
-      {children && <div className="mt-6 rounded-md bg-page px-10 py-6 text-left text-sm dark:bg-page-dark">{children}</div>}
+      {children && <div className="mt-6 overflow-auto rounded-md bg-page px-4 py-6 text-left text-sm break-words sm:px-10 dark:bg-page-dark">{children}</div>}
     </div>
   );
 }

@@ -87,6 +87,7 @@ const entries = [
         name: 'Form',
         props: [
           ['form', { id: 'Objek dari Form.useForm(), untuk mengatur form dari kode', en: 'Instance from Form.useForm(), to control the form from code' }, 'FormInstance', '-'],
+          ['name', { id: 'Nama form; id field menjadi "<name>_<field>". Tanpa name, id tetap unik per form', en: 'Form name; field ids become "<name>_<field>". Without it, ids are still unique per form' }, 'string', '-'],
           ['initialValues', { id: 'Nilai awal', en: 'Initial values' }, 'object', '-'],
           ['onFinish', { id: 'Dipanggil dengan semua nilai bila validasi lolos', en: 'Called with all values when validation passes' }, '(values) => void', '-'],
           ['onFinishFailed', { id: 'Dipanggil bila ada field yang salah', en: 'Called when some fields are invalid' }, '({ values, errorFields }) => void', '-'],
@@ -171,7 +172,7 @@ const entries = [
         name: 'Input.TextArea',
         props: [
           ['rows', { id: 'Jumlah baris', en: 'Number of rows' }, 'number', '4'],
-          ['autoSize', { id: 'Tinggi mengikuti isi', en: 'Height follows the content' }, 'boolean', 'false'],
+          ['autoSize', { id: 'Tinggi mengikuti isi; { minRows, maxRows } membatasi jumlah baris (lebih dari maxRows bisa di-scroll)', en: 'Height follows the content; { minRows, maxRows } limits the rows (beyond maxRows it scrolls)' }, 'boolean | { minRows?, maxRows? }', 'false'],
           ['maxLength / showCount', { id: 'Batas & hitungan karakter', en: 'Character limit & count' }, 'number / boolean', '-'],
         ],
       },
@@ -855,7 +856,7 @@ const entries = [
       {
         name: 'AppHeader',
         props: [
-          ['menuItems', { id: 'Link di kiri (disembunyikan di layar kecil)', en: 'Links on the left (hidden on small screens)' }, '{ key, label, href? }[]', '[]'],
+          ['menuItems', { id: 'Link di kiri (disembunyikan di layar kecil)', en: 'Links on the left (hidden on small screens)' }, '{ key, label, href?, onClick? }[]', '[]'],
           ['selectedKeys', { id: 'menuItems yang ditandai aktif', en: 'menuItems marked as current' }, 'string[]', '[]'],
           ['actions', { id: 'Tombol ikon di kanan, mis. notifikasi', en: 'Icon buttons on the right, e.g. notifications' }, 'HeaderAction[]', '[]'],
           ['user', { id: 'Data user; tanpa user, menu user tidak tampil', en: 'User data; without it there is no user menu' }, '{ name, src?, description? }', '-'],

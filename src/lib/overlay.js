@@ -31,7 +31,38 @@ export function usePresence(open, duration = 200) {
 const layers = [];
 const isTop = (token) => layers.at(-1) === token;
 let locks = 0;
-let savedOverflow = '';
+let saved = null; // body styles before the first lock
+
+/**
+ * Body scroll lock, counted so nested overlays unlock only when the last one closes. The scrollbar's
+ * width is added as padding, so the page does not shift sideways when the scrollbar disappears.
+ */
+export function lockScroll() {
+  if (locks++ > 0) return;
+  const body = document.body;
+  const scrollbar = window.innerWidth - document.documentElement.clientWidth;
+  saved = { overflow: body.style.overflow, paddingRight: body.style.paddingRight };
+  if (scrollbar > 0) body.style.paddingRight = `${(parseFloat(getComputedStyle(body).paddingRight) || 0) + scrollbar}px`;
+  body.style.overflow = 'hidden';
+}
+
+export function unlockScroll() {
+  if (--locks > 0 || !saved) return;
+  document.body.style.overflow = saved.overflow;
+  document.body.style.paddingRight = saved.paddingRight;
+  saved = null;
+}
+
+/**
+ * True when `target` is inside a portaled popup opened after `panel`, e.g. the list of a Select
+ * placed in a Popover. Popups are appended to <body> in opening order, so "later in the document"
+ * means "opened from inside". A press there is not an outside click for `panel`.
+ */
+export function inNestedPopup(target, panel) {
+  const popup = target instanceof Element ? target.closest('[data-popup]') : null;
+  if (!popup || !panel || popup === panel || panel.contains(popup)) return false;
+  return !!(panel.compareDocumentPosition(popup) & Node.DOCUMENT_POSITION_FOLLOWING);
+}
 
 /**
  * Esc handling for popups (Select list, Dropdown, Popover, ...). They share the layer stack with
@@ -60,18 +91,16 @@ export function useEscapeLayer(active, onEscape) {
 /**
  * Body scroll lock + Escape handling + focus management for an open overlay.
  * trapFocus keeps Tab inside the panel (modal dialogs); the topmost overlay wins when they stack.
+ * lockScroll = false leaves the page scrollable (e.g. a Drawer without a mask).
  */
-export function useOverlay(open, { onEscape, keyboard = true, panelRef, trapFocus = true }) {
+export function useOverlay(open, { onEscape, keyboard = true, panelRef, trapFocus = true, lockScroll: lock = true }) {
   const escapeRef = useRef(onEscape);
   escapeRef.current = onEscape;
 
   useEffect(() => {
     if (!open) return;
     const token = {};
-    if (locks++ === 0) {
-      savedOverflow = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
-    }
+    if (lock) lockScroll();
     layers.push(token);
 
     // focus the panel so keyboard users land inside it (it is in the DOM by now)
@@ -92,8 +121,8 @@ export function useOverlay(open, { onEscape, keyboard = true, panelRef, trapFocu
     return () => {
       document.removeEventListener('keydown', onKey);
       layers.splice(layers.indexOf(token), 1);
-      if (--locks === 0) document.body.style.overflow = savedOverflow;
+      if (lock) unlockScroll();
       if (previouslyFocused instanceof HTMLElement) previouslyFocused.focus({ preventScroll: true });
     };
-  }, [open, keyboard, panelRef, trapFocus]);
+  }, [open, keyboard, panelRef, trapFocus, lock]);
 }

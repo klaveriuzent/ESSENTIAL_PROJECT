@@ -66,6 +66,20 @@ describe('matchesRowFilter', () => {
     assert.equal(matchesRowFilter('2026-02-11', { operator: 'gt', value: '2026-02-10' }, 'date'), true);
   });
 
+  // Node on Windows ignores TZ, so this only checks a negative offset on Linux / macOS (e.g. CI).
+  // East of UTC (like UTC+7) the old parsing happened to work, so it passes there either way.
+  it('plain dates and local datetimes match the same day west of UTC too', () => {
+    const tz = process.env.TZ;
+    process.env.TZ = 'America/New_York';
+    try {
+      assert.equal(matchesRowFilter('2026-02-10T09:00:00', { value: '2026-02-10' }, 'date'), true);
+      assert.equal(matchesRowFilter(new Date(2026, 1, 10, 18), { value: '2026-02-10' }, 'date'), true);
+    } finally {
+      if (tz === undefined) delete process.env.TZ;
+      else process.env.TZ = tz;
+    }
+  });
+
   it('booleans match the "true" / "false" strings', () => {
     assert.equal(matchesRowFilter(true, { value: 'true' }, 'boolean'), true);
     assert.equal(matchesRowFilter(0, { value: 'false' }, 'boolean'), true);

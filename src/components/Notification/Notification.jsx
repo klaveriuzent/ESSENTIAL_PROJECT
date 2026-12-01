@@ -55,9 +55,9 @@ function NotificationItem({ store, item, move }) {
       style={item.style}
     >
       {icon && <span className="mt-0.5 flex shrink-0 [&_svg]:size-6">{icon}</span>}
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 break-words">
         {title && <div className={cx('mb-1 text-base font-medium', closable && 'pr-5')}>{title}</div>}
-        {item.description && <div className="text-ink/75 dark:text-ink-dark/75">{item.description}</div>}
+        {item.description && <div className={cx('text-ink/75 dark:text-ink-dark/75', closable && !title && 'pr-5')}>{item.description}</div>}
         {actions && <div className="mt-3 flex justify-end gap-2">{actions}</div>}
       </div>
       {closable && (

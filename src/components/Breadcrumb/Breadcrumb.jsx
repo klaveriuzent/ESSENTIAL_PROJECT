@@ -3,6 +3,9 @@ import { ChevronDown } from 'lucide-react';
 import { cx } from '../../lib/cx.js';
 import Dropdown from '../Dropdown/Dropdown.jsx';
 
+// the current (last) item: plain text color, not the muted link color
+const currentClass = 'inline-flex items-center gap-1 text-ink dark:text-ink-dark [&_svg]:size-4';
+
 const linkClass =
   'inline-flex items-center gap-1 rounded px-1 -mx-1 text-ink/55 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/55 dark:hover:bg-white/10 dark:hover:text-ink-dark [&_svg]:size-4';
 
@@ -37,7 +40,14 @@ export default function Breadcrumb({ items = [], separator = '/', itemRender, pa
             );
           } else if (href || item.onClick) {
             node = (
-              <a href={href ?? '#'} onClick={item.onClick} className={linkClass}>
+              <a
+                href={href ?? '#'}
+                onClick={(e) => {
+                  if (!href) e.preventDefault(); // onClick only: do not jump to "#"
+                  item.onClick?.(e);
+                }}
+                className={linkClass}
+              >
                 {item.title}
               </a>
             );
@@ -49,7 +59,7 @@ export default function Breadcrumb({ items = [], separator = '/', itemRender, pa
             // the title itself opens the menu; no extra link styling around it
             node = (
               <Dropdown menu={item.menu} placement="bottomLeft">
-                <span className={cx(linkClass, 'cursor-pointer', last && 'text-ink dark:text-ink-dark')}>
+                <span className={cx(last ? currentClass : linkClass, 'cursor-pointer')}>
                   {item.title}
                   <ChevronDown className="!size-3.5" />
                 </span>

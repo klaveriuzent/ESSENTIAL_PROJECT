@@ -27,7 +27,7 @@ function MessageItem({ store, item }) {
       style={item.style}
     >
       {item.icon ?? ICONS[item.type]}
-      <span className="min-w-0">{item.content}</span>
+      <span className="min-w-0 break-words">{item.content}</span>
     </div>
   );
 }

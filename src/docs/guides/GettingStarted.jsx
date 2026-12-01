@@ -114,6 +114,15 @@ export default function Dashboard() {
         <C>--color-primary</C> to change the main color in every component.
       </P>
 
+      <H3>Changing the look with className</H3>
+      <P>
+        Tailwind classes in <C>className</C> replace a component's default for the same property, for example{' '}
+        <C>{'<Form.Item className="mb-0">'}</C>, <C>{'<Card className="rounded-lg">'}</C>, or{' '}
+        <C>{'<Input className="h-10">'}</C>. When building a new component, use the <C>unless()</C> helper from{' '}
+        <C>src/lib/cx.js</C> for defaults that may be replaced: Tailwind does not make a later class win
+        automatically.
+      </P>
+
       <H2>Using it in another app</H2>
       <P>
         ESSENTIAL UI can be installed into other React apps (purchasing, approval, monitoring, and so on) as a

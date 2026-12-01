@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { cx } from '../../lib/cx.js';
 import { useControlled } from '../Form/context.js';
@@ -48,6 +48,9 @@ export default function Tabs({
   const tabRefs = useRef({});
   const listRef = useRef(null);
   const [ink, setInk] = useState(null);
+  const uid = useId(); // tab / panel ids unique per Tabs, so two Tabs with keys '1', '2' do not clash
+  const tabId = (key) => `${uid}-tab-${key}`;
+  const panelId = (key) => `${uid}-panel-${key}`;
 
   const vertical = tabPosition === 'left' || tabPosition === 'right';
   const card = type === 'card' || type === 'editable-card';
@@ -65,7 +68,7 @@ export default function Tabs({
   useLayoutEffect(() => {
     const el = tabRefs.current[activeKey];
     if (!el || card) return;
-    setInk(vertical ? { top: el.offsetTop, height: el.offsetHeight } : { left: el.offsetLeft, width: el.offsetWidth });
+    measureInk();
     // Bring the active tab into view inside the tab strip only. scrollIntoView would also scroll
     // the page, making it jump to a Tabs further down when it mounts.
     const list = listRef.current;
@@ -78,7 +81,35 @@ export default function Tabs({
       } else if (a.left < b.left) list.scrollLeft -= b.left - a.left;
       else if (a.right > b.right) list.scrollLeft += a.right - b.right;
     }
-  }, [activeKey, vertical, card, items.length, size]);
+  }, [activeKey, vertical, card, items.length, size]); // eslint-disable-line react-hooks/exhaustive-deps -- measureInk reads the same values
+
+  function measureInk() {
+    const el = tabRefs.current[activeKey];
+    if (!el || card) return;
+    setInk(vertical ? { top: el.offsetTop, height: el.offsetHeight } : { left: el.offsetLeft, width: el.offsetWidth });
+  }
+
+  // The ink bar follows size changes too: a renamed label (language switch), a centered strip whose
+  // width changes, or a Tabs that was mounted hidden (0 size) and became visible.
+  useEffect(() => {
+    const el = tabRefs.current[activeKey];
+    if (!el || card || !listRef.current) return undefined;
+    const ro = new ResizeObserver(() => measureInk());
+    ro.observe(listRef.current);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [activeKey, vertical, card]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** Closing the active tab moves to its neighbour (next, else previous) and reports it. */
+  const remove = (key) => {
+    if (key === activeKey) {
+      const enabled = items.filter((i) => !i.disabled || i.key === key);
+      const idx = enabled.findIndex((i) => i.key === key);
+      const neighbour = enabled[idx + 1] ?? enabled[idx - 1];
+      if (neighbour) select(neighbour.key);
+    }
+    onEdit?.(key, 'remove');
+  };
 
   const onKeyDown = (e) => {
     const enabled = items.filter((i) => !i.disabled);
@@ -125,7 +156,8 @@ export default function Tabs({
         className={cx(
           'relative flex min-w-0',
           vertical ? 'flex-col overflow-y-auto' : 'flex-1 self-stretch overflow-x-auto [scrollbar-width:none]',
-          centered && !vertical && 'justify-center',
+          // "safe" centering: when the tabs overflow they start at the left edge and stay scrollable
+          centered && !vertical && 'justify-center-safe',
           card && !vertical && 'gap-0.5',
           card && vertical && 'gap-0.5'
         )}
@@ -154,9 +186,9 @@ export default function Tabs({
                 ref={(el) => (tabRefs.current[item.key] = el)}
                 type="button"
                 role="tab"
-                id={`tab-${item.key}`}
+                id={tabId(item.key)}
                 aria-selected={active}
-                aria-controls={`tabpanel-${item.key}`}
+                aria-controls={panelId(item.key)}
                 tabIndex={active ? 0 : -1}
                 disabled={item.disabled}
                 onClick={() => select(item.key)}
@@ -174,7 +206,7 @@ export default function Tabs({
                 <button
                   type="button"
                   aria-label={`Close ${typeof item.label === 'string' ? item.label : 'tab'}`}
-                  onClick={() => onEdit?.(item.key, 'remove')}
+                  onClick={() => remove(item.key)}
                   className="mr-2 flex size-5 cursor-pointer items-center justify-center rounded text-ink/45 dark:text-ink-dark/45 hover:bg-black/5 hover:text-ink dark:hover:text-ink-dark dark:hover:bg-white/10"
                 >
                   <X className="size-3" />
@@ -220,8 +252,8 @@ export default function Tabs({
           <div
             key={item.key}
             role="tabpanel"
-            id={`tabpanel-${item.key}`}
-            aria-labelledby={`tab-${item.key}`}
+            id={panelId(item.key)}
+            aria-labelledby={tabId(item.key)}
             hidden={!active}
             tabIndex={0}
             className="outline-none"

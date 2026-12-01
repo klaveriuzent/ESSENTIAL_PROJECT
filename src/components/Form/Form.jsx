@@ -1,5 +1,5 @@
 import { Children, cloneElement, createContext, isValidElement, useContext, useEffect, useId, useReducer, useRef } from 'react';
-import { cx } from '../../lib/cx.js';
+import { MARGIN_BOTTOM, cx, unless } from '../../lib/cx.js';
 import { FormConfigContext, FormItemContext } from './context.js';
 import { runRules } from './rules.js';
 
@@ -21,6 +21,7 @@ function createFormStore() {
     values: {},
     errors: {},
     fields: new Map(), // name -> { rules, label }
+    runs: {}, // name -> number of the latest validation, so an older async result cannot overwrite it
     initialValues: {},
     initialized: false,
     callbacks: {},
@@ -48,16 +49,21 @@ function createFormStore() {
       for (const n of list) {
         values[n] = store.initialValues[n];
         delete errors[n];
+        store.runs[n] = (store.runs[n] ?? 0) + 1; // a validation still running must not bring errors back
       }
       store.values = values;
       store.errors = errors;
       store.notify();
     },
     validateField: async (name) => {
+      const run = (store.runs[name] = (store.runs[name] ?? 0) + 1);
       const field = store.fields.get(name);
       const errors = await runRules(field?.rules, store.values[name], field?.label, store.values);
-      store.errors = { ...store.errors, [name]: errors };
-      store.notify();
+      // a newer validation (the user kept typing) or a reset happened meanwhile: its result counts
+      if (store.runs[name] === run) {
+        store.errors = { ...store.errors, [name]: errors };
+        store.notify();
+      }
       return errors;
     },
     /** Resolves with the values, or rejects with { values, errorFields: [{ name, errors }] }. */
@@ -96,6 +102,7 @@ const spanClass = (col) => col?.span && 'sm:flex-none sm:basis-(--col) sm:max-w-
 
 /**
  * @param form            instance from Form.useForm() (optional)
+ * @param name            form name; field ids become "<name>_<field>"
  * @param initialValues
  * @param onFinish        (values) => void, after validation passes
  * @param onFinishFailed  ({ values, errorFields }) => void
@@ -110,6 +117,7 @@ const spanClass = (col) => col?.span && 'sm:flex-none sm:basis-(--col) sm:max-w-
  */
 function Form({
   form: formProp,
+  name: formName,
   initialValues,
   onFinish,
   onFinishFailed,
@@ -127,6 +135,10 @@ function Form({
 }) {
   const [store] = useForm(formProp);
   const [, rerender] = useReducer((x) => x + 1, 0);
+  // field ids are "<form name>_<field>"; unnamed forms get a unique prefix, so two forms with
+  // an "email" field on one page do not share an id
+  const autoPrefix = useId();
+  const idPrefix = formName ?? `form${autoPrefix.replace(/[^\w-]/g, '')}`;
 
   if (!store.initialized) {
     store.initialValues = { ...initialValues };
@@ -139,7 +151,7 @@ function Form({
 
   return (
     <FormConfigContext.Provider value={{ size, disabled }}>
-      <FormContext.Provider value={{ store, layout, labelCol, wrapperCol, labelAlign, requiredMark, colon }}>
+      <FormContext.Provider value={{ store, idPrefix, layout, labelCol, wrapperCol, labelAlign, requiredMark, colon }}>
         <form
           noValidate
           onSubmit={(e) => {
@@ -197,12 +209,13 @@ function Item({
   labelCol: itemLabelCol,
   wrapperCol: itemWrapperCol,
   className,
+  style,
   children,
 }) {
   const ctx = useContext(FormContext);
   const autoId = useId();
   const store = ctx?.store;
-  const id = name ? `form-item-${name}` : autoId;
+  const id = name !== undefined && ctx ? `${ctx.idPrefix}_${name}` : autoId;
 
   // Register the field so validateFields() knows its rules. Render keeps the rules current; the
   // effect registers again after a cleanup (StrictMode remount, or another Item with the same name
@@ -246,7 +259,10 @@ function Item({
   const messages = help !== undefined ? [help] : errors;
 
   return (
-    <div className={cx(layout === 'inline' ? 'mb-4 flex items-start' : 'mb-5', horizontal && 'flex flex-wrap items-start', className)}>
+    <div
+      className={cx(unless(className, layout === 'inline' ? 'mb-4' : 'mb-5', MARGIN_BOTTOM), layout === 'inline' && 'flex items-start', horizontal && 'flex flex-wrap items-start', className)}
+      style={style}
+    >
       {label !== undefined ? (
         <div
           style={horizontal ? spanStyle(labelCol) : undefined}

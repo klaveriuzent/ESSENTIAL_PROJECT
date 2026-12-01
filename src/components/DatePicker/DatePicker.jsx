@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Calendar, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, CircleX } from 'lucide-react';
-import { cx } from '../../lib/cx.js';
+import { HEIGHT, ROUNDED, cx, unless } from '../../lib/cx.js';
 import { computePosition } from '../../lib/floating.js';
 import { useEscapeLayer } from '../../lib/overlay.js';
 import { FIELD_SIZES, fieldBox, fullWidthUnless, innerInput, useControlled, useFieldProps } from '../Form/context.js';
@@ -109,7 +109,7 @@ function ClearButton({ onClick, className }) {
 function NativePicker({ value, change, min, max, allowClear, placeholder, size, status, disabled, id, className, type, rest }) {
   const s = FIELD_SIZES[size];
   return (
-    <span className={cx('group/field flex items-center gap-2', fullWidthUnless(className), s.h, s.px, s.text, fieldBox({ status, disabled }), className)}>
+    <span className={cx('group/field flex items-center gap-2', fullWidthUnless(className), unless(className, s.h, HEIGHT), s.px, s.text, fieldBox({ status, disabled, rounded: unless(className, 'rounded-md', ROUNDED) }), className)}>
       <input
         id={id}
         type={type}
@@ -123,13 +123,14 @@ function NativePicker({ value, change, min, max, allowClear, placeholder, size, 
         className={cx(innerInput, '[color-scheme:light] dark:[color-scheme:dark]', !value && 'text-ink/45 dark:text-ink-dark/45')}
         {...rest}
       />
-      {allowClear && value && !disabled && <ClearButton onClick={() => change('')} className="flex opacity-0 group-hover/field:opacity-100" />}
+      {allowClear && value && !disabled && <ClearButton onClick={() => change('')} className="flex opacity-0 group-hover/field:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100" />}
     </span>
   );
 }
 
 /** picker="date": text input (type YYYY-MM-DD) + calendar panel. */
-function CalendarPicker({ value, change, min, max, allowClear, placeholder, size, status, disabled, id, className, locale, rest }) {
+function CalendarPicker({ value, change, min, max, allowClear, placeholder, size, status, disabled, id, className, locale, rest: allRest }) {
+  const { onKeyDown: onKeyDownProp, onBlur: onBlurProp, ...rest } = allRest;
   const s = FIELD_SIZES[size];
   const [open, setOpen] = useState(false);
   // Esc is handled in onKeyDown; registering keeps a Modal around the picker from closing too.
@@ -280,10 +281,10 @@ function CalendarPicker({ value, change, min, max, allowClear, placeholder, size
         className={cx(
           'group/field flex cursor-text items-center gap-2',
           fullWidthUnless(className),
-          s.h,
+          unless(className, s.h, HEIGHT),
           s.px,
           s.text,
-          fieldBox({ status, disabled, active: open }),
+          fieldBox({ status, disabled, active: open, rounded: unless(className, 'rounded-md', ROUNDED) }),
           className
         )}
       >
@@ -298,11 +299,18 @@ function CalendarPicker({ value, change, min, max, allowClear, placeholder, size
           aria-expanded={open}
           aria-haspopup="dialog"
           aria-invalid={status === 'error' || undefined}
-          onChange={onText}
-          onKeyDown={onKeyDown}
-          onBlur={onBlur}
-          className={innerInput}
           {...rest}
+          onChange={onText}
+          // the app's own handlers run too (form libraries pass onBlur), instead of replacing these
+          onKeyDown={(e) => {
+            onKeyDown(e);
+            onKeyDownProp?.(e);
+          }}
+          onBlur={(e) => {
+            onBlur();
+            onBlurProp?.(e);
+          }}
+          className={innerInput}
         />
         <Calendar className={cx('size-4 shrink-0 text-ink/40 dark:text-ink-dark/40', clearable && 'group-hover/field:hidden')} />
         {clearable && (

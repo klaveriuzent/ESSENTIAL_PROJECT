@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown, CircleX, Loader2, Search, X } from 'lucide-react';
-import { cx } from '../../lib/cx.js';
+import { HEIGHT, ROUNDED, cx, unless } from '../../lib/cx.js';
 import { useEscapeLayer } from '../../lib/overlay.js';
 import { FIELD_SIZES, fieldBox, fullWidthUnless, useControlled, useFieldProps } from '../Form/context.js';
+import { textOf } from './textOf.js';
 
-const defaultFilter = (input, option) => String(option.label).toLowerCase().includes(input.toLowerCase());
+const defaultFilter = (input, option) => textOf(option.label).toLowerCase().includes(input.toLowerCase());
 
 /**
  * Dropdown select.
@@ -129,7 +130,7 @@ export default function Select({
       setValue(option.value);
       onChange?.(option.value, option);
       close();
-      triggerRef.current?.focus();
+      (searchable ? inputRef.current : triggerRef.current)?.focus();
     }
   };
 
@@ -202,9 +203,9 @@ export default function Select({
         className={cx(
           'group/field relative flex cursor-pointer items-center gap-1 pr-8 outline-none',
           fullWidthUnless(className),
-          multiple ? 'min-h-8 flex-wrap py-0.5 pl-1' : cx(s.h, s.pl),
+          multiple ? 'min-h-8 flex-wrap py-0.5 pl-1' : cx(unless(className, s.h, HEIGHT), s.pl),
           s.text,
-          fieldBox({ status, disabled, active: open }),
+          fieldBox({ status, disabled, active: open, rounded: unless(className, 'rounded-md', ROUNDED) }),
           disabled && 'cursor-not-allowed',
           className
         )}
@@ -258,7 +259,7 @@ export default function Select({
             type="button"
             aria-label="Clear"
             onClick={clear}
-            className="absolute top-1/2 right-2.5 flex -translate-y-1/2 cursor-pointer bg-surface text-ink/40 dark:text-ink-dark/40 opacity-0 group-hover/field:opacity-100 hover:text-ink/70 dark:hover:text-ink-dark/70 dark:bg-surface-dark [&_svg]:size-4"
+            className="absolute top-1/2 right-2.5 flex -translate-y-1/2 cursor-pointer bg-surface text-ink/40 dark:text-ink-dark/40 opacity-0 group-hover/field:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 hover:text-ink/70 dark:hover:text-ink-dark/70 dark:bg-surface-dark [&_svg]:size-4"
           >
             <CircleX />
           </button>

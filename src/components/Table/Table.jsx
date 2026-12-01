@@ -1,9 +1,9 @@
 import { createContext, Fragment, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown, ChevronUp, Filter, Minus, Plus, X } from 'lucide-react';
-import { cx } from '../../lib/cx.js';
+import { PADDING_Y, cx, unless } from '../../lib/cx.js';
 import { getFocusable, moveFocus, trapTab } from '../../lib/focus.js';
-import { useEscapeLayer } from '../../lib/overlay.js';
+import { inNestedPopup, useEscapeLayer } from '../../lib/overlay.js';
 import DatePicker from '../DatePicker/DatePicker.jsx';
 import Input from '../Input/Input.jsx';
 import InputNumber from '../InputNumber/InputNumber.jsx';
@@ -161,7 +161,7 @@ function usePopover({ onOpen } = {}) {
   useEffect(() => {
     if (!open) return;
     const onDown = (e) =>
-      !panelRef.current?.contains(e.target) && !buttonRef.current?.contains(e.target) && close();
+      !panelRef.current?.contains(e.target) && !buttonRef.current?.contains(e.target) && !inNestedPopup(e.target, panelRef.current) && close();
     const onKey = (e) => {
       if (e.key === 'Escape') return; // useEscapeLayer below
       const panel = panelRef.current;
@@ -329,7 +329,7 @@ function FilterMenuCell({ type, filter, onChange, locale }) {
       {open &&
         createPortal(
           <div data-popup ref={panelRef} role="menu" style={{ position: 'fixed', top: pos.top, left: pos.left }} className={cx(panelClass, 'min-w-48 py-1')}>
-            {MENU_OPERATORS[type].map((op) => (
+            {(MENU_OPERATORS[type] ?? MENU_OPERATORS.text).map((op) => (
               <button
                 key={op}
                 type="button"
@@ -562,16 +562,22 @@ export default function Table({
     emit({ sorter: next });
   };
 
+  // Filtering goes back to page 1; a controlled pagination is told so through its onChange.
+  const firstPage = () => {
+    setInnerPage(1);
+    if (current !== 1) pagination?.onChange?.(1, pageSize);
+  };
+
   const confirmFilter = (col, values) => {
     const next = { ...filters, [col._key]: values };
     setFilters(next);
-    setInnerPage(1);
+    firstPage();
     emit({ filters: next, current: 1 });
   };
 
   const changeRowFilter = (col, value) => {
     setRowFilters((f) => ({ ...f, [col._key]: value }));
-    setInnerPage(1);
+    firstPage();
   };
 
   // --- selection ---
@@ -775,7 +781,7 @@ export default function Table({
                 </tr>
               )}
             </thead>
-            <tbody>
+            <tbody className={cx(bordered && !summary && '[&>tr:last-child>td]:border-b-0')}>
               {pageData.length === 0 ? (
                 <tr>
                   <td colSpan={colCount} className="border-b border-line px-4 py-6 dark:border-line-dark">
@@ -896,7 +902,7 @@ export default function Table({
           total={total}
           onChange={changePage}
           locale={{ itemsPerPage: locale.itemsPerPage, prevPage: locale.prevPage, nextPage: locale.nextPage, ...pagination.locale }}
-          className={cx('py-3', pagination.className)}
+          className={cx(unless(pagination.className, 'py-3', PADDING_Y), pagination.className)}
         />
       )}
     </div>

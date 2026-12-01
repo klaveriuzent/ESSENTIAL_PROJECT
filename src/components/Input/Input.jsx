@@ -1,6 +1,6 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CircleX, Eye, EyeOff, Loader2, Search as SearchIcon } from 'lucide-react';
-import { cx } from '../../lib/cx.js';
+import { HEIGHT, ROUNDED, cx, unless } from '../../lib/cx.js';
 import { FIELD_SIZES, addonClass, fakeEvent, fieldBox, fullWidthUnless, innerInput, useControlled, useFieldProps } from '../Form/context.js';
 
 const iconSlot = 'flex shrink-0 items-center text-ink/45 dark:text-ink-dark/45 [&_svg]:size-4';
@@ -65,10 +65,11 @@ export default function Input({
       className={cx(
         'flex items-center gap-2',
         addonBefore || addonAfter ? 'w-full' : fullWidthUnless(className),
-        s.h,
+        // className goes on this box only without addons; then it may replace height / corners
+        addonBefore || addonAfter ? s.h : unless(className, s.h, HEIGHT),
         s.px,
         s.text,
-        fieldBox({ status, disabled, rounded: radiusFor(addonBefore, addonAfter) }),
+        fieldBox({ status, disabled, rounded: addonBefore || addonAfter ? radiusFor(addonBefore, addonAfter) : unless(className, 'rounded-md', ROUNDED) }),
         !addonBefore && !addonAfter && className
       )}
     >
@@ -119,14 +120,18 @@ function Password({ visibilityToggle = true, ...props }) {
       type={visible ? 'text' : 'password'}
       suffix={
         visibilityToggle ? (
-          <button
-            type="button"
-            aria-label={visible ? 'Hide password' : 'Show password'}
-            onClick={() => setVisible((v) => !v)}
-            className="flex cursor-pointer hover:text-ink/70 dark:hover:text-ink-dark/70"
-          >
-            {visible ? <EyeOff /> : <Eye />}
-          </button>
+          // the toggle comes after the app's own suffix instead of replacing it
+          <span className="flex items-center gap-1.5">
+            {props.suffix}
+            <button
+              type="button"
+              aria-label={visible ? 'Hide password' : 'Show password'}
+              onClick={() => setVisible((v) => !v)}
+              className="flex cursor-pointer hover:text-ink/70 dark:hover:text-ink-dark/70"
+            >
+              {visible ? <EyeOff /> : <Eye />}
+            </button>
+          </span>
         ) : (
           props.suffix
         )
@@ -135,7 +140,7 @@ function Password({ visibilityToggle = true, ...props }) {
   );
 }
 
-/** Multi-line input. autoSize grows with the content. */
+/** Multi-line input. autoSize grows with the content; { minRows, maxRows } limits it. */
 function TextArea({
   value: valueProp,
   defaultValue = '',
@@ -155,19 +160,49 @@ function TextArea({
   const [value, setValue] = useControlled(valueProp, defaultValue);
   const ref = useRef(null);
   const text = value ?? '';
+  const minRows = autoSize?.minRows;
+  const maxRows = autoSize?.maxRows;
 
-  useLayoutEffect(() => {
-    if (!autoSize || !ref.current) return;
-    ref.current.style.height = 'auto';
-    ref.current.style.height = `${ref.current.scrollHeight + 2}px`;
-  }, [text, autoSize]);
+  // Height = content height, capped at maxRows (then it scrolls). minRows works through rows=.
+  const resize = useCallback(() => {
+    const el = ref.current;
+    if (!autoSize || !el) return;
+    const cs = getComputedStyle(el);
+    const border = parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+    el.style.height = 'auto';
+    const content = el.scrollHeight + border;
+    let height = content;
+    if (maxRows) {
+      const line = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.5;
+      height = Math.min(content, maxRows * line + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + border);
+    }
+    el.style.height = `${height}px`;
+    el.style.overflowY = content > height ? 'auto' : 'hidden';
+  }, [autoSize, maxRows]);
+
+  useLayoutEffect(resize, [text, resize]);
+
+  // Lines re-wrap when the width changes, and a textarea mounted while hidden (closed tab or panel)
+  // measured 0: both show up as a width change.
+  useEffect(() => {
+    const el = ref.current;
+    if (!autoSize || !el) return undefined;
+    let width = el.offsetWidth;
+    const ro = new ResizeObserver(() => {
+      if (el.offsetWidth === width) return;
+      width = el.offsetWidth;
+      resize();
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [autoSize, resize]);
 
   return (
     <div className={cx('relative', fullWidthUnless(className), className)}>
       <textarea
         ref={ref}
         id={id}
-        rows={rows}
+        rows={minRows ?? rows}
         value={text}
         disabled={disabled}
         maxLength={maxLength}
@@ -181,7 +216,7 @@ function TextArea({
           FIELD_SIZES[size].px,
           FIELD_SIZES[size].text,
           fieldBox({ status, disabled }),
-          autoSize ? 'resize-none overflow-hidden' : 'resize-y'
+          autoSize ? 'resize-none' : 'resize-y'
         )}
         {...rest}
       />
@@ -227,7 +262,8 @@ function Search({ onSearch, enterButton = false, loading = false, size: sizeProp
             disabled={disabled}
             onClick={search}
             className={cx(
-              '-mx-3 flex cursor-pointer items-center gap-1.5 rounded-r-md bg-primary px-4 text-white hover:bg-primary/85 [&_svg]:size-4',
+              '-mx-3 flex items-center gap-1.5 rounded-r-md bg-primary px-4 text-white [&_svg]:size-4',
+              disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:bg-primary/85',
               h
             )}
           >

@@ -1,6 +1,7 @@
-import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { cx } from '../../lib/cx.js';
-import { useEscapeLayer } from '../../lib/overlay.js';
+import { getFocusable } from '../../lib/focus.js';
+import { lockScroll, unlockScroll, useEscapeLayer } from '../../lib/overlay.js';
 import Breadcrumb from '../Breadcrumb/Breadcrumb.jsx';
 
 // Below Tailwind's `lg` breakpoint (1024px) the sidebar becomes off-canvas
@@ -27,7 +28,7 @@ export function useAdminLayout() {
 }
 
 function useMediaQuery(query) {
-  const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
+  const [matches, setMatches] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches); // false during SSR
   useEffect(() => {
     const mq = window.matchMedia(query);
     const onChange = (e) => setMatches(e.matches);
@@ -88,6 +89,24 @@ export default function AdminLayout({
   // Escape closes the sidebar on mobile, like other overlays.
   useEscapeLayer(isMobile && mobileOpen, () => setMobileOpen(false));
 
+  // The open mobile sidebar acts like a drawer: the page behind it does not scroll, focus moves into
+  // the menu, and goes back (usually to the menu button) when it closes.
+  const siderRef = useRef(null);
+  useEffect(() => {
+    if (!isMobile || !mobileOpen) return undefined;
+    lockScroll();
+    const sider = siderRef.current;
+    const before = document.activeElement;
+    const id = requestAnimationFrame(() => getFocusable(sider)[0]?.focus({ preventScroll: true }));
+    return () => {
+      cancelAnimationFrame(id);
+      unlockScroll();
+      // focus may already have dropped to <body> because the closed sidebar became inert
+      const active = document.activeElement;
+      if (before instanceof HTMLElement && (sider?.contains(active) || active === document.body || active === null)) before.focus({ preventScroll: true });
+    };
+  }, [isMobile, mobileOpen]);
+
   // Enable animations after the first render.
   useEffect(() => {
     const id = setTimeout(() => setAnimate(true), 100);
@@ -145,13 +164,16 @@ export default function AdminLayout({
             e.preventDefault();
             document.getElementById(mainId)?.focus();
           }}
-          className="sr-only rounded-md bg-primary px-4 py-2 text-sm font-medium text-white shadow-lg focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[2000]"
+          className="sr-only rounded-md bg-primary text-sm font-medium text-white shadow-lg focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[2000]"
         >
-          {skipLink}
+          {/* padding on the inner span: not-sr-only resets the link's own padding to 0 */}
+          <span className="block px-4 py-2">{skipLink}</span>
         </a>
       )}
       <div className="flex min-h-screen">
-        {sider}
+        <div ref={siderRef} className="contents">
+          {sider}
+        </div>
         <div className="flex min-w-0 flex-1 flex-col">
           {header}
           <main id={mainId} tabIndex={-1} className="flex-1 outline-none">

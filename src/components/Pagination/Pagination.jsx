@@ -19,9 +19,10 @@ const DEFAULT_LOCALE = {
 function JumpButton({ dir, onClick, label, className, disabled }) {
   const Icon = dir < 0 ? ChevronsLeft : ChevronsRight;
   return (
-    <button type="button" title={label} aria-label={label} disabled={disabled} onClick={onClick} className={cx('group', className)}>
-      <span className="tracking-widest text-ink/35 group-hover:hidden dark:text-ink-dark/35">•••</span>
-      <Icon className="hidden size-4 text-primary group-hover:block" />
+    <button type="button" title={label} aria-label={label} disabled={disabled} onClick={onClick} className={cx('group/jump', className)}>
+      {/* the arrow also shows on keyboard focus, not only on hover */}
+      <span className="tracking-widest text-ink/35 group-hover/jump:hidden group-focus-visible/jump:hidden dark:text-ink-dark/35">•••</span>
+      <Icon className="hidden size-4 text-primary group-hover/jump:block group-focus-visible/jump:block" />
     </button>
   );
 }
@@ -97,9 +98,11 @@ export default function Pagination({
   const from = total === 0 ? 0 : (current - 1) * pageSize + 1;
   const to = Math.min(current * pageSize, total);
   const box = small ? 'h-6 min-w-6 text-sm' : 'h-8 min-w-8 text-sm';
+  const buttonBase = cx('flex cursor-pointer items-center justify-center rounded px-1.5 transition-colors disabled:cursor-not-allowed disabled:opacity-30', box);
+  // the current page has no hover tint at all (a dark: hover class used to win over hover:bg-transparent)
   const button = cx(
-    'flex cursor-pointer items-center justify-center rounded px-1.5 transition-colors hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent dark:hover:bg-white/10',
-    box
+    buttonBase,
+    'hover:bg-black/5 disabled:hover:bg-transparent dark:hover:bg-white/10'
   );
   const sizes = [...new Set([...pageSizeOptions, pageSize])].sort((a, b) => a - b);
 
@@ -143,7 +146,7 @@ export default function Pagination({
               aria-current={p === current ? 'page' : undefined}
               disabled={disabled}
               onClick={() => go(p)}
-              className={cx(button, p === current && 'border border-primary font-medium text-primary hover:bg-transparent')}
+              className={p === current ? cx(buttonBase, 'border border-primary font-medium text-primary') : button}
             >
               {p}
             </button>

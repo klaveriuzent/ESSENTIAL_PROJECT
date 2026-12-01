@@ -1,7 +1,7 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { cloneElement, isValidElement, useEffect, useId, useRef, useState } from 'react';
 import { CircleAlert, Eye, FileText, Image as ImageIcon, Loader2, Paperclip, Trash2 } from 'lucide-react';
 import { cx } from '../../lib/cx.js';
-import { useFieldProps } from '../Form/context.js';
+import { fullWidthUnless, useFieldProps } from '../Form/context.js';
 
 /** Return this from beforeUpload to drop the file completely (Upload.LIST_IGNORE). */
 const LIST_IGNORE = Symbol('LIST_IGNORE');
@@ -76,9 +76,9 @@ function ListItem({ file, listType, onRemove, onPreview, disabled }) {
             <span className="line-clamp-2 break-all">{file.name}</span>
           </div>
         )}
-        {!uploading && (
+        {(!uploading || !disabled) && (
           <div className="absolute inset-1.5 flex items-center justify-center gap-1 rounded bg-black/50 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
-            {(file.url || thumb) && (
+            {!uploading && (file.url || thumb) && (
               <button type="button" aria-label={`Preview ${file.name}`} onClick={() => onPreview?.(file)} className={cx(iconButton, 'text-white/85 hover:bg-white/20 hover:text-white')}>
                 <Eye />
               </button>
@@ -193,13 +193,21 @@ export default function Upload({
   const [dragging, setDragging] = useState(false);
   const inputId = useId();
 
-  // Abort running uploads and release object URLs when unmounting.
+  // Abort running uploads when unmounting. Object URLs stay valid: a controlled fileList can be shown
+  // again by a new Upload.
   useEffect(
     () => () => {
       Object.values(requests.current).forEach((r) => r?.abort?.());
     },
     []
   );
+
+  /** Stops a file's upload and frees its preview URL. */
+  const release = (file) => {
+    requests.current[file.uid]?.abort?.();
+    delete requests.current[file.uid];
+    if (file.thumbUrl?.startsWith('blob:')) URL.revokeObjectURL(file.thumbUrl);
+  };
 
   const commit = (fileList, file) => {
     listRef.current = fileList;
@@ -267,7 +275,11 @@ export default function Upload({
         thumbUrl: isImage(file) && listType !== 'text' ? URL.createObjectURL(file) : undefined,
       };
       let next = [...listRef.current, item];
-      if (maxCount && next.length > maxCount) next = next.slice(next.length - maxCount);
+      if (maxCount && next.length > maxCount) {
+        // the replaced files stop uploading and release their preview URLs
+        next.slice(0, next.length - maxCount).forEach(release);
+        next = next.slice(next.length - maxCount);
+      }
       commit(next, item);
       if (send) upload(item, toUpload);
     }
@@ -276,9 +288,7 @@ export default function Upload({
   const remove = async (file) => {
     const ok = onRemove ? await onRemove(file) : true;
     if (ok === false) return;
-    requests.current[file.uid]?.abort?.();
-    delete requests.current[file.uid];
-    if (file.thumbUrl?.startsWith('blob:')) URL.revokeObjectURL(file.thumbUrl);
+    release(file);
     commit(
       listRef.current.filter((f) => f.uid !== file.uid),
       { ...file, status: 'removed' }
@@ -310,7 +320,7 @@ export default function Upload({
       e.preventDefault();
       if (!disabled) setDragging(true);
     },
-    onDragLeave: () => setDragging(false),
+    onDragLeave: (e) => !e.currentTarget.contains(e.relatedTarget) && setDragging(false),
     onDrop: (e) => {
       e.preventDefault();
       setDragging(false);
@@ -358,9 +368,17 @@ export default function Upload({
         {children}
       </li>
     );
+  } else if (isValidElement(children)) {
+    // An element such as <Button> is the focusable control itself (its click bubbles up here), so the
+    // wrapper is not a second tab stop; a disabled Upload disables the button too.
+    trigger = (
+      <span onClick={open} className={cx('inline-flex', disabled && 'cursor-not-allowed')}>
+        {disabled ? cloneElement(children, { disabled: true }) : children}
+      </span>
+    );
   } else if (children) {
     trigger = (
-      <span {...triggerProps} className={cx('inline-flex outline-none', disabled && 'cursor-not-allowed')}>
+      <span {...triggerProps} className={cx('inline-flex rounded outline-none focus-visible:ring-2 focus-visible:ring-primary/30', disabled && 'cursor-not-allowed opacity-60')}>
         {children}
       </span>
     );
@@ -383,7 +401,7 @@ export default function Upload({
   }
 
   return (
-    <div className={cx('w-full', className)}>
+    <div className={cx(fullWidthUnless(className), className)}>
       {input}
       {trigger}
       {items?.length > 0 && <ul className={cx('mt-2', listType === 'picture' ? 'space-y-2' : 'space-y-0.5')}>{items}</ul>}

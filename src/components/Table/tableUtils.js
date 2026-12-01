@@ -34,7 +34,10 @@ export function matchesRowFilter(value, filter, type) {
     const norm = (v) => {
       if (v === null || v === undefined || v === '') return null;
       if (type === 'number') return Number(v);
-      const d = new Date(v);
+      // "2026-12-01" is read by Date as UTC midnight, a datetime or Date as local time: read plain
+      // dates as local too, so "equals" matches the same calendar day in every timezone
+      const plain = typeof v === 'string' && /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+      const d = plain ? new Date(+plain[1], plain[2] - 1, +plain[3]) : new Date(v);
       d.setHours(0, 0, 0, 0);
       return d.getTime();
     };

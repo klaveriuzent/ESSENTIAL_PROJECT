@@ -50,7 +50,7 @@ export default function Timeline({ items = [], mode, pending, pendingDot, revers
           effectiveMode === 'right' ? item.position === 'right' : effectiveMode === 'alternate' ? (item.position ? item.position === 'right' : i % 2 === 0) : item.position !== 'left';
 
         const dot = (
-          <span className="relative z-10 flex size-4 items-center justify-center [&_svg]:size-4" style={{ color }}>
+          <span className="relative z-10 flex size-4 items-center justify-center [:where(&)_svg]:size-4" style={{ color }}>
             {item.dot ?? <span className="size-2.5 rounded-full border-2 bg-surface dark:bg-surface-dark" style={{ borderColor: color }} />}
           </span>
         );

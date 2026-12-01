@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CircleAlert, CircleCheck, CircleX, Info, X } from 'lucide-react';
 import { cx } from '../../lib/cx.js';
 
@@ -41,6 +41,9 @@ export default function Alert({
 }) {
   const [closing, setClosing] = useState(false);
   const [closed, setClosed] = useState(false);
+  const timer = useRef(null);
+  // unmounted during the close animation: afterClose must not fire later
+  useEffect(() => () => clearTimeout(timer.current), []);
   const type = typeProp ?? (banner ? 'warning' : 'info');
   const showIcon = showIconProp ?? banner;
   const t = TYPES[type] ?? TYPES.info;
@@ -53,7 +56,7 @@ export default function Alert({
     onClose?.(e);
     if (e?.defaultPrevented) return;
     setClosing(true);
-    setTimeout(() => {
+    timer.current = setTimeout(() => {
       setClosed(true);
       afterClose?.();
     }, 200);
