@@ -1,0 +1,437 @@
+// Sample pages for the "Full page" Admin Shell demo: each menu item opens a page built from a
+// different mix of components, so the shell can be seen with real content.
+import { useMemo, useState } from 'react';
+import { CircleCheck, ClipboardList, Hourglass, Plus, Truck } from 'lucide-react';
+import {
+  Alert,
+  Avatar,
+  Button,
+  Card,
+  Col,
+  Column,
+  DatePicker,
+  Descriptions,
+  Drawer,
+  Form,
+  Input,
+  InputNumber,
+  Line,
+  Modal,
+  Pie,
+  Popconfirm,
+  Progress,
+  Radio,
+  Row,
+  Select,
+  Statistic,
+  Steps,
+  Switch,
+  Table,
+  Tabs,
+  Tag,
+  Timeline,
+  initialsOf,
+  message,
+} from '@/components';
+import { poValue, requestsByDept, requestsByStatus, rupiah } from '../column/_data.js';
+import { formatDate, formatRupiah, orders } from '../table/_data.js';
+
+const STATUS_COLORS = { Approved: 'success', Pending: 'warning', Rejected: 'error', Draft: 'default' };
+const statusTag = (status) => <Tag color={STATUS_COLORS[status]}>{status}</Tag>;
+const VENDORS = ['PT Sinar Jaya', 'CV Maju Bersama', 'PT Teknik Utama', 'PT Global Supply', 'CV Karya Mandiri', 'PT Nusa Indah'];
+
+/** Dashboard: Statistic tiles, charts, and the latest orders. */
+function Dashboard() {
+  return (
+    <Row gutter={[16, 16]}>
+      {[
+        ['Purchase Request', 150, <ClipboardList className="text-primary" />],
+        ['Completed PO', 53, <CircleCheck className="text-success" />, '%'],
+        ['Active Vendors', 44, <Truck className="text-warning" />],
+        ['Pending Approval', 12, <Hourglass className="text-danger" />],
+      ].map(([title, value, icon, suffix]) => (
+        <Col key={title} xs={12} lg={6}>
+          <Card>
+            <Statistic title={title} value={value} prefix={icon} suffix={suffix} />
+          </Card>
+        </Col>
+      ))}
+      <Col xs={24} lg={16}>
+        <Card title="Requests by department">
+          <Column data={requestsByDept} xField="month" yField="requests" colorField="dept" stack height={240} aria-label="Requests by department" />
+        </Card>
+      </Col>
+      <Col xs={24} lg={8}>
+        <Card title="Status this month">
+          <Pie data={requestsByStatus} angleField="count" colorField="status" innerRadius={0.6} height={240} legend={{ position: 'bottom' }} aria-label="Requests by status" />
+        </Card>
+      </Col>
+      <Col span={24}>
+        <Card title="Latest purchase orders" extra={<a href="#" className="text-primary">View all</a>}>
+          <Table
+            size="small"
+            pagination={false}
+            dataSource={orders.slice(0, 5)}
+            scroll={{ x: 'max-content' }}
+            columns={[
+              { title: 'PO Number', dataIndex: 'poNumber' },
+              { title: 'Vendor', dataIndex: 'vendor' },
+              { title: 'Amount', dataIndex: 'amount', align: 'right', render: formatRupiah },
+              { title: 'Status', dataIndex: 'status', render: statusTag },
+            ]}
+          />
+        </Card>
+      </Col>
+    </Row>
+  );
+}
+
+const ITEMS = ['Office Paper A4', 'Safety Helmet', 'Hydraulic Oil', 'Laptop', 'Printer Toner', 'Steel Pipe', 'Work Gloves', 'Cable Tray'].map((name, i) => ({
+  key: i + 1,
+  code: `ITM-${String(101 + i)}`,
+  name,
+  category: ['Office', 'Safety', 'Maintenance', 'IT', 'Office', 'Maintenance', 'Safety', 'Maintenance'][i],
+  unit: ['Ream', 'Pcs', 'Liter', 'Unit', 'Pcs', 'Meter', 'Pair', 'Meter'][i],
+  stock: [120, 8, 45, 3, 14, 60, 0, 22][i],
+}));
+
+/** Items: search + filter toolbar, Table, and a Modal form to add an item. */
+function Items() {
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState();
+  const [open, setOpen] = useState(false);
+  const [form] = Form.useForm();
+  const rows = ITEMS.filter((it) => it.name.toLowerCase().includes(query.toLowerCase()) && (!category || it.category === category));
+
+  return (
+    <Card
+      title="Items"
+      extra={
+        <Button type="primary" size="small" icon={<Plus />} onClick={() => setOpen(true)}>
+          Add item
+        </Button>
+      }
+    >
+      <div className="mb-4 flex flex-wrap gap-2">
+        <Input.Search placeholder="Search items" allowClear onSearch={setQuery} onChange={(e) => setQuery(e.target.value)} className="max-w-60" />
+        <Select
+          placeholder="All categories"
+          allowClear
+          value={category}
+          onChange={setCategory}
+          options={['Office', 'Safety', 'Maintenance', 'IT'].map((c) => ({ label: c, value: c }))}
+          className="max-w-44"
+        />
+      </div>
+      <Table
+        dataSource={rows}
+        pagination={false}
+        scroll={{ x: 'max-content' }}
+        columns={[
+          { title: 'Code', dataIndex: 'code', width: 110 },
+          { title: 'Name', dataIndex: 'name' },
+          { title: 'Category', dataIndex: 'category', render: (c) => <Tag>{c}</Tag> },
+          {
+            title: 'Stock',
+            dataIndex: 'stock',
+            align: 'right',
+            render: (s, r) => (s === 0 ? <Tag color="error">Out of stock</Tag> : s < 10 ? <Tag color="warning">{`${s} ${r.unit}`}</Tag> : `${s} ${r.unit}`),
+          },
+        ]}
+      />
+      <Modal
+        title="Add item"
+        open={open}
+        onCancel={() => setOpen(false)}
+        onOk={() =>
+          form.validateFields().then((v) => {
+            message.success(`${v.name} added`);
+            form.resetFields();
+            setOpen(false);
+          })
+        }
+        destroyOnHidden
+      >
+        <Form form={form} layout="vertical">
+          <Form.Item name="name" label="Name" rules={[{ required: true }]}>
+            <Input />
+          </Form.Item>
+          <Form.Item name="stock" label="Initial stock" rules={[{ required: true }]}>
+            <InputNumber min={0} className="max-w-40" />
+          </Form.Item>
+        </Form>
+      </Modal>
+    </Card>
+  );
+}
+
+/** Vendors: clickable Table rows open a Drawer with Descriptions and a Timeline. */
+function Vendors() {
+  const [vendor, setVendor] = useState(null);
+  const data = VENDORS.map((name, i) => ({
+    key: name,
+    name,
+    city: ['Bekasi', 'Jakarta', 'Karawang', 'Tangerang', 'Bogor', 'Cikarang'][i],
+    orders: orders.filter((o) => o.vendor === name).length,
+    contact: ['Budi', 'Sari', 'Andi', 'Rina', 'Dewi', 'Agus'][i],
+  }));
+  const recent = vendor ? orders.filter((o) => o.vendor === vendor.name).slice(0, 4) : [];
+
+  return (
+    <Card title="Vendors">
+      <Table
+        dataSource={data}
+        pagination={false}
+        scroll={{ x: 'max-content' }}
+        onRow={(record) => ({ onClick: () => setVendor(record), title: `Open ${record.name}` })}
+        columns={[
+          {
+            title: 'Vendor',
+            dataIndex: 'name',
+            render: (name) => (
+              <span className="flex items-center gap-2">
+                <Avatar size="small">{initialsOf(name)}</Avatar>
+                {name}
+              </span>
+            ),
+          },
+          { title: 'City', dataIndex: 'city' },
+          { title: 'Orders', dataIndex: 'orders', align: 'right' },
+        ]}
+      />
+      <Drawer title={vendor?.name} open={!!vendor} onClose={() => setVendor(null)}>
+        {vendor && (
+          <>
+            <Descriptions
+              column={1}
+              size="small"
+              items={[
+                { label: 'City', children: vendor.city },
+                { label: 'Contact', children: vendor.contact },
+                { label: 'Total orders', children: vendor.orders },
+              ]}
+            />
+            <h3 className="mt-6 mb-3 font-semibold">Recent orders</h3>
+            <Timeline items={recent.map((o) => ({ color: o.status === 'Rejected' ? 'red' : o.status === 'Approved' ? 'green' : 'gray', children: `${o.poNumber} · ${formatDate(o.date)} · ${o.status}` }))} />
+          </>
+        )}
+      </Drawer>
+    </Card>
+  );
+}
+
+/** Purchase Request: Steps for the approval flow above a validated Form. */
+function PurchaseRequest() {
+  const [step, setStep] = useState(0);
+  const [form] = Form.useForm();
+  return (
+    <Card>
+      <Steps
+        className="mb-6"
+        current={step}
+        items={[{ title: 'Request' }, { title: 'Approval' }, { title: 'Purchase Order' }, { title: 'Received' }]}
+      />
+      {step > 0 && <Alert className="mb-4" type="success" showIcon message="Request submitted and waiting for approval." />}
+      <Form
+        form={form}
+        labelCol={{ span: 6 }}
+        wrapperCol={{ span: 18 }}
+        initialValues={{ qty: 1, priority: 'normal' }}
+        onFinish={() => {
+          message.success('Purchase request submitted');
+          setStep(1);
+        }}
+        className="max-w-2xl"
+      >
+        <Form.Item name="title" label="Title" rules={[{ required: true }]}>
+          <Input placeholder="e.g. Safety equipment for line 2" />
+        </Form.Item>
+        <Form.Item name="vendor" label="Vendor" rules={[{ required: true }]}>
+          <Select showSearch placeholder="Choose a vendor" options={VENDORS.map((v) => ({ label: v, value: v }))} />
+        </Form.Item>
+        <Form.Item name="qty" label="Quantity" rules={[{ required: true }]}>
+          <InputNumber min={1} className="max-w-40" />
+        </Form.Item>
+        <Form.Item name="needBy" label="Needed by" rules={[{ required: true }]}>
+          <DatePicker className="max-w-52" />
+        </Form.Item>
+        <Form.Item name="priority" label="Priority">
+          <Radio.Group optionType="button" options={['low', 'normal', 'urgent'].map((v) => ({ label: v[0].toUpperCase() + v.slice(1), value: v }))} />
+        </Form.Item>
+        <Form.Item name="notes" label="Notes">
+          <Input.TextArea rows={3} />
+        </Form.Item>
+        <Form.Item wrapperCol={{ offset: 6, span: 18 }}>
+          <div className="flex gap-2">
+            <Button type="primary" htmlType="submit">
+              Submit
+            </Button>
+            <Button
+              onClick={() => {
+                form.resetFields();
+                setStep(0);
+              }}
+            >
+              Reset
+            </Button>
+          </div>
+        </Form.Item>
+      </Form>
+    </Card>
+  );
+}
+
+/** Purchase Order: Tabs per status, Progress for goods received, Popconfirm on cancel. */
+function PurchaseOrder() {
+  const [tab, setTab] = useState('all');
+  const [cancelled, setCancelled] = useState(() => new Set());
+  const rows = useMemo(
+    () => orders.filter((o) => !cancelled.has(o.key) && (tab === 'all' || o.status.toLowerCase() === tab)).slice(0, 8),
+    [tab, cancelled]
+  );
+  return (
+    <Card>
+      <Tabs
+        activeKey={tab}
+        onChange={setTab}
+        items={['all', 'pending', 'approved', 'rejected'].map((key) => ({ key, label: key[0].toUpperCase() + key.slice(1) }))}
+      />
+      <Table
+        className="mt-4"
+        dataSource={rows}
+        pagination={false}
+        scroll={{ x: 'max-content' }}
+        columns={[
+          { title: 'PO Number', dataIndex: 'poNumber' },
+          { title: 'Vendor', dataIndex: 'vendor' },
+          { title: 'Amount', dataIndex: 'amount', align: 'right', render: formatRupiah },
+          { title: 'Status', dataIndex: 'status', render: statusTag },
+          {
+            title: 'Received',
+            key: 'received',
+            width: 160,
+            render: (_, r) => <Progress size="small" percent={r.status === 'Approved' ? (r.key * 37) % 101 : 0} />,
+          },
+          {
+            title: '',
+            key: 'action',
+            render: (_, r) => (
+              <Popconfirm
+                title="Cancel this PO?"
+                description={r.poNumber}
+                okText="Cancel PO"
+                cancelText="Keep"
+                onConfirm={() => {
+                  setCancelled((prev) => new Set(prev).add(r.key));
+                  message.info(`${r.poNumber} cancelled`);
+                }}
+              >
+                <Button type="link" danger size="small">
+                  Cancel
+                </Button>
+              </Popconfirm>
+            ),
+          },
+        ]}
+      />
+    </Card>
+  );
+}
+
+/** Reports: a period switch above trend and comparison charts. */
+function Reports() {
+  const [period, setPeriod] = useState('6m');
+  const months = period === '3m' ? 3 : 6;
+  return (
+    <div className="space-y-4">
+      <Radio.Group
+        optionType="button"
+        value={period}
+        onChange={(e) => setPeriod(e.target.value)}
+        options={[
+          { label: 'Last 3 months', value: '3m' },
+          { label: 'Last 6 months', value: '6m' },
+        ]}
+      />
+      <Row gutter={[16, 16]}>
+        <Col xs={24} lg={12}>
+          <Card title="PO value">
+            <Line data={poValue.slice(-months)} xField="month" yField="value" area point meta={{ value: { alias: 'PO value', formatter: rupiah } }} height={240} aria-label="PO value" />
+          </Card>
+        </Col>
+        <Col xs={24} lg={12}>
+          <Card title="Requests by department">
+            <Column data={requestsByDept.slice(-months * 4)} xField="month" yField="requests" colorField="dept" height={240} aria-label="Requests by department" />
+          </Card>
+        </Col>
+      </Row>
+      <Alert type="info" showIcon message="Reports are refreshed every night at 01:00." />
+    </div>
+  );
+}
+
+/** Settings: Tabs with a profile Form and notification Switches. */
+function Settings() {
+  return (
+    <Card>
+      <Tabs
+        items={[
+          {
+            key: 'profile',
+            label: 'Profile',
+            children: (
+              <Form layout="vertical" initialValues={{ name: 'Admin Demo', email: 'admin@example.com', dept: 'Purchasing' }} onFinish={() => message.success('Profile saved')} className="mt-4 max-w-md">
+                <div className="mb-4 flex items-center gap-3">
+                  <Avatar size="large">AD</Avatar>
+                  <Button size="small">Change photo</Button>
+                </div>
+                <Form.Item name="name" label="Name" rules={[{ required: true }]}>
+                  <Input />
+                </Form.Item>
+                <Form.Item name="email" label="Email" rules={[{ required: true }, { type: 'email' }]}>
+                  <Input />
+                </Form.Item>
+                <Form.Item name="dept" label="Department">
+                  <Select options={['Purchasing', 'Finance', 'Warehouse'].map((d) => ({ label: d, value: d }))} />
+                </Form.Item>
+                <Button type="primary" htmlType="submit">
+                  Save
+                </Button>
+              </Form>
+            ),
+          },
+          {
+            key: 'notifications',
+            label: 'Notifications',
+            children: (
+              <ul className="mt-4 max-w-md divide-y divide-line dark:divide-line-dark">
+                {[
+                  ['New approval request', true],
+                  ['PO approved or rejected', true],
+                  ['Delivery reminders', false],
+                  ['Weekly summary email', false],
+                ].map(([label, on]) => (
+                  <li key={label} className="flex items-center justify-between py-3 text-sm">
+                    {label}
+                    <Switch defaultChecked={on} aria-label={label} />
+                  </li>
+                ))}
+              </ul>
+            ),
+          },
+        ]}
+      />
+    </Card>
+  );
+}
+
+/** Page component per menu key. */
+export const PAGES = {
+  dashboard: Dashboard,
+  items: Items,
+  vendors: Vendors,
+  pr: PurchaseRequest,
+  po: PurchaseOrder,
+  reports: Reports,
+  settings: Settings,
+};

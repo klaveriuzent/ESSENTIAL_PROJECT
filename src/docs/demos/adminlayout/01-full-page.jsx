@@ -1,15 +1,14 @@
 /**
  * title: Halaman lengkap
  * title.en: Full page
- * description: Contoh lengkap: menu bisa diklik, judul dan breadcrumb ikut berubah. Tombol ☰ membuka/menutup sidebar.
- * description.en: A complete example: menu items are clickable and the title and breadcrumb follow along. The ☰ button opens/closes the sidebar.
- * iframe: 560
+ * description: Contoh aplikasi lengkap: setiap menu membuka halaman contoh yang berbeda (dashboard dengan grafik, tabel dengan pencarian dan Modal, Drawer detail vendor, form PR dengan Steps, tab PO dengan Progress dan Popconfirm, laporan, pengaturan). Judul dan breadcrumb ikut berubah; tombol ☰ membuka/menutup sidebar. Isi tiap halaman ada di _pages.jsx di folder demo ini.
+ * description.en: A complete sample app: every menu item opens a different sample page (a dashboard with charts, a table with search and a Modal, a vendor detail Drawer, a request form with Steps, PO tabs with Progress and Popconfirm, reports, settings). The title and breadcrumb follow along; the ☰ button opens/closes the sidebar. The pages live in _pages.jsx in this demo folder.
+ * iframe: 640
  */
 import { useState } from 'react';
-import {
-  Bell, CircleCheck, ClipboardList, Database, FileChartColumn, Gauge, Hourglass, LogOut, Settings, ShoppingCart, Truck, User,
-} from 'lucide-react';
-import { AdminLayout, AppFooter, AppHeader, AppSidebar, Badge, Card, Statistic, findItem } from '@/components';
+import { Bell, Database, FileChartColumn, Gauge, LogOut, Settings, ShoppingCart, User } from 'lucide-react';
+import { AdminLayout, AppFooter, AppHeader, AppSidebar, Badge, findItem, findParentKeys } from '@/components';
+import { PAGES } from './_pages.jsx';
 
 const menu = [
   {
@@ -46,11 +45,13 @@ const menu = [
 export default function Demo() {
   const [selectedKey, setSelectedKey] = useState('dashboard');
   const current = findItem(menu, selectedKey);
+  const parent = findParentKeys(menu, selectedKey).map((k) => findItem(menu, k).label);
+  const Page = PAGES[selectedKey];
 
   return (
     <AdminLayout
       title={current.label}
-      breadcrumb={[{ title: 'Home', href: '#' }, { title: current.label }]}
+      breadcrumb={[{ title: 'Home', href: '#' }, ...parent.map((title) => ({ title })), { title: current.label }]}
       header={
         <AppHeader
           menuItems={[
@@ -66,7 +67,7 @@ export default function Demo() {
               { type: 'divider' },
               { key: 'logout', label: 'Sign out', icon: <LogOut />, danger: true },
             ],
-            onClick: ({ key }) => alert(key),
+            onClick: ({ key }) => (key === 'profile' ? setSelectedKey('settings') : alert(key)),
           }}
         />
       }
@@ -80,13 +81,7 @@ export default function Demo() {
       }
       footer={<AppFooter extra="Version 0.1"><strong>© 2026 Essential Project.</strong></AppFooter>}
     >
-      <div className="mb-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Card><Statistic title="Purchase Request" value={150} prefix={<ClipboardList className="text-primary" />} /></Card>
-        <Card><Statistic title="Completed PO" value={53} suffix="%" prefix={<CircleCheck className="text-success" />} /></Card>
-        <Card><Statistic title="Active Vendors" value={44} prefix={<Truck className="text-warning" />} /></Card>
-        <Card><Statistic title="Pending Approval" value={12} prefix={<Hourglass className="text-danger" />} /></Card>
-      </div>
-      <Card title={`Page: ${current.label}`}>Page content goes here.</Card>
+      <Page />
     </AdminLayout>
   );
 }

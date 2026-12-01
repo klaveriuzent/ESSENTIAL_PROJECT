@@ -1,0 +1,233 @@
+import { useLayoutEffect, useRef, useState } from 'react';
+import { cx } from '../../lib/cx.js';
+import Empty from '../Empty/Empty.jsx';
+import Spin from '../Spin/Spin.jsx';
+import { formatNumber, labelStep, niceTicks, textWidth } from './chartUtils.js';
+
+/** Width of an element, kept up to date with ResizeObserver: charts redraw to fit their container. */
+export function useWidth() {
+  const ref = useRef(null);
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    setWidth(Math.floor(el.getBoundingClientRect().width));
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(([entry]) => setWidth(Math.floor(entry.contentRect.width)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, width];
+}
+
+/** `meta`: { [field]: { alias, formatter } } -> display name and value formatter. */
+export function fieldMeta(meta, field, fallbackName = field) {
+  const m = meta?.[field] ?? {};
+  return { name: m.alias ?? fallbackName, format: typeof m.formatter === 'function' ? m.formatter : null };
+}
+
+/** Legend position from the `legend` prop: false hides it, { position: 'bottom' } moves it. */
+export const legendPosition = (legend) => (legend === false ? null : legend?.position === 'bottom' ? 'bottom' : 'top');
+
+function Swatch({ shape, color }) {
+  return shape === 'line' ? (
+    <span aria-hidden="true" className="h-0.5 w-3 shrink-0 rounded-full" style={{ background: color }} />
+  ) : (
+    <span aria-hidden="true" className="size-2.5 shrink-0 rounded-sm" style={{ background: color }} />
+  );
+}
+
+/** Legend items are buttons: clicking one hides or shows that series (colors never shift). */
+export function Legend({ items, shape = 'rect', hidden, onToggle, className }) {
+  return (
+    <ul className={cx('flex flex-wrap gap-x-4 gap-y-1 text-xs', className)}>
+      {items.map((item) => {
+        const off = hidden.has(item.name);
+        return (
+          <li key={item.name}>
+            <button
+              type="button"
+              aria-pressed={!off}
+              onClick={() => onToggle(item.name)}
+              className={cx(
+                'inline-flex items-center gap-1.5 rounded px-0.5 text-ink/70 hover:text-ink focus-visible:outline-2 focus-visible:outline-primary dark:text-ink-dark/70 dark:hover:text-ink-dark',
+                off && 'opacity-40'
+              )}
+            >
+              <Swatch shape={shape} color={item.color} />
+              <span className={cx(off && 'line-through')}>{item.label ?? item.name}</span>
+              {item.extra != null && <span className="text-ink/45 tabular-nums dark:text-ink-dark/45">{item.extra}</span>}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/**
+ * Hover / focus readout. Sits right of the point, or left of it on the right half of the chart, so
+ * it never needs measuring. Values lead (strong), series names follow.
+ */
+export function ChartTooltip({ x, y, width, height, title, rows }) {
+  const flip = x > width / 2;
+  const top = Math.min(Math.max(y, 24), Math.max(24, height - 24));
+  return (
+    <div
+      role="presentation"
+      className="pointer-events-none absolute z-10 min-w-32 rounded-md border border-line bg-surface px-3 py-2 text-xs whitespace-nowrap shadow-lg dark:border-line-dark dark:bg-surface-dark"
+      style={{ left: x, top, transform: `translate(${flip ? 'calc(-100% - 12px)' : '12px'}, -50%)` }}
+    >
+      {title != null && <div className="mb-1 text-ink/60 dark:text-ink-dark/60">{title}</div>}
+      <ul className="space-y-0.5">
+        {rows.map((row) => (
+          <li key={row.name} className="flex items-center gap-2">
+            <span aria-hidden="true" className="h-0.5 w-3 shrink-0 rounded-full" style={{ background: row.color }} />
+            <span className="font-semibold text-ink tabular-nums dark:text-ink-dark">{row.value}</span>
+            <span className="text-ink/60 dark:text-ink-dark/60">{row.name}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** The same data as a table for screen readers: every value is reachable without hovering. */
+export function DataTable({ caption, head, rows }) {
+  return (
+    <table className="sr-only">
+      <caption>{caption}</caption>
+      <thead>
+        <tr>
+          {head.map((h, i) => (
+            <th key={i} scope="col">
+              {h}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row, i) => (
+          <tr key={i}>
+            {row.map((cell, j) => (j === 0 ? <th key={j} scope="row">{cell}</th> : <td key={j}>{cell}</td>))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+/**
+ * Layout of a chart with axes: margins sized from the tick labels, a y scale, and how many x labels
+ * fit. `domain` is [min, max] of the plotted values (including 0).
+ */
+export function cartesianLayout({ width, height, domain, categories, format, xLabel = (c) => c }) {
+  const ticks = niceTicks(domain[0], domain[1]);
+  const compact = Math.max(...ticks.map(Math.abs)) >= 10000;
+  const tickText = (v) => (format ? String(format(v)) : formatNumber(v, compact));
+  const left = Math.ceil(Math.max(...ticks.map((t) => textWidth(tickText(t))))) + 12;
+  const right = 12;
+  const top = 12;
+  const bottom = 28;
+  const plotW = Math.max(0, width - left - right);
+  const plotH = Math.max(0, height - top - bottom);
+  const lo = ticks[0];
+  const hi = ticks[ticks.length - 1];
+  const y = (v) => top + plotH - ((v - lo) / (hi - lo || 1)) * plotH;
+  const step = labelStep(categories.length, plotW, Math.max(0, ...categories.map((c) => textWidth(xLabel(c)))));
+  return { ticks, tickText, left, right, top, bottom, plotW, plotH, y, step };
+}
+
+/** Recessive hairline grid, the 0 baseline, y tick labels and (every `step`-th) x labels. */
+export function Axes({ layout, categories, xAt, xLabel = (c) => c }) {
+  const { ticks, tickText, left, top, plotW, plotH, y, step } = layout;
+  return (
+    <g aria-hidden="true" className="text-[12px]">
+      {ticks.map((t) => (
+        <g key={t}>
+          <line
+            x1={left}
+            x2={left + plotW}
+            y1={y(t)}
+            y2={y(t)}
+            className={t === 0 ? 'stroke-ink/30 dark:stroke-ink-dark/30' : 'stroke-line dark:stroke-line-dark'}
+            strokeWidth={1}
+            shapeRendering="crispEdges"
+          />
+          <text x={left - 8} y={y(t)} dy="0.32em" textAnchor="end" className="fill-ink/60 tabular-nums dark:fill-ink-dark/60">
+            {tickText(t)}
+          </text>
+        </g>
+      ))}
+      {categories.map((c, i) =>
+        i % step ? null : (
+          <text key={i} x={xAt(i)} y={top + plotH + 18} textAnchor="middle" className="fill-ink/60 dark:fill-ink-dark/60">
+            {xLabel(c)}
+          </text>
+        )
+      )}
+    </g>
+  );
+}
+
+/**
+ * Outer frame shared by every chart: legend, loading state (keeps the last drawing, dimmed),
+ * empty state, and a measured box whose width is passed to `children(width)`.
+ */
+export function ChartFrame({ className, style, height, loading, empty, legend, children, table, frameProps }) {
+  const [ref, width] = useWidth();
+  return (
+    <div className={cx('isolate text-ink dark:text-ink-dark', className)} style={style}>
+      {legend?.position === 'top' && legend.node}
+      <Spin spinning={!!loading}>
+        <div ref={ref} className="relative" style={{ height }} {...frameProps}>
+          {empty ? (
+            <div className="flex h-full items-center justify-center">
+              <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+            </div>
+          ) : (
+            width > 0 && children(width)
+          )}
+        </div>
+      </Spin>
+      {legend?.position === 'bottom' && legend.node}
+      {!empty && table}
+    </div>
+  );
+}
+
+/** Hidden-series set + toggle, shared by the legends. */
+export function useHidden() {
+  const [hidden, setHidden] = useState(() => new Set());
+  const toggle = (name) =>
+    setHidden((prev) => {
+      const next = new Set(prev);
+      if (next.has(name)) next.delete(name);
+      else next.add(name);
+      return next;
+    });
+  return [hidden, toggle];
+}
+
+/**
+ * Arrow-key navigation over categories for a focusable chart: Left/Right/Home/End move the
+ * highlighted point, Esc clears it (Up/Down are left alone so the page still scrolls).
+ * Returns props for the focusable element.
+ */
+export function keyboardProps(count, active, setActive) {
+  return {
+    tabIndex: 0,
+    onFocus: (e) => e.target === e.currentTarget && active == null && count && setActive(0),
+    onBlur: () => setActive(null),
+    onKeyDown: (e) => {
+      if (!count) return;
+      const keys = { ArrowRight: 1, ArrowLeft: -1 };
+      if (e.key in keys) setActive(Math.min(count - 1, Math.max(0, (active ?? -1) + keys[e.key])));
+      else if (e.key === 'Home') setActive(0);
+      else if (e.key === 'End') setActive(count - 1);
+      else if (e.key === 'Escape') setActive(null);
+      else return;
+      e.preventDefault();
+    },
+  };
+}

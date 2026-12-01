@@ -25,6 +25,27 @@ export const groups = {
 
 const THEME_COLORS = "'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info'";
 
+/** Props shared by Column, Line and Pie. */
+const CHART_COMMON = [
+  ['height', { id: 'Tinggi grafik (px); lebarnya mengikuti wadah', en: 'Chart height (px); the width follows the container' }, 'number', '300'],
+  ['color', { id: 'Warna seri; bawaan palet tema (--color-chart-1..8)', en: 'Series colors; default: the theme palette (--color-chart-1..8)' }, 'string | string[]', '-'],
+  [
+    'legend',
+    { id: 'Posisi legenda, atau false. Klik item legenda untuk menyembunyikan seri', en: 'Legend position, or false. Click a legend item to hide that series' },
+    "{ position: 'top' | 'bottom' } | false",
+    "{ position: 'top' }",
+  ],
+  [
+    'meta',
+    { id: 'Nama tampilan dan format angka per field, mis. { total: { alias: "Total", formatter } }', en: 'Display name and number format per field, e.g. { total: { alias: "Total", formatter } }' },
+    '{ [field]: { alias?, formatter? } }',
+    '-',
+  ],
+  ['loading', { id: 'Tampilkan indikator muat di atas grafik terakhir', en: 'Show a loading indicator over the last drawing' }, 'boolean', 'false'],
+  ['aria-label', { id: 'Nama grafik untuk pembaca layar', en: 'Chart name for screen readers' }, 'string', '-'],
+  ['className', { id: 'Class tambahan', en: 'Extra classes' }, 'string', '-'],
+];
+
 /** One entry per component (or guide). The menu below groups some of them on one page. */
 const entries = [
   {
@@ -491,6 +512,83 @@ const entries = [
           ['valueStyle', { id: 'Style angka, mis. warna', en: 'Value style, e.g. color' }, 'CSSProperties', '-'],
           ['formatter', { id: 'Tampilan angka kustom', en: 'Custom value rendering' }, '(value) => ReactNode', '-'],
           ['loading', { id: 'Tampilkan placeholder', en: 'Show a placeholder' }, 'boolean', 'false'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'column',
+    group: 'dataDisplay',
+    title: 'Column',
+    description: {
+      id: 'Grafik batang tegak untuk membandingkan nilai antar kategori, mis. jumlah PR per bulan. Bisa beberapa seri berdampingan atau ditumpuk (stack).',
+      en: "A vertical bar chart for comparing values across categories, e.g. requests per month. Several series can sit side by side or be stacked.",
+    },
+    api: [
+      {
+        name: 'Column',
+        props: [
+          ['data', { id: 'Baris data', en: 'Data rows' }, 'object[]', '[]'],
+          ['xField', { id: 'Field kategori (sumbu x)', en: 'Category field (x axis)' }, 'string', '-'],
+          ['yField', { id: 'Field nilai (sumbu y)', en: 'Value field (y axis)' }, 'string', '-'],
+          ['colorField', { id: 'Field pemisah seri; seriesField juga diterima', en: 'Field that splits rows into series; seriesField is accepted too' }, 'string', '-'],
+          ['stack', { id: 'Tumpuk seri; tanpa ini seri berdampingan', en: 'Stack the series; otherwise they sit side by side' }, 'boolean', 'false'],
+          ['label', { id: 'Angka di atas batang (atau total tumpukan) bila muat', en: 'Value above each column (or stack total) when it fits' }, 'boolean', 'false'],
+          ['maxColumnWidth', { id: 'Lebar batang maksimum (px)', en: 'Maximum column width (px)' }, 'number', '24'],
+          ...CHART_COMMON,
+        ],
+      },
+    ],
+  },
+  {
+    id: 'line',
+    group: 'dataDisplay',
+    title: 'Line',
+    description: {
+      id: 'Grafik garis untuk tren dari waktu ke waktu, mis. nilai PO per bulan. Nilai yang kosong memutus garis.',
+      en: "A line chart for trends over time, e.g. PO value per month. A missing value breaks the line.",
+    },
+    api: [
+      {
+        name: 'Line',
+        props: [
+          ['data', { id: 'Baris data', en: 'Data rows' }, 'object[]', '[]'],
+          ['xField', { id: 'Field sumbu x (mis. bulan), urut sesuai data', en: 'x axis field (e.g. month), in data order' }, 'string', '-'],
+          ['yField', { id: 'Field nilai', en: 'Value field' }, 'string', '-'],
+          ['colorField', { id: 'Satu garis per nilai field ini; seriesField juga diterima', en: 'One line per value of this field; seriesField is accepted too' }, 'string', '-'],
+          ['smooth', { id: 'Garis melengkung yang tidak melewati data', en: 'Curved line that never overshoots the data' }, 'boolean', 'false'],
+          ['point', { id: 'Titik di setiap data (titik yang disorot selalu tampil)', en: 'Dot on every data point (the hovered one always shows)' }, 'boolean', 'false'],
+          ['area', { id: 'Arsiran tipis di bawah garis', en: 'Light fill under the line ' }, 'boolean', 'false'],
+          ...CHART_COMMON,
+        ],
+      },
+    ],
+  },
+  {
+    id: 'pie',
+    group: 'dataDisplay',
+    title: 'Pie',
+    description: {
+      id: 'Grafik lingkaran atau donat untuk komposisi satu keseluruhan, mis. PR per status. Cocok untuk sedikit bagian (sekitar 6).',
+      en: "A pie or donut chart for the parts of one whole, e.g. requests per status. Best with a few parts (about 6).",
+    },
+    api: [
+      {
+        name: 'Pie',
+        props: [
+          ['data', { id: 'Baris data', en: 'Data rows' }, 'object[]', '[]'],
+          ['angleField', { id: 'Field nilai (besar irisan)', en: 'Value field (slice size)' }, 'string', '-'],
+          ['colorField', { id: 'Field nama (satu irisan per nilai)', en: 'Name field (one slice per value)' }, 'string', '-'],
+          ['innerRadius', { id: '0..1; di atas 0 menjadi donat dengan total di tengah', en: '0..1; above 0 makes a donut with the total in the middle' }, 'number', '0'],
+          ['radius', { id: 'Besar lingkaran, 0..1 dari ruang yang ada', en: 'Circle size, 0..1 of the available space' }, 'number', '1'],
+          [
+            'statistic',
+            { id: 'Isi tengah donat; bawaan: total, atau irisan yang disorot. false menyembunyikan', en: 'Donut center; default: the total, or the hovered slice. false hides it' },
+            '{ title?, content? } | false',
+            '-',
+          ],
+          ['label', { id: 'Persentase di dalam irisan yang cukup lebar', en: 'Percentage inside slices wide enough for it' }, 'boolean', 'true'],
+          ...CHART_COMMON,
         ],
       },
     ],
@@ -1711,6 +1809,16 @@ export const pages = [
       en: 'Content containers: Card for titled boxes, Statistic for key numbers (put it in a Card for dashboard tiles), and Collapse/accordion for panels that open and close.',
     },
     ['card', 'statistic', 'collapse']
+  ),
+  page(
+    'chart',
+    'dataDisplay',
+    { id: 'Grafik', en: 'Charts' },
+    {
+      id: 'Grafik tanpa library tambahan, digambar dengan SVG: Column untuk perbandingan, Line untuk tren, Pie untuk komposisi. Warna mengikuti tema dan mode gelap; arahkan kursor atau pakai tombol panah untuk melihat nilainya.',
+      en: 'Charts with no extra library, drawn with SVG: Column for comparisons, Line for trends, Pie for composition. Colors follow the theme and dark mode; hover or use the arrow keys to read the values.',
+    },
+    ['column', 'line', 'pie']
   ),
   page(
     'descriptions-timeline',
