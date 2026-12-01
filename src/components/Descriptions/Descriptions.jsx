@@ -75,7 +75,7 @@ export default function Descriptions({
 
   const header = (title || extra) && (
     <div className="mb-4 flex items-center justify-between gap-3">
-      <div className="text-base font-semibold">{title}</div>
+      <div className="min-w-0 text-base font-semibold break-words">{title}</div>
       {extra && <div className="shrink-0">{extra}</div>}
     </div>
   );
@@ -92,7 +92,7 @@ export default function Descriptions({
               style={{ gridColumn: `span ${item.span}` }}
               className={cx(vertical ? 'flex flex-col gap-1' : 'flex gap-2', size === 'small' ? 'pb-2' : size === 'middle' ? 'pb-3' : 'pb-4')}
             >
-              <span className={cx('shrink-0', labelText)} style={labelStyle}>
+              <span className={cx('shrink-0 break-words', !vertical && 'max-w-[45%]', labelText)} style={labelStyle}>
                 {item.label}
                 {colon && !vertical && ':'}
               </span>
@@ -109,7 +109,7 @@ export default function Descriptions({
   // bordered: a table; horizontal = label cell + value cell, vertical = label row above value row
   const cellBorder = 'border border-line dark:border-line-dark';
   const labelCell = cx(cellBorder, pad, 'bg-page text-left font-normal dark:bg-page-dark', labelText);
-  const valueCell = cx(cellBorder, pad, 'break-words');
+  const valueCell = cx(cellBorder, pad, '[overflow-wrap:anywhere]');
 
   return (
     <div className={cx('text-sm text-ink dark:text-ink-dark', className)}>
@@ -140,7 +140,7 @@ export default function Descriptions({
                 <tr key={r}>
                   {row.map((item, i) => (
                     <Fragment key={item.key ?? i}>
-                      <th className={cx(labelCell, 'w-px whitespace-nowrap')} style={labelStyle}>
+                      <th className={cx(labelCell, 'w-px sm:whitespace-nowrap')} style={labelStyle}>
                         {item.label}
                       </th>
                       <td colSpan={item.span * 2 - 1} className={valueCell} style={contentStyle}>

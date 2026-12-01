@@ -70,7 +70,15 @@ export default function Select({
     if (!r) return;
     const below = window.innerHeight - r.bottom;
     const up = below < Math.min(listHeight, 200) + 8 && r.top > below;
-    setPos({ left: r.left, width: r.width, top: up ? undefined : r.bottom + 4, bottom: up ? window.innerHeight - r.top + 4 : undefined });
+    // never taller than the room on the chosen side, so the last option can always be reached
+    const room = (up ? r.top : below) - 12;
+    setPos({
+      left: r.left,
+      width: r.width,
+      top: up ? undefined : r.bottom + 4,
+      bottom: up ? window.innerHeight - r.top + 4 : undefined,
+      maxHeight: Math.max(80, Math.min(listHeight, room)),
+    });
   }, [listHeight]);
 
   const openList = () => {
@@ -93,7 +101,11 @@ export default function Select({
     document.addEventListener('mousedown', onDown);
     window.addEventListener('resize', place);
     window.addEventListener('scroll', onMove, true);
+    // the trigger grows when chosen tags wrap to a new line (mode="multiple"); keep the list below it
+    const ro = new ResizeObserver(() => place());
+    if (triggerRef.current) ro.observe(triggerRef.current);
     return () => {
+      ro.disconnect();
       document.removeEventListener('mousedown', onDown);
       window.removeEventListener('resize', place);
       window.removeEventListener('scroll', onMove, true);
@@ -262,7 +274,7 @@ export default function Select({
             id={listId}
             role="listbox"
             aria-multiselectable={multiple || undefined}
-            style={{ position: 'fixed', left: pos.left, width: pos.width, top: pos.top, bottom: pos.bottom, maxHeight: listHeight }}
+            style={{ position: 'fixed', left: pos.left, width: pos.width, top: pos.top, bottom: pos.bottom, maxHeight: pos.maxHeight }}
             className="z-[1050] overflow-auto rounded-md border border-line bg-surface p-1 text-sm text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark"
           >
             {filtered.length === 0 ? (

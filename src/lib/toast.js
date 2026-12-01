@@ -16,6 +16,7 @@ export function createToastStore(Host, defaults) {
   let config = { ...defaults };
   let root = null;
   let queue = []; // toasts opened before the live region exists; null once it does
+  let flushScheduled = false;
   const listeners = new Set();
   const resolvers = new Map(); // key -> resolve() of the promise returned by open()
 
@@ -33,8 +34,20 @@ export function createToastStore(Host, defaults) {
     root.render(createElement(Host, { store }));
   }
 
+  /** A toast closed while still waiting in the first-call queue never shows: drop it and settle it. */
+  function dropQueued(key) {
+    const dropped = queue?.filter(([, k]) => k === key) ?? [];
+    if (!dropped.length) return false;
+    queue = queue.filter(([, k]) => k !== key);
+    dropped.at(-1)[0].onClose?.();
+    resolvers.get(key)?.(true);
+    resolvers.delete(key);
+    return true;
+  }
+
   /** Starts the exit animation; the Host calls remove() when it ends. */
   function close(key) {
+    if (dropQueued(key)) return;
     if (!items.some((i) => i.key === key && !i.closing)) return;
     set(items.map((i) => (i.key === key ? { ...i, closing: true } : i)));
   }
@@ -56,7 +69,8 @@ export function createToastStore(Host, defaults) {
     // region when the content arrives and announce it. One flush, scheduled by the first entry.
     if (queue) {
       queue.push([props, key]);
-      if (queue.length === 1) {
+      if (!flushScheduled) {
+        flushScheduled = true;
         setTimeout(() => {
           const pending = queue;
           queue = null;
@@ -100,7 +114,11 @@ export function createToastStore(Host, defaults) {
     open,
     close,
     remove,
-    destroy: (key) => (key === undefined ? items.forEach((i) => close(i.key)) : close(key)),
+    destroy: (key) => {
+      if (key !== undefined) return close(key);
+      [...new Set(queue?.map(([, k]) => k))].forEach(dropQueued);
+      items.forEach((i) => close(i.key));
+    },
     config: (next) => {
       config = { ...config, ...next };
       emit();

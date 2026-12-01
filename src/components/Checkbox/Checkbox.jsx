@@ -27,7 +27,9 @@ export default function Checkbox({
   ...rest
 }) {
   const group = useContext(GroupContext);
-  const field = useFieldProps({ disabled: disabledProp ?? group?.disabled, id: group ? undefined : idProp });
+  const field = useFieldProps({ disabled: disabledProp ?? group?.disabled, id: idProp });
+  // Inside a group, Form.Item's id belongs to the group, not to every checkbox in it.
+  const id = group ? idProp : field.id;
   const [innerChecked, setChecked] = useControlled(group ? undefined : checkedProp, defaultChecked);
   const checked = group ? group.value.includes(value) : !!innerChecked;
   const ref = useRef(null);
@@ -47,7 +49,7 @@ export default function Checkbox({
       <input
         ref={ref}
         type="checkbox"
-        id={field.id}
+        id={id}
         value={value}
         checked={checked}
         disabled={field.disabled}
@@ -73,8 +75,8 @@ export default function Checkbox({
  * @param {any[]} defaultValue
  * @param {(checkedValues: any[]) => void} onChange
  */
-function Group({ options = [], value: valueProp, defaultValue = [], onChange, disabled: disabledProp, className, children }) {
-  const { disabled } = useFieldProps({ disabled: disabledProp });
+function Group({ options = [], value: valueProp, defaultValue = [], onChange, disabled: disabledProp, id: idProp, className, children }) {
+  const { disabled, id } = useFieldProps({ disabled: disabledProp, id: idProp });
   const [value, setValue] = useControlled(valueProp, defaultValue);
   const list = value ?? [];
   const order = options.map((o) => normalize(o).value);
@@ -89,7 +91,7 @@ function Group({ options = [], value: valueProp, defaultValue = [], onChange, di
 
   return (
     <GroupContext.Provider value={{ value: list, toggle, disabled }}>
-      <div role="group" className={cx('flex flex-wrap gap-x-4 gap-y-2', className)}>
+      <div id={id} role="group" className={cx('flex flex-wrap gap-x-4 gap-y-2', className)}>
         {options.map((o) => {
           const opt = normalize(o);
           return (

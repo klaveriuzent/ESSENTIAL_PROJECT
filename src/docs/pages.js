@@ -297,6 +297,8 @@ const entries = [
         name: 'Radio / Radio.Button',
         props: [
           ['value', { id: 'Nilai pilihan', en: 'Option value' }, 'any', '-'],
+          ['checked', { id: 'Terpilih (controlled), hanya untuk Radio di luar Group', en: 'Checked (controlled), only for a Radio outside a Group' }, 'boolean', '-'],
+          ['defaultChecked', { id: 'Terpilih di awal, hanya untuk Radio di luar Group', en: 'Initially checked, only for a Radio outside a Group' }, 'boolean', 'false'],
           ['disabled', { id: 'Nonaktif', en: 'Disabled' }, 'boolean', 'false'],
           ['children', { id: 'Label', en: 'Label' }, 'ReactNode', '-'],
         ],
@@ -375,6 +377,7 @@ const entries = [
           ['size', { id: 'Ukuran', en: 'Size' }, "'large' | 'default' | 'small' | number", "'default'"],
           ['shape', { id: 'Bentuk', en: 'Shape' }, "'circle' | 'square'", "'circle'"],
           ['alt', { id: 'Teks alternatif gambar', en: 'Image alt text' }, 'string', "''"],
+          ['onError', { id: 'Saat gambar gagal dimuat; icon/children tampil sebagai gantinya, kecuali fungsi ini mengembalikan false', en: 'When the image fails to load; icon / children show instead unless this returns false' }, '() => boolean | void', '-'],
         ],
       },
       {
@@ -397,7 +400,7 @@ const entries = [
         props: [
           ['count', { id: 'Angka atau teks pendek', en: 'Number or short text' }, 'ReactNode', '-'],
           ['dot', { id: 'Tampilkan titik saja', en: 'Show only a dot' }, 'boolean', 'false'],
-          ['color', { id: 'Warna', en: 'Color' }, THEME_COLORS, "'danger'"],
+          ['color', { id: 'Warna tema, nama warna preset, atau warna CSS apa saja', en: 'Theme color, preset color name, or any CSS color' }, THEME_COLORS + " | 'blue' | 'green' | 'gold' | 'orange' | 'volcano' | ... | string", "'danger'"],
           ['overflowCount', { id: 'Angka di atas ini tampil "99+"', en: 'Numbers above this show as "99+"' }, 'number', '99'],
           ['showZero', { id: 'Tetap tampil saat count 0', en: 'Show when count is 0' }, 'boolean', 'false'],
           ['title', { id: 'Teks tooltip', en: 'Tooltip text' }, 'string', 'count'],
@@ -420,8 +423,8 @@ const entries = [
         props: [
           [
             'color',
-            { id: 'Warna preset, atau warna CSS apa saja (latar solid, teks putih)', en: 'Preset color, or any CSS color (solid background, white text)' },
-            "'success' | 'processing' | 'error' | 'warning' | 'default' | " + THEME_COLORS + " | 'blue' | 'cyan' | 'green' | 'gold' | 'orange' | 'red' | 'magenta' | 'purple' | 'gray' | string",
+            { id: 'Warna preset, atau warna CSS apa saja (latar solid; teks gelap untuk warna hex yang terang)', en: 'Preset color, or any CSS color (solid background; dark text on light hex colors)' },
+            "'success' | 'processing' | 'error' | 'warning' | 'default' | " + THEME_COLORS + " | 'blue' | 'geekblue' | 'cyan' | 'green' | 'lime' | 'yellow' | 'gold' | 'orange' | 'volcano' | 'red' | 'magenta' | 'purple' | 'gray' | string",
             "'default'",
           ],
           ['icon', { id: 'Ikon di depan teks', en: 'Icon before the text' }, 'ReactNode', '-'],
@@ -760,7 +763,7 @@ const entries = [
           ['footer', { id: 'Footer, biasanya <AppFooter />', en: 'Footer, usually <AppFooter />' }, 'ReactNode', '-'],
           ['title', { id: 'Judul halaman di atas konten', en: 'Page title above the content' }, 'ReactNode', '-'],
           ['breadcrumb', { id: 'Jejak navigasi di kanan judul (bentuk item Breadcrumb)', en: "Breadcrumb trail on the right of the title (Breadcrumb item shape)" }, '{ title, href? }[]', '[]'],
-          ['theme', { id: 'Tema warna seluruh halaman', en: 'Color theme for the whole page' }, "'light' | 'dark'", "'light'"],
+          ['theme', { id: 'Tema warna seluruh halaman (class "dark" di <html>). Kosongkan jika aplikasi mengatur class itu sendiri', en: 'Color theme for the whole page ("dark" class on <html>). Leave it out when the app sets that class itself' }, "'light' | 'dark'", '-'],
           ['collapsed', { id: 'Sidebar desktop tertutup (controlled)', en: 'Desktop sidebar collapsed (controlled)' }, 'boolean', '-'],
           ['defaultCollapsed', { id: 'Sidebar desktop tertutup saat awal', en: 'Desktop sidebar starts collapsed' }, 'boolean', 'false'],
           ['onCollapse', { id: 'Dipanggil saat sidebar desktop dibuka/ditutup', en: 'Called when the desktop sidebar collapses/expands' }, '(collapsed) => void', '-'],

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { cx } from '../../lib/cx.js';
+import { toNumber } from './toNumber.js';
 import { FIELD_SIZES, addonClass, fieldBox, fullWidthUnless, innerInput, useControlled, useFieldProps } from '../Form/context.js';
 
 const toText = (n, precision) => (n === null || n === undefined || Number.isNaN(n) ? '' : precision !== undefined ? n.toFixed(precision) : String(n));
@@ -38,7 +39,8 @@ export default function InputNumber({
   ...rest
 }) {
   const { size, disabled, status, id } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp });
-  const [value, setValue] = useControlled(valueProp, defaultValue);
+  const [rawValue, setValue] = useControlled(valueProp, defaultValue);
+  const value = toNumber(rawValue);
   const [text, setText] = useState(() => toText(value, precision));
   const [focused, setFocused] = useState(false);
   const s = FIELD_SIZES[size];
@@ -71,7 +73,7 @@ export default function InputNumber({
 
   const stepBy = (dir) => {
     if (disabled) return;
-    const next = commit((value ?? 0) + dir * step);
+    const next = commit((value ?? 0) + dir * Number(step));
     setText(toText(next, precision));
   };
 

@@ -6,13 +6,18 @@ const GroupContext = createContext(null);
 
 const normalize = (o) => (typeof o === 'object' ? o : { label: String(o), value: o });
 
-/** Single radio. Normally used inside Radio.Group. */
-export default function Radio({ value, checked: checkedProp, disabled: disabledProp, onChange, className, children }) {
+/**
+ * Single radio. Normally used inside Radio.Group; on its own it is controlled with `checked` or
+ * starts from `defaultChecked` (like a native radio, clicking it again does not uncheck it).
+ */
+export default function Radio({ value, checked: checkedProp, defaultChecked = false, disabled: disabledProp, onChange, className, children }) {
   const group = useContext(GroupContext);
   const { disabled } = useFieldProps({ disabled: disabledProp ?? group?.disabled });
-  const checked = group ? group.value === value : !!checkedProp;
+  const [innerChecked, setChecked] = useControlled(group ? undefined : checkedProp, defaultChecked);
+  const checked = group ? group.value === value : !!innerChecked;
   const select = (e) => {
-    group?.select(value);
+    if (group) group.select(value);
+    else setChecked(true);
     onChange?.(e);
   };
 

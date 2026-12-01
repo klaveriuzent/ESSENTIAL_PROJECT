@@ -87,8 +87,14 @@ export default function Modal({
         className={cx('absolute inset-0 bg-black/45 transition-opacity duration-200', visible ? 'opacity-100 starting:opacity-0' : 'opacity-0')}
       />
       <div
-        className={cx('absolute inset-0 overflow-y-auto px-4', centered ? 'flex items-center justify-center py-8' : 'pt-[100px] pb-8')}
-        onMouseDown={(e) => maskClosable && e.target === e.currentTarget && onCancel?.(e)}
+        // centered uses my-auto on the panel, not items-center: a tall panel then scrolls from its top
+        // instead of overflowing above the scroll box where it cannot be reached
+        className={cx('absolute inset-0 overflow-y-auto px-4', centered ? 'flex py-8' : 'pt-[100px] pb-8')}
+        onMouseDown={(e) => {
+          // a press on the wrapper's own scrollbar is not a click on the mask
+          const onScrollbar = e.nativeEvent.offsetX >= e.currentTarget.clientWidth;
+          if (maskClosable && e.target === e.currentTarget && !onScrollbar) onCancel?.(e);
+        }}
       >
         <div
           ref={panelRef}
@@ -98,7 +104,9 @@ export default function Modal({
           tabIndex={-1}
           style={{ width, maxWidth: '100%' }}
           className={cx(
-            'relative mx-auto rounded-lg bg-surface text-ink shadow-xl outline-none transition-[opacity,transform] duration-200 dark:bg-surface-dark dark:text-ink-dark',
+            'relative mx-auto rounded-lg bg-surface',
+            centered && 'my-auto',
+            'text-ink shadow-xl outline-none transition-[opacity,transform] duration-200 dark:bg-surface-dark dark:text-ink-dark',
             visible ? 'scale-100 opacity-100 starting:scale-95 starting:opacity-0' : 'scale-95 opacity-0',
             className
           )}

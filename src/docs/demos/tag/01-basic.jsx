@@ -18,7 +18,7 @@ export default function Demo() {
         <Tag>Draft</Tag>
       </div>
       <div className="flex flex-wrap gap-2">
-        {['blue', 'cyan', 'green', 'gold', 'orange', 'red', 'magenta', 'purple', 'gray'].map((c) => (
+        {['blue', 'geekblue', 'cyan', 'green', 'lime', 'gold', 'orange', 'volcano', 'red', 'magenta', 'purple', 'gray'].map((c) => (
           <Tag key={c} color={c}>
             {c}
           </Tag>

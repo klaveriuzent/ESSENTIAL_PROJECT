@@ -61,4 +61,26 @@ describe('createToastStore', () => {
     store.destroy();
     assert.ok(store.getItems().every((i) => i.closing));
   });
+
+  it('closing a toast that is still queued drops it and settles it', async () => {
+    const store = createToastStore(Host, { duration: 0 });
+    const onClose = mock.fn();
+    const hide = store.open({ type: 'loading', content: 'Saving...', onClose });
+    hide(); // the request finished before the first flush
+    mock.timers.tick(100);
+    assert.equal(store.getItems().length, 0);
+    assert.equal(onClose.mock.callCount(), 1);
+    assert.equal(await hide, true);
+  });
+
+  it('destroy() also clears queued toasts, and a later toast still shows', () => {
+    const store = createToastStore(Host, { duration: 3 });
+    store.open({ content: 'a' });
+    store.destroy();
+    store.open({ content: 'b' });
+    mock.timers.tick(100);
+    assert.deepEqual(store.getItems().map((i) => i.content), ['b']);
+    mock.timers.tick(200); // no second flush
+    assert.equal(store.getItems().length, 1);
+  });
 });

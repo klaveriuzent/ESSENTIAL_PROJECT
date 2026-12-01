@@ -55,7 +55,8 @@ function PageHeader({ title, breadcrumb }) {
  * @param {React.ReactNode} footer    usually <AppFooter />
  * @param {React.ReactNode} title     page title above the content
  * @param {object[]} breadcrumb      Breadcrumb items: { title, href?, menu? }
- * @param {'light'|'dark'} theme      color theme for the whole page
+ * @param {'light'|'dark'} theme      color theme for the whole page; leave it out when the app sets the
+ *                                    "dark" class on <html> itself
  * @param {boolean} collapsed         desktop sidebar collapsed (controlled)
  * @param {boolean} defaultCollapsed  initial desktop state (uncontrolled)
  * @param {(collapsed: boolean) => void} onCollapse
@@ -67,7 +68,7 @@ export default function AdminLayout({
   footer,
   title,
   breadcrumb = [],
-  theme = 'light',
+  theme,
   collapsed: collapsedProp,
   defaultCollapsed = false,
   onCollapse,
@@ -93,11 +94,14 @@ export default function AdminLayout({
     return () => clearTimeout(id);
   }, []);
 
-  // Dark mode: "dark" class on <html> (applied before the browser paints).
+  // Dark mode: "dark" class on <html> (applied before the browser paints). Without a theme prop the
+  // class is left alone; on cleanup it goes back to what it was, so an app's own toggle keeps working.
   useLayoutEffect(() => {
+    if (theme === undefined) return undefined;
     const html = document.documentElement;
+    const before = html.classList.contains('dark');
     html.classList.toggle('dark', theme === 'dark');
-    return () => html.classList.remove('dark');
+    return () => html.classList.toggle('dark', before);
   }, [theme]);
 
   const setCollapsed = useCallback(

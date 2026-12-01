@@ -56,12 +56,14 @@ export default function AppSidebar({
     onOpenChange?.(keys);
   };
 
-  // Make sure the submenu containing the selected item is open.
+  // Make sure the submenu containing the selected item is open. Keyed on the parent path itself, not
+  // on `items`: an items array rebuilt on every render must not reopen a submenu the user closed.
+  const parentPath = JSON.stringify(findParentKeys(items, activeKey) ?? []); // JSON keeps number keys numbers
   useEffect(() => {
-    if (openKeysProp !== undefined) return;
-    const parents = findParentKeys(items, activeKey) ?? [];
-    if (parents.length) setInnerOpen((prev) => [...new Set([...prev, ...parents])]);
-  }, [items, activeKey, openKeysProp]);
+    const parents = JSON.parse(parentPath);
+    if (openKeysProp !== undefined || !parents.length) return;
+    setInnerOpen((prev) => [...new Set([...prev, ...parents])]);
+  }, [parentPath, openKeysProp]);
 
   const mini = collapsed && collapsedWidth !== 0;
   const hidden = collapsed && collapsedWidth === 0;

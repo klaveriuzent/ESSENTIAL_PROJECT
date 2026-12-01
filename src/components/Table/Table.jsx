@@ -474,7 +474,10 @@ export default function Table({
   };
   const FilterCell = filterRow === 'menu' ? FilterMenuCell : FilterRowCell;
   const pagination = paginationProp === false ? null : { ...paginationProp };
-  const getKey = (record, i) => (typeof rowKey === 'function' ? rowKey(record) : (record[rowKey] ?? i));
+  // Without a key field, fall back to the record's position in dataSource (not on the current page),
+  // so a selected / expanded row stays the same row across pages, sorting and filtering.
+  const dataIndex = useMemo(() => new Map(dataSource.map((r, i) => [r, i])), [dataSource]);
+  const getKey = (record) => (typeof rowKey === 'function' ? rowKey(record) : (record[rowKey] ?? dataIndex.get(record)));
 
   const cols = columns.map((c, i) => ({ ...c, _key: columnKey(c, i) }));
 
@@ -492,7 +495,7 @@ export default function Table({
   const [innerSelected, setInnerSelected] = useState(rowSelection?.defaultSelectedRowKeys ?? []);
   const [innerExpanded, setInnerExpanded] = useState(() =>
     expandable?.defaultExpandAllRows
-      ? dataSource.map((r, i) => [r, getKey(r, i)]).filter(([r]) => expandable.rowExpandable?.(r) ?? true).map(([, k]) => k)
+      ? dataSource.map((r) => [r, getKey(r)]).filter(([r]) => expandable.rowExpandable?.(r) ?? true).map(([, k]) => k)
       : (expandable?.defaultExpandedRowKeys ?? [])
   );
 
@@ -575,11 +578,11 @@ export default function Table({
   const isRadio = rowSelection?.type === 'radio';
   const setSelection = (keys) => {
     if (rowSelection?.selectedRowKeys === undefined) setInnerSelected(keys);
-    const rows = dataSource.filter((r, i) => keys.includes(getKey(r, i)));
+    const rows = dataSource.filter((r) => keys.includes(getKey(r)));
     rowSelection?.onChange?.(keys, rows);
   };
   const selectableOnPage = pageData
-    .map((r, i) => ({ key: getKey(r, i), disabled: rowSelection?.getCheckboxProps?.(r)?.disabled }))
+    .map((r) => ({ key: getKey(r), disabled: rowSelection?.getCheckboxProps?.(r)?.disabled }))
     .filter((r) => !r.disabled)
     .map((r) => r.key);
   const selectedOnPage = selectableOnPage.filter((k) => selectedKeys.includes(k)).length;
@@ -668,7 +671,7 @@ export default function Table({
   return (
     <div className="text-sm text-ink dark:text-ink-dark">
       {title && (
-        <div className={cx('mb-2 flex flex-wrap items-center gap-2', bordered && 'mb-0 rounded-t-md border border-b-0 border-line px-3 py-2 dark:border-line-dark')}>
+        <div className={cx('flex flex-wrap items-center gap-2', bordered ? 'rounded-t-md border border-b-0 border-line px-3 py-2 dark:border-line-dark' : 'mb-2')}>
           {title(pageData)}
         </div>
       )}
@@ -781,7 +784,7 @@ export default function Table({
                 </tr>
               ) : (
                 pageData.map((record, i) => {
-                  const key = getKey(record, i);
+                  const key = getKey(record);
                   const selected = selectedKeys.includes(key);
                   const rowProps = onRow?.(record, i) ?? {};
                   const checkboxProps = rowSelection?.getCheckboxProps?.(record) ?? {};

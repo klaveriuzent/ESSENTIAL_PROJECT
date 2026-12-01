@@ -104,7 +104,7 @@ export default function Steps({
           </span>
         );
         const title = (
-          <span className={cx('leading-8', small ? 'text-sm leading-6' : 'text-base', TITLE[st])}>
+          <span className={cx(small ? 'text-sm leading-6' : 'text-base leading-8', TITLE[st])}>
             {item.title}
             {item.subTitle && <span className="ml-2 text-sm font-normal text-ink/45 dark:text-ink-dark/45">{item.subTitle}</span>}
           </span>
@@ -145,9 +145,9 @@ export default function Steps({
           <span className="flex items-start gap-2 text-left">
             {icon}
             <span className="min-w-0 flex-1">
-              <span className="flex items-center gap-3">
-                <span className="shrink-0">{title}</span>
-                {!last && <span className={cx('h-px min-w-6 flex-1', line(doneLine))} />}
+              <span className="flex items-start gap-3">
+                <span className="min-w-0 break-words">{title}</span>
+                {!last && <span className={cx('h-px min-w-6 flex-1', small ? 'mt-3' : 'mt-4', line(doneLine))} />}
               </span>
               {description}
             </span>
@@ -159,7 +159,7 @@ export default function Steps({
             key={item.key ?? i}
             role="listitem"
             aria-current={i === current ? 'step' : undefined}
-            className={cx(vertical ? '' : below ? 'min-w-0 flex-1' : cx('min-w-0', last ? 'flex-none' : 'flex-1', !last && 'mr-3'))}
+            className={cx(vertical ? '' : below ? 'min-w-0 flex-1' : cx('min-w-0', last ? 'flex-initial' : 'flex-1', !last && 'mr-3'))}
           >
             <Tag
               {...(clickable ? { type: 'button', onClick: () => onChange(i) } : {})}

@@ -70,7 +70,8 @@ export default function Pagination({
   const [rawCurrent, setCurrent] = useControlled(currentProp, defaultCurrent);
   const count = Math.max(1, Math.ceil(total / pageSize));
   const current = Math.min(Math.max(1, rawCurrent), count);
-  const [jump, setJump] = useState('');
+  // null = not typing; the simple field then shows the current page
+  const [jump, setJump] = useState(null);
   const small = size === 'small';
 
   if (hideOnSinglePage && count <= 1) return null;
@@ -90,7 +91,7 @@ export default function Pagination({
   const jumpTo = () => {
     const n = Number.parseInt(jump, 10);
     if (!Number.isNaN(n)) go(n);
-    setJump('');
+    setJump(null);
   };
 
   const from = total === 0 ? 0 : (current - 1) * pageSize + 1;
@@ -122,7 +123,7 @@ export default function Pagination({
         <span className="flex items-center gap-1.5 text-sm">
           <Input
             size={small ? 'small' : 'middle'}
-            value={jump === '' ? String(current) : jump}
+            value={jump ?? String(current)}
             onChange={(e) => setJump(e.target.value.replace(/\D/g, ''))}
             onPressEnter={jumpTo}
             onBlur={jumpTo}
@@ -179,7 +180,7 @@ export default function Pagination({
           {locale.jumpTo}
           <Input
             size={small ? 'small' : 'middle'}
-            value={jump}
+            value={jump ?? ''}
             disabled={disabled}
             onChange={(e) => setJump(e.target.value.replace(/\D/g, ''))}
             onPressEnter={jumpTo}
