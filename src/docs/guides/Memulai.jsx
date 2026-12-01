@@ -56,6 +56,8 @@ git --version`}</CodeBlock>
           [<C>npm run dev</C>, 'Menjalankan dokumentasi dengan reload otomatis saat kode diubah.'],
           [<C>npm run build</C>, <>Membuat versi statis di folder <C>dist/</C> untuk dipasang di server.</>],
           [<C>npm run preview</C>, <>Melihat hasil <C>build</C> sebelum dipasang.</>],
+          [<C>npm run build:lib</C>, <>Membuat versi library di folder <C>lib/</C> untuk dipakai aplikasi lain.</>],
+          [<C>npm run pack:lib</C>, <><C>build:lib</C> lalu membungkusnya menjadi file <C>essential-project-x.y.z.tgz</C>.</>],
         ]}
       />
 
@@ -81,7 +83,10 @@ git --version`}</CodeBlock>
 │  ├─ i18n.jsx         ← pengaturan bahasa docs (ID / EN)
 │  └─ pages.js         ← daftar halaman + tabel API
 ├─ lib/cx.js           ← helper penggabung class
-└─ index.css           ← Tailwind + token warna`}</CodeBlock>
+├─ theme.css           ← token warna, varian dark, animasi
+├─ index.css           ← CSS situs docs (Tailwind + theme.css)
+├─ style.css           ← CSS siap pakai untuk library (lib/style.css)
+└─ library.js          ← pintu masuk build library`}</CodeBlock>
 
       <H2>Pemakaian dasar</H2>
       <P>
@@ -101,9 +106,57 @@ export default function Dashboard() {
 
       <H3>Mengubah warna tema</H3>
       <P>
-        Semua warna ada di <C>src/index.css</C> pada bagian <C>@theme</C>. Misalnya, ganti{' '}
+        Semua warna ada di <C>src/theme.css</C> pada bagian <C>@theme</C>. Misalnya, ganti{' '}
         <C>--color-primary</C> untuk mengubah warna utama di semua komponen.
       </P>
+
+      <H2>Memakai di aplikasi lain</H2>
+      <P>
+        ESSENTIAL UI bisa dipasang ke aplikasi React lain (purchasing, approval, monitoring, dan lain-lain) sebagai
+        paket. React, React DOM, lucide-react, dan font tidak ikut dibundel, jadi aplikasi tetap memakai satu salinan
+        React saja.
+      </P>
+      <OL>
+        <li>Di folder ESSENTIAL UI, buat file paketnya:</li>
+      </OL>
+      <CodeBlock>npm run pack:lib   # menghasilkan essential-project-0.1.0.tgz</CodeBlock>
+      <OL>
+        <li value={2}>
+          Di folder aplikasi, pasang file tersebut. File <C>.tgz</C> disalin dan versinya tercatat di{' '}
+          <C>package.json</C>, jadi tidak bergantung pada registry npm publik:
+        </li>
+      </OL>
+      <CodeBlock>npm install ../ESSENTIAL_PROJECT/essential-project-0.1.0.tgz</CodeBlock>
+      <OL>
+        <li value={3}>Pilih cara memuat CSS sesuai aplikasinya:</li>
+      </OL>
+      <Table
+        head={['Aplikasi', 'Cara memuat CSS']}
+        rows={[
+          [
+            'Tanpa Tailwind',
+            <>
+              Di <C>main.jsx</C>: <C>import 'essential-project/style.css';</C> (CSS sudah jadi, berisi reset Tailwind +
+              class yang dipakai komponen).
+            </>,
+          ],
+          [
+            'Dengan Tailwind v4',
+            <>
+              Di CSS utama, setelah <C>@import "tailwindcss";</C> tambahkan{' '}
+              <C>@import "essential-project/tailwind.css";</C>. Token warna ikut terbaca dan Tailwind aplikasi juga
+              membuat class yang dipakai di dalam komponen.
+            </>,
+          ],
+        ]}
+      />
+      <P>Setelah itu import komponen langsung dari nama paketnya:</P>
+      <CodeBlock>{`import { Button, Card, Table } from 'essential-project';`}</CodeBlock>
+      <Note type="info" title="Memperbarui versi">
+        Naikkan <C>version</C> di <C>package.json</C> ESSENTIAL UI, jalankan lagi <C>npm run pack:lib</C>, lalu pasang
+        file <C>.tgz</C> yang baru di aplikasi. Hindari <C>npm install ../ESSENTIAL_PROJECT</C> (symlink), karena
+        aplikasi bisa memuat dua salinan React dan komponen ber-hook akan error.
+      </Note>
 
       <H2>Menambah ke dokumentasi</H2>
       <UL>

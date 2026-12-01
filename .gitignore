@@ -4,6 +4,10 @@ node_modules/
 # Build output (npm run build)
 dist/
 
+# Library build (npm run build:lib) and its tarball (npm run pack:lib)
+lib/
+*.tgz
+
 # Environment files: never commit secrets
 .env
 .env.*

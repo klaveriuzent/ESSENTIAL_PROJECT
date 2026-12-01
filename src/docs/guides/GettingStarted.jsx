@@ -56,6 +56,8 @@ git --version`}</CodeBlock>
           [<C>npm run dev</C>, 'Runs the documentation with automatic reload when code changes.'],
           [<C>npm run build</C>, <>Builds a static version into the <C>dist/</C> folder for deploying to a server.</>],
           [<C>npm run preview</C>, <>Previews the <C>build</C> output before deploying.</>],
+          [<C>npm run build:lib</C>, <>Builds the library version into the <C>lib/</C> folder for use in other apps.</>],
+          [<C>npm run pack:lib</C>, <>Runs <C>build:lib</C>, then packs it into an <C>essential-project-x.y.z.tgz</C> file.</>],
         ]}
       />
 
@@ -81,7 +83,10 @@ git --version`}</CodeBlock>
 │  ├─ i18n.jsx         ← docs language setting (ID / EN)
 │  └─ pages.js         ← page list + API tables
 ├─ lib/cx.js           ← class name join helper
-└─ index.css           ← Tailwind + color tokens`}</CodeBlock>
+├─ theme.css           ← color tokens, dark variant, animations
+├─ index.css           ← docs site CSS (Tailwind + theme.css)
+├─ style.css           ← prebuilt library CSS (lib/style.css)
+└─ library.js          ← library build entry`}</CodeBlock>
 
       <H2>Basic usage</H2>
       <P>
@@ -101,9 +106,56 @@ export default function Dashboard() {
 
       <H3>Changing the theme colors</H3>
       <P>
-        All colors live in <C>src/index.css</C> in the <C>@theme</C> block. For example, change{' '}
+        All colors live in <C>src/theme.css</C> in the <C>@theme</C> block. For example, change{' '}
         <C>--color-primary</C> to change the main color in every component.
       </P>
+
+      <H2>Using it in another app</H2>
+      <P>
+        ESSENTIAL UI can be installed into other React apps (purchasing, approval, monitoring, and so on) as a
+        package. React, React DOM, lucide-react and the font are not bundled, so the app keeps a single copy of React.
+      </P>
+      <OL>
+        <li>In the ESSENTIAL UI folder, build the package file:</li>
+      </OL>
+      <CodeBlock>npm run pack:lib   # creates essential-project-0.1.0.tgz</CodeBlock>
+      <OL>
+        <li value={2}>
+          In the app folder, install that file. The <C>.tgz</C> is copied and its version is recorded in{' '}
+          <C>package.json</C>, so it does not depend on the public npm registry:
+        </li>
+      </OL>
+      <CodeBlock>npm install ../ESSENTIAL_PROJECT/essential-project-0.1.0.tgz</CodeBlock>
+      <OL>
+        <li value={3}>Load the CSS in the way that fits the app:</li>
+      </OL>
+      <Table
+        head={['App', 'How to load the CSS']}
+        rows={[
+          [
+            'Without Tailwind',
+            <>
+              In <C>main.jsx</C>: <C>import 'essential-project/style.css';</C> (prebuilt CSS with Tailwind's reset +
+              the classes the components use).
+            </>,
+          ],
+          [
+            'With Tailwind v4',
+            <>
+              In the main CSS, after <C>@import "tailwindcss";</C> add{' '}
+              <C>@import "essential-project/tailwind.css";</C>. The color tokens are loaded and the app's Tailwind also
+              generates the classes used inside the components.
+            </>,
+          ],
+        ]}
+      />
+      <P>Then import components straight from the package name:</P>
+      <CodeBlock>{`import { Button, Card, Table } from 'essential-project';`}</CodeBlock>
+      <Note type="info" title="Updating the version">
+        Raise <C>version</C> in ESSENTIAL UI's <C>package.json</C>, run <C>npm run pack:lib</C> again, then install the
+        new <C>.tgz</C> file in the app. Avoid <C>npm install ../ESSENTIAL_PROJECT</C> (a symlink): the app can end up
+        loading two copies of React, and components with hooks will throw errors.
+      </Note>
 
       <H2>Adding to the documentation</H2>
       <UL>

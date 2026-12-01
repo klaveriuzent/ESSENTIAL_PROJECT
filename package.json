@@ -1,22 +1,42 @@
 {
-  "devDependencies": {
-    "@tailwindcss/vite": "^4.3.5",
-    "@vitejs/plugin-react": "^6.3.0",
-    "tailwindcss": "^4.3.5",
-    "vite": "^8.4.0"
-  },
-  "dependencies": {
-    "@fontsource-variable/source-sans-3": "^5.3.1",
-    "lucide-react": "^1.84.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
-  },
   "name": "essential-project",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
+  "files": [
+    "lib"
+  ],
+  "module": "./lib/essential-ui.js",
+  "exports": {
+    ".": "./lib/essential-ui.js",
+    "./style.css": "./lib/style.css",
+    "./tailwind.css": "./lib/tailwind.css",
+    "./theme.css": "./lib/theme.css"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
   "scripts": {
     "dev": "vite --open",
     "build": "vite build",
+    "build:lib": "vite build --config vite.lib.config.js",
+    "pack:lib": "npm run build:lib && npm pack",
     "preview": "vite preview --open"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "dependencies": {
+    "@fontsource-variable/source-sans-3": "^5.3.1",
+    "lucide-react": "^1.84.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^6.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.0"
   }
 }
