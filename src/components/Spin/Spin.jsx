@@ -73,7 +73,7 @@ export default function Spin({ spinning = true, size = 'default', tip, delay, in
   }
 
   return (
-    <div className={cx('relative', className)} aria-busy={shown}>
+    <div className={cx('relative isolate', className)} aria-busy={shown}>
       {shown && (
         <div className="absolute inset-0 z-[4] flex max-h-[400px] items-center justify-center">{spinner(false)}</div>
       )}

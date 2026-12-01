@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Code, Copy, ExternalLink, Monitor, Smartphone } from 'lucide-react';
+import { Check, Code, Copy, ExternalLink, Monitor, RotateCcw, Smartphone } from 'lucide-react';
+import { Radio, Switch } from '@/components';
 import { cx } from '@/lib/cx.js';
 import { useLang } from './i18n.jsx';
 
 const UI = {
+  exampleActions: { id: 'Aksi contoh', en: 'Example actions' },
+  reload: { id: 'Muat ulang', en: 'Reload' },
   newTab: { id: 'Buka di tab baru', en: 'Open in new tab' },
   copy: { id: 'Salin kode', en: 'Copy code' },
   copied: { id: 'Tersalin', en: 'Copied' },
@@ -66,6 +69,11 @@ export default function Demo({ demo }) {
   const [showCode, setShowCode] = useState(false);
   const [mobile, setMobile] = useState(false);
   const [copied, setCopied] = useState(false);
+  // bumping the key remounts the example (or reloads its iframe), so it starts from its initial state
+  const [runKey, setRunKey] = useState(0);
+  // current values of the preview controls, starting from each control's initial value
+  const [values, setValues] = useState(() => Object.fromEntries(demo.controls.map((c) => [c.name, c.initial])));
+  const setValue = (name, value) => setValues((v) => ({ ...v, [name]: value }));
   const src = `./preview.html?demo=${demo.id}`;
 
   const copy = async () => {
@@ -78,10 +86,39 @@ export default function Demo({ demo }) {
     <section id={demo.id} className="mb-6 overflow-hidden rounded-lg border border-gray-200 bg-white">
       <div className={cx(demo.iframe ? 'bg-gray-100 p-3' : 'p-6')}>
         {demo.iframe ? (
-          <DemoFrame src={src} title={t(demo.title)} height={demo.iframe} mobile={mobile} />
+          <DemoFrame key={runKey} src={src} title={t(demo.title)} height={demo.iframe} mobile={mobile} />
         ) : (
-          <demo.Component />
+          <demo.Component key={runKey} {...values} />
         )}
+      </div>
+
+      {/* Actions that act on the running example itself: preview controls (variants declared with
+          "control:" in the demo file, passed to it as props) and Reload. A band of its own between
+          the preview and the description, apart from the code actions below. */}
+      <div
+        role="toolbar"
+        aria-label={t(UI.exampleActions)}
+        className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-gray-200 bg-gray-50 px-3 py-1.5"
+      >
+        {demo.controls.map((c) => (
+          <label key={c.name} className="flex items-center gap-2 text-xs text-gray-500">
+            {c.name}
+            {c.type === 'boolean' ? (
+              <Switch size="small" checked={values[c.name]} onChange={(v) => setValue(c.name, v)} />
+            ) : (
+              <Radio.Group
+                optionType="button"
+                size="small"
+                options={c.options}
+                value={values[c.name]}
+                onChange={(e) => setValue(c.name, e.target.value)}
+              />
+            )}
+          </label>
+        ))}
+        <div className="ml-auto">
+          <ToolButton icon={RotateCcw} label={t(UI.reload)} onClick={() => setRunKey((k) => k + 1)} />
+        </div>
       </div>
 
       <div className="border-t border-dashed border-gray-200 px-6 pt-4 pb-2">

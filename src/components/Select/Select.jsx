@@ -269,44 +269,50 @@ export default function Select({
       {open &&
         pos &&
         createPortal(
-          <ul
+          // the wrapper holds the rounded corners and clips the list's scrollbar to them
+          <div
             data-popup
             ref={listRef}
-            id={listId}
-            role="listbox"
-            aria-multiselectable={multiple || undefined}
-            style={{ position: 'fixed', left: pos.left, width: pos.width, top: pos.top, bottom: pos.bottom, maxHeight: pos.maxHeight }}
-            className="z-[1050] overflow-auto rounded-md border border-line bg-surface p-1 text-sm text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark"
+            style={{ position: 'fixed', left: pos.left, width: pos.width, top: pos.top, bottom: pos.bottom }}
+            className="z-[1050] overflow-hidden rounded-md border border-line bg-surface text-sm text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark"
           >
-            {filtered.length === 0 ? (
-              <li className="px-3 py-4 text-center text-ink/45 dark:text-ink-dark/45">{notFoundContent}</li>
-            ) : (
-              filtered.map((o, i) => {
-                const selected = selectedList.includes(o.value);
-                return (
-                  <li
-                    key={String(o.value)}
-                    data-index={i}
-                    role="option"
-                    aria-selected={selected}
-                    aria-disabled={o.disabled || undefined}
-                    onMouseEnter={() => !o.disabled && setActive(i)}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => choose(o)}
-                    className={cx(
-                      'flex items-center gap-2 rounded px-3 py-1.5',
-                      o.disabled ? 'cursor-not-allowed opacity-40' : 'cursor-pointer',
-                      selected && 'bg-primary/10 font-medium',
-                      i === active && !o.disabled && !selected && 'bg-black/5 dark:bg-white/10'
-                    )}
-                  >
-                    <span className="flex-1 truncate">{o.label}</span>
-                    {multiple && selected && <Check className="size-4 text-primary" />}
-                  </li>
-                );
-              })
-            )}
-          </ul>,
+            <ul
+              id={listId}
+              role="listbox"
+              aria-multiselectable={multiple || undefined}
+              style={{ maxHeight: pos.maxHeight - 2 }}
+              className="overflow-auto p-1 [scrollbar-width:thin]"
+            >
+              {filtered.length === 0 ? (
+                <li className="px-3 py-4 text-center text-ink/45 dark:text-ink-dark/45">{notFoundContent}</li>
+              ) : (
+                filtered.map((o, i) => {
+                  const selected = selectedList.includes(o.value);
+                  return (
+                    <li
+                      key={String(o.value)}
+                      data-index={i}
+                      role="option"
+                      aria-selected={selected}
+                      aria-disabled={o.disabled || undefined}
+                      onMouseEnter={() => !o.disabled && setActive(i)}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => choose(o)}
+                      className={cx(
+                        'flex items-center gap-2 rounded px-3 py-1.5',
+                        o.disabled ? 'cursor-not-allowed opacity-40' : 'cursor-pointer',
+                        selected && 'bg-primary/10 font-medium',
+                        i === active && !o.disabled && !selected && 'bg-black/5 dark:bg-white/10'
+                      )}
+                    >
+                      <span className="flex-1 truncate">{o.label}</span>
+                      {multiple && selected && <Check className="size-4 text-primary" />}
+                    </li>
+                  );
+                })
+              )}
+            </ul>
+          </div>,
           document.body
         )}
     </>

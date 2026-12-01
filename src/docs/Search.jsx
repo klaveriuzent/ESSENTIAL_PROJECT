@@ -180,53 +180,51 @@ export default function Search({ currentPageId }) {
       </label>
 
       {open && (
-        <ul
-          ref={listRef}
-          id="docs-search-results"
-          role="listbox"
-          className="absolute top-full right-0 left-0 z-30 mt-1 max-h-[70vh] min-w-72 overflow-y-auto rounded-lg border border-gray-200 bg-white p-1 text-sm shadow-lg"
-        >
-          {list.length === 0 && <li className="px-3 py-6 text-center text-gray-400">{t(UI.empty)}</li>}
-          {list.map((item, i) => {
-            const name = t(item.title);
-            const isMenu = !query.trim();
-            const components = isMenu ? (item.page.sections ?? []).map((s) => t(s.title)) : [];
-            return (
-              <li key={`${item.id}-${i}`} role="presentation">
-                {item.groupLabel && <div className="px-3 pt-3 pb-1 text-xs text-gray-400">{t(item.groupLabel)}</div>}
-                <button
-                  type="button"
-                  role="option"
-                  data-index={i}
-                  aria-selected={i === active}
-                  onMouseEnter={() => setActive(i)}
-                  onClick={() => go(item)}
-                  className={cx(
-                    'flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-left',
-                    i === active ? 'bg-blue-50' : '',
-                    isMenu && item.page.id === currentPageId && 'font-medium text-blue-600'
-                  )}
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-gray-900">
-                      <Highlight text={name} query={query} />
+        // the wrapper holds the rounded corners and clips the list's scrollbar to them
+        <div className="absolute top-full right-0 left-0 z-30 mt-1 min-w-72 overflow-hidden rounded-lg border border-gray-200 bg-white text-sm shadow-lg">
+          <ul ref={listRef} id="docs-search-results" role="listbox" className="max-h-[70vh] overflow-y-auto p-1 [scrollbar-width:thin]">
+            {list.length === 0 && <li className="px-3 py-6 text-center text-gray-400">{t(UI.empty)}</li>}
+            {list.map((item, i) => {
+              const name = t(item.title);
+              const isMenu = !query.trim();
+              const components = isMenu ? (item.page.sections ?? []).map((s) => t(s.title)) : [];
+              return (
+                <li key={`${item.id}-${i}`} role="presentation">
+                  {item.groupLabel && <div className="px-3 pt-3 pb-1 text-xs text-gray-400">{t(item.groupLabel)}</div>}
+                  <button
+                    type="button"
+                    role="option"
+                    data-index={i}
+                    aria-selected={i === active}
+                    onMouseEnter={() => setActive(i)}
+                    onClick={() => go(item)}
+                    className={cx(
+                      'flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-left',
+                      i === active ? 'bg-blue-50' : '',
+                      isMenu && item.page.id === currentPageId && 'font-medium text-blue-600'
+                    )}
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-gray-900">
+                        <Highlight text={name} query={query} />
+                      </span>
+                      <span className="block truncate text-xs text-gray-400">
+                        {isMenu
+                          ? components.length > 1 || (components[0] && components[0] !== name)
+                            ? components.join(' · ')
+                            : ''
+                          : item.matchedProp
+                            ? `${t(UI.prop)}: ${item.matchedProp} · ${t(item.page.title)}`
+                            : `${t(groups[item.page.group] ?? '')} › ${t(item.page.title)}`}
+                      </span>
                     </span>
-                    <span className="block truncate text-xs text-gray-400">
-                      {isMenu
-                        ? components.length > 1 || (components[0] && components[0] !== name)
-                          ? components.join(' · ')
-                          : ''
-                        : item.matchedProp
-                          ? `${t(UI.prop)}: ${item.matchedProp} · ${t(item.page.title)}`
-                          : `${t(groups[item.page.group] ?? '')} › ${t(item.page.title)}`}
-                    </span>
-                  </span>
-                  {i === active && <CornerDownLeft className="size-3.5 shrink-0 text-gray-400" />}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+                    {i === active && <CornerDownLeft className="size-3.5 shrink-0 text-gray-400" />}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       )}
     </div>
   );

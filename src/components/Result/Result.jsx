@@ -49,7 +49,12 @@ export default function Result({ status = 'info', title, subTitle, extra, icon, 
       {title && <div className="text-2xl leading-snug">{title}</div>}
       {subTitle && <div className="mt-2 text-sm text-ink/45 dark:text-ink-dark/45">{subTitle}</div>}
       {extra && <div className="mt-6 flex flex-wrap items-center justify-center gap-2">{extra}</div>}
-      {children && <div className="mt-6 overflow-auto rounded-md bg-page px-4 py-6 text-left text-sm break-words sm:px-10 dark:bg-page-dark">{children}</div>}
+      {children && (
+        // rounded wrapper clips the scrollbar of the inner scroller (see Select for the reason)
+        <div className="mt-6 overflow-hidden rounded-md bg-page text-left text-sm dark:bg-page-dark">
+          <div className="overflow-auto px-4 py-6 break-words [scrollbar-width:thin] sm:px-10">{children}</div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import PackageTable from './PackageTable.jsx';
 import { A, C, CodeBlock, H2, H3, Note, OL, P, Table, UL } from './ui.jsx';
 
 export default function GettingStarted() {
@@ -62,6 +63,18 @@ git --version`}</CodeBlock>
         Windows 7 and 8.1 cannot run these browser versions (Chrome stopped at 109, Firefox at 115 ESR), so apps will
         not display correctly there. Internet Explorer is not supported.
       </Note>
+
+      <H2>npm packages used</H2>
+      <P>
+        This list is read straight from <C>package.json</C>, so it always matches what is installed. Only the{' '}
+        <b>Apps</b> packages are installed in apps that use ESSENTIAL UI; the <b>Development</b> packages are only for
+        working on this kit and its documentation site.
+      </P>
+      <PackageTable lang="en" />
+      <P>
+        These packages bring a few dependencies of their own. To see all of them, run <C>npm ls --all</C>. The exact
+        versions are locked in <C>package-lock.json</C>.
+      </P>
 
       <H3>Recommended VS Code extensions</H3>
       <UL>
@@ -212,6 +225,13 @@ export default function Dashboard() {
           <b>New example:</b> create a file in <C>src/docs/demos/&lt;component&gt;/</C>, for example{' '}
           <C>03-new-example.jsx</C>, starting with a <C>title</C>, <C>title.en</C>, <C>description</C>, and{' '}
           <C>description.en</C> comment. It shows up on the component's page automatically.
+        </li>
+        <li>
+          <b>Variant choices in an example:</b> do not put buttons that switch variants inside the example. Add a{' '}
+          <C>control: status = success | info | error</C> line (buttons; <C>*</C> marks the starting choice, e.g.{' '}
+          <C>404*</C>) or <C>control: loading = boolean on</C> (a switch) to that comment. The control shows in the
+          action band next to Reload, and its value reaches the demo as a prop:{' '}
+          <C>{"function Demo({ status = 'success' })"}</C>.
         </li>
         <li>
           <b>New component:</b> create the component in <C>src/components/</C>, add one entry to{' '}

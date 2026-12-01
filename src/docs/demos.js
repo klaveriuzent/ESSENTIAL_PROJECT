@@ -8,34 +8,24 @@
  *    * description: Penjelasan singkat
  *    * description.en: Short explanation
  *    * iframe: 480                    <- optional: render inside a 480px-high iframe
+ *    * control: status = success | error   <- optional, repeatable: a preview control (see below)
  *    *\/
+ * Preview controls switch between variants of an example. They are shown in the example's action
+ * band (next to Reload) and their values reach the demo as props, so the demo code stays plain:
+ *   control: status = success | info | error    -> buttons, first option selected; prop "status"
+ *   control: code = 403 | 404* | 500            -> the starred option is selected at the start
+ *   control: reverse = boolean                  -> switch, off at the start; prop "reverse"
+ *   control: loading = boolean on               -> switch, on at the start
  * Demos are ordered by file name, so prefix them with a number: 01-basic.jsx, 02-sizes.jsx
  *
  * Demos load lazily: each file (and its source text) becomes its own chunk, fetched the first time
  * its page is opened, so the docs start fast and an iframe preview loads only the demo it shows.
  */
+import { bilingual, parse, parseControl } from './demoMeta.js';
+
 // Files starting with _ (e.g. _data.js) are helpers, not demos.
 const modules = import.meta.glob(['./demos/*/*.jsx', '!./demos/*/_*.jsx']);
 const sources = import.meta.glob(['./demos/*/*.jsx', '!./demos/*/_*.jsx'], { query: '?raw', import: 'default' });
-
-function parse(raw) {
-  const match = raw.match(/^\/\*\*([\s\S]*?)\*\/\s*/);
-  const meta = {};
-  if (match) {
-    for (const line of match[1].split(/\r?\n/)) {
-      const kv = line.replace(/^\s*\*\s?/, '').match(/^([\w.]+):\s*(.*)$/);
-      if (kv) meta[kv[1]] = kv[2].trim();
-    }
-  }
-  return { meta, code: (match ? raw.slice(match[0].length) : raw).trimEnd() };
-}
-
-/** { id, en } text from `key` and `key.en`; falls back to whichever exists. */
-function bilingual(meta, key) {
-  const id = meta[key] ?? meta[`${key}.en`];
-  if (id === undefined) return undefined;
-  return { id, en: meta[`${key}.en`] ?? id };
-}
 
 const pathOf = (id) => `./demos/${id}.jsx`;
 const idOf = (path) => path.match(/\.\/demos\/(.+)\.jsx$/)[1];
@@ -61,6 +51,7 @@ export function loadDemo(id) {
           title: bilingual(meta, 'title') ?? file,
           description: bilingual(meta, 'description'),
           iframe: meta.iframe ? Number(meta.iframe) : null,
+          controls: (meta.controls ?? []).map(parseControl).filter(Boolean),
           code,
           Component: mod.default,
         };

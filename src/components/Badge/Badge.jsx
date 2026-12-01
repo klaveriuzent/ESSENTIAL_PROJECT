@@ -39,7 +39,7 @@ export default function Badge({ count, dot = false, color = 'danger', overflowCo
 
   if (!wraps) return indicator && <span className={cx('inline-flex', className)}>{indicator}</span>;
   return (
-    <span className={cx('relative inline-flex', className)}>
+    <span className={cx('relative isolate inline-flex', className)}>
       {children}
       {indicator && <span className="absolute top-0 right-0 z-10 translate-x-1/2 -translate-y-1/2">{indicator}</span>}
     </span>

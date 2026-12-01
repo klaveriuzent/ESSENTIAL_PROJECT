@@ -97,7 +97,7 @@ function Group({
 
   return (
     <GroupContext.Provider value={{ value, select, disabled, optionType, buttonStyle, size, name: name ?? autoName }}>
-      <div id={id} role="radiogroup" className={cx(optionType === 'button' ? 'inline-flex' : 'flex flex-wrap gap-x-4 gap-y-2', className)}>
+      <div id={id} role="radiogroup" className={cx('isolate', optionType === 'button' ? 'inline-flex' : 'flex flex-wrap gap-x-4 gap-y-2', className)}>
         {options?.map((o) => {
           const opt = normalize(o);
           return (

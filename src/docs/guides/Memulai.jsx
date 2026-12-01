@@ -1,3 +1,4 @@
+import PackageTable from './PackageTable.jsx';
 import { A, C, CodeBlock, H2, H3, Note, OL, P, Table, UL } from './ui.jsx';
 
 export default function Memulai() {
@@ -62,6 +63,18 @@ git --version`}</CodeBlock>
         Windows 7 dan 8.1 tidak bisa menjalankan versi browser di atas (Chrome berhenti di 109, Firefox di 115 ESR),
         jadi aplikasi tidak akan tampil dengan benar di sana. Internet Explorer tidak didukung.
       </Note>
+
+      <H2>Paket npm yang dipakai</H2>
+      <P>
+        Daftar ini dibaca langsung dari <C>package.json</C>, jadi selalu sama dengan yang terpasang. Hanya paket{' '}
+        <b>Aplikasi</b> yang ikut terpasang di aplikasi yang memakai ESSENTIAL UI; paket <b>Development</b> hanya
+        untuk mengembangkan kit ini dan situs dokumentasinya.
+      </P>
+      <PackageTable lang="id" />
+      <P>
+        Paket-paket ini membawa beberapa paket turunan. Untuk melihat seluruhnya, jalankan <C>npm ls --all</C>.
+        Versi persisnya dikunci di <C>package-lock.json</C>.
+      </P>
 
       <H3>Extension VS Code yang disarankan</H3>
       <UL>
@@ -213,6 +226,13 @@ export default function Dashboard() {
           <b>Contoh baru:</b> buat file di <C>src/docs/demos/&lt;komponen&gt;/</C>, misalnya{' '}
           <C>03-new-example.jsx</C>, diawali komentar <C>title</C>, <C>title.en</C>, <C>description</C>, dan{' '}
           <C>description.en</C>. File itu otomatis muncul di halaman komponennya.
+        </li>
+        <li>
+          <b>Pilihan varian di contoh:</b> jangan taruh tombol pengganti varian di dalam contoh. Tulis baris{' '}
+          <C>control: status = success | info | error</C> (tombol; <C>*</C> menandai pilihan awal, mis.{' '}
+          <C>404*</C>) atau <C>control: loading = boolean on</C> (sakelar) di komentar tadi. Kontrolnya tampil di pita
+          aksi bersama tombol Muat ulang, dan nilainya masuk ke demo sebagai prop:{' '}
+          <C>{"function Demo({ status = 'success' })"}</C>.
         </li>
         <li>
           <b>Komponen baru:</b> buat komponennya di <C>src/components/</C>, tambahkan satu entri di{' '}

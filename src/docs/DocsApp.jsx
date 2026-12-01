@@ -134,16 +134,22 @@ export default function DocsApp() {
 
   return (
     <div className="min-h-screen bg-white text-gray-800">
-      <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-gray-200 bg-white/90 px-4 backdrop-blur md:gap-4 md:px-6">
+      <header className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-gray-200 bg-white/90 px-4 backdrop-blur md:gap-4 md:px-6">
         <a href="#/" className="shrink-0 font-semibold whitespace-nowrap text-gray-900">
           ESSENTIAL UI
         </a>
         <span className="hidden rounded bg-gray-100 px-1.5 text-xs text-gray-500 sm:inline">v0.1</span>
-        {/* search; with an empty query it lists the whole menu, so it is also the menu on phones */}
-        <div className="flex min-w-0 flex-1 md:ml-8">
-          <Search currentPageId={page.id} />
+        {/* search; with an empty query it lists the whole menu, so it is also the menu on phones.
+            From md up it is placed over the content column (sidebar width + the same padding and max
+            width as <main>), so it lines up with the page title. Only the search box takes clicks. */}
+        <div className="flex min-w-0 flex-1 md:pointer-events-none md:absolute md:inset-y-0 md:right-0 md:left-60 md:items-center md:px-12">
+          <div className="flex w-full min-w-0 md:mx-auto md:max-w-5xl">
+            <div className="w-full min-w-0 md:pointer-events-auto md:max-w-sm">
+              <Search currentPageId={page.id} />
+            </div>
+          </div>
         </div>
-        <div className="shrink-0">
+        <div className="ml-auto shrink-0">
           <LangToggle />
         </div>
       </header>

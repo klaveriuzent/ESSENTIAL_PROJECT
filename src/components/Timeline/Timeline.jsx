@@ -41,7 +41,7 @@ export default function Timeline({ items = [], mode, pending, pendingDot, revers
   const twoSided = effectiveMode === 'alternate' || hasLabel || effectiveMode === 'right';
 
   return (
-    <ul className={cx('text-sm text-ink dark:text-ink-dark', className)}>
+    <ul className={cx('isolate text-sm text-ink dark:text-ink-dark', className)}>
       {list.map((item, i) => {
         const last = i === list.length - 1;
         const color = COLORS[item.color ?? 'blue'] ?? item.color;

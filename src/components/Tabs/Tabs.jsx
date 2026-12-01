@@ -154,7 +154,7 @@ export default function Tabs({
         aria-orientation={vertical ? 'vertical' : 'horizontal'}
         onKeyDown={onKeyDown}
         className={cx(
-          'relative flex min-w-0',
+          'relative isolate flex min-w-0',
           vertical ? 'flex-col overflow-y-auto' : 'flex-1 self-stretch overflow-x-auto [scrollbar-width:none]',
           // "safe" centering: when the tabs overflow they start at the left edge and stay scrollable
           centered && !vertical && 'justify-center-safe',

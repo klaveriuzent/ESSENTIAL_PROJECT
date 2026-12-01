@@ -3,25 +3,13 @@
  * title.en: While loading data
  * description: loading menentukan tampil kerangka atau isi aslinya; saat loading={false}, children yang tampil. Skeleton.Avatar, Skeleton.Button, Skeleton.Input, dan Skeleton.Image dipakai untuk menyusun kerangka sesuai bentuk halaman.
  * description.en: loading decides between the placeholder and the real content; with loading={false}, children are shown. Skeleton.Avatar, Skeleton.Button, Skeleton.Input, and Skeleton.Image build a placeholder that matches the page layout.
+ * control: loading = boolean on
  */
-import { useEffect, useState } from 'react';
-import { Avatar, Button, Card, Skeleton, Switch } from '@/components';
+import { Avatar, Card, Skeleton } from '@/components';
 
-export default function Demo() {
-  const [loading, setLoading] = useState(true);
-
-  // pretend the data arrives after 2 seconds
-  useEffect(() => {
-    const t = setTimeout(() => setLoading(false), 2000);
-    return () => clearTimeout(t);
-  }, []);
-
+export default function Demo({ loading = true }) {
   return (
     <div className="space-y-6">
-      <label className="flex items-center gap-2 text-sm">
-        <Switch size="small" checked={loading} onChange={setLoading} /> loading
-      </label>
-
       <Card className="max-w-md">
         <Skeleton loading={loading} active avatar>
           <div className="flex gap-4">
@@ -42,8 +30,6 @@ export default function Demo() {
         <Skeleton.Input active />
         <Skeleton.Image active />
       </div>
-
-      <Button onClick={() => setLoading((l) => !l)}>Toggle</Button>
     </div>
   );
 }

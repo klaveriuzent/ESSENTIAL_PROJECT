@@ -216,7 +216,8 @@ function TextArea({
           FIELD_SIZES[size].px,
           FIELD_SIZES[size].text,
           fieldBox({ status, disabled }),
-          autoSize ? 'resize-none' : 'resize-y'
+          autoSize ? 'resize-none' : 'resize-y',
+          '[scrollbar-width:thin]' // its own border is the rounded box, so a thin bar keeps the corner neat
         )}
         {...rest}
       />

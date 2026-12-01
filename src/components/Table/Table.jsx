@@ -226,7 +226,7 @@ function FilterDropdown({ column, value, onConfirm, locale }) {
             style={{ position: 'fixed', top: pos.top, left: pos.left }}
             className={cx(panelClass, 'min-w-40')}
           >
-            <ul className="max-h-64 overflow-auto py-1">
+            <ul className="max-h-64 overflow-auto py-1 [scrollbar-width:thin]">
               {column.filters.map((f) => (
                 <li key={String(f.value)}>
                   <label className="flex cursor-pointer items-center gap-2 px-3 py-1.5 hover:bg-black/5 dark:hover:bg-white/10">
@@ -675,7 +675,8 @@ export default function Table({
   const tableMinWidth = scroll?.x === true ? 'max-content' : scroll?.x;
 
   return (
-    <div className="text-sm text-ink dark:text-ink-dark">
+    // isolate: the sticky header, fixed columns and loading overlay (z-10..20) stay below a sticky page header
+    <div className="isolate text-sm text-ink dark:text-ink-dark">
       {title && (
         <div className={cx('flex flex-wrap items-center gap-2', bordered ? 'rounded-t-md border border-b-0 border-line px-3 py-2 dark:border-line-dark' : 'mb-2')}>
           {title(pageData)}
