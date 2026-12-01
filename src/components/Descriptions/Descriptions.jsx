@@ -1,36 +1,13 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment } from 'react';
+import { pickResponsive, useBreakpoint } from '../../lib/breakpoints.js';
 import { cx } from '../../lib/cx.js';
 
-// screen breakpoints
-const BREAKPOINTS = [
-  ['xxl', 1600],
-  ['xl', 1200],
-  ['lg', 992],
-  ['md', 768],
-  ['sm', 576],
-  ['xs', 0],
-];
 const DEFAULT_COLUMN = { xxl: 4, xl: 3, lg: 3, md: 3, sm: 2, xs: 1 };
 
 /** Number of columns for the current window width; `column` may be a number or { xs, sm, md, lg, xl, xxl }. */
 function useColumns(column) {
-  const pick = () => {
-    if (typeof column === 'number') return column;
-    const w = window.innerWidth;
-    for (const [name, min] of BREAKPOINTS) {
-      if (w >= min && column[name] !== undefined) return column[name];
-    }
-    return 1;
-  };
-  const [count, setCount] = useState(pick);
-  useEffect(() => {
-    if (typeof column === 'number') return setCount(column);
-    const onResize = () => setCount(pick());
-    onResize();
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, [JSON.stringify(column)]); // eslint-disable-line react-hooks/exhaustive-deps
-  return count;
+  const screens = useBreakpoint();
+  return pickResponsive(column, screens, 1);
 }
 
 /** Splits items into rows of `columns` spans; the last item of a row stretches to fill it  */

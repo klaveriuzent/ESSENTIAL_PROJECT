@@ -61,6 +61,7 @@ export default function Button({
   onClick,
   className,
   children,
+  ...rest // aria-label, title, data-*, ... reach the element
 }) {
   const s = SIZES[size] ?? SIZES.middle;
   const iconOnly = (icon || loading) && (children === undefined || children === null || children === '');
@@ -87,13 +88,13 @@ export default function Button({
 
   if (href) {
     return (
-      <a href={disabled ? undefined : href} target={target} aria-disabled={disabled || undefined} onClick={onClick} className={classes}>
+      <a {...rest} href={disabled ? undefined : href} target={target} aria-disabled={disabled || undefined} onClick={onClick} className={classes}>
         {content}
       </a>
     );
   }
   return (
-    <button type={htmlType} disabled={disabled} onClick={loading ? undefined : onClick} className={classes}>
+    <button {...rest} type={htmlType} disabled={disabled} onClick={loading ? undefined : onClick} className={classes}>
       {content}
     </button>
   );

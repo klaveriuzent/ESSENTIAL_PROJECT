@@ -581,6 +581,12 @@ const entries = [
           ],
           ['defaultFilteredValue', { id: 'Filter yang aktif saat awal', en: 'Filters active at the start' }, 'any[]', '-'],
           [
+            'fixed',
+            { id: 'Kolom tetap terlihat saat scroll ke samping (atur scroll.x)', en: 'Keeps the column visible when scrolling sideways (set scroll.x)' },
+            "'left' | 'right' | true",
+            '-',
+          ],
+          [
             'filterType',
             { id: 'Jenis input di filterRow; false untuk mematikan', en: 'Input type in filterRow; false turns it off' },
             "'text' | 'number' | 'date' | 'boolean' | false",
@@ -1441,6 +1447,147 @@ const entries = [
       },
     ],
   },
+  {
+    id: 'grid',
+    group: 'layout',
+    title: 'Grid',
+    description: {
+      id: 'Grid 24 kolom untuk menyusun halaman: Row sebagai baris, Col sebagai kolom, dengan ukuran per lebar layar.',
+      en: "A 24-column grid for laying out pages: Row for rows, Col for columns, with sizes per screen width.",
+    },
+    api: [
+      {
+        name: 'Row',
+        props: [
+          [
+            'gutter',
+            { id: 'Jarak antar kolom (px); [horizontal, vertikal]; atau objek responsif { xs: 8, md: 16 }', en: 'Space between columns (px); [horizontal, vertical]; or a responsive object { xs: 8, md: 16 }' },
+            'number | object | [h, v]',
+            '0',
+          ],
+          ['align', { id: 'Perataan vertikal kolom', en: 'Vertical alignment of the columns' }, "'top' | 'middle' | 'bottom' | 'stretch'", '-'],
+          [
+            'justify',
+            { id: 'Perataan horizontal kolom', en: 'Horizontal alignment of the columns' },
+            "'start' | 'end' | 'center' | 'space-between' | 'space-around' | 'space-evenly'",
+            '-',
+          ],
+          ['wrap', { id: 'Kolom turun ke baris berikutnya bila penuh', en: 'Columns wrap to the next line when full' }, 'boolean', 'true'],
+        ],
+      },
+      {
+        name: 'Col',
+        props: [
+          ['span', { id: 'Lebar dalam kolom (dari 24); 0 menyembunyikan', en: 'Width in columns (out of 24); 0 hides it' }, 'number', '-'],
+          ['offset', { id: 'Kolom kosong di sebelah kiri', en: 'Empty columns on the left' }, 'number', '0'],
+          ['order', { id: 'Urutan tampil', en: 'Display order' }, 'number', '-'],
+          ['push / pull', { id: 'Geser ke kanan / kiri sejumlah kolom', en: 'Move right / left by a number of columns' }, 'number', '0'],
+          ['flex', { id: "Angka = rasio, '120px' = lebar tetap, 'auto' = isi sisa ruang", en: "Number = ratio, '120px' = fixed width, 'auto' = fill the remaining space" }, 'number | string', '-'],
+          [
+            'xs / sm / md / lg / xl / xxl',
+            { id: 'span, atau { span, offset, ... }, untuk lebar layar ≥ 0 / 576 / 768 / 992 / 1200 / 1600 px', en: 'span, or { span, offset, ... }, for screens ≥ 0 / 576 / 768 / 992 / 1200 / 1600 px' },
+            'number | object',
+            '-',
+          ],
+        ],
+      },
+      {
+        name: 'Grid.useBreakpoint()',
+        props: [['(return)', { id: 'Breakpoint yang aktif untuk lebar layar sekarang', en: 'Breakpoints active for the current screen width' }, '{ xs, sm, md, lg, xl, xxl }: boolean', '-']],
+      },
+    ],
+  },
+  {
+    id: 'space',
+    group: 'layout',
+    title: 'Space',
+    description: {
+      id: 'Memberi jarak yang sama antar elemen, mis. deretan tombol, tanpa menulis margin sendiri.',
+      en: "Puts the same gap between elements, e.g. a row of buttons, without writing margins yourself.",
+    },
+    api: [
+      {
+        name: 'Space',
+        props: [
+          ['size', { id: 'Jarak; [horizontal, vertikal] saat wrap', en: 'Gap; [horizontal, vertical] when wrapping' }, "'small' | 'middle' | 'large' | number | [h, v]", "'small' (8px)"],
+          ['direction', { id: 'Arah susunan (boleh juga orientation)', en: 'Layout direction (orientation also works)' }, "'horizontal' | 'vertical'", "'horizontal'"],
+          ['align', { id: 'Perataan elemen', en: 'Item alignment' }, "'start' | 'end' | 'center' | 'baseline'", "'center' (horizontal)"],
+          ['wrap', { id: 'Turun baris bila penuh (horizontal)', en: 'Wrap when full (horizontal)' }, 'boolean', 'false'],
+          ['split', { id: 'Pemisah di antara elemen (boleh juga separator)', en: 'Separator between items (separator also works)' }, 'ReactNode', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'spin',
+    group: 'feedback',
+    title: 'Spin',
+    description: {
+      id: 'Indikator memuat, sendiri atau menutupi konten yang sedang dimuat.',
+      en: "A loading indicator, on its own or covering content that is loading.",
+    },
+    api: [
+      {
+        name: 'Spin',
+        props: [
+          ['spinning', { id: 'Sedang memuat', en: 'Whether it is loading' }, 'boolean', 'true'],
+          ['size', { id: 'Ukuran', en: 'Size' }, "'small' | 'default' | 'large'", "'default'"],
+          ['tip', { id: 'Teks di bawah indikator (saat membungkus konten atau fullscreen)', en: 'Text below the indicator (when wrapping content or fullscreen)' }, 'ReactNode', '-'],
+          ['delay', { id: 'Tunda munculnya (ms) supaya tidak berkedip', en: 'Delay before showing (ms) to avoid flicker' }, 'number', '-'],
+          ['indicator', { id: 'Indikator kustom', en: 'Custom indicator' }, 'ReactNode', '-'],
+          ['fullscreen', { id: 'Lapisan gelap di seluruh halaman', en: 'Dark overlay over the whole page' }, 'boolean', 'false'],
+          ['children', { id: 'Konten yang ditutupi selama memuat', en: 'Content covered while loading' }, 'ReactNode', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'empty',
+    group: 'feedback',
+    title: 'Empty',
+    description: {
+      id: 'Tampilan saat belum ada data, bisa dengan tombol aksi.',
+      en: "What to show when there is no data yet, optionally with an action button.",
+    },
+    api: [
+      {
+        name: 'Empty',
+        props: [
+          [
+            'image',
+            { id: 'Gambar: elemen, URL, Empty.PRESENTED_IMAGE_SIMPLE, atau null', en: 'Picture: an element, a URL, Empty.PRESENTED_IMAGE_SIMPLE, or null' },
+            'ReactNode | string',
+            'Empty.PRESENTED_IMAGE_DEFAULT',
+          ],
+          ['imageStyle', { id: 'Gaya kotak gambar, mis. { height: 60 }', en: 'Style of the picture box, e.g. { height: 60 }' }, 'object', '-'],
+          ['description', { id: 'Teks; false menyembunyikan', en: 'Text; false hides it' }, 'ReactNode | false', "'No data'"],
+          ['children', { id: 'Aksi di bawah teks', en: 'Action below the text' }, 'ReactNode', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'result',
+    group: 'feedback',
+    title: 'Result',
+    description: {
+      id: 'Halaman hasil sebuah proses (berhasil, gagal) atau keadaan halaman seperti 403, 404, dan 500.',
+      en: "A page showing the result of an action (success, failure) or a page state such as 403, 404, and 500.",
+    },
+    api: [
+      {
+        name: 'Result',
+        props: [
+          ['status', { id: 'Jenis hasil', en: 'Result type' }, "'success' | 'error' | 'info' | 'warning' | '403' | '404' | '500'", "'info'"],
+          ['title', { id: 'Judul', en: 'Title' }, 'ReactNode', '-'],
+          ['subTitle', { id: 'Penjelasan di bawah judul', en: 'Explanation below the title' }, 'ReactNode', '-'],
+          ['extra', { id: 'Aksi, mis. tombol', en: 'Actions, e.g. buttons' }, 'ReactNode', '-'],
+          ['icon', { id: 'Ikon kustom (selain 403/404/500)', en: 'Custom icon (not for 403/404/500)' }, 'ReactNode', '-'],
+          ['children', { id: 'Rincian tambahan dalam kotak abu-abu', en: 'Extra details in a grey box' }, 'ReactNode', '-'],
+        ],
+      },
+    ],
+  },
 ];
 
 /*
@@ -1469,6 +1616,16 @@ export const pages = [
       en: 'The admin app page shell: AdminLayout as the frame, AppSidebar for the side menu, AppHeader for the top navbar, and AppFooter.',
     },
     ['adminlayout', 'appsidebar', 'appheader']
+  ),
+  page(
+    'grid-space',
+    'layout',
+    { id: 'Grid & Spasi', en: 'Grid & Space' },
+    {
+      id: 'Menyusun isi halaman: Row dan Col untuk grid 24 kolom yang responsif, Space untuk jarak antar elemen.',
+      en: 'Arranging page content: Row and Col for a responsive 24-column grid, Space for gaps between elements.',
+    },
+    ['grid', 'space']
   ),
 
   page(
@@ -1568,11 +1725,21 @@ export const pages = [
     'feedback',
     { id: 'Status', en: 'Status' },
     {
-      id: 'Memberi tahu keadaan: Alert untuk pesan penting di halaman, message dan notification untuk pemberitahuan yang hilang sendiri, Progress untuk kemajuan proses, Skeleton sebagai kerangka selama data dimuat.',
-      en: 'Telling users what is going on: Alert for important messages on the page, message and notification for notices that close by themselves, Progress for how far a process has gone, Skeleton as a placeholder while data loads.',
+      id: 'Memberi tahu keadaan: Alert untuk pesan penting di halaman, message dan notification untuk pemberitahuan yang hilang sendiri, Progress untuk kemajuan proses, Spin dan Skeleton selama data dimuat.',
+      en: 'Telling users what is going on: Alert for important messages on the page, message and notification for notices that close by themselves, Progress for how far a process has gone, Spin and Skeleton while data loads.',
     },
-    ['alert', 'message', 'notification', 'progress', 'skeleton'],
+    ['alert', 'message', 'notification', 'progress', 'spin', 'skeleton'],
     ['alert-progress']
+  ),
+  page(
+    'result-empty',
+    'feedback',
+    { id: 'Hasil & Kosong', en: 'Result & Empty' },
+    {
+      id: 'Keadaan satu halaman atau bagian: Result untuk hasil proses dan halaman 403/404/500, Empty saat belum ada data.',
+      en: 'The state of a page or section: Result for the outcome of an action and 403/404/500 pages, Empty when there is no data yet.',
+    },
+    ['result', 'empty']
   ),
   page(
     'popups',
