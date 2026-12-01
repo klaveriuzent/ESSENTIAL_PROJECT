@@ -1,0 +1,113 @@
+import { useState } from 'react';
+import { X } from 'lucide-react';
+import { cx } from '../../lib/cx.js';
+
+const NEUTRAL = ['border-line dark:border-line-dark', 'bg-page text-ink/85 dark:bg-page-dark dark:text-ink-dark/85'];
+
+/** Preset colors as [border color, background + text]: status names, theme colors and a few named colors . */
+const COLORS = {
+  default: NEUTRAL,
+  // status
+  success: ['border-success/30', 'bg-success/10 text-success'],
+  processing: ['border-primary/30', 'bg-primary/10 text-primary'],
+  error: ['border-danger/30', 'bg-danger/10 text-danger'],
+  warning: ['border-warning/50', 'bg-warning/15 text-amber-700 dark:text-warning'],
+  // theme
+  primary: ['border-primary/30', 'bg-primary/10 text-primary'],
+  secondary: ['border-secondary/30', 'bg-secondary/10 text-secondary dark:text-ink-dark/75'],
+  danger: ['border-danger/30', 'bg-danger/10 text-danger'],
+  info: ['border-info/40', 'bg-info/10 text-cyan-700 dark:text-info'],
+  // named
+  blue: ['border-blue-200 dark:border-blue-500/30', 'bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300'],
+  cyan: ['border-cyan-200 dark:border-cyan-500/30', 'bg-cyan-50 text-cyan-700 dark:bg-cyan-500/15 dark:text-cyan-300'],
+  green: ['border-green-200 dark:border-green-500/30', 'bg-green-50 text-green-700 dark:bg-green-500/15 dark:text-green-300'],
+  gold: ['border-amber-200 dark:border-amber-500/30', 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300'],
+  orange: ['border-orange-200 dark:border-orange-500/30', 'bg-orange-50 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300'],
+  red: ['border-red-200 dark:border-red-500/30', 'bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-300'],
+  magenta: ['border-pink-200 dark:border-pink-500/30', 'bg-pink-50 text-pink-700 dark:bg-pink-500/15 dark:text-pink-300'],
+  purple: ['border-purple-200 dark:border-purple-500/30', 'bg-purple-50 text-purple-700 dark:bg-purple-500/15 dark:text-purple-300'],
+  gray: NEUTRAL,
+};
+
+const base = 'inline-flex h-[22px] max-w-full items-center gap-1 rounded-sm px-[7px] text-xs leading-5 whitespace-nowrap align-middle [&_svg]:size-3 [&_svg]:shrink-0';
+
+/**
+ * Small label for status, category or keywords.
+ *
+ * @param {string} color          preset ('success' | 'processing' | 'error' | 'warning' | 'default' | theme color |
+ *                                'blue' | 'cyan' | 'green' | 'gold' | 'orange' | 'red' | 'magenta' | 'purple' | 'gray')
+ *                                or any CSS color (solid background, white text)
+ * @param {React.ReactNode} icon  icon before the text
+ * @param {boolean} bordered      default true
+ * @param {boolean} closable      show a × button
+ * @param {React.ReactNode} closeIcon
+ * @param {(e) => void} onClose   call e.preventDefault() to keep the tag visible
+ */
+export default function Tag({ color = 'default', icon, bordered = true, closable = false, closeIcon, onClose, className, style, children, ...rest }) {
+  const [visible, setVisible] = useState(true);
+  if (!visible) return null;
+
+  const preset = COLORS[color];
+  const close = (e) => {
+    e.stopPropagation();
+    onClose?.(e);
+    if (!e.defaultPrevented) setVisible(false);
+  };
+
+  return (
+    <span
+      {...rest}
+      // Border color and fill are separate classes, so 'border-transparent' never fights a preset border color.
+      className={cx(base, 'border', preset ? cx(bordered ? preset[0] : 'border-transparent', preset[1]) : 'text-white', className)}
+      style={preset ? style : { background: color, borderColor: color, ...style }}
+    >
+      {icon}
+      {children !== undefined && children !== null && <span className="min-w-0 truncate">{children}</span>}
+      {(closable || closeIcon) && (
+        <button
+          type="button"
+          aria-label="Close"
+          onClick={close}
+          className="-me-0.5 flex cursor-pointer items-center opacity-60 transition-opacity hover:opacity-100"
+        >
+          {closeIcon ?? <X />}
+        </button>
+      )}
+    </span>
+  );
+}
+
+/**
+ * Tag that toggles on click, e.g. for category filters.
+ *
+ * @param {boolean} checked
+ * @param {(checked: boolean) => void} onChange
+ */
+function CheckableTag({ checked = false, onChange, icon, className, children, ...rest }) {
+  return (
+    <span
+      {...rest}
+      role="checkbox"
+      aria-checked={checked}
+      tabIndex={0}
+      onClick={() => onChange?.(!checked)}
+      onKeyDown={(e) => {
+        if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          onChange?.(!checked);
+        }
+      }}
+      className={cx(
+        base,
+        'cursor-pointer border border-transparent transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
+        checked ? 'bg-primary text-white' : 'text-ink/85 hover:text-primary dark:text-ink-dark/85',
+        className
+      )}
+    >
+      {icon}
+      {children}
+    </span>
+  );
+}
+
+Tag.CheckableTag = CheckableTag;

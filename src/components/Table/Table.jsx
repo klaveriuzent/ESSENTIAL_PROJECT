@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createContext, Fragment, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, ChevronDown, ChevronUp, Filter, Loader2, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Filter, Loader2, Minus, Plus, X } from 'lucide-react';
 import { cx } from '../../lib/cx.js';
 import DatePicker from '../DatePicker/DatePicker.jsx';
 import Input from '../Input/Input.jsx';
@@ -22,6 +22,8 @@ const DEFAULT_LOCALE = {
   filterReset: 'Reset',
   selectAll: 'Select all rows on this page',
   selectRow: 'Select row',
+  expand: 'Expand row',
+  collapse: 'Collapse row',
   itemsPerPage: '/ page',
   prevPage: 'Previous page',
   nextPage: 'Next page',
@@ -395,6 +397,59 @@ function FilterMenuCell({ type, filter, onChange, locale }) {
   );
 }
 
+/** Cell styling shared with Table.Summary (padding, borders, sticky footer). */
+const SummaryContext = createContext({ pad: SIZES.large, cellBorder: '', fixed: false });
+
+/** <tfoot> content wrapper. fixed: stays visible at the bottom when scroll.y is set. */
+function Summary({ fixed = false, children }) {
+  const ctx = useContext(SummaryContext);
+  return <SummaryContext.Provider value={{ ...ctx, fixed: !!fixed }}>{children}</SummaryContext.Provider>;
+}
+
+function SummaryRow({ children, ...rest }) {
+  return <tr {...rest}>{children}</tr>;
+}
+
+/** One footer cell. Count the selection / expand columns too when using colSpan. */
+function SummaryCell({ colSpan, rowSpan, align = 'left', className, children }) {
+  const { pad, cellBorder, fixed } = useContext(SummaryContext);
+  return (
+    <td
+      colSpan={colSpan}
+      rowSpan={rowSpan}
+      className={cx(
+        cellBorder,
+        pad,
+        'bg-page font-semibold dark:bg-page-dark',
+        align === 'right' ? 'text-right' : align === 'center' ? 'text-center' : 'text-left',
+        // top line separates it from the rows scrolling underneath
+        fixed && 'sticky bottom-0 z-10 border-t',
+        className
+      )}
+    >
+      {children}
+    </td>
+  );
+}
+
+Summary.Row = SummaryRow;
+Summary.Cell = SummaryCell;
+
+/** Square +/- button of an expandable row. */
+function ExpandIcon({ expanded, onClick, label }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      aria-expanded={expanded}
+      onClick={onClick}
+      className="inline-flex size-[17px] cursor-pointer items-center justify-center rounded-sm border border-line bg-surface align-middle text-ink/70 transition-colors hover:border-primary hover:text-primary dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark/70"
+    >
+      {expanded ? <Minus className="size-3" strokeWidth={2.5} /> : <Plus className="size-3" strokeWidth={2.5} />}
+    </button>
+  );
+}
+
 /**
  * @param {object[]} dataSource
  * @param {object[]} columns          see the Column table in the docs
@@ -411,6 +466,10 @@ function FilterMenuCell({ type, filter, onChange, locale }) {
  * @param {(record, index) => object} onRow props for each <tr>, e.g. { onClick }
  * @param {(pagination, filters, sorter) => void} onChange
  * @param {object} locale             override built-in texts
+ * @param {object} expandable         { expandedRowRender, rowExpandable?, expandedRowKeys?, defaultExpandedRowKeys?,
+ *                                      defaultExpandAllRows?, onExpand?, onExpandedRowsChange?, expandRowByClick?,
+ *                                      columnWidth?, columnTitle?, showExpandColumn? }
+ * @param {(pageData) => ReactNode} summary  footer rows inside the table (Table.Summary.Row / Table.Summary.Cell)
  */
 export default function Table({
   dataSource = [],
@@ -428,6 +487,8 @@ export default function Table({
   onRow,
   onChange,
   locale: localeProp,
+  expandable,
+  summary,
 }) {
   const locale = {
     ...DEFAULT_LOCALE,
@@ -452,6 +513,11 @@ export default function Table({
   const [innerPage, setInnerPage] = useState(pagination?.defaultCurrent ?? 1);
   const [innerPageSize, setInnerPageSize] = useState(pagination?.pageSize ?? pagination?.defaultPageSize ?? 10);
   const [innerSelected, setInnerSelected] = useState(rowSelection?.defaultSelectedRowKeys ?? []);
+  const [innerExpanded, setInnerExpanded] = useState(() =>
+    expandable?.defaultExpandAllRows
+      ? dataSource.map((r, i) => [r, getKey(r, i)]).filter(([r]) => expandable.rowExpandable?.(r) ?? true).map(([, k]) => k)
+      : (expandable?.defaultExpandedRowKeys ?? [])
+  );
 
   // pagination.pageSize seeds the size and follows prop changes; the size changer can still change it.
   useEffect(() => {
@@ -549,11 +615,23 @@ export default function Table({
   const toggleRow = (key) =>
     setSelection(isRadio ? [key] : selectedKeys.includes(key) ? selectedKeys.filter((k) => k !== key) : [...selectedKeys, key]);
 
+  // --- expandable rows ---
+  const canExpand = !!expandable?.expandedRowRender;
+  const showExpandColumn = canExpand && expandable.showExpandColumn !== false;
+  const expandedKeys = expandable?.expandedRowKeys ?? innerExpanded;
+  const toggleExpand = (record, key) => {
+    const expanded = !expandedKeys.includes(key);
+    const next = expanded ? [...expandedKeys, key] : expandedKeys.filter((k) => k !== key);
+    if (expandable.expandedRowKeys === undefined) setInnerExpanded(next);
+    expandable.onExpand?.(expanded, record);
+    expandable.onExpandedRowsChange?.(next);
+  };
+
   // --- rendering ---
   const pad = SIZES[size] ?? SIZES.large;
   const cellBorder = cx('border-b border-line dark:border-line-dark', bordered && 'border-r last:border-r-0');
   const alignClass = { left: 'text-left', center: 'text-center', right: 'text-right' };
-  const colCount = cols.length + (rowSelection ? 1 : 0);
+  const colCount = cols.length + (rowSelection ? 1 : 0) + (showExpandColumn ? 1 : 0);
   const tableMinWidth = scroll?.x === true ? 'max-content' : scroll?.x;
 
   return (
@@ -576,6 +654,7 @@ export default function Table({
           <table className="w-full border-separate border-spacing-0" style={tableMinWidth ? { minWidth: tableMinWidth } : undefined}>
             <colgroup>
               {rowSelection && <col style={{ width: 48 }} />}
+              {showExpandColumn && <col style={{ width: expandable.columnWidth ?? 48 }} />}
               {cols.map((c) => (
                 <col key={c._key} style={c.width ? { width: c.width } : undefined} />
               ))}
@@ -594,6 +673,7 @@ export default function Table({
                     )}
                   </th>
                 )}
+                {showExpandColumn && <th className={cx(cellBorder, pad, 'text-center')}>{expandable.columnTitle}</th>}
                 {cols.map((c) => {
                   const order = sorter?.columnKey === c._key ? sorter.order : null;
                   const align = alignClass[c.align ?? 'left'];
@@ -635,6 +715,7 @@ export default function Table({
               {filterRow && (
                 <tr>
                   {rowSelection && <th className={cx(cellBorder, 'px-2 py-1.5')} />}
+                  {showExpandColumn && <th className={cx(cellBorder, 'px-2 py-1.5')} />}
                   {cols.map((c) => (
                     <th key={c._key} className={cx(cellBorder, 'px-2 py-1.5 text-left font-normal')}>
                       {c.dataIndex !== undefined && c.filterType !== false && (
@@ -663,48 +744,86 @@ export default function Table({
                   const selected = selectedKeys.includes(key);
                   const rowProps = onRow?.(record, i) ?? {};
                   const checkboxProps = rowSelection?.getCheckboxProps?.(record) ?? {};
+                  const expandableRow = canExpand && (expandable.rowExpandable?.(record) ?? true);
+                  const expanded = expandableRow && expandedKeys.includes(key);
+                  const byClick = expandableRow && expandable.expandRowByClick;
                   return (
-                    <tr
-                      key={key}
-                      {...rowProps}
-                      aria-selected={rowSelection ? selected : undefined}
-                      className={cx(
-                        'transition-colors',
-                        selected ? 'bg-primary/10 hover:bg-primary/15' : 'hover:bg-black/[0.03] dark:hover:bg-white/[0.04]',
-                        rowProps.onClick && 'cursor-pointer',
-                        rowProps.className
-                      )}
-                    >
-                      {rowSelection && (
-                        <td className={cx(cellBorder, pad, 'text-center')}>
-                          <Checkbox
-                            type={isRadio ? 'radio' : 'checkbox'}
-                            aria-label={locale.selectRow}
-                            checked={selected}
-                            disabled={checkboxProps.disabled}
-                            onClick={(e) => e.stopPropagation()}
-                            onChange={() => toggleRow(key)}
-                          />
-                        </td>
-                      )}
-                      {cols.map((c) => {
-                        const value = getValue(record, c.dataIndex);
-                        const content = c.render ? c.render(value, record, i) : value;
-                        return (
-                          <td
-                            key={c._key}
-                            title={c.ellipsis && typeof content !== 'object' ? String(content ?? '') : undefined}
-                            className={cx(cellBorder, pad, alignClass[c.align ?? 'left'], c.ellipsis && 'max-w-0 truncate')}
-                          >
-                            {content}
+                    <Fragment key={key}>
+                      <tr
+                        {...rowProps}
+                        onClick={
+                          byClick
+                            ? (e) => {
+                                rowProps.onClick?.(e);
+                                toggleExpand(record, key);
+                              }
+                            : rowProps.onClick
+                        }
+                        aria-selected={rowSelection ? selected : undefined}
+                        className={cx(
+                          'transition-colors',
+                          selected ? 'bg-primary/10 hover:bg-primary/15' : 'hover:bg-black/[0.03] dark:hover:bg-white/[0.04]',
+                          (rowProps.onClick || byClick) && 'cursor-pointer',
+                          rowProps.className
+                        )}
+                      >
+                        {rowSelection && (
+                          <td className={cx(cellBorder, pad, 'text-center')}>
+                            <Checkbox
+                              type={isRadio ? 'radio' : 'checkbox'}
+                              aria-label={locale.selectRow}
+                              checked={selected}
+                              disabled={checkboxProps.disabled}
+                              onClick={(e) => e.stopPropagation()}
+                              onChange={() => toggleRow(key)}
+                            />
                           </td>
-                        );
-                      })}
-                    </tr>
+                        )}
+                        {showExpandColumn && (
+                          <td className={cx(cellBorder, pad, 'text-center')}>
+                            {expandableRow && (
+                              <ExpandIcon
+                                expanded={expanded}
+                                label={expanded ? locale.collapse : locale.expand}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  toggleExpand(record, key);
+                                }}
+                              />
+                            )}
+                          </td>
+                        )}
+                        {cols.map((c) => {
+                          const value = getValue(record, c.dataIndex);
+                          const content = c.render ? c.render(value, record, i) : value;
+                          return (
+                            <td
+                              key={c._key}
+                              title={c.ellipsis && typeof content !== 'object' ? String(content ?? '') : undefined}
+                              className={cx(cellBorder, pad, alignClass[c.align ?? 'left'], c.ellipsis && 'max-w-0 truncate')}
+                            >
+                              {content}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                      {expanded && (
+                        <tr>
+                          <td colSpan={colCount} className={cx(cellBorder, pad, 'bg-page/60 dark:bg-page-dark/60')}>
+                            {expandable.expandedRowRender(record, i, 0, expanded)}
+                          </td>
+                        </tr>
+                      )}
+                    </Fragment>
                   );
                 })
               )}
             </tbody>
+            {summary && (
+              <tfoot>
+                <SummaryContext.Provider value={{ pad, cellBorder, fixed: false }}>{summary(pageData)}</SummaryContext.Provider>
+              </tfoot>
+            )}
           </table>
         </div>
 
@@ -736,3 +855,5 @@ export default function Table({
     </div>
   );
 }
+
+Table.Summary = Summary;

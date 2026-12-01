@@ -1,0 +1,115 @@
+/*
+ * Shared engine for the static `message` and `notification` APIs (no JSX needed).
+ * One store per kind; its React root is created on the first call, appended to <body>.
+ */
+import { createElement, useEffect } from 'react';
+import { createRoot } from 'react-dom/client';
+
+let seq = 0;
+
+/**
+ * @param {React.ComponentType<{ store }>} Host  renders the list (reads store.items via useSyncExternalStore)
+ * @param {object} defaults                       initial config, changed later with store.config()
+ */
+export function createToastStore(Host, defaults) {
+  let items = [];
+  let config = { ...defaults };
+  let root = null;
+  const listeners = new Set();
+  const resolvers = new Map(); // key -> resolve() of the promise returned by open()
+
+  const emit = () => listeners.forEach((l) => l());
+  const set = (next) => {
+    items = next;
+    emit();
+  };
+
+  function mount() {
+    if (root || typeof document === 'undefined') return;
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    root = createRoot(host);
+    root.render(createElement(Host, { store }));
+  }
+
+  /** Starts the exit animation; the Host calls remove() when it ends. */
+  function close(key) {
+    if (!items.some((i) => i.key === key && !i.closing)) return;
+    set(items.map((i) => (i.key === key ? { ...i, closing: true } : i)));
+  }
+
+  function remove(key) {
+    const item = items.find((i) => i.key === key);
+    if (!item) return;
+    set(items.filter((i) => i.key !== key));
+    item.onClose?.();
+    resolvers.get(key)?.(true);
+    resolvers.delete(key);
+  }
+
+  /** Adds an item, or updates it in place when one with the same key is shown. Returns a thenable close(). */
+  function open(props) {
+    mount();
+    const key = props.key ?? `toast-${++seq}`;
+    const existing = items.find((i) => i.key === key);
+    // `version` restarts the item's auto-close timer after an update.
+    const item = { duration: config.duration, ...props, key, closing: false, version: (existing?.version ?? 0) + 1 };
+    if (existing) {
+      set(items.map((i) => (i.key === key ? item : i)));
+    } else {
+      let next = [...items, item];
+      if (config.maxCount > 0) {
+        // Too many on screen: close the oldest ones.
+        const active = next.filter((i) => !i.closing);
+        const drop = new Set(active.slice(0, Math.max(0, active.length - config.maxCount)).map((i) => i.key));
+        next = next.map((i) => (drop.has(i.key) ? { ...i, closing: true } : i));
+      }
+      set(next);
+    }
+    const promise = new Promise((resolve) => {
+      const prev = resolvers.get(key);
+      resolvers.set(key, (v) => {
+        prev?.(v);
+        resolve(v);
+      });
+    });
+    const closeFn = () => close(key);
+    closeFn.then = (onFulfilled, onRejected) => promise.then(onFulfilled, onRejected);
+    return closeFn;
+  }
+
+  const store = {
+    open,
+    close,
+    remove,
+    destroy: (key) => (key === undefined ? items.forEach((i) => close(i.key)) : close(key)),
+    config: (next) => {
+      config = { ...config, ...next };
+      emit();
+    },
+    getConfig: () => config,
+    getItems: () => items,
+    subscribe: (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+  };
+  return store;
+}
+
+const EXIT_MS = 200;
+
+/** Runs the auto-close timer and removes the item after its exit animation. */
+export function useToastLifecycle(store, item, paused = false) {
+  const { key, duration, closing, version } = item;
+  useEffect(() => {
+    if (closing || paused || !(duration > 0)) return undefined;
+    const t = setTimeout(() => store.close(key), duration * 1000);
+    return () => clearTimeout(t);
+  }, [store, key, duration, closing, paused, version]);
+  useEffect(() => {
+    if (!closing) return undefined;
+    const t = setTimeout(() => store.remove(key), EXIT_MS);
+    return () => clearTimeout(t);
+  }, [store, key, closing]);
+}

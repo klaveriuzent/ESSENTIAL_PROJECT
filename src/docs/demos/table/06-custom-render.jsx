@@ -1,19 +1,14 @@
 /**
  * title: Isi sel kustom dan scroll
  * title.en: Custom cells and scrolling
- * description: render bisa mengembalikan elemen apa saja, misalnya badge status atau tombol aksi. scroll.y membatasi tinggi tabel dengan judul tetap terlihat; pagination={false} mematikan paging. Baris bisa diklik lewat onRow.
- * description.en: render can return any element, such as a status badge or action buttons. scroll.y limits the table height while the titles stay visible; pagination={false} turns paging off. Rows become clickable through onRow.
+ * description: render bisa mengembalikan elemen apa saja, misalnya Tag status atau tombol aksi. scroll.y membatasi tinggi tabel dengan judul tetap terlihat; pagination={false} mematikan paging. Baris bisa diklik lewat onRow.
+ * description.en: render can return any element, such as a status Tag or action buttons. scroll.y limits the table height while the titles stay visible; pagination={false} turns paging off. Rows become clickable through onRow.
  */
 import { Pencil, Trash2 } from 'lucide-react';
-import { Table } from '@/components';
+import { Table, Tag } from '@/components';
 import { formatRupiah, orders } from './_data.js';
 
-const STATUS_COLORS = {
-  Approved: 'bg-success/15 text-success',
-  Pending: 'bg-warning/20 text-amber-700',
-  Rejected: 'bg-danger/15 text-danger',
-  Draft: 'bg-secondary/15 text-secondary',
-};
+const STATUS_COLORS = { Approved: 'success', Pending: 'warning', Rejected: 'error', Draft: 'default' };
 
 const columns = [
   { title: 'PO Number', dataIndex: 'poNumber', width: 150 },
@@ -25,7 +20,7 @@ const columns = [
     dataIndex: 'status',
     align: 'center',
     width: 120,
-    render: (status) => <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_COLORS[status]}`}>{status}</span>,
+    render: (status) => <Tag color={STATUS_COLORS[status]}>{status}</Tag>,
   },
   {
     title: 'Actions',

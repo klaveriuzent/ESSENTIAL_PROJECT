@@ -5,7 +5,7 @@ node_modules/
 dist/
 
 # Library build (npm run build:lib) and its tarball (npm run pack:lib)
-lib/
+/lib/
 *.tgz
 
 # Environment files: never commit secrets

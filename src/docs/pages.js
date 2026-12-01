@@ -407,6 +407,40 @@ const entries = [
     ],
   },
   {
+    id: 'tag',
+    group: 'dataDisplay',
+    title: 'Tag',
+    description: {
+      id: 'Label kecil untuk status, kategori, atau kata kunci, mis. status PO di kolom tabel.',
+      en: "A small label for a status, category, or keyword, e.g. a PO status in a table column.",
+    },
+    api: [
+      {
+        name: 'Tag',
+        props: [
+          [
+            'color',
+            { id: 'Warna preset, atau warna CSS apa saja (latar solid, teks putih)', en: 'Preset color, or any CSS color (solid background, white text)' },
+            "'success' | 'processing' | 'error' | 'warning' | 'default' | " + THEME_COLORS + " | 'blue' | 'cyan' | 'green' | 'gold' | 'orange' | 'red' | 'magenta' | 'purple' | 'gray' | string",
+            "'default'",
+          ],
+          ['icon', { id: 'Ikon di depan teks', en: 'Icon before the text' }, 'ReactNode', '-'],
+          ['bordered', { id: 'Tampilkan garis tepi', en: 'Show the border' }, 'boolean', 'true'],
+          ['closable / closeIcon', { id: 'Tombol tutup', en: 'Close button' }, 'boolean / ReactNode', 'false'],
+          ['onClose', { id: 'Saat ditutup; e.preventDefault() membatalkan', en: 'On close; e.preventDefault() cancels it' }, '(e) => void', '-'],
+        ],
+      },
+      {
+        name: 'Tag.CheckableTag',
+        props: [
+          ['checked', { id: 'Sedang aktif', en: 'Whether it is checked' }, 'boolean', 'false'],
+          ['onChange', { id: 'Dipanggil saat diklik', en: 'Called when clicked' }, '(checked) => void', '-'],
+          ['icon', { id: 'Ikon di depan teks', en: 'Icon before the text' }, 'ReactNode', '-'],
+        ],
+      },
+    ],
+  },
+  {
     id: 'card',
     group: 'dataDisplay',
     title: 'Card',
@@ -462,8 +496,8 @@ const entries = [
     group: 'dataDisplay',
     title: 'Table',
     description: {
-      id: 'Tabel data: urutkan, filter, paging, dan pilih baris, ditambah baris filter di bawah judul kolom. Semua diproses di browser dari dataSource.',
-      en: 'A data table: sorting, filters, paging, and row selection, plus a filter row below the column titles. Everything is processed in the browser from dataSource.',
+      id: 'Tabel data: urutkan, filter, paging, pilih baris, baris yang bisa dibuka, dan baris total, ditambah baris filter di bawah judul kolom. Semua diproses di browser dari dataSource.',
+      en: 'A data table: sorting, filters, paging, row selection, expandable rows, and summary rows, plus a filter row below the column titles. Everything is processed in the browser from dataSource.',
     },
     api: [
       {
@@ -507,6 +541,13 @@ const entries = [
             '-',
           ],
           ['locale', { id: 'Ganti teks bawaan, mis. untuk terjemahan', en: 'Override built-in texts, e.g. for translation' }, 'Locale', '-'],
+          ['expandable', { id: 'Baris yang bisa dibuka untuk menampilkan detail', en: 'Rows that expand to show details' }, 'Expandable', '-'],
+          [
+            'summary',
+            { id: 'Baris total di bawah tabel, dari Table.Summary.Row / Cell', en: 'Total rows at the bottom of the table, made of Table.Summary.Row / Cell' },
+            '(pageData) => ReactNode',
+            '-',
+          ],
         ],
       },
       {
@@ -571,12 +612,40 @@ const entries = [
         ],
       },
       {
+        name: 'Expandable',
+        props: [
+          ['expandedRowRender', { id: 'Isi detail di bawah baris', en: 'Detail content below the row' }, '(record, index, indent, expanded) => ReactNode', '-'],
+          ['rowExpandable', { id: 'Baris mana yang bisa dibuka', en: 'Which rows can be expanded' }, '(record) => boolean', '-'],
+          ['expandedRowKeys', { id: 'Kunci baris terbuka (controlled)', en: 'Expanded row keys (controlled)' }, 'key[]', '-'],
+          ['defaultExpandedRowKeys', { id: 'Baris yang terbuka saat awal', en: 'Rows expanded at the start' }, 'key[]', '[]'],
+          ['defaultExpandAllRows', { id: 'Buka semua baris saat awal', en: 'Expand every row at the start' }, 'boolean', 'false'],
+          ['expandRowByClick', { id: 'Klik di mana saja pada baris untuk membuka', en: 'Click anywhere on the row to expand it' }, 'boolean', 'false'],
+          ['onExpand', { id: 'Dipanggil saat satu baris dibuka/ditutup', en: 'Called when a row expands or collapses' }, '(expanded, record) => void', '-'],
+          ['onExpandedRowsChange', { id: 'Dipanggil dengan semua kunci baris terbuka', en: 'Called with every expanded row key' }, '(expandedKeys) => void', '-'],
+          ['columnTitle / columnWidth', { id: 'Judul dan lebar kolom tombol buka', en: 'Title and width of the expand column' }, 'ReactNode / number', '- / 48'],
+          ['showExpandColumn', { id: 'Tampilkan kolom tombol buka', en: 'Show the expand column' }, 'boolean', 'true'],
+        ],
+      },
+      {
+        name: 'Table.Summary',
+        props: [
+          ['fixed', { id: 'Tetap terlihat di bawah saat tabel di-scroll (scroll.y)', en: 'Stays visible at the bottom while the table scrolls (scroll.y)' }, 'boolean', 'false'],
+          [
+            'Table.Summary.Cell colSpan / rowSpan / align',
+            { id: 'Sel baris total; hitung juga kolom pilih / buka bila ada', en: 'Summary cell; count the selection / expand columns too when present' },
+            "number / number / 'left' | 'center' | 'right'",
+            "- / - / 'left'",
+          ],
+        ],
+      },
+      {
         name: 'Locale',
         props: [
           ['emptyText', { id: 'Teks saat data kosong', en: 'Text when there is no data' }, 'string', "'No data'"],
           ['filterConfirm / filterReset', { id: 'Tombol menu filter', en: 'Filter menu buttons' }, 'string', "'OK' / 'Reset'"],
           ['itemsPerPage', { id: 'Teks di pilihan jumlah baris', en: 'Page size select text' }, 'string', "'/ page'"],
           ['prevPage / nextPage', { id: 'Label tombol halaman', en: 'Page button labels' }, 'string', '-'],
+          ['expand / collapse', { id: 'Label tombol buka/tutup baris', en: 'Expand / collapse button labels' }, 'string', "'Expand row' / 'Collapse row'"],
           ['all / yes / no', { id: 'Teks filter boolean di filterRow', en: 'Boolean filter texts in filterRow' }, 'string', "'All' / 'Yes' / 'No'"],
           [
             'filterOperators',
@@ -1230,6 +1299,89 @@ const entries = [
     ],
   },
   {
+    id: 'message',
+    group: 'feedback',
+    title: 'message',
+    description: {
+      id: 'Pesan singkat di atas halaman yang hilang sendiri, mis. "Data tersimpan". Dipanggil sebagai fungsi tanpa JSX.',
+      en: 'A short message at the top of the page that closes by itself, e.g. "Saved". Called as a function without JSX.',
+    },
+    api: [
+      {
+        name: 'message.success / info / warning / error / loading',
+        props: [
+          ['content', { id: 'Isi pesan (argumen pertama), atau objek config', en: 'Message text (first argument), or a config object' }, 'ReactNode | MessageConfig', '-'],
+          ['duration', { id: 'Detik sebelum tertutup; 0 = tetap tampil', en: 'Seconds before it closes; 0 = stays open' }, 'number', '3'],
+          ['onClose', { id: 'Dipanggil setelah tertutup', en: 'Called after it closes' }, '() => void', '-'],
+          [
+            '(return)',
+            { id: 'Fungsi untuk menutup pesan; bisa di-await sampai pesan tertutup', en: 'Function that closes the message; can be awaited until it closes' },
+            '() => void (thenable)',
+            '-',
+          ],
+        ],
+      },
+      {
+        name: 'MessageConfig (message.open)',
+        props: [
+          ['type', { id: 'Jenis pesan', en: 'Message type' }, "'success' | 'info' | 'warning' | 'error' | 'loading'", '-'],
+          ['content', { id: 'Isi pesan', en: 'Message text' }, 'ReactNode', '-'],
+          ['duration', { id: 'Detik sebelum tertutup; 0 = tetap tampil', en: 'Seconds before it closes; 0 = stays open' }, 'number', '3'],
+          ['key', { id: 'Pesan dengan key sama diperbarui di tempat', en: 'A message with the same key is updated in place' }, 'string', '-'],
+          ['icon', { id: 'Ikon kustom', en: 'Custom icon' }, 'ReactNode', '-'],
+          ['onClick / onClose', { id: 'Saat diklik / setelah tertutup', en: 'On click / after it closes' }, '() => void', '-'],
+          ['className / style', { id: 'Kelas dan gaya kotak pesan', en: 'Class and style of the message box' }, 'string / object', '-'],
+        ],
+      },
+      {
+        name: 'message.destroy / message.config',
+        props: [
+          ['destroy(key?)', { id: 'Tutup satu pesan, atau semua tanpa key', en: 'Close one message, or all without a key' }, '(key?) => void', '-'],
+          ['config({ top, duration, maxCount })', { id: 'Pengaturan global: jarak dari atas, durasi bawaan, jumlah maksimum', en: 'Global settings: distance from the top, default duration, maximum count' }, '(options) => void', '{ top: 8, duration: 3 }'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'notification',
+    group: 'feedback',
+    title: 'notification',
+    description: {
+      id: 'Kartu pemberitahuan di pojok layar dengan judul, penjelasan, dan tombol aksi. Dipanggil sebagai fungsi tanpa JSX.',
+      en: "A notification card in a screen corner with a title, an explanation, and action buttons. Called as a function without JSX.",
+    },
+    api: [
+      {
+        name: 'notification.open / success / info / warning / error (config)',
+        props: [
+          ['message', { id: 'Judul (boleh juga title)', en: 'Title (title also works)' }, 'ReactNode', '-'],
+          ['description', { id: 'Penjelasan di bawah judul', en: 'Explanation below the title' }, 'ReactNode', '-'],
+          ['btn', { id: 'Tombol di bawah isi (boleh juga actions)', en: 'Buttons below the content (actions also works)' }, 'ReactNode', '-'],
+          ['placement', { id: 'Pojok layar', en: 'Screen corner' }, "'topLeft' | 'top' | 'topRight' | 'bottomLeft' | 'bottom' | 'bottomRight'", "'topRight'"],
+          ['duration', { id: 'Detik sebelum tertutup; 0 = tetap tampil', en: 'Seconds before it closes; 0 = stays open' }, 'number', '4.5'],
+          ['pauseOnHover', { id: 'Hentikan hitungan saat kursor di atasnya', en: 'Pause the timer while the pointer is over it' }, 'boolean', 'true'],
+          ['key', { id: 'Untuk memperbarui atau menutup notifikasi tertentu', en: 'To update or close a specific notification' }, 'string', '-'],
+          ['icon', { id: 'Ikon kustom', en: 'Custom icon' }, 'ReactNode', '-'],
+          ['closable / closeIcon', { id: 'Tombol tutup; closeIcon={null} menyembunyikannya', en: 'Close button; closeIcon={null} hides it' }, 'boolean / ReactNode', 'true'],
+          ['onClick / onClose', { id: 'Saat diklik / setelah tertutup', en: 'On click / after it closes' }, '() => void', '-'],
+          ['className / style', { id: 'Kelas dan gaya kartu', en: 'Class and style of the card' }, 'string / object', '-'],
+        ],
+      },
+      {
+        name: 'notification.destroy / notification.config',
+        props: [
+          ['destroy(key?)', { id: 'Tutup satu notifikasi, atau semua tanpa key', en: 'Close one notification, or all without a key' }, '(key?) => void', '-'],
+          [
+            'config({ placement, top, bottom, duration, maxCount })',
+            { id: 'Pengaturan global', en: 'Global settings' },
+            '(options) => void',
+            "{ placement: 'topRight', top: 24, bottom: 24, duration: 4.5 }",
+          ],
+        ],
+      },
+    ],
+  },
+  {
     id: 'progress',
     group: 'feedback',
     title: 'Progress',
@@ -1403,12 +1555,12 @@ export const pages = [
   page(
     'avatar-badge',
     'dataDisplay',
-    'Avatar & Badge',
+    'Avatar, Badge & Tag',
     {
-      id: 'Avatar menampilkan foto, ikon, atau inisial user; Badge memberi angka atau titik kecil di pojok elemen.',
-      en: "Avatar shows a user's photo, icon, or initials; Badge puts a small number or dot on an element's corner.",
+      id: 'Avatar menampilkan foto, ikon, atau inisial user; Badge memberi angka atau titik kecil di pojok elemen; Tag adalah label kecil untuk status atau kategori.',
+      en: "Avatar shows a user's photo, icon, or initials; Badge puts a small number or dot on an element's corner; Tag is a small label for a status or category.",
     },
-    ['avatar', 'badge']
+    ['avatar', 'badge', 'tag']
   ),
 
   page(
@@ -1416,10 +1568,10 @@ export const pages = [
     'feedback',
     { id: 'Status', en: 'Status' },
     {
-      id: 'Memberi tahu keadaan: Alert untuk pesan penting, Progress untuk kemajuan proses, Skeleton sebagai kerangka selama data dimuat.',
-      en: 'Telling users what is going on: Alert for important messages, Progress for how far a process has gone, Skeleton as a placeholder while data loads.',
+      id: 'Memberi tahu keadaan: Alert untuk pesan penting di halaman, message dan notification untuk pemberitahuan yang hilang sendiri, Progress untuk kemajuan proses, Skeleton sebagai kerangka selama data dimuat.',
+      en: 'Telling users what is going on: Alert for important messages on the page, message and notification for notices that close by themselves, Progress for how far a process has gone, Skeleton as a placeholder while data loads.',
     },
-    ['alert', 'progress', 'skeleton'],
+    ['alert', 'message', 'notification', 'progress', 'skeleton'],
     ['alert-progress']
   ),
   page(
