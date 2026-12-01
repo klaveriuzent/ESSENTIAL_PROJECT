@@ -11,21 +11,57 @@ export default function GettingStarted() {
           [
             <A href="https://nodejs.org">Node.js</A>,
             <>
-              22 LTS or newer
+              24 LTS (recommended)
               <br />
-              <span className="text-gray-500">(at least 20.19)</span>
+              <span className="text-gray-500">at least 22.13</span>
             </>,
-            'Required. Runs Vite and manages packages. npm is installed together with Node.js.',
+            <>
+              Required. Runs Vite and manages packages. The minimum follows the requirements of the packages in use
+              (ESLint 10 is the strictest: 20.19+, 22.13+, or 24+) and is recorded in <C>engines</C> in{' '}
+              <C>package.json</C>. Node 20.19 can still run the project, but it no longer gets security updates since
+              April 2026. Node 23 is not supported.
+            </>,
+          ],
+          [
+            'npm',
+            'Comes with Node.js',
+            <>
+              Installed together with Node.js. On a new computer or a server, install packages with <C>npm ci</C> so
+              the versions match <C>package-lock.json</C> exactly.
+            </>,
           ],
           [<A href="https://git-scm.com">Git</A>, 'Latest', 'Recommended, to keep the history of code changes.'],
           [<A href="https://code.visualstudio.com">VS Code</A>, 'Latest', 'Recommended code editor.'],
-          ['Browser', 'Latest Chrome / Edge / Firefox', 'To view the result.'],
+          ['Browser', 'Latest Chrome / Edge / Firefox', 'To view the result during development.'],
         ]}
       />
       <P>Check the installed versions from a terminal:</P>
-      <CodeBlock>{`node -v   # must be v20.19 or newer
+      <CodeBlock>{`node -v   # at least v22.13, v24 recommended
 npm -v
 git --version`}</CodeBlock>
+      <Note type="info" title="The minimum version is kept in check by a test">
+        <C>npm test</C> checks that <C>engines</C> in <C>package.json</C> is accepted by every package in{' '}
+        <C>node_modules</C> and that this page names the same versions. When a package update raises the Node
+        requirement, the test fails until <C>engines</C> and these Prerequisites are updated.
+      </Note>
+
+      <H3>Browsers for app users</H3>
+      <P>
+        Apps built with ESSENTIAL UI need the following browsers. The limits follow Tailwind CSS v4 and Vite 8's
+        default build target:
+      </P>
+      <Table
+        head={['Browser', 'Minimum version']}
+        rows={[
+          ['Chrome / Edge', '111'],
+          ['Firefox', '128'],
+          ['Safari (macOS / iPhone)', '16.4'],
+        ]}
+      />
+      <Note type="warning" title="Older office computers">
+        Windows 7 and 8.1 cannot run these browser versions (Chrome stopped at 109, Firefox at 115 ESR), so apps will
+        not display correctly there. Internet Explorer is not supported.
+      </Note>
 
       <H3>Recommended VS Code extensions</H3>
       <UL>

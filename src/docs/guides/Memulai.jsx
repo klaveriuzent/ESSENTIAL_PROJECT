@@ -11,21 +11,57 @@ export default function Memulai() {
           [
             <A href="https://nodejs.org">Node.js</A>,
             <>
-              22 LTS atau lebih baru
+              24 LTS (disarankan)
               <br />
-              <span className="text-gray-500">(minimal 20.19)</span>
+              <span className="text-gray-500">minimal 22.13</span>
             </>,
-            'Wajib. Menjalankan Vite dan mengelola paket. npm sudah ikut terpasang bersama Node.js.',
+            <>
+              Wajib. Menjalankan Vite dan mengelola paket. Versi minimum mengikuti syarat paket yang dipakai (ESLint 10
+              paling ketat: 20.19+, 22.13+, atau 24+) dan dicatat di <C>engines</C> pada <C>package.json</C>. Node 20.19
+              masih bisa menjalankan project, tetapi sudah tidak mendapat update keamanan sejak April 2026. Node 23 tidak
+              didukung.
+            </>,
+          ],
+          [
+            'npm',
+            'Bawaan Node.js',
+            <>
+              Ikut terpasang bersama Node.js. Di komputer baru atau server, pasang paket dengan <C>npm ci</C> agar
+              versinya sama persis dengan <C>package-lock.json</C>.
+            </>,
           ],
           [<A href="https://git-scm.com">Git</A>, 'Terbaru', 'Disarankan, untuk menyimpan riwayat perubahan kode.'],
           [<A href="https://code.visualstudio.com">VS Code</A>, 'Terbaru', 'Disarankan sebagai editor kode.'],
-          ['Browser', 'Chrome / Edge / Firefox terbaru', 'Untuk melihat hasil.'],
+          ['Browser', 'Chrome / Edge / Firefox terbaru', 'Untuk melihat hasil saat development.'],
         ]}
       />
       <P>Cek versi yang sudah terpasang lewat terminal:</P>
-      <CodeBlock>{`node -v   # harus v20.19 atau lebih baru
+      <CodeBlock>{`node -v   # minimal v22.13, disarankan v24
 npm -v
 git --version`}</CodeBlock>
+      <Note type="info" title="Versi minimum dijaga oleh test">
+        <C>npm test</C> memeriksa bahwa <C>engines</C> di <C>package.json</C> diterima semua paket di{' '}
+        <C>node_modules</C> dan bahwa halaman ini menyebut versi yang sama. Kalau update paket menaikkan syarat Node,
+        test akan gagal sampai <C>engines</C> dan Prasyarat ini diperbarui.
+      </Note>
+
+      <H3>Browser pengguna aplikasi</H3>
+      <P>
+        Aplikasi yang memakai ESSENTIAL UI membutuhkan browser berikut. Batas ini mengikuti Tailwind CSS v4 dan target
+        build bawaan Vite 8:
+      </P>
+      <Table
+        head={['Browser', 'Versi minimum']}
+        rows={[
+          ['Chrome / Edge', '111'],
+          ['Firefox', '128'],
+          ['Safari (macOS / iPhone)', '16.4'],
+        ]}
+      />
+      <Note type="warning" title="Komputer kantor lama">
+        Windows 7 dan 8.1 tidak bisa menjalankan versi browser di atas (Chrome berhenti di 109, Firefox di 115 ESR),
+        jadi aplikasi tidak akan tampil dengan benar di sana. Internet Explorer tidak didukung.
+      </Note>
 
       <H3>Extension VS Code yang disarankan</H3>
       <UL>
