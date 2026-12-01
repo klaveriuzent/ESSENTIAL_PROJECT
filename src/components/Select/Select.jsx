@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown, CircleX, Loader2, Search, X } from 'lucide-react';
 import { cx } from '../../lib/cx.js';
+import { useEscapeLayer } from '../../lib/overlay.js';
 import { FIELD_SIZES, fieldBox, fullWidthUnless, useControlled, useFieldProps } from '../Form/context.js';
 
 const defaultFilter = (input, option) => String(option.label).toLowerCase().includes(input.toLowerCase());
@@ -48,6 +49,8 @@ export default function Select({
   const selectedList = multiple ? (value ?? []) : value === undefined || value === null ? [] : [value];
 
   const [open, setOpen] = useState(false);
+  // Esc is handled in onKeyDown; registering keeps a Modal around the Select from closing too.
+  useEscapeLayer(open);
   const [search, setSearch] = useState('');
   const [active, setActive] = useState(0);
   const [pos, setPos] = useState(null);
@@ -185,7 +188,7 @@ export default function Select({
         onClick={() => (open && !searchable ? close() : (openList(), inputRef.current?.focus()))}
         onKeyDown={onKeyDown}
         className={cx(
-          'group relative flex cursor-pointer items-center gap-1 pr-8 outline-none',
+          'group/field relative flex cursor-pointer items-center gap-1 pr-8 outline-none',
           fullWidthUnless(className),
           multiple ? 'min-h-8 flex-wrap py-0.5 pl-1' : cx(s.h, s.pl),
           s.text,
@@ -199,7 +202,7 @@ export default function Select({
             <span key={String(v)} className="flex h-6 max-w-full items-center gap-1 rounded bg-black/5 pr-1 pl-2 text-sm dark:bg-white/10">
               <span className="truncate">{labelOf(v)}</span>
               {!disabled && (
-                <button type="button" aria-label={`Remove ${labelOf(v)}`} onClick={(e) => removeTag(v, e)} className="cursor-pointer text-ink/45 hover:text-ink">
+                <button type="button" aria-label={`Remove ${labelOf(v)}`} onClick={(e) => removeTag(v, e)} className="cursor-pointer text-ink/45 dark:text-ink-dark/45 hover:text-ink">
                   <X className="size-3" />
                 </button>
               )}
@@ -243,7 +246,7 @@ export default function Select({
             type="button"
             aria-label="Clear"
             onClick={clear}
-            className="absolute top-1/2 right-2.5 flex -translate-y-1/2 cursor-pointer bg-surface text-ink/40 opacity-0 group-hover:opacity-100 hover:text-ink/70 dark:bg-surface-dark [&_svg]:size-4"
+            className="absolute top-1/2 right-2.5 flex -translate-y-1/2 cursor-pointer bg-surface text-ink/40 dark:text-ink-dark/40 opacity-0 group-hover/field:opacity-100 hover:text-ink/70 dark:hover:text-ink-dark/70 dark:bg-surface-dark [&_svg]:size-4"
           >
             <CircleX />
           </button>

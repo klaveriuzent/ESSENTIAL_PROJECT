@@ -89,7 +89,7 @@ export default function Input({
         {...rest}
       />
       {allowClear && text !== '' && !disabled && (
-        <button type="button" aria-label="Clear" onClick={clear} className={cx(iconSlot, 'cursor-pointer hover:text-ink/70')}>
+        <button type="button" aria-label="Clear" onClick={clear} className={cx(iconSlot, 'cursor-pointer hover:text-ink/70 dark:hover:text-ink-dark/70')}>
           <CircleX />
         </button>
       )}
@@ -123,7 +123,7 @@ function Password({ visibilityToggle = true, ...props }) {
             type="button"
             aria-label={visible ? 'Hide password' : 'Show password'}
             onClick={() => setVisible((v) => !v)}
-            className="flex cursor-pointer hover:text-ink/70"
+            className="flex cursor-pointer hover:text-ink/70 dark:hover:text-ink-dark/70"
           >
             {visible ? <EyeOff /> : <Eye />}
           </button>

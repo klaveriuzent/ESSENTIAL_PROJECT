@@ -41,7 +41,7 @@ function StepIcon({ status, index, icon, small, dot }) {
   }
   if (icon) {
     return (
-      <span className={cx('flex items-center justify-center', small ? 'size-6 [&_svg]:size-5' : 'size-8 [&_svg]:size-6', status === 'wait' ? 'text-ink/40' : status === 'error' ? 'text-danger' : 'text-primary')}>
+      <span className={cx('flex items-center justify-center', small ? 'size-6 [&_svg]:size-5' : 'size-8 [&_svg]:size-6', status === 'wait' ? 'text-ink/40 dark:text-ink-dark/40' : status === 'error' ? 'text-danger' : 'text-primary')}>
         {icon}
       </span>
     );

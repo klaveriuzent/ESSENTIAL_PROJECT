@@ -44,7 +44,7 @@ function ProgressBar({ percent }) {
 }
 
 const iconButton =
-  'flex size-6 shrink-0 cursor-pointer items-center justify-center rounded text-ink/45 transition-colors hover:bg-black/5 hover:text-ink dark:hover:bg-white/10 [&_svg]:size-4';
+  'flex size-6 shrink-0 cursor-pointer items-center justify-center rounded text-ink/45 dark:text-ink-dark/45 transition-colors hover:bg-black/5 hover:text-ink dark:hover:text-ink-dark dark:hover:bg-white/10 [&_svg]:size-4';
 
 function ListItem({ file, listType, onRemove, onPreview, disabled }) {
   const error = file.status === 'error';
@@ -62,7 +62,7 @@ function ListItem({ file, listType, onRemove, onPreview, disabled }) {
     return (
       <li className={cx('group relative size-26 overflow-hidden rounded-md border p-1.5', error ? 'border-danger' : 'border-line dark:border-line-dark')}>
         {uploading ? (
-          <div className="flex size-full flex-col items-center justify-center gap-1 text-xs text-ink/55">
+          <div className="flex size-full flex-col items-center justify-center gap-1 text-xs text-ink/55 dark:text-ink-dark/55">
             Uploading
             <span className="w-4/5">
               <ProgressBar percent={file.percent} />
@@ -71,7 +71,7 @@ function ListItem({ file, listType, onRemove, onPreview, disabled }) {
         ) : thumb && isImage(file) ? (
           <img src={thumb} alt={file.name} className="size-full rounded object-cover" />
         ) : (
-          <div className={cx('flex size-full flex-col items-center justify-center gap-1 px-1 text-center text-xs', error ? 'text-danger' : 'text-ink/60')}>
+          <div className={cx('flex size-full flex-col items-center justify-center gap-1 px-1 text-center text-xs', error ? 'text-danger' : 'text-ink/60 dark:text-ink-dark/60')}>
             <FileText className="size-6" />
             <span className="line-clamp-2 break-all">{file.name}</span>
           </div>
@@ -109,13 +109,13 @@ function ListItem({ file, listType, onRemove, onPreview, disabled }) {
           ) : thumb && isImage(file) ? (
             <img src={thumb} alt="" className="size-full object-cover" />
           ) : (
-            <ImageIcon className={cx('size-5', error ? 'text-danger' : 'text-ink/40')} />
+            <ImageIcon className={cx('size-5', error ? 'text-danger' : 'text-ink/40 dark:text-ink-dark/40')} />
           )}
         </span>
       ) : uploading ? (
         <Loader2 className="size-4 shrink-0 animate-spin text-primary" />
       ) : (
-        <Paperclip className={cx('size-4 shrink-0', error ? 'text-danger' : 'text-ink/45')} />
+        <Paperclip className={cx('size-4 shrink-0', error ? 'text-danger' : 'text-ink/45 dark:text-ink-dark/45')} />
       )}
       <span className={cx('flex min-w-0 flex-1 flex-col', error && 'text-danger')}>
         <span className="flex min-w-0 items-center gap-1.5">

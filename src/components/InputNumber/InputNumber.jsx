@@ -78,9 +78,9 @@ export default function InputNumber({
   const radius = addonBefore && addonAfter ? 'rounded-none' : addonBefore ? 'rounded-r-md' : addonAfter ? 'rounded-l-md' : 'rounded-md';
   const box = (
     <span
-      className={cx('group relative flex w-full items-center gap-2 overflow-hidden', s.h, controls ? s.pl : s.px, s.text, fieldBox({ status, disabled, rounded: radius }))}
+      className={cx('group/field relative flex w-full items-center gap-2 overflow-hidden', s.h, controls ? s.pl : s.px, s.text, fieldBox({ status, disabled, rounded: radius }))}
     >
-      {prefix && <span className="flex shrink-0 items-center text-ink/45 [&_svg]:size-4">{prefix}</span>}
+      {prefix && <span className="flex shrink-0 items-center text-ink/45 dark:text-ink-dark/45 [&_svg]:size-4">{prefix}</span>}
       <input
         id={id}
         inputMode="decimal"
@@ -112,7 +112,7 @@ export default function InputNumber({
         {...rest}
       />
       {controls && !disabled && (
-        <span className="flex h-full w-6 shrink-0 flex-col border-l border-line opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 dark:border-line-dark">
+        <span className="flex h-full w-6 shrink-0 flex-col border-l border-line opacity-0 transition-opacity group-hover/field:opacity-100 group-focus-within/field:opacity-100 dark:border-line-dark">
           {[
             [1, ChevronUp, 'Increase'],
             [-1, ChevronDown, 'Decrease'],
@@ -124,7 +124,7 @@ export default function InputNumber({
               aria-label={label}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => stepBy(dir)}
-              className="flex flex-1 cursor-pointer items-center justify-center text-ink/45 first:border-b first:border-line hover:bg-black/5 hover:text-primary dark:first:border-line-dark"
+              className="flex flex-1 cursor-pointer items-center justify-center text-ink/45 dark:text-ink-dark/45 first:border-b first:border-line hover:bg-black/5 hover:text-primary dark:first:border-line-dark"
             >
               <Icon className="size-3" />
             </button>

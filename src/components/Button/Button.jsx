@@ -86,15 +86,25 @@ export default function Button({
     </>
   );
 
+  // While loading, a click does nothing: preventDefault also stops a submit button from submitting
+  // its form (mouse or Enter key) and a link from navigating. The button stays focusable.
+  const handleClick = (e) => {
+    if (loading) {
+      e.preventDefault();
+      return;
+    }
+    onClick?.(e);
+  };
+
   if (href) {
     return (
-      <a {...rest} href={disabled ? undefined : href} target={target} aria-disabled={disabled || undefined} onClick={onClick} className={classes}>
+      <a {...rest} href={disabled ? undefined : href} target={target} aria-disabled={disabled || undefined} aria-busy={loading || undefined} onClick={handleClick} className={classes}>
         {content}
       </a>
     );
   }
   return (
-    <button {...rest} type={htmlType} disabled={disabled} onClick={loading ? undefined : onClick} className={classes}>
+    <button {...rest} type={htmlType} disabled={disabled} aria-busy={loading || undefined} onClick={handleClick} className={classes}>
       {content}
     </button>
   );

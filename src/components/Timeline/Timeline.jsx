@@ -61,7 +61,7 @@ export default function Timeline({ items = [], mode, pending, pendingDot, revers
             <span className="mt-0.5">{dot}</span>
           </span>
         );
-        const content = <div className={cx('min-w-0', item.pending && 'text-ink/55')}>{item.children}</div>;
+        const content = <div className={cx('min-w-0', item.pending && 'text-ink/55 dark:text-ink-dark/55')}>{item.children}</div>;
         const label = item.label && <div className="text-ink/55 dark:text-ink-dark/55">{item.label}</div>;
 
         if (!twoSided) {

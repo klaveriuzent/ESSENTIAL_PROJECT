@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { cx } from '../../lib/cx.js';
 import { arrowStyle, computePosition } from '../../lib/floating.js';
+import { useEscapeLayer } from '../../lib/overlay.js';
 import Button from '../Button/Button.jsx';
 
 /*
@@ -21,9 +22,17 @@ const itemClass = (danger, active, disabled) =>
         : cx('cursor-pointer hover:bg-black/5 focus-visible:bg-black/5 dark:hover:bg-white/10 dark:focus-visible:bg-white/10', active && 'bg-primary/10 font-medium text-primary')
   );
 
+// Items of this menu level, including those inside a type: 'group', but not those of a submenu.
+const LEVEL_ITEMS = [':scope > li > [role=menuitem]', ':scope > li > ul[role=group] > li > [role=menuitem]']
+  .map((sel) => sel + ':not([aria-disabled])')
+  .join(', ');
+
 /** Moves focus between menu items with the arrow keys. */
 function onMenuKeyDown(e) {
-  const items = [...e.currentTarget.querySelectorAll(':scope > li > [role=menuitem]:not([aria-disabled])')];
+  if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+  // handled here: keep the key from reaching the parent menu of a submenu
+  e.stopPropagation();
+  const items = [...e.currentTarget.querySelectorAll(LEVEL_ITEMS)];
   const i = items.indexOf(document.activeElement);
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();
@@ -35,11 +44,18 @@ function onMenuKeyDown(e) {
   }
 }
 
-function MenuList({ items, menu, selectedKeys, onPick, parentKeys = [], nested = false }) {
+function MenuList({ items, menu, selectedKeys, onPick, parentKeys = [], nested = false, autoFocus = false }) {
   const [openSub, setOpenSub] = useState(null);
+  const listRef = useRef(null);
+
+  // A submenu opened with ArrowRight takes the focus as soon as it is in the DOM.
+  useLayoutEffect(() => {
+    if (autoFocus) listRef.current?.querySelector(LEVEL_ITEMS)?.focus();
+  }, [autoFocus]);
 
   return (
     <ul
+      ref={listRef}
       role="menu"
       onKeyDown={onMenuKeyDown}
       className={cx(
@@ -73,8 +89,16 @@ function MenuList({ items, menu, selectedKeys, onPick, parentKeys = [], nested =
 function MenuEntry({ item, menu, selectedKeys, onPick, parentKeys, openSub, setOpenSub }) {
   const hasChildren = item.children?.length > 0;
   const open = openSub === item.key;
+  const [byKeyboard, setByKeyboard] = useState(false);
   return (
-    <li role="presentation" className="relative" onMouseEnter={() => setOpenSub(hasChildren ? item.key : null)}>
+    <li
+      role="presentation"
+      className="relative"
+      onMouseEnter={() => {
+        setByKeyboard(false);
+        setOpenSub(hasChildren ? item.key : null);
+      }}
+    >
       <button
         type="button"
         role="menuitem"
@@ -83,14 +107,17 @@ function MenuEntry({ item, menu, selectedKeys, onPick, parentKeys, openSub, setO
         aria-expanded={hasChildren ? open : undefined}
         onClick={(e) => {
           if (item.disabled) return;
-          if (hasChildren) setOpenSub(open ? null : item.key);
+          if (hasChildren) {
+            setByKeyboard(e.detail === 0); // detail 0 = Enter / Space rather than a mouse click
+            setOpenSub(open ? null : item.key);
+          }
           else onPick(item, [item.key, ...[...parentKeys].reverse()], e);
         }}
         onKeyDown={(e) => {
           if (hasChildren && e.key === 'ArrowRight') {
             e.preventDefault();
+            setByKeyboard(true);
             setOpenSub(item.key);
-            requestAnimationFrame(() => e.currentTarget.nextElementSibling?.querySelector('[role=menuitem]')?.focus());
           }
         }}
         className={itemClass(item.danger, selectedKeys?.includes(item.key), item.disabled)}
@@ -98,7 +125,7 @@ function MenuEntry({ item, menu, selectedKeys, onPick, parentKeys, openSub, setO
         {item.icon}
         <span className="flex-1">{item.label}</span>
         {item.extra && <span className="ml-4 text-xs text-ink/45 dark:text-ink-dark/45">{item.extra}</span>}
-        {hasChildren && <ChevronRight className="!size-3.5 text-ink/45" />}
+        {hasChildren && <ChevronRight className="!size-3.5 text-ink/45 dark:text-ink-dark/45" />}
       </button>
       {hasChildren && open && (
         <div
@@ -110,7 +137,7 @@ function MenuEntry({ item, menu, selectedKeys, onPick, parentKeys, openSub, setO
             }
           }}
         >
-          <MenuList items={item.children} menu={menu} selectedKeys={selectedKeys} onPick={onPick} parentKeys={[...parentKeys, item.key]} nested />
+          <MenuList items={item.children} menu={menu} selectedKeys={selectedKeys} onPick={onPick} parentKeys={[...parentKeys, item.key]} nested autoFocus={byKeyboard} />
         </div>
       )}
     </li>
@@ -184,22 +211,18 @@ export default function Dropdown({
     };
   }, [open, placement, arrow]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Close on outside click / Escape; focus the first item when opened by click.
+  // Escape closes only this menu (not a Modal around it) and gives focus back to the trigger.
+  useEscapeLayer(open, () => {
+    hide();
+    triggerRef.current?.querySelector('button, a, [tabindex]')?.focus();
+  });
+
+  // Close on outside click.
   useEffect(() => {
     if (!open) return;
     const onDown = (e) => !triggerRef.current?.contains(e.target) && !popupRef.current?.contains(e.target) && hide();
-    const onKey = (e) => {
-      if (e.key === 'Escape') {
-        hide();
-        triggerRef.current?.querySelector('button, a, [tabindex]')?.focus();
-      }
-    };
     document.addEventListener('mousedown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
+    return () => document.removeEventListener('mousedown', onDown);
   }, [open, hide]);
 
   const hoverOpen = () => {

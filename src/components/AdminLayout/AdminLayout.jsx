@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useState } from 'react';
 import { cx } from '../../lib/cx.js';
+import { useEscapeLayer } from '../../lib/overlay.js';
 import Breadcrumb from '../Breadcrumb/Breadcrumb.jsx';
 
 // Below Tailwind's `lg` breakpoint (1024px) the sidebar becomes off-canvas
@@ -84,12 +85,7 @@ export default function AdminLayout({
   useEffect(() => setMobileOpen(false), [isMobile]);
 
   // Escape closes the sidebar on mobile, like other overlays.
-  useEffect(() => {
-    if (!isMobile || !mobileOpen) return undefined;
-    const onKey = (e) => e.key === 'Escape' && setMobileOpen(false);
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [isMobile, mobileOpen]);
+  useEscapeLayer(isMobile && mobileOpen, () => setMobileOpen(false));
 
   // Enable animations after the first render.
   useEffect(() => {

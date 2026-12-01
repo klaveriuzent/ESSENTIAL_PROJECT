@@ -2,6 +2,7 @@ import { cloneElement, isValidElement, useCallback, useEffect, useId, useLayoutE
 import { createPortal } from 'react-dom';
 import { cx } from '../../lib/cx.js';
 import { arrowStyle, computePosition } from '../../lib/floating.js';
+import { useEscapeLayer } from '../../lib/overlay.js';
 
 /**
  * Shared engine for Tooltip, Popover, and Popconfirm: trigger handling, positioning, and the arrow.
@@ -71,19 +72,24 @@ export function FloatingTrigger({
     };
   }, [open, placement, arrow, autoFocusPanel]);
 
-  // Click trigger: close on outside click; any trigger: close on Escape.
+  // Any trigger: close on Escape (only this popup, not a Modal around it).
+  useEscapeLayer(open, () => setOpen(false));
+
+  // Click trigger: close on outside click.
   useEffect(() => {
     if (!open) return;
     const onDown = (e) =>
       triggers.includes('click') && !triggerRef.current?.contains(e.target) && !panelRef.current?.contains(e.target) && setOpen(false);
-    const onKey = (e) => e.key === 'Escape' && setOpen(false);
     document.addEventListener('mousedown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
+    return () => document.removeEventListener('mousedown', onDown);
   }, [open, setOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // A disabled child (e.g. <Button disabled>) must not open a click popup such as Popconfirm.
+  // Hover still works, so a Tooltip can explain why the button is disabled.
+  const toggle = () => {
+    if (disabled || triggerRef.current?.firstElementChild?.matches(':disabled, [aria-disabled="true"]')) return;
+    setOpen(!open);
+  };
 
   const hover = triggers.includes('hover');
   const focus = hover || triggers.includes('focus');
@@ -102,7 +108,7 @@ export function FloatingTrigger({
         onMouseLeave={hover ? () => later(false, mouseLeaveDelay) : undefined}
         onFocus={focus ? () => setOpen(true) : undefined}
         onBlur={focus && !triggers.includes('click') ? () => setOpen(false) : undefined}
-        onClick={triggers.includes('click') ? () => setOpen(!open) : undefined}
+        onClick={triggers.includes('click') ? toggle : undefined}
       >
         {child}
       </span>

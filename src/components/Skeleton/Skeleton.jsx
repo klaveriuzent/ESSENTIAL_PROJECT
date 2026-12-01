@@ -85,7 +85,7 @@ function SkeletonImage({ active, className }) {
 
 /** Placeholder with any content inside (e.g. an icon). */
 function SkeletonNode({ active, className, children }) {
-  return <span className={block(active, cx('inline-flex size-24 items-center justify-center rounded-md text-ink/25', className))}>{children}</span>;
+  return <span className={block(active, cx('inline-flex size-24 items-center justify-center rounded-md text-ink/25 dark:text-ink-dark/25', className))}>{children}</span>;
 }
 
 Skeleton.Avatar = SkeletonAvatar;

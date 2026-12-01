@@ -130,7 +130,7 @@ export default function Pagination({
             aria-label="Page"
             className="w-12 text-center"
           />
-          <span className="text-ink/50">/</span>
+          <span className="text-ink/50 dark:text-ink-dark/50">/</span>
           <span>{count}</span>
         </span>
       ) : (

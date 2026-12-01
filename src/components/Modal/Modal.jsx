@@ -108,7 +108,7 @@ export default function Modal({
               type="button"
               aria-label="Close"
               onClick={onCancel}
-              className="absolute top-3.5 right-3.5 flex size-7 cursor-pointer items-center justify-center rounded text-ink/45 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/45 dark:hover:bg-white/10"
+              className="absolute top-3.5 right-3.5 flex size-7 cursor-pointer items-center justify-center rounded text-ink/45 transition-colors hover:bg-black/5 hover:text-ink dark:hover:text-ink-dark dark:text-ink-dark/45 dark:hover:bg-white/10"
             >
               <X className="size-4" />
             </button>

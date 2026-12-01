@@ -66,7 +66,18 @@ export default function Tabs({
     const el = tabRefs.current[activeKey];
     if (!el || card) return;
     setInk(vertical ? { top: el.offsetTop, height: el.offsetHeight } : { left: el.offsetLeft, width: el.offsetWidth });
-    el.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    // Bring the active tab into view inside the tab strip only. scrollIntoView would also scroll
+    // the page, making it jump to a Tabs further down when it mounts.
+    const list = listRef.current;
+    if (list) {
+      const a = el.getBoundingClientRect();
+      const b = list.getBoundingClientRect();
+      if (vertical) {
+        if (a.top < b.top) list.scrollTop -= b.top - a.top;
+        else if (a.bottom > b.bottom) list.scrollTop += a.bottom - b.bottom;
+      } else if (a.left < b.left) list.scrollLeft -= b.left - a.left;
+      else if (a.right > b.right) list.scrollLeft += a.right - b.right;
+    }
   }, [activeKey, vertical, card, items.length, size]);
 
   const onKeyDown = (e) => {
@@ -164,7 +175,7 @@ export default function Tabs({
                   type="button"
                   aria-label={`Close ${typeof item.label === 'string' ? item.label : 'tab'}`}
                   onClick={() => onEdit?.(item.key, 'remove')}
-                  className="mr-2 flex size-5 cursor-pointer items-center justify-center rounded text-ink/45 hover:bg-black/5 hover:text-ink dark:hover:bg-white/10"
+                  className="mr-2 flex size-5 cursor-pointer items-center justify-center rounded text-ink/45 dark:text-ink-dark/45 hover:bg-black/5 hover:text-ink dark:hover:text-ink-dark dark:hover:bg-white/10"
                 >
                   <X className="size-3" />
                 </button>
@@ -189,7 +200,7 @@ export default function Tabs({
           aria-label="Add tab"
           onClick={() => onEdit?.(undefined, 'add')}
           className={cx(
-            'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md border border-line bg-page text-ink/60 hover:text-primary dark:border-line-dark dark:bg-page-dark',
+            'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md border border-line bg-page text-ink/60 dark:text-ink-dark/60 hover:text-primary dark:border-line-dark dark:bg-page-dark',
             vertical ? 'mt-1' : 'ml-1'
           )}
         >

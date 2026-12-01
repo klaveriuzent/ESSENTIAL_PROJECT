@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Check, ChevronDown, ChevronUp, Filter, Minus, Plus, X } from 'lucide-react';
 import { cx } from '../../lib/cx.js';
 import { getFocusable, moveFocus, trapTab } from '../../lib/focus.js';
+import { useEscapeLayer } from '../../lib/overlay.js';
 import DatePicker from '../DatePicker/DatePicker.jsx';
 import Input from '../Input/Input.jsx';
 import InputNumber from '../InputNumber/InputNumber.jsx';
@@ -162,7 +163,7 @@ function usePopover({ onOpen } = {}) {
     const onDown = (e) =>
       !panelRef.current?.contains(e.target) && !buttonRef.current?.contains(e.target) && close();
     const onKey = (e) => {
-      if (e.key === 'Escape') return close();
+      if (e.key === 'Escape') return; // useEscapeLayer below
       const panel = panelRef.current;
       if (!panel?.contains(document.activeElement)) return;
       if (trapTab(e, panel)) return;
@@ -173,15 +174,20 @@ function usePopover({ onOpen } = {}) {
     requestAnimationFrame(() => getFocusable(panelRef.current)[0]?.focus({ preventScroll: true }));
     document.addEventListener('mousedown', onDown);
     document.addEventListener('keydown', onKey);
+    // the page or the table scrolled away from the button; scrolling the panel's own list is fine
+    const onScroll = (e) => !panelRef.current?.contains(e.target) && close();
     window.addEventListener('resize', close);
-    window.addEventListener('scroll', close, true);
+    window.addEventListener('scroll', onScroll, true);
     return () => {
       document.removeEventListener('mousedown', onDown);
       document.removeEventListener('keydown', onKey);
       window.removeEventListener('resize', close);
-      window.removeEventListener('scroll', close, true);
+      window.removeEventListener('scroll', onScroll, true);
     };
   }, [open, close]);
+
+  // Escape closes only this panel, not a Modal / Drawer around the table.
+  useEscapeLayer(open, close);
 
   return { open, pos, close, toggle, buttonRef, panelRef };
 }
@@ -361,8 +367,8 @@ function FilterMenuCell({ type, filter, onChange, locale }) {
  */
 const FIXED_BODY =
   'bg-surface dark:bg-surface-dark before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:transition-colors';
-const FIXED_TINT = 'group-hover:before:bg-black/[0.03] dark:group-hover:before:bg-white/[0.04]';
-const FIXED_TINT_SELECTED = 'before:bg-primary/10 group-hover:before:bg-primary/15';
+const FIXED_TINT = 'group-hover/row:before:bg-black/[0.03] dark:group-hover/row:before:bg-white/[0.04]';
+const FIXED_TINT_SELECTED = 'before:bg-primary/10 group-hover/row:before:bg-primary/15';
 const SHADOW_LEFT =
   'after:pointer-events-none after:absolute after:inset-y-0 after:-right-2.5 after:w-2.5 after:shadow-[inset_10px_0_8px_-8px_rgb(0_0_0/0.15)]';
 const SHADOW_RIGHT =
@@ -797,7 +803,7 @@ export default function Table({
                         }
                         aria-selected={rowSelection ? selected : undefined}
                         className={cx(
-                          'group transition-colors',
+                          'group/row transition-colors',
                           selected ? 'bg-primary/10 hover:bg-primary/15' : 'hover:bg-black/[0.03] dark:hover:bg-white/[0.04]',
                           (rowProps.onClick || byClick) && 'cursor-pointer',
                           rowProps.className

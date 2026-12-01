@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Calendar, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, CircleX } from 'lucide-react';
 import { cx } from '../../lib/cx.js';
 import { computePosition } from '../../lib/floating.js';
+import { useEscapeLayer } from '../../lib/overlay.js';
 import { FIELD_SIZES, fieldBox, fullWidthUnless, innerInput, useControlled, useFieldProps } from '../Form/context.js';
 
 const INPUT_TYPES = { date: 'date', week: 'week', month: 'month', time: 'time' };
@@ -108,7 +109,7 @@ function ClearButton({ onClick, className }) {
 function NativePicker({ value, change, min, max, allowClear, placeholder, size, status, disabled, id, className, type, rest }) {
   const s = FIELD_SIZES[size];
   return (
-    <span className={cx('group flex items-center gap-2', fullWidthUnless(className), s.h, s.px, s.text, fieldBox({ status, disabled }), className)}>
+    <span className={cx('group/field flex items-center gap-2', fullWidthUnless(className), s.h, s.px, s.text, fieldBox({ status, disabled }), className)}>
       <input
         id={id}
         type={type}
@@ -122,7 +123,7 @@ function NativePicker({ value, change, min, max, allowClear, placeholder, size, 
         className={cx(innerInput, '[color-scheme:light] dark:[color-scheme:dark]', !value && 'text-ink/45 dark:text-ink-dark/45')}
         {...rest}
       />
-      {allowClear && value && !disabled && <ClearButton onClick={() => change('')} className="flex opacity-0 group-hover:opacity-100" />}
+      {allowClear && value && !disabled && <ClearButton onClick={() => change('')} className="flex opacity-0 group-hover/field:opacity-100" />}
     </span>
   );
 }
@@ -131,6 +132,8 @@ function NativePicker({ value, change, min, max, allowClear, placeholder, size, 
 function CalendarPicker({ value, change, min, max, allowClear, placeholder, size, status, disabled, id, className, locale, rest }) {
   const s = FIELD_SIZES[size];
   const [open, setOpen] = useState(false);
+  // Esc is handled in onKeyDown; registering keeps a Modal around the picker from closing too.
+  useEscapeLayer(open);
   const [text, setText] = useState(value ?? '');
   const [view, setView] = useState(() => parseISO(value) ?? startOfToday()); // highlighted day; its month is shown
   const [pos, setPos] = useState(null);
@@ -275,7 +278,7 @@ function CalendarPicker({ value, change, min, max, allowClear, placeholder, size
           openPanel();
         }}
         className={cx(
-          'group flex cursor-text items-center gap-2',
+          'group/field flex cursor-text items-center gap-2',
           fullWidthUnless(className),
           s.h,
           s.px,
@@ -301,14 +304,14 @@ function CalendarPicker({ value, change, min, max, allowClear, placeholder, size
           className={innerInput}
           {...rest}
         />
-        <Calendar className={cx('size-4 shrink-0 text-ink/40 dark:text-ink-dark/40', clearable && 'group-hover:hidden')} />
+        <Calendar className={cx('size-4 shrink-0 text-ink/40 dark:text-ink-dark/40', clearable && 'group-hover/field:hidden')} />
         {clearable && (
           <ClearButton
             onClick={(e) => {
               e.stopPropagation();
               clear();
             }}
-            className="hidden group-hover:flex"
+            className="hidden group-hover/field:flex"
           />
         )}
       </span>
@@ -381,7 +384,7 @@ function CalendarPicker({ value, change, min, max, allowClear, placeholder, size
                 type="button"
                 disabled={!inRange(todayISO)}
                 onClick={() => commit(startOfToday())}
-                className="cursor-pointer rounded px-2 py-0.5 text-primary hover:bg-primary/10 disabled:cursor-not-allowed disabled:text-ink/30 disabled:hover:bg-transparent"
+                className="cursor-pointer rounded px-2 py-0.5 text-primary hover:bg-primary/10 disabled:cursor-not-allowed disabled:text-ink/30 dark:disabled:text-ink-dark/30 disabled:hover:bg-transparent"
               >
                 {locale.today}
               </button>

@@ -204,10 +204,16 @@ function Item({
   const store = ctx?.store;
   const id = name ? `form-item-${name}` : autoId;
 
-  // Register the field so validateFields() knows its rules.
-  if (store && name !== undefined) store.fields.set(name, { rules, label });
+  // Register the field so validateFields() knows its rules. Render keeps the rules current; the
+  // effect registers again after a cleanup (StrictMode remount, or another Item with the same name
+  // unmounting while this one mounts), which would otherwise leave the field unvalidated.
+  const field = { rules, label };
+  const fieldRef = useRef(field);
+  fieldRef.current = field;
+  if (store && name !== undefined) store.fields.set(name, field);
   useEffect(() => {
     if (!store || name === undefined) return;
+    store.fields.set(name, fieldRef.current);
     return () => store.fields.delete(name);
   }, [store, name]);
 
@@ -262,7 +268,7 @@ function Item({
       <div style={horizontal ? spanStyle(wrapperCol) : undefined} className={cx(horizontal && cx('w-full min-w-0 flex-1 sm:w-auto', spanClass(wrapperCol)))}>
         <div className="flex min-h-8 items-center">{content}</div>
         {messages.length > 0 && (
-          <div role="alert" className={cx('mt-1 text-sm', status === 'error' ? 'text-danger' : status === 'warning' ? 'text-amber-600' : 'text-ink/60')}>
+          <div role="alert" className={cx('mt-1 text-sm', status === 'error' ? 'text-danger' : status === 'warning' ? 'text-amber-600' : 'text-ink/60 dark:text-ink-dark/60')}>
             {messages.map((m, i) => (
               <div key={i}>{m}</div>
             ))}
