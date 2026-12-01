@@ -13,6 +13,12 @@ export default defineConfig({
     rolldownOptions: {
       // index.html = docs site, preview.html = demo page inside the iframe
       input: { main: 'index.html', preview: 'preview.html' },
+      output: {
+        // React in its own long-cached chunk; every demo is already its own chunk (lazy, see src/docs/demos.js).
+        codeSplitting: {
+          groups: [{ name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ }],
+        },
+      },
     },
   },
 });

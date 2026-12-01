@@ -10,10 +10,13 @@
  *    * iframe: 480                    <- optional: render inside a 480px-high iframe
  *    *\/
  * Demos are ordered by file name, so prefix them with a number: 01-basic.jsx, 02-sizes.jsx
+ *
+ * Demos load lazily: each file (and its source text) becomes its own chunk, fetched the first time
+ * its page is opened, so the docs start fast and an iframe preview loads only the demo it shows.
  */
 // Files starting with _ (e.g. _data.js) are helpers, not demos.
-const modules = import.meta.glob(['./demos/*/*.jsx', '!./demos/*/_*.jsx'], { eager: true });
-const sources = import.meta.glob(['./demos/*/*.jsx', '!./demos/*/_*.jsx'], { eager: true, query: '?raw', import: 'default' });
+const modules = import.meta.glob(['./demos/*/*.jsx', '!./demos/*/_*.jsx']);
+const sources = import.meta.glob(['./demos/*/*.jsx', '!./demos/*/_*.jsx'], { query: '?raw', import: 'default' });
 
 function parse(raw) {
   const match = raw.match(/^\/\*\*([\s\S]*?)\*\/\s*/);
@@ -34,21 +37,44 @@ function bilingual(meta, key) {
   return { id, en: meta[`${key}.en`] ?? id };
 }
 
-export const demos = Object.keys(modules)
-  .sort()
-  .map((path) => {
-    const [, page, file] = path.match(/\.\/demos\/([^/]+)\/([^/]+)\.jsx$/);
-    const { meta, code } = parse(sources[path]);
-    return {
-      id: `${page}/${file}`,
-      page,
-      title: bilingual(meta, 'title') ?? file,
-      description: bilingual(meta, 'description'),
-      iframe: meta.iframe ? Number(meta.iframe) : null,
-      code,
-      Component: modules[path].default,
-    };
-  });
+const pathOf = (id) => `./demos/${id}.jsx`;
+const idOf = (path) => path.match(/\.\/demos\/(.+)\.jsx$/)[1];
 
-export const demosFor = (page) => demos.filter((d) => d.page === page);
-export const findDemo = (id) => demos.find((d) => d.id === id);
+/** Every demo id ('button/01-type', ...), sorted, known without loading anything. */
+const ids = Object.keys(modules).map(idOf).sort();
+
+const cache = new Map(); // demo id -> Promise<demo>
+
+/** Loads one demo: its component, title, description, iframe height and source code. */
+export function loadDemo(id) {
+  const path = pathOf(id);
+  if (!modules[path]) return Promise.resolve(undefined);
+  if (!cache.has(id)) {
+    cache.set(
+      id,
+      Promise.all([modules[path](), sources[path]()]).then(([mod, raw]) => {
+        const { meta, code } = parse(raw);
+        const [page, file] = id.split('/');
+        return {
+          id,
+          page,
+          title: bilingual(meta, 'title') ?? file,
+          description: bilingual(meta, 'description'),
+          iframe: meta.iframe ? Number(meta.iframe) : null,
+          code,
+          Component: mod.default,
+        };
+      })
+    );
+  }
+  return cache.get(id);
+}
+
+/** Demo ids of one component (demo folder), in file-name order. */
+export const demoIdsFor = (page) => ids.filter((id) => id.startsWith(`${page}/`));
+
+/** Loads all demos of several components at once: { [component]: demo[] }. */
+export async function loadDemosFor(pageIds) {
+  const entries = await Promise.all(pageIds.map(async (p) => [p, await Promise.all(demoIdsFor(p).map(loadDemo))]));
+  return Object.fromEntries(entries);
+}

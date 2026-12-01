@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { cx } from '@/lib/cx.js';
 import Demo from './Demo.jsx';
 import Search from './Search.jsx';
-import { demosFor } from './demos.js';
+import { demoIdsFor, loadDemosFor } from './demos.js';
 import { LANGS, useLang } from './i18n.jsx';
 import { componentsOf, findPage, groups, pages } from './pages.js';
 
@@ -26,6 +26,38 @@ function useRoute() {
     return () => window.removeEventListener('hashchange', onChange);
   }, []);
   return route;
+}
+
+const loadedDemos = new Map(); // 'button,form' -> { button: demo[], form: demo[] }
+
+/** Demos of the given components, loaded on first use; null while loading. */
+function usePageDemos(componentIds) {
+  const key = componentIds.join(',');
+  const [, rerender] = useState(0);
+  useEffect(() => {
+    if (!key || loadedDemos.has(key)) return undefined;
+    let alive = true;
+    loadDemosFor(componentIds).then((demos) => {
+      loadedDemos.set(key, demos);
+      if (alive) rerender((n) => n + 1);
+    });
+    return () => {
+      alive = false;
+    };
+    // componentIds is a new array every render; key is what matters
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return key ? (loadedDemos.get(key) ?? null) : {};
+}
+
+/** Starts loading a page's demos early, e.g. when the pointer moves over its menu item. */
+const prefetch = (p) => p.sections && loadDemosFor(p.sections.map((s) => s.id));
+
+/** Grey boxes in place of the demos while they load, so the page does not jump much. */
+function DemoPlaceholders({ count }) {
+  return Array.from({ length: count }, (_, i) => (
+    <div key={i} className="mb-6 h-40 animate-pulse rounded-lg border border-gray-200 bg-gray-50" aria-hidden="true" />
+  ));
 }
 
 /** ID / EN switch. */
@@ -91,11 +123,12 @@ export default function DocsApp() {
   // A plain page is one untitled section; combined pages list several components.
   const sections = page.sections ?? [{ id: page.id, api: page.api }];
   const combined = sections.length > 1;
+  const demos = usePageDemos(Content ? [] : sections.map((s) => s.id));
 
-  // Old links to a single component (#/inputnumber) scroll to its section.
+  // Old links to a single component (#/inputnumber) scroll to its section, once the demos above it are in.
+  const demosReady = demos !== null;
   useEffect(() => {
-    if (sectionId) document.getElementById(`section-${sectionId}`)?.scrollIntoView();
-  }, [sectionId]);
+    if (sectionId && demosReady) document.getElementById(`section-${sectionId}`)?.scrollIntoView();  }, [sectionId, demosReady]);
 
   const scrollTo = (id) => document.getElementById(`section-${id}`)?.scrollIntoView({ behavior: 'smooth' });
 
@@ -126,6 +159,8 @@ export default function DocsApp() {
                   <a
                     key={p.id}
                     href={`#/${p.id}`}
+                    onMouseEnter={() => prefetch(p)}
+                    onFocus={() => prefetch(p)}
                     className={cx(
                       'mx-2 block rounded-md px-4 py-2 text-sm transition-colors',
                       p.id === page.id ? 'bg-blue-50 font-medium text-blue-600' : 'text-gray-700 hover:bg-gray-100'
@@ -179,9 +214,11 @@ export default function DocsApp() {
                       </div>
                     )}
                     <h3 className={cx('mb-4 font-semibold text-gray-900', combined ? 'text-xl' : 'mt-10 text-2xl')}>{t(UI.examples)}</h3>
-                    {demosFor(sec.id).map((d) => (
-                      <Demo key={d.id} demo={d} />
-                    ))}
+                    {demos ? (
+                      demos[sec.id]?.map((d) => <Demo key={d.id} demo={d} />)
+                    ) : (
+                      <DemoPlaceholders count={demoIdsFor(sec.id).length} />
+                    )}
                     <h3 className={cx('mt-10 mb-4 font-semibold text-gray-900', combined ? 'text-xl' : 'text-2xl')}>API</h3>
                     {sec.api.map((tbl) => (
                       <ApiTable key={tbl.name} {...tbl} />
