@@ -10,6 +10,7 @@ import Pagination from '../Pagination/Pagination.jsx';
 import Select from '../Select/Select.jsx';
 import Empty from '../Empty/Empty.jsx';
 import Spin from '../Spin/Spin.jsx';
+import { columnKey, defaultCompare, defaultOperator, getValue, matchesRowFilter, VALUELESS } from './tableUtils.js';
 
 /*
  * Table (dataSource, columns, rowKey, pagination, rowSelection, ...),
@@ -68,67 +69,6 @@ const MENU_OPERATORS = {
   date: ['eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'isempty', 'isnotempty'],
   boolean: ['isempty', 'isnotempty'],
 };
-
-const VALUELESS = ['isempty', 'isnotempty'];
-const defaultOperator = (type) => (type === 'text' ? 'contains' : 'eq');
-
-/** dataIndex 'name' reads record.name, ['vendor', 'name'] reads record.vendor.name. */
-const getValue = (record, dataIndex) =>
-  dataIndex === undefined ? undefined : [].concat(dataIndex).reduce((v, k) => v?.[k], record);
-
-const columnKey = (col, i) => col.key ?? (col.dataIndex !== undefined ? [].concat(col.dataIndex).join('.') : `col-${i}`);
-
-/** Default comparison for `sorter: true`: numbers numerically, everything else as text. */
-function defaultCompare(a, b) {
-  if (a === b) return 0;
-  if (a === null || a === undefined || a === '') return 1;
-  if (b === null || b === undefined || b === '') return -1;
-  if (typeof a === 'number' && typeof b === 'number') return a - b;
-  if (typeof a === 'boolean' && typeof b === 'boolean') return Number(a) - Number(b);
-  return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
-}
-
-/** Filter row matching, per column filterType. */
-function matchesRowFilter(value, filter, type) {
-  if (!filter) return true;
-  const operator = filter.operator ?? defaultOperator(type);
-  const empty = value === null || value === undefined || value === '';
-  if (operator === 'isempty') return empty;
-  if (operator === 'isnotempty') return !empty;
-  if (filter.value === '' || filter.value === undefined) return true;
-  if (type === 'boolean') return Boolean(value) === (filter.value === 'true');
-  if (type === 'number' || type === 'date') {
-    const norm = (v) => {
-      if (v === null || v === undefined || v === '') return null;
-      if (type === 'number') return Number(v);
-      const d = new Date(v);
-      d.setHours(0, 0, 0, 0);
-      return d.getTime();
-    };
-    const x = norm(value);
-    const y = norm(filter.value);
-    if (y === null || Number.isNaN(y)) return true;
-    if (x === null) return false;
-    switch (operator) {
-      case 'neq': return x !== y;
-      case 'gt': return x > y;
-      case 'gte': return x >= y;
-      case 'lt': return x < y;
-      case 'lte': return x <= y;
-      default: return x === y;
-    }
-  }
-  const a = String(value ?? '').toLowerCase();
-  const b = String(filter.value).toLowerCase();
-  switch (operator) {
-    case 'doesnotcontain': return !a.includes(b);
-    case 'startswith': return a.startsWith(b);
-    case 'endswith': return a.endsWith(b);
-    case 'eq': return a === b;
-    case 'neq': return a !== b;
-    default: return a.includes(b);
-  }
-}
 
 /**
  * The value control of a filter cell, using the kit's own fields (Select / InputNumber / DatePicker / Input).

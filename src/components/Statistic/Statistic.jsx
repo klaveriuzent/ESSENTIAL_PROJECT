@@ -1,5 +1,3 @@
-import { cx } from '../../lib/cx.js';
-
 /** Formats numbers: precision + thousands separator. Non-numeric values are shown as-is. */
 function formatValue(value, precision, groupSeparator, decimalSeparator) {
   const num = typeof value === 'number' ? value : typeof value === 'string' && value.trim() !== '' ? Number(value) : NaN;

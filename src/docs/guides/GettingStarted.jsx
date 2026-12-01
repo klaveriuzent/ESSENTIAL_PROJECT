@@ -58,6 +58,9 @@ git --version`}</CodeBlock>
           [<C>npm run preview</C>, <>Previews the <C>build</C> output before deploying.</>],
           [<C>npm run build:lib</C>, <>Builds the library version into the <C>lib/</C> folder for use in other apps.</>],
           [<C>npm run pack:lib</C>, <>Runs <C>build:lib</C>, then packs it into an <C>essential-project-x.y.z.tgz</C> file.</>],
+          [<C>npm test</C>, <>Runs the tests in the <C>tests/</C> folder (Node's built-in test runner, no extra packages).</>],
+          [<C>npm run lint</C>, "Checks the code with ESLint, including React's hook rules."],
+          [<C>npm run check</C>, <>Lint, test, then build in one go. Run it before committing or <C>pack:lib</C>.</>],
         ]}
       />
 
@@ -86,7 +89,8 @@ git --version`}</CodeBlock>
 ├─ theme.css           ← color tokens, dark variant, animations
 ├─ index.css           ← docs site CSS (Tailwind + theme.css)
 ├─ style.css           ← prebuilt library CSS (lib/style.css)
-└─ library.js          ← library build entry`}</CodeBlock>
+└─ library.js          ← library build entry
+tests/                 ← tests for plain logic (*.test.js), run with npm test`}</CodeBlock>
 
       <H2>Basic usage</H2>
       <P>
@@ -168,6 +172,11 @@ export default function Dashboard() {
           <b>New component:</b> create the component in <C>src/components/</C>, add one entry to{' '}
           <C>src/docs/pages.js</C> (title, group, API table), then create its demo folder. Translatable text
           is written as <C>{"{ id: '...', en: '...' }"}</C>.
+        </li>
+        <li>
+          <b>Logic worth testing:</b> put it in a separate <C>.js</C> file without JSX (e.g.{' '}
+          <C>Form/rules.js</C>, <C>Table/tableUtils.js</C>), then add <C>tests/&lt;name&gt;.test.js</C>. Node's test
+          runner cannot read <C>.jsx</C> files.
         </li>
       </UL>
 

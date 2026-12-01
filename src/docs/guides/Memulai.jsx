@@ -58,6 +58,9 @@ git --version`}</CodeBlock>
           [<C>npm run preview</C>, <>Melihat hasil <C>build</C> sebelum dipasang.</>],
           [<C>npm run build:lib</C>, <>Membuat versi library di folder <C>lib/</C> untuk dipakai aplikasi lain.</>],
           [<C>npm run pack:lib</C>, <><C>build:lib</C> lalu membungkusnya menjadi file <C>essential-project-x.y.z.tgz</C>.</>],
+          [<C>npm test</C>, <>Menjalankan test di folder <C>tests/</C> (pakai test runner bawaan Node, tanpa paket tambahan).</>],
+          [<C>npm run lint</C>, 'Memeriksa kode dengan ESLint, termasuk aturan hooks React.'],
+          [<C>npm run check</C>, <>Lint, test, lalu build sekaligus. Jalankan sebelum commit atau <C>pack:lib</C>.</>],
         ]}
       />
 
@@ -86,7 +89,8 @@ git --version`}</CodeBlock>
 ├─ theme.css           ← token warna, varian dark, animasi
 ├─ index.css           ← CSS situs docs (Tailwind + theme.css)
 ├─ style.css           ← CSS siap pakai untuk library (lib/style.css)
-└─ library.js          ← pintu masuk build library`}</CodeBlock>
+└─ library.js          ← pintu masuk build library
+tests/                 ← test logika murni (*.test.js), dijalankan dengan npm test`}</CodeBlock>
 
       <H2>Pemakaian dasar</H2>
       <P>
@@ -169,6 +173,11 @@ export default function Dashboard() {
           <b>Komponen baru:</b> buat komponennya di <C>src/components/</C>, tambahkan satu entri di{' '}
           <C>src/docs/pages.js</C> (judul, grup, tabel API), lalu buat folder demonya. Teks yang bisa
           diterjemahkan ditulis sebagai <C>{"{ id: '...', en: '...' }"}</C>.
+        </li>
+        <li>
+          <b>Logika yang perlu dites:</b> taruh di file <C>.js</C> terpisah tanpa JSX (contoh:{' '}
+          <C>Form/rules.js</C>, <C>Table/tableUtils.js</C>), lalu buat <C>tests/&lt;nama&gt;.test.js</C>. Test runner
+          Node tidak bisa membaca file <C>.jsx</C>.
         </li>
       </UL>
 

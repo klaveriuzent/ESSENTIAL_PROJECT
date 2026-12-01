@@ -50,14 +50,13 @@ export function createToastStore(Host, defaults) {
 
   /** Adds an item, or updates it in place when one with the same key is shown. Returns a thenable close(). */
   function open(props) {
-    const first = !root;
     mount();
     const key = props.key ?? `toast-${++seq}`;
     // The first toasts wait a moment (in order), so screen readers already know the (empty) live
-    // region when the content arrives and announce it.
+    // region when the content arrives and announce it. One flush, scheduled by the first entry.
     if (queue) {
       queue.push([props, key]);
-      if (first) {
+      if (queue.length === 1) {
         setTimeout(() => {
           const pending = queue;
           queue = null;

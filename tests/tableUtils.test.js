@@ -1,0 +1,78 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { columnKey, defaultCompare, defaultOperator, getValue, matchesRowFilter } from '../src/components/Table/tableUtils.js';
+
+describe('getValue', () => {
+  const record = { po: 'PO-1', vendor: { name: 'PT Sinar Jaya' } };
+  it('reads a field or a nested path', () => {
+    assert.equal(getValue(record, 'po'), 'PO-1');
+    assert.equal(getValue(record, ['vendor', 'name']), 'PT Sinar Jaya');
+  });
+  it('returns undefined for missing paths and no dataIndex', () => {
+    assert.equal(getValue(record, ['buyer', 'name']), undefined);
+    assert.equal(getValue(record, undefined), undefined);
+  });
+});
+
+describe('columnKey', () => {
+  it('prefers key, then dataIndex (joined), then the position', () => {
+    assert.equal(columnKey({ key: 'k', dataIndex: 'd' }, 0), 'k');
+    assert.equal(columnKey({ dataIndex: ['vendor', 'name'] }, 0), 'vendor.name');
+    assert.equal(columnKey({ title: 'Action' }, 3), 'col-3');
+  });
+});
+
+describe('defaultCompare', () => {
+  const sort = (arr) => [...arr].sort(defaultCompare);
+  it('sorts numbers numerically', () => assert.deepEqual(sort([10, 2, 33]), [2, 10, 33]));
+  it('sorts text naturally and case-insensitively', () => {
+    assert.deepEqual(sort(['PO-10', 'po-2', 'PO-1']), ['PO-1', 'po-2', 'PO-10']);
+  });
+  it('puts empty values last', () => assert.deepEqual(sort([null, 'b', '', 'a', undefined]).slice(0, 2), ['a', 'b']));
+  it('orders booleans false before true', () => assert.deepEqual(sort([true, false]), [false, true]));
+});
+
+describe('matchesRowFilter', () => {
+  it('passes everything without a filter or with an empty value', () => {
+    assert.equal(matchesRowFilter('x', undefined, 'text'), true);
+    assert.equal(matchesRowFilter('x', { operator: 'eq', value: '' }, 'text'), true);
+  });
+
+  it('text operators are case-insensitive', () => {
+    const v = 'PT Sinar Jaya';
+    assert.equal(matchesRowFilter(v, { value: 'sinar' }, 'text'), true); // default: contains
+    assert.equal(matchesRowFilter(v, { operator: 'doesnotcontain', value: 'sinar' }, 'text'), false);
+    assert.equal(matchesRowFilter(v, { operator: 'startswith', value: 'pt' }, 'text'), true);
+    assert.equal(matchesRowFilter(v, { operator: 'endswith', value: 'jaya' }, 'text'), true);
+    assert.equal(matchesRowFilter(v, { operator: 'eq', value: 'pt sinar jaya' }, 'text'), true);
+    assert.equal(matchesRowFilter(v, { operator: 'neq', value: 'pt sinar jaya' }, 'text'), false);
+  });
+
+  it('isempty / isnotempty ignore the value', () => {
+    assert.equal(matchesRowFilter('', { operator: 'isempty' }, 'text'), true);
+    assert.equal(matchesRowFilter(null, { operator: 'isnotempty' }, 'number'), false);
+  });
+
+  it('number comparisons', () => {
+    assert.equal(matchesRowFilter(10, { operator: 'gt', value: '5' }, 'number'), true);
+    assert.equal(matchesRowFilter(5, { operator: 'gte', value: '5' }, 'number'), true);
+    assert.equal(matchesRowFilter(5, { operator: 'lt', value: '5' }, 'number'), false);
+    assert.equal(matchesRowFilter(5, { value: '5' }, 'number'), true); // default: eq
+    assert.equal(matchesRowFilter(null, { operator: 'lt', value: '5' }, 'number'), false);
+  });
+
+  it('dates compare by day, ignoring the time', () => {
+    assert.equal(matchesRowFilter('2026-02-10T15:30:00', { value: '2026-02-10' }, 'date'), true);
+    assert.equal(matchesRowFilter('2026-02-11', { operator: 'gt', value: '2026-02-10' }, 'date'), true);
+  });
+
+  it('booleans match the "true" / "false" strings', () => {
+    assert.equal(matchesRowFilter(true, { value: 'true' }, 'boolean'), true);
+    assert.equal(matchesRowFilter(0, { value: 'false' }, 'boolean'), true);
+  });
+
+  it('default operator: contains for text, eq otherwise', () => {
+    assert.equal(defaultOperator('text'), 'contains');
+    assert.equal(defaultOperator('number'), 'eq');
+  });
+});

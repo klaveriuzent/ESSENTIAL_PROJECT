@@ -4,6 +4,7 @@ import { cx } from '../../lib/cx.js';
 import { useControlled } from '../Form/context.js';
 import Input from '../Input/Input.jsx';
 import Select from '../Select/Select.jsx';
+import { pageItems } from './pageItems.js';
 
 const DEFAULT_LOCALE = {
   itemsPerPage: '/ page',
@@ -13,19 +14,6 @@ const DEFAULT_LOCALE = {
   prev5: 'Previous 5 pages',
   next5: 'Next 5 pages',
 };
-
-/** Page numbers with ellipses: 1 … 4 5 6 … 20 */
-function pageItems(current, count) {
-  if (count <= 7) return Array.from({ length: count }, (_, i) => i + 1);
-  const items = [1];
-  const start = Math.max(2, Math.min(current - 2, count - 5));
-  const end = Math.min(count - 1, Math.max(current + 2, 6));
-  if (start > 2) items.push('prev-more');
-  for (let p = start; p <= end; p++) items.push(p);
-  if (end < count - 1) items.push('next-more');
-  items.push(count);
-  return items;
-}
 
 /** Ellipsis that turns into a double arrow on hover. */
 function JumpButton({ dir, onClick, label, className, disabled }) {

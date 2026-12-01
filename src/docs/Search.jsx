@@ -83,7 +83,7 @@ function Highlight({ text, query }) {
 /** Header search box. Ctrl+K or "/" focuses it; with an empty query it lists the whole menu. */
 export default function Search({ currentPageId }) {
   const { t } = useLang();
-  const index = useMemo(buildIndex, []);
+  const index = useMemo(() => buildIndex(), []);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);

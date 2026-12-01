@@ -186,6 +186,8 @@ export default function DocsApp() {
 
             {Content ? (
               <div className="mt-6">
+                {/* Content is one of the guide components imported in pages.js, picked by language, not created here */}
+                {/* eslint-disable-next-line react-hooks/static-components */}
                 <Content />
               </div>
             ) : (
