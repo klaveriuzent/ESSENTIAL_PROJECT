@@ -2,6 +2,7 @@ import { createContext, Fragment, useCallback, useContext, useEffect, useLayoutE
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown, ChevronUp, Filter, Minus, Plus, X } from 'lucide-react';
 import { cx } from '../../lib/cx.js';
+import { getFocusable, moveFocus, trapTab } from '../../lib/focus.js';
 import DatePicker from '../DatePicker/DatePicker.jsx';
 import Input from '../Input/Input.jsx';
 import InputNumber from '../InputNumber/InputNumber.jsx';
@@ -184,7 +185,8 @@ function Checkbox({ checked, indeterminate = false, type = 'checkbox', ...props 
 /**
  * Shared logic for the filter popups: a button that opens a panel rendered in a portal (so the table's
  * scroll box can't clip it), right-aligned to the button, kept inside the viewport, closed on outside
- * click / Escape / scroll / resize.
+ * click / Escape / scroll / resize. Keyboard: focus moves into the panel on open, arrows move between
+ * options, Tab stays inside, and closing returns the focus to the button.
  */
 function usePopover({ onOpen } = {}) {
   const [open, setOpen] = useState(false);
@@ -192,7 +194,10 @@ function usePopover({ onOpen } = {}) {
   const buttonRef = useRef(null);
   const panelRef = useRef(null);
 
-  const close = useCallback(() => setOpen(false), []);
+  const close = useCallback(() => {
+    if (panelRef.current?.contains(document.activeElement)) buttonRef.current?.focus();
+    setOpen(false);
+  }, []);
 
   const toggle = (e) => {
     e.stopPropagation();
@@ -216,7 +221,16 @@ function usePopover({ onOpen } = {}) {
     if (!open) return;
     const onDown = (e) =>
       !panelRef.current?.contains(e.target) && !buttonRef.current?.contains(e.target) && close();
-    const onKey = (e) => e.key === 'Escape' && close();
+    const onKey = (e) => {
+      if (e.key === 'Escape') return close();
+      const panel = panelRef.current;
+      if (!panel?.contains(document.activeElement)) return;
+      if (trapTab(e, panel)) return;
+      const options = getFocusable(panel).filter((el) => el.matches('[role^=menuitem], input[type=checkbox], input[type=radio]'));
+      if (options.includes(document.activeElement) && moveFocus(e, options)) e.preventDefault();
+    };
+    // land inside the panel (it is portaled to the end of <body>, out of the normal Tab order)
+    requestAnimationFrame(() => getFocusable(panelRef.current)[0]?.focus({ preventScroll: true }));
     document.addEventListener('mousedown', onDown);
     document.addEventListener('keydown', onKey);
     window.addEventListener('resize', close);
@@ -261,6 +275,7 @@ function FilterDropdown({ column, value, onConfirm, locale }) {
       {open &&
         createPortal(
           <div
+            data-popup
             ref={panelRef}
             style={{ position: 'fixed', top: pos.top, left: pos.left }}
             className={cx(panelClass, 'min-w-40')}
@@ -367,7 +382,7 @@ function FilterMenuCell({ type, filter, onChange, locale }) {
       </button>
       {open &&
         createPortal(
-          <div ref={panelRef} role="menu" style={{ position: 'fixed', top: pos.top, left: pos.left }} className={cx(panelClass, 'min-w-48 py-1')}>
+          <div data-popup ref={panelRef} role="menu" style={{ position: 'fixed', top: pos.top, left: pos.left }} className={cx(panelClass, 'min-w-48 py-1')}>
             {MENU_OPERATORS[type].map((op) => (
               <button
                 key={op}

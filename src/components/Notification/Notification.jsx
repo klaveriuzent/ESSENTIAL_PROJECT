@@ -80,24 +80,29 @@ function NotificationItem({ store, item, move }) {
 function NotificationHost({ store }) {
   const items = useSyncExternalStore(store.subscribe, store.getItems);
   const config = useSyncExternalStore(store.subscribe, store.getConfig);
-  return PLACEMENTS.map((placement) => {
-    const list = items.filter((i) => (i.placement ?? config.placement) === placement);
-    if (!list.length) return null;
-    const isTop = placement.startsWith('top');
-    const spot = SPOTS[placement];
-    return (
-      <div
-        key={placement}
-        className={cx('pointer-events-none fixed z-[2010] flex gap-3 px-4', isTop ? 'flex-col' : 'flex-col-reverse', spot.box)}
-        style={isTop ? { top: config.top } : { bottom: config.bottom }}
-      >
-        {/* newest first; with flex-col-reverse that puts it nearest the bottom edge */}
-        {[...list].reverse().map((item) => (
-          <NotificationItem key={item.key} store={store} item={item} move={spot.move} />
-        ))}
-      </div>
-    );
-  });
+  // One live region that always exists, so screen readers announce new cards.
+  return (
+    <div aria-live="polite">
+      {PLACEMENTS.map((placement) => {
+        const list = items.filter((i) => (i.placement ?? config.placement) === placement);
+        if (!list.length) return null;
+        const isTop = placement.startsWith('top');
+        const spot = SPOTS[placement];
+        return (
+          <div
+            key={placement}
+            className={cx('pointer-events-none fixed z-[2010] flex gap-3 px-4', isTop ? 'flex-col' : 'flex-col-reverse', spot.box)}
+            style={isTop ? { top: config.top } : { bottom: config.bottom }}
+          >
+            {/* newest first; with flex-col-reverse that puts it nearest the bottom edge */}
+            {[...list].reverse().map((item) => (
+              <NotificationItem key={item.key} store={store} item={item} move={spot.move} />
+            ))}
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 const store = createToastStore(NotificationHost, { placement: 'topRight', top: 24, bottom: 24, duration: 4.5, maxCount: 0 });

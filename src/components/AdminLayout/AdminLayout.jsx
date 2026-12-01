@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useState } from 'react';
 import { cx } from '../../lib/cx.js';
 import Breadcrumb from '../Breadcrumb/Breadcrumb.jsx';
 
@@ -58,6 +58,7 @@ function PageHeader({ title, breadcrumb }) {
  * @param {boolean} collapsed         desktop sidebar collapsed (controlled)
  * @param {boolean} defaultCollapsed  initial desktop state (uncontrolled)
  * @param {(collapsed: boolean) => void} onCollapse
+ * @param {string|false} skipLink   text of the "skip to content" link shown on the first Tab press; false removes it
  */
 export default function AdminLayout({
   header,
@@ -69,8 +70,10 @@ export default function AdminLayout({
   collapsed: collapsedProp,
   defaultCollapsed = false,
   onCollapse,
+  skipLink = 'Skip to main content',
   children,
 }) {
+  const mainId = useId();
   const isMobile = useMediaQuery(MOBILE_QUERY);
   const [innerCollapsed, setInnerCollapsed] = useState(defaultCollapsed);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -79,6 +82,14 @@ export default function AdminLayout({
 
   // The mobile sidebar always starts closed after crossing the breakpoint.
   useEffect(() => setMobileOpen(false), [isMobile]);
+
+  // Escape closes the sidebar on mobile, like other overlays.
+  useEffect(() => {
+    if (!isMobile || !mobileOpen) return undefined;
+    const onKey = (e) => e.key === 'Escape' && setMobileOpen(false);
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [isMobile, mobileOpen]);
 
   // Enable animations after the first render.
   useEffect(() => {
@@ -126,11 +137,24 @@ export default function AdminLayout({
 
   return (
     <LayoutContext.Provider value={ctx}>
+      {skipLink && (
+        // Hidden until focused: lets keyboard users jump past the sidebar menu.
+        <a
+          href={'#' + mainId}
+          onClick={(e) => {
+            e.preventDefault();
+            document.getElementById(mainId)?.focus();
+          }}
+          className="sr-only rounded-md bg-primary px-4 py-2 text-sm font-medium text-white shadow-lg focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[2000]"
+        >
+          {skipLink}
+        </a>
+      )}
       <div className="flex min-h-screen">
         {sider}
         <div className="flex min-w-0 flex-1 flex-col">
           {header}
-          <main className="flex-1">
+          <main id={mainId} tabIndex={-1} className="flex-1 outline-none">
             {title && <PageHeader title={title} breadcrumb={breadcrumb} />}
             <div className={cx('px-4 pb-4', !title && 'pt-4')}>{children}</div>
           </main>

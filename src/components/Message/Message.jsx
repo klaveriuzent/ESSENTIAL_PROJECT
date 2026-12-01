@@ -36,7 +36,7 @@ function MessageHost({ store }) {
   const items = useSyncExternalStore(store.subscribe, store.getItems);
   const { top } = useSyncExternalStore(store.subscribe, store.getConfig);
   return (
-    <div className="pointer-events-none fixed inset-x-0 z-[2010] flex flex-col items-center gap-2 px-4" style={{ top }}>
+    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 z-[2010] flex flex-col items-center gap-2 px-4" style={{ top }}>
       {items.map((item) => (
         <MessageItem key={item.key} store={store} item={item} />
       ))}

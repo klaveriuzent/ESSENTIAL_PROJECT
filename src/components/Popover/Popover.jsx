@@ -109,6 +109,7 @@ export function FloatingTrigger({
       {open &&
         createPortal(
           <div
+            data-popup
             ref={panelRef}
             id={id}
             role={role}

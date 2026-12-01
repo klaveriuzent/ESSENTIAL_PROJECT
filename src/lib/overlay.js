@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { trapTab } from './focus.js';
 
 /**
  * Keeps an overlay mounted while it animates out.
@@ -30,8 +31,11 @@ export function usePresence(open, duration = 200) {
 const stack = [];
 let savedOverflow = '';
 
-/** Body scroll lock + Escape handling + focus management for an open overlay. */
-export function useOverlay(open, { onEscape, keyboard = true, panelRef }) {
+/**
+ * Body scroll lock + Escape handling + focus management for an open overlay.
+ * trapFocus keeps Tab inside the panel (modal dialogs); the topmost overlay wins when they stack.
+ */
+export function useOverlay(open, { onEscape, keyboard = true, panelRef, trapFocus = true }) {
   const escapeRef = useRef(onEscape);
   escapeRef.current = onEscape;
 
@@ -49,9 +53,12 @@ export function useOverlay(open, { onEscape, keyboard = true, panelRef }) {
     panelRef?.current?.focus({ preventScroll: true });
 
     const onKey = (e) => {
-      if (e.key === 'Escape' && keyboard && stack.at(-1) === token) {
+      if (stack.at(-1) !== token) return;
+      if (e.key === 'Escape' && keyboard) {
         e.stopPropagation();
         escapeRef.current?.(e);
+      } else if (trapFocus) {
+        trapTab(e, panelRef?.current);
       }
     };
     document.addEventListener('keydown', onKey);
@@ -62,5 +69,5 @@ export function useOverlay(open, { onEscape, keyboard = true, panelRef }) {
       if (stack.length === 0) document.body.style.overflow = savedOverflow;
       if (previouslyFocused instanceof HTMLElement) previouslyFocused.focus({ preventScroll: true });
     };
-  }, [open, keyboard, panelRef]);
+  }, [open, keyboard, panelRef, trapFocus]);
 }

@@ -15,6 +15,7 @@ export function createToastStore(Host, defaults) {
   let items = [];
   let config = { ...defaults };
   let root = null;
+  let queue = []; // toasts opened before the live region exists; null once it does
   const listeners = new Set();
   const resolvers = new Map(); // key -> resolve() of the promise returned by open()
 
@@ -49,22 +50,22 @@ export function createToastStore(Host, defaults) {
 
   /** Adds an item, or updates it in place when one with the same key is shown. Returns a thenable close(). */
   function open(props) {
+    const first = !root;
     mount();
     const key = props.key ?? `toast-${++seq}`;
-    const existing = items.find((i) => i.key === key);
-    // `version` restarts the item's auto-close timer after an update.
-    const item = { duration: config.duration, ...props, key, closing: false, version: (existing?.version ?? 0) + 1 };
-    if (existing) {
-      set(items.map((i) => (i.key === key ? item : i)));
-    } else {
-      let next = [...items, item];
-      if (config.maxCount > 0) {
-        // Too many on screen: close the oldest ones.
-        const active = next.filter((i) => !i.closing);
-        const drop = new Set(active.slice(0, Math.max(0, active.length - config.maxCount)).map((i) => i.key));
-        next = next.map((i) => (drop.has(i.key) ? { ...i, closing: true } : i));
+    // The first toasts wait a moment (in order), so screen readers already know the (empty) live
+    // region when the content arrives and announce it.
+    if (queue) {
+      queue.push([props, key]);
+      if (first) {
+        setTimeout(() => {
+          const pending = queue;
+          queue = null;
+          pending.forEach(([p, k]) => add(p, k));
+        }, 100);
       }
-      set(next);
+    } else {
+      add(props, key);
     }
     const promise = new Promise((resolve) => {
       const prev = resolvers.get(key);
@@ -76,6 +77,24 @@ export function createToastStore(Host, defaults) {
     const closeFn = () => close(key);
     closeFn.then = (onFulfilled, onRejected) => promise.then(onFulfilled, onRejected);
     return closeFn;
+  }
+
+  function add(props, key) {
+    const existing = items.find((i) => i.key === key);
+    // `version` restarts the item's auto-close timer after an update.
+    const item = { duration: config.duration, ...props, key, closing: false, version: (existing?.version ?? 0) + 1 };
+    if (existing) {
+      set(items.map((i) => (i.key === key ? item : i)));
+      return;
+    }
+    let next = [...items, item];
+    if (config.maxCount > 0) {
+      // Too many on screen: close the oldest ones.
+      const active = next.filter((i) => !i.closing);
+      const drop = new Set(active.slice(0, Math.max(0, active.length - config.maxCount)).map((i) => i.key));
+      next = next.map((i) => (drop.has(i.key) ? { ...i, closing: true } : i));
+    }
+    set(next);
   }
 
   const store = {

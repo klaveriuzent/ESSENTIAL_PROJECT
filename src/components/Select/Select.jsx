@@ -254,6 +254,7 @@ export default function Select({
         pos &&
         createPortal(
           <ul
+            data-popup
             ref={listRef}
             id={listId}
             role="listbox"

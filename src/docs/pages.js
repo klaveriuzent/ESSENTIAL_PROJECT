@@ -764,6 +764,15 @@ const entries = [
           ['collapsed', { id: 'Sidebar desktop tertutup (controlled)', en: 'Desktop sidebar collapsed (controlled)' }, 'boolean', '-'],
           ['defaultCollapsed', { id: 'Sidebar desktop tertutup saat awal', en: 'Desktop sidebar starts collapsed' }, 'boolean', 'false'],
           ['onCollapse', { id: 'Dipanggil saat sidebar desktop dibuka/ditutup', en: 'Called when the desktop sidebar collapses/expands' }, '(collapsed) => void', '-'],
+          [
+            'skipLink',
+            {
+              id: 'Teks link "lompat ke konten" yang muncul saat Tab pertama, untuk melewati menu sidebar; false menghapusnya',
+              en: 'Text of the "skip to content" link shown on the first Tab press, to jump past the sidebar menu; false removes it',
+            },
+            'string | false',
+            "'Skip to main content'",
+          ],
           ['children', { id: 'Isi halaman', en: 'Page content' }, 'ReactNode', '-'],
         ],
       },

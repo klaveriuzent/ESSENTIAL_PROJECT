@@ -259,6 +259,7 @@ export default function Dropdown({
       {open &&
         createPortal(
           <div
+            data-popup
             ref={popupRef}
             onMouseEnter={() => triggers.includes('hover') && clearTimeout(hoverTimer.current)}
             onMouseLeave={hoverClose}

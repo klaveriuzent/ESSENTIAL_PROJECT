@@ -57,7 +57,8 @@ export default function Drawer({
   const titleId = useId();
   const everOpened = useRef(false);
   const reported = useRef(open);
-  useOverlay(open, { onEscape: onClose, keyboard, panelRef });
+  // Without a mask the page stays usable, so Tab may leave the drawer.
+  useOverlay(open, { onEscape: onClose, keyboard, panelRef, trapFocus: !!mask });
 
   // afterOpenChange fires when the open / close animation has finished.
   useEffect(() => {

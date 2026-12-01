@@ -40,6 +40,18 @@
 }
 
 @layer base {
+  /* Respect the OS "reduce motion" setting; loading spinners keep turning so they still read as loading. */
+  @media (prefers-reduced-motion: reduce) {
+    *:not(.animate-spin),
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
   body {
     @apply bg-page font-sans text-ink antialiased dark:bg-page-dark dark:text-ink-dark;
   }

@@ -316,6 +316,7 @@ function CalendarPicker({ value, change, min, max, allowClear, placeholder, size
       {open &&
         createPortal(
           <div
+            data-popup
             ref={panelRef}
             role="dialog"
             aria-label={`${locale.months[view.getMonth()]} ${view.getFullYear()}`}

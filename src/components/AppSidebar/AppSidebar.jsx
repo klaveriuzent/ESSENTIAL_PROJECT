@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ChevronRight, Circle } from 'lucide-react';
 import { cx } from '../../lib/cx.js';
+import { getFocusable, moveFocus } from '../../lib/focus.js';
 import { useAdminLayout } from '../AdminLayout/AdminLayout.jsx';
 import { containsKey, findParentKeys } from './menuUtils.js';
 
@@ -43,7 +44,7 @@ export default function AppSidebar({
   width = 250,
   collapsedWidth = 72,
 }) {
-  const { mobileOpen, collapsed, animate, open: openSider, closeMobile } = useAdminLayout();
+  const { mobileOpen, isMobile, collapsed, animate, open: openSider, closeMobile } = useAdminLayout();
   const [innerSelected, setInnerSelected] = useState(defaultSelectedKeys);
   const selectedKeys = selectedKeysProp ?? innerSelected;
   const activeKey = selectedKeys[0];
@@ -129,6 +130,7 @@ export default function AppSidebar({
             aria-expanded={hasChildren ? isOpen : undefined}
             aria-current={isSelected ? 'page' : undefined}
             aria-disabled={item.disabled || undefined}
+            tabIndex={item.disabled ? -1 : undefined}
             onClick={(e) => handleClick(e, item, hasChildren)}
             className={cx(
               'flex items-center gap-2 rounded-md px-4 py-2 whitespace-nowrap transition-colors',
@@ -164,6 +166,8 @@ export default function AppSidebar({
                 'grid transition-[grid-template-rows] duration-300 ease-in-out',
                 isOpen && !mini ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
               )}
+              // closed submenus are only squeezed to 0 height: keep their links out of the Tab order
+              inert={!(isOpen && !mini) || undefined}
             >
               <ul className="overflow-hidden pt-0.5">{renderItems(item.children, level + 1)}</ul>
             </div>
@@ -172,8 +176,34 @@ export default function AppSidebar({
       );
     });
 
+  /**
+   * Arrow keys in the menu : Up / Down / Home / End move between visible items,
+   * Right opens a submenu, Left closes it or goes back to the parent item.
+   */
+  const onNavKeyDown = (e) => {
+    const links = getFocusable(e.currentTarget).filter((el) => el.matches('a'));
+    if (moveFocus(e, links)) return e.preventDefault();
+    const a = document.activeElement;
+    if (!links.includes(a)) return;
+    const expanded = a.getAttribute('aria-expanded');
+    if (e.key === 'ArrowRight' && expanded === 'false') {
+      e.preventDefault();
+      a.click();
+    } else if (e.key === 'ArrowLeft') {
+      const parent = a.parentElement.parentElement.closest('li')?.querySelector(':scope > a');
+      if (expanded === 'true') a.click();
+      else if (parent) parent.focus();
+      else return;
+      e.preventDefault();
+    }
+  };
+
+  // Off-screen (closed on mobile) or zero width: nothing inside may take the focus.
+  const offscreen = isMobile ? !mobileOpen : hidden;
+
   return (
     <aside
+      inert={offscreen || undefined}
       style={{ '--sider-width': px(width), '--sider-collapsed-width': px(collapsedWidth) }}
       className={cx(
         theme === 'dark' && 'dark',
@@ -203,7 +233,7 @@ export default function AppSidebar({
         <span className={cx('text-xl font-light text-ink/85 dark:text-ink-dark/85', fade)}>{title}</span>
       </a>
 
-      <nav className="flex-1 overflow-x-hidden overflow-y-auto px-2 py-2" aria-label="Main menu">
+      <nav className="flex-1 overflow-x-hidden overflow-y-auto px-2 py-2" aria-label="Main menu" onKeyDown={onNavKeyDown}>
         <ul>{renderItems(items, 0)}</ul>
       </nav>
     </aside>
