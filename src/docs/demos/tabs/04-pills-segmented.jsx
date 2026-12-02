@@ -1,8 +1,8 @@
 /**
  * title: Pills dan segmented
  * title.en: Pills and segmented
- * description: type="pills" menandai tab aktif dengan latar membulat tanpa garis bawah. type="segmented" menaruh semua tab dalam satu jalur abu, tab aktif menjadi tombol putih yang terangkat; cocok untuk filter status di atas tabel. size dan tabPosition tetap berlaku.
- * description.en: type="pills" marks the active tab with a rounded background and no underline. type="segmented" puts all tabs in one grey track and the active one becomes a raised white button; good for status filters above a table. size and tabPosition still apply.
+ * description: type="pills" (bawaan) menandai tab aktif dengan latar membulat tanpa garis bawah. type="segmented" menaruh semua tab dalam satu jalur abu, tab aktif menjadi tombol putih yang terangkat; cocok untuk filter status di atas tabel. size dan tabPosition tetap berlaku.
+ * description.en: type="pills" (the default) marks the active tab with a rounded background and no underline. type="segmented" puts all tabs in one grey track and the active one becomes a raised white button; good for status filters above a table. size and tabPosition still apply.
  * control: type = pills | segmented* | line
  * control: size = small | middle* | large
  */

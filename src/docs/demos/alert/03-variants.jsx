@@ -1,9 +1,9 @@
 /**
  * title: Variasi tampilan
  * title.en: Variants
- * description: variant mengganti tampilan. accent: kotak putih dengan garis warna tebal di kiri, lebih tenang di halaman yang ramai. solid: kotak berwarna penuh dengan teks terang, untuk pesan yang harus menonjol. banner membuatnya selebar halaman tanpa sudut membulat, dan bisa digabung dengan variant.
- * description.en: variant changes the look. accent: a white box with a thick colored stripe on the left, calmer on busy pages. solid: a full-color box with light text, for messages that must stand out. banner makes it full width without rounded corners, and combines with any variant.
- * control: variant = default | accent* | solid
+ * description: variant mengganti tampilan. accent (bawaan): kotak putih dengan garis warna tebal di kiri, tenang di halaman yang ramai. soft: kotak berwarna lembut dengan garis tipis (bawaan untuk banner). solid: kotak berwarna penuh dengan teks terang, untuk pesan yang harus menonjol. banner membuatnya selebar halaman tanpa sudut membulat, dan bisa digabung dengan variant.
+ * description.en: variant changes the look. accent (default): a white box with a thick colored stripe on the left, calm on busy pages. soft: a tinted box with a thin border (the default for banner). solid: a full-color box with light text, for messages that must stand out. banner makes it full width without rounded corners, and combines with any variant.
+ * control: variant = accent* | soft | solid
  * control: banner = boolean
  */
 import { Alert } from '@/components';

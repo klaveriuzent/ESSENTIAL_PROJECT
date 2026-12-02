@@ -51,15 +51,15 @@ const base = 'inline-flex h-[22px] max-w-full items-center rounded-sm text-xs le
  *                                'red' | 'magenta' | 'purple' | 'gray')
  *                                or any CSS color (solid background; dark text on light hex colors)
  * @param {React.ReactNode} icon  icon before the text
- * @param {'outlined'|'filled'|'solid'|'dot'} variant   look; outlined / filled / solid (tinted with a
- *                                border / tinted without one / full color), dot: a colored dot before
+ * @param {'filled'|'outlined'|'solid'|'dot'} variant   look (default filled); filled / outlined / solid (tinted
+ *                                without a border / tinted with one / full color), dot: a colored dot before
  *                                plain text, no box, light enough for busy tables
- * @param {boolean} bordered      older prop (false = filled); variant wins when both are given
+ * @param {boolean} bordered      older prop (true = outlined, false = filled); variant wins when both are given
  * @param {boolean} closable      show a × button
  * @param {React.ReactNode} closeIcon
  * @param {(e) => void} onClose   call e.preventDefault() to keep the tag visible
  */
-export default function Tag({ color = 'default', variant: variantProp, icon, bordered = true, closable = false, closeIcon, onClose, className, style, children, ...rest }) {
+export default function Tag({ color = 'default', variant: variantProp, icon, bordered, closable = false, closeIcon, onClose, className, style, children, ...rest }) {
   const [visible, setVisible] = useState(true);
   if (!visible) return null;
 

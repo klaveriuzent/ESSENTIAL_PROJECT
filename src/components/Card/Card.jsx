@@ -9,18 +9,18 @@ const colorVar = (c) => (THEME.includes(c) ? `var(--color-${c})` : c);
  * @param {React.ReactNode} title
  * @param {React.ReactNode} extra      content on the right of the header (links, buttons)
  * @param {React.ReactNode[]} actions  bottom action bar, items split into equal columns
- * @param {'outlined'|'borderless'|'filled'|'elevated'|'accent'} variant   look: outlined, borderless,
- *        filled = soft grey background without a border, elevated = shadow without a
- *        border, accent = outlined with a thick colored strip on the left (see `color`)
+ * @param {'elevated'|'outlined'|'borderless'|'filled'|'accent'} variant   look: elevated (default) = shadow
+ *        without a border, outlined = thin border, borderless = light shadow,
+ *        filled = soft grey background without a border, accent = outlined with a thick colored strip on the left (see `color`)
  * @param {string} color               accent strip color: a theme color ('primary', 'success', ...) or any CSS color
- * @param {boolean} bordered           older prop; variant wins when both are given
+ * @param {boolean} bordered           older prop: true = outlined, false = borderless; variant wins when both are given
  * @param {'default'|'small'} size
  * @param {boolean} loading            shows a placeholder instead of the content
  * @param {boolean} hoverable          lifts the card on hover
  */
-export default function Card({ title, extra, actions, variant: variantProp, color = 'primary', bordered = true, size = 'default', loading = false, hoverable = false, className, children }) {
+export default function Card({ title, extra, actions, variant: variantProp, color = 'primary', bordered, size = 'default', loading = false, hoverable = false, className, children }) {
   const small = size === 'small';
-  const variant = variantProp ?? (bordered ? 'outlined' : 'borderless');
+  const variant = variantProp ?? (bordered === undefined ? 'elevated' : bordered ? 'outlined' : 'borderless');
   const filled = variant === 'filled';
   // header / action bar dividers: a hairline that suits the card's background
   const divider = filled ? 'border-black/5 dark:border-white/10' : 'border-line dark:border-line-dark';

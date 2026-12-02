@@ -22,8 +22,8 @@ const BOX_SIZES = {
  * @param {string} activeKey                 controlled
  * @param {string} defaultActiveKey          first enabled tab by default
  * @param {(key) => void} onChange
- * @param {'line'|'card'|'editable-card'|'pills'|'segmented'} type   pills / segmented:
- *        pills = the active tab gets a soft rounded background, no bar line; segmented = the tabs sit in
+ * @param {'pills'|'line'|'card'|'editable-card'|'segmented'} type   default pills.
+ *        line = an underline bar under the active tab; pills = the active tab gets a soft rounded background, no bar line; segmented = the tabs sit in
  *        one grey track and the active one is a raised white button (good for status filters)
  * @param {'large'|'middle'|'small'} size
  * @param {'top'|'left'|'right'|'bottom'} tabPosition
@@ -38,7 +38,7 @@ export default function Tabs({
   activeKey: activeKeyProp,
   defaultActiveKey,
   onChange,
-  type = 'line',
+  type = 'pills',
   size = 'middle',
   tabPosition = 'top',
   centered = false,

@@ -1,8 +1,8 @@
 /**
  * title: Loading, tanpa garis, dan hover
  * title.en: Loading, borderless, and hover
- * description: loading menampilkan placeholder selama data dimuat. bordered={false} mengganti garis tepi dengan bayangan. hoverable memberi efek saat kursor di atas kartu.
- * description.en: loading shows a placeholder while data loads. bordered={false} swaps the border for a shadow. hoverable adds an effect when the pointer is over the card.
+ * description: loading menampilkan placeholder selama data dimuat. bordered={false} memakai bayangan ringan (bordered memberi garis tipis). hoverable memberi efek saat kursor di atas kartu.
+ * description.en: loading shows a placeholder while data loads. bordered={false} uses a light shadow (bordered gives a thin border). hoverable adds an effect when the pointer is over the card.
  * control: loading = boolean on
  */
 import { Card } from '@/components';

@@ -1,9 +1,9 @@
 /**
  * title: Variasi tampilan
  * title.en: Variants
- * description: variant mengganti tampilan tag. outlined (bawaan), filled, solid, dan dot: titik berwarna di depan teks tanpa kotak, paling ringan untuk kolom status di tabel yang padat. Warna preset dan warna CSS bebas berlaku di semua variant.
- * description.en: variant changes the tag's look. outlined (default), filled, solid, and dot: a colored dot before plain text with no box, the lightest option for status columns in busy tables. Preset colors and free CSS colors work in every variant.
- * control: variant = outlined | filled | solid | dot*
+ * description: variant mengganti tampilan tag. filled (bawaan), outlined, solid, dan dot: titik berwarna di depan teks tanpa kotak, paling ringan untuk kolom status di tabel yang padat. Warna preset dan warna CSS bebas berlaku di semua variant.
+ * description.en: variant changes the tag's look. filled (default), outlined, solid, and dot: a colored dot before plain text with no box, the lightest option for status columns in busy tables. Preset colors and free CSS colors work in every variant.
+ * control: variant = filled | outlined | solid | dot*
  */
 import { Tag } from '@/components';
 

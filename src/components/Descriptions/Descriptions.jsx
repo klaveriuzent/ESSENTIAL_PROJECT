@@ -35,10 +35,11 @@ function toRows(items, columns) {
   return rows;
 }
 
-const PAD = {
-  default: 'px-6 py-4',
-  middle: 'px-6 py-3',
-  small: 'px-4 py-2',
+/** Bordered cell padding per size, split per side so cells can drop one side without class conflicts. */
+const CELL_PAD = {
+  default: { x: 'px-6', t: 'pt-4', b: 'pb-4' },
+  middle: { x: 'px-6', t: 'pt-3', b: 'pb-3' },
+  small: { x: 'px-4', t: 'pt-2', b: 'pb-2' },
 };
 
 /**
@@ -47,11 +48,12 @@ const PAD = {
  * @param {{key?, label, children, span?}[]} items   span: columns this item takes, or 'filled' for the rest of the row
  * @param {React.ReactNode} title
  * @param {React.ReactNode} extra          content on the right of the title (e.g. an Edit button)
- * @param {boolean} bordered               table-like look
+ * @param {boolean} bordered               rows in a box with lines between them
  * @param {number|{xs,sm,md,lg,xl,xxl}} column   items per row (responsive by default)
- * @param {'horizontal'|'vertical'} layout  label beside or above the value
+ * @param {'vertical'|'horizontal'} layout  vertical: small caps label above the value (default without
+ *                                         bordered); horizontal: label beside the value (default with bordered)
  * @param {'default'|'middle'|'small'} size
- * @param {boolean} colon                  ":" after labels (not bordered)
+ * @param {boolean} colon                  ":" after labels (horizontal, not bordered)
  * @param {object} labelStyle / contentStyle
  */
 export default function Descriptions({
@@ -60,18 +62,19 @@ export default function Descriptions({
   extra,
   bordered = false,
   column = DEFAULT_COLUMN,
-  layout = 'horizontal',
+  layout: layoutProp,
   size = 'default',
-  colon = true,
+  colon = false,
   labelStyle,
   contentStyle,
   className,
 }) {
   const columns = useColumns(column);
   const rows = toRows(items, columns);
-  const vertical = layout === 'vertical';
-  const pad = PAD[size] ?? PAD.default;
+  const vertical = (layoutProp ?? (bordered ? 'horizontal' : 'vertical')) === 'vertical';
   const labelText = 'text-ink/55 dark:text-ink-dark/55';
+  // small caps label: the kit's look for field names (also used by the clean Table header)
+  const capsLabel = 'text-xs font-medium tracking-wide uppercase text-ink/50 dark:text-ink-dark/50';
 
   const header = (title || extra) && (
     <div className="mb-4 flex items-center justify-between gap-3">
@@ -81,7 +84,7 @@ export default function Descriptions({
   );
 
   if (!bordered) {
-    // plain: each item is "Label: value" in a grid cell
+    // plain: label above (or beside) the value in a grid cell
     return (
       <div className={cx('text-sm text-ink dark:text-ink-dark', className)}>
         {header}
@@ -90,13 +93,13 @@ export default function Descriptions({
             <div
               key={item.key ?? i}
               style={{ gridColumn: `span ${item.span}` }}
-              className={cx(vertical ? 'flex flex-col gap-1' : 'flex gap-2', size === 'small' ? 'pb-2' : size === 'middle' ? 'pb-3' : 'pb-4')}
+              className={cx(vertical ? 'flex flex-col gap-1' : 'flex gap-2', size === 'small' ? 'pb-3' : size === 'middle' ? 'pb-4' : 'pb-5')}
             >
-              <span className={cx('shrink-0 break-words', !vertical && 'max-w-[45%]', labelText)} style={labelStyle}>
+              <span className={cx('shrink-0 break-words', vertical ? capsLabel : cx('max-w-[45%]', labelText))} style={labelStyle}>
                 {item.label}
                 {colon && !vertical && ':'}
               </span>
-              <span className="min-w-0 break-words" style={contentStyle}>
+              <span className={cx('min-w-0 break-words', vertical && 'font-medium')} style={contentStyle}>
                 {item.children}
               </span>
             </div>
@@ -106,44 +109,46 @@ export default function Descriptions({
     );
   }
 
-  // bordered: a table; horizontal = label cell + value cell, vertical = label row above value row
-  const cellBorder = 'border border-line dark:border-line-dark';
-  const labelCell = cx(cellBorder, pad, 'bg-page text-left font-normal dark:bg-page-dark', labelText);
-  const valueCell = cx(cellBorder, pad, '[overflow-wrap:anywhere]');
+  // bordered: a box with a line between rows (no cell grid, no grey label column);
+  // horizontal = label cell + value cell, vertical = small label above its value
+  const rowLine = 'border-t border-line first:border-t-0 dark:border-line-dark';
+  const p = CELL_PAD[size] ?? CELL_PAD.default;
+  // leading-5 gives the small label the same line box as the value, so both start on one line
+  const labelCell = cx(p.x, 'text-left align-top leading-5', capsLabel);
+  const valueCell = cx(p.x, 'align-top font-medium [overflow-wrap:anywhere]');
 
   return (
     <div className={cx('text-sm text-ink dark:text-ink-dark', className)}>
       {header}
       <div className="overflow-hidden rounded-lg border border-line dark:border-line-dark">
-        {/* inner table borders collapse into the rounded outer border */}
-        <table className="-m-px w-[calc(100%+2px)] border-collapse">
+        <table className="w-full border-collapse">
           <tbody>
             {rows.map((row, r) =>
               vertical ? (
                 <Fragment key={r}>
-                  <tr>
+                  <tr className={rowLine}>
                     {row.map((item, i) => (
-                      <th key={item.key ?? i} colSpan={item.span} className={labelCell} style={labelStyle}>
+                      <th key={item.key ?? i} colSpan={item.span} className={cx(labelCell, p.t, 'pb-1')} style={labelStyle}>
                         {item.label}
                       </th>
                     ))}
                   </tr>
                   <tr>
                     {row.map((item, i) => (
-                      <td key={item.key ?? i} colSpan={item.span} className={valueCell} style={contentStyle}>
+                      <td key={item.key ?? i} colSpan={item.span} className={cx(valueCell, p.b)} style={contentStyle}>
                         {item.children}
                       </td>
                     ))}
                   </tr>
                 </Fragment>
               ) : (
-                <tr key={r}>
+                <tr key={r} className={rowLine}>
                   {row.map((item, i) => (
                     <Fragment key={item.key ?? i}>
-                      <th className={cx(labelCell, 'w-px sm:whitespace-nowrap')} style={labelStyle}>
+                      <th className={cx(labelCell, p.t, p.b, 'w-px sm:whitespace-nowrap')} style={labelStyle}>
                         {item.label}
                       </th>
-                      <td colSpan={item.span * 2 - 1} className={valueCell} style={contentStyle}>
+                      <td colSpan={item.span * 2 - 1} className={cx(valueCell, p.t, p.b)} style={contentStyle}>
                         {item.children}
                       </td>
                     </Fragment>

@@ -44,8 +44,9 @@ function JumpButton({ dir, onClick, label, className, disabled }) {
  * @param {(total, [from, to]) => ReactNode} showTotal
  * @param {boolean} showQuickJumper          "Go to [ ]" input
  * @param {boolean} simple                   "< 3 / 12 >" only
- * @param {'default'|'pills'|'minimal'} variant   look: pills = round page numbers, the
- *                                           current one filled; minimal = "Page 3 of 12" between labelled
+ * @param {'pills'|'outlined'|'minimal'} variant   look: pills (default) = round page numbers, the
+ *                                           current one filled; outlined = square numbers, the current one
+ *                                           outlined; minimal = "Page 3 of 12" between labelled
  *                                           Previous / Next buttons, for narrow places and mobile
  * @param {'default'|'small'} size
  * @param {'start'|'center'|'end'} align
@@ -66,7 +67,7 @@ export default function Pagination({
   showTotal,
   showQuickJumper = false,
   simple = false,
-  variant = 'default',
+  variant = 'pills',
   size = 'default',
   align = 'end',
   hideOnSinglePage = false,

@@ -1,10 +1,10 @@
 import { Fragment } from 'react';
-import { ChevronDown } from '../../lib/icons.jsx';
+import { ChevronDown, ChevronRight } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 import Dropdown from '../Dropdown/Dropdown.jsx';
 
-// the current (last) item: plain text color, not the muted link color
-const currentClass = 'inline-flex items-center gap-1 text-ink dark:text-ink-dark [&_svg]:size-4';
+// the current (last) item: full text color and a heavier weight, not the muted link color
+const currentClass = 'inline-flex items-center gap-1 font-medium text-ink dark:text-ink-dark [&_svg]:size-4';
 
 const linkClass =
   'inline-flex items-center gap-1 rounded px-1 -mx-1 text-ink/55 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/55 dark:hover:bg-white/10 dark:hover:text-ink-dark [&_svg]:size-4';
@@ -14,11 +14,11 @@ const linkClass =
  *
  * @param {{title, href?, onClick?, menu?, className?}[]} items
  *        menu = Dropdown menu ({ items, onClick }) to jump to sibling pages
- * @param {React.ReactNode} separator
+ * @param {React.ReactNode} separator   default a small chevron (›); '/' or any element works too
  * @param {(item, params, items, paths) => React.ReactNode} itemRender  custom rendering, e.g. router links
  * @param {object} params        passed to itemRender
  */
-export default function Breadcrumb({ items = [], separator = '/', itemRender, params = {}, className }) {
+export default function Breadcrumb({ items = [], separator = <ChevronRight />, itemRender, params = {}, className }) {
   const paths = [];
 
   return (
@@ -34,7 +34,7 @@ export default function Breadcrumb({ items = [], separator = '/', itemRender, pa
             node = itemRender(item, params, items, [...paths]);
           } else if (last) {
             node = (
-              <span aria-current="page" className="inline-flex items-center gap-1 text-ink dark:text-ink-dark [&_svg]:size-4">
+              <span aria-current="page" className={currentClass}>
                 {item.title}
               </span>
             );
@@ -71,7 +71,7 @@ export default function Breadcrumb({ items = [], separator = '/', itemRender, pa
             <Fragment key={item.key ?? i}>
               <li className={cx('inline-flex items-center', item.className)}>{node}</li>
               {!last && (
-                <li aria-hidden="true" className="mx-2 inline-flex items-center text-ink/40 dark:text-ink-dark/40 [&_svg]:size-3.5">
+                <li aria-hidden="true" className="mx-1.5 inline-flex items-center text-ink/35 dark:text-ink-dark/35 [&_svg]:size-3.5">
                   {item.separator ?? separator}
                 </li>
               )}

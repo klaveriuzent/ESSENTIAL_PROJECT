@@ -28,10 +28,11 @@ const toKeys = (v) => (v === undefined || v === null ? [] : [].concat(v).map(Str
  * @param {string|string[]} activeKey / defaultActiveKey   open panel(s)
  * @param {(keys: string[] | string) => void} onChange     array, or a single key (or undefined) in accordion mode
  * @param {boolean} accordion                only one panel open at a time
- * @param {boolean} bordered                 outer border
+ * @param {boolean} bordered                 outer border (joined look); false also picks the joined look
  * @param {boolean} ghost                    no background or border
- * @param {'default'|'separated'} variant    separated: every panel is its own card with
- *                                           a gap between them; the open one gets a soft primary outline
+ * @param {'separated'|'joined'} variant     separated (default): every panel is its own card with a gap
+ *                                           between them, the open one gets a soft primary outline; joined = all
+ *                                           panels in one box with lines between them
  * @param {'large'|'middle'|'small'} size
  * @param {'start'|'end'} expandIconPosition
  * @param {({isActive}) => ReactNode} expandIcon
@@ -46,7 +47,7 @@ export default function Collapse({
   accordion = false,
   bordered = true,
   ghost = false,
-  variant = 'default',
+  variant: variantProp,
   size = 'middle',
   expandIconPosition = 'start',
   expandIcon,
@@ -59,6 +60,7 @@ export default function Collapse({
   const [visited, setVisited] = useState(() => new Set(open));
   const baseId = useId();
   const s = SIZES[size] ?? SIZES.middle;
+  const variant = variantProp ?? (bordered === false ? 'joined' : 'separated');
   const separated = variant === 'separated' && !ghost;
 
   if (open.some((k) => !visited.has(k))) setVisited(new Set([...visited, ...open]));

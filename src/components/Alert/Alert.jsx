@@ -24,8 +24,9 @@ const TYPES = {
  * @param {() => void} afterClose        after the hide animation
  * @param {React.ReactNode} action       content on the right, e.g. a button
  * @param {boolean} banner               full width bar without border radius, e.g. at the top of a page
- * @param {'default'|'accent'|'solid'} variant   look: accent = white box with a thick
- *                                       colored stripe on the left; solid = full-color box with light text
+ * @param {'accent'|'soft'|'solid'} variant   look: accent (default) = white box with a thick colored
+ *                                       stripe on the left; soft = tinted box with a thin border (default for
+ *                                       banner); solid = full-color box with light text
  */
 export default function Alert({
   type: typeProp,
@@ -40,9 +41,10 @@ export default function Alert({
   afterClose,
   action,
   banner = false,
-  variant = 'default',
+  variant: variantProp,
   className,
 }) {
+  const variant = variantProp ?? (banner ? 'soft' : 'accent');
   const [closing, setClosing] = useState(false);
   const [closed, setClosed] = useState(false);
   const timer = useRef(null);

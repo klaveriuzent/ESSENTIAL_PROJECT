@@ -63,9 +63,10 @@ function StepIcon({ status, index, icon, small, dot }) {
  * @param {'horizontal'|'vertical'} labelPlacement     labels beside or below the icons (horizontal only)
  * @param {'default'|'small'} size
  * @param {boolean} progressDot                 dots instead of numbered circles
- * @param {'default'|'bar'} type                bar: each step is a segment of one progress
- *                                              bar with a small "Step N" caption and the title below it; the
- *                                              current step is half filled. Always horizontal
+ * @param {'bar'|'numbered'} type               bar (default when horizontal): each step is a segment of one
+ *                                              progress bar with a small "Step N" caption and the title below
+ *                                              it; the current step is half filled. numbered = numbered circles
+ *                                              joined by lines (default when vertical, narrow or progressDot)
  * @param {(n) => ReactNode} stepLabel          bar: caption above each title, default n => `Step ${n}`
  * @param {(current) => void} onChange          makes steps clickable
  * @param {number} initial                      number shown on the first step - 1
@@ -79,7 +80,7 @@ export default function Steps({
   labelPlacement = 'horizontal',
   size = 'default',
   progressDot = false,
-  type = 'default',
+  type: typeProp,
   stepLabel = (n) => `Step ${n}`,
   onChange,
   initial = 0,
@@ -95,6 +96,9 @@ export default function Steps({
 
   const statusOf = (item, i) => item.status ?? (i < current ? 'finish' : i === current ? status : 'wait');
   const line = (done) => (done ? 'bg-primary' : 'bg-line dark:bg-line-dark');
+
+  // the bar look is horizontal only: vertical, narrow and dot steps use the numbered look
+  const type = typeProp === 'default' ? 'numbered' : (typeProp ?? (vertical || progressDot ? 'numbered' : 'bar'));
 
   if (type === 'bar') {
     return (

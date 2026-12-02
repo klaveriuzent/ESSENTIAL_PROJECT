@@ -105,7 +105,7 @@ function ApiTable({ name, props }) {
                 <td className="px-4 py-2.5 font-mono text-[13px] text-gray-900">{prop}</td>
                 <td className="px-4 py-2.5 text-gray-600">{t(desc)}</td>
                 <td className="px-4 py-2.5 font-mono text-[13px] text-pink-700">{type}</td>
-                <td className="px-4 py-2.5 font-mono text-[13px] text-gray-600">{def}</td>
+                <td className="px-4 py-2.5 font-mono text-[13px] text-gray-600">{t(def)}</td>
               </tr>
             ))}
           </tbody>

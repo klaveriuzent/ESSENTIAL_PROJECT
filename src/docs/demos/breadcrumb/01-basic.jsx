@@ -1,10 +1,10 @@
 /**
  * title: Dasar, ikon, dan pemisah
  * title.en: Basic, icons, and separator
- * description: items berisi { title, href }; item terakhir adalah halaman sekarang dan tidak bisa diklik. title boleh berisi ikon. separator mengganti tanda pemisah, misalnya ikon panah. AdminLayout memakai komponen ini untuk prop breadcrumb.
- * description.en: items hold { title, href }; the last item is the current page and is not clickable. title can contain an icon. separator replaces the divider, e.g. with an arrow icon. AdminLayout uses this component for its breadcrumb prop.
+ * description: items berisi { title, href }; item terakhir adalah halaman sekarang dan tidak bisa diklik. title boleh berisi ikon. Pemisah bawaannya chevron kecil; separator menggantinya, misalnya dengan '/'. AdminLayout memakai komponen ini untuk prop breadcrumb.
+ * description.en: items hold { title, href }; the last item is the current page and is not clickable. title can contain an icon. The default divider is a small chevron; separator replaces it, e.g. with '/'. AdminLayout uses this component for its breadcrumb prop.
  */
-import { ChevronRight, House, ShoppingCart } from 'lucide-react';
+import { House, ShoppingCart } from 'lucide-react';
 import { Breadcrumb } from '@/components';
 
 export default function Demo() {
@@ -25,7 +25,7 @@ export default function Demo() {
           { title: 'Purchase Request' },
         ]}
       />
-      <Breadcrumb separator={<ChevronRight />} items={[{ title: 'Settings', href: '#' }, { title: 'Users', href: '#' }, { title: 'Edit' }]} />
+      <Breadcrumb separator="/" items={[{ title: 'Settings', href: '#' }, { title: 'Users', href: '#' }, { title: 'Edit' }]} />
     </div>
   );
 }

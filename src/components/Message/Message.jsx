@@ -10,6 +10,14 @@ const ICONS = {
   error: <CircleX className="text-danger" />,
   loading: <Loader2 className="animate-spin text-primary" />,
 };
+// colored stripe on the left edge, the same accent the kit uses on Alert and Card
+const STRIPE = {
+  success: 'border-l-success',
+  info: 'border-l-primary',
+  warning: 'border-l-warning',
+  error: 'border-l-danger',
+  loading: 'border-l-primary',
+};
 
 function MessageItem({ store, item }) {
   useToastLifecycle(store, item);
@@ -18,8 +26,9 @@ function MessageItem({ store, item }) {
       role={item.type === 'error' || item.type === 'warning' ? 'alert' : 'status'}
       onClick={item.onClick}
       className={cx(
-        'pointer-events-auto flex max-w-[calc(100vw-32px)] items-center gap-2 rounded-lg bg-surface px-3 py-2 text-sm text-ink shadow-lg ring-1 ring-black/5',
+        'pointer-events-auto flex max-w-[calc(100vw-32px)] min-w-56 items-center gap-2.5 rounded-md border-l-4 bg-surface py-2.5 pr-4 pl-3 text-sm text-ink shadow-lg shadow-black/10 ring-1 ring-black/5',
         'dark:bg-surface-dark dark:text-ink-dark dark:ring-white/10 [&_svg]:size-4 [&_svg]:shrink-0',
+        STRIPE[item.type] ?? 'border-l-primary',
         'transition-[opacity,translate] duration-200 starting:-translate-y-2 starting:opacity-0',
         item.closing && '-translate-y-2 opacity-0',
         item.className

@@ -4,11 +4,19 @@ import { cx } from '../../lib/cx.js';
 import { createToastStore, useToastLifecycle } from '../../lib/toast.js';
 
 const ICONS = {
-  success: <CircleCheck className="text-success" />,
-  info: <Info className="text-primary" />,
-  warning: <CircleAlert className="text-warning" />,
-  error: <CircleX className="text-danger" />,
+  success: <CircleCheck />,
+  info: <Info />,
+  warning: <CircleAlert />,
+  error: <CircleX />,
 };
+/** Per type: the strip along the top edge and the tinted square behind the icon. */
+const TONES = {
+  success: { strip: 'bg-success', tile: 'bg-success/10 text-success' },
+  info: { strip: 'bg-primary', tile: 'bg-primary/10 text-primary' },
+  warning: { strip: 'bg-warning', tile: 'bg-warning/15 text-warning' },
+  error: { strip: 'bg-danger', tile: 'bg-danger/10 text-danger' },
+};
+const NEUTRAL = { strip: null, tile: 'bg-black/5 text-ink/70 dark:bg-white/10 dark:text-ink-dark/70' };
 
 const PLACEMENTS = ['topLeft', 'top', 'topRight', 'bottomLeft', 'bottom', 'bottomRight'];
 
@@ -35,6 +43,7 @@ function NotificationItem({ store, item, move }) {
   const title = item.message ?? item.title;
   const actions = item.btn ?? item.actions;
   const icon = item.icon ?? ICONS[item.type];
+  const tone = TONES[item.type] ?? NEUTRAL;
   const closable = item.closable !== false && item.closeIcon !== null && item.closeIcon !== false;
 
   return (
@@ -44,7 +53,7 @@ function NotificationItem({ store, item, move }) {
       onMouseLeave={() => setHover(false)}
       onClick={item.onClick}
       className={cx(
-        'pointer-events-auto relative flex w-96 max-w-[calc(100vw-32px)] gap-3 rounded-lg bg-surface p-4 text-sm text-ink shadow-lg ring-1 ring-black/5',
+        'pointer-events-auto relative flex w-96 max-w-[calc(100vw-32px)] gap-3 overflow-hidden rounded-md bg-surface p-4 text-sm text-ink shadow-lg shadow-black/10 ring-1 ring-black/5',
         'dark:bg-surface-dark dark:text-ink-dark dark:ring-white/10',
         'transition-[opacity,translate] duration-200 starting:opacity-0',
         ENTER[move],
@@ -54,11 +63,12 @@ function NotificationItem({ store, item, move }) {
       )}
       style={item.style}
     >
-      {icon && <span className="mt-0.5 flex shrink-0 [&_svg]:size-6">{icon}</span>}
-      <div className="min-w-0 flex-1 break-words">
-        {title && <div className={cx('mb-1 text-base font-medium', closable && 'pr-5')}>{title}</div>}
-        {item.description && <div className={cx('text-ink/75 dark:text-ink-dark/75', closable && !title && 'pr-5')}>{item.description}</div>}
-        {actions && <div className="mt-3 flex justify-end gap-2">{actions}</div>}
+      {tone.strip && <span aria-hidden="true" className={cx('absolute inset-x-0 top-0 h-1', tone.strip)} />}
+      {icon && <span className={cx('flex size-9 shrink-0 items-center justify-center rounded-md [&_svg]:size-5', tone.tile)}>{icon}</span>}
+      <div className="min-w-0 flex-1 self-center break-words">
+        {title && <div className={cx('font-semibold', item.description && 'mb-0.5', closable && 'pr-5')}>{title}</div>}
+        {item.description && <div className={cx('text-ink/70 dark:text-ink-dark/70', closable && !title && 'pr-5')}>{item.description}</div>}
+        {actions && <div className="mt-3 flex gap-2">{actions}</div>}
       </div>
       {closable && (
         <button

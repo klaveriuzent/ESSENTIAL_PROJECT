@@ -1,9 +1,9 @@
 /**
  * title: Variasi tampilan
  * title.en: Variants
- * description: variant mengganti tampilan kartu. outlined (bawaan), borderless, filled berlatar abu lembut tanpa garis, elevated memakai bayangan tanpa garis, accent memberi strip warna tebal di kiri dengan warna dari prop color (warna tema atau warna CSS apa saja).
- * description.en: variant changes the card's look. outlined (default), borderless, filled has a soft grey background without a border, elevated uses a shadow instead of a border, accent adds a thick colored strip on the left, colored by the color prop (a theme color or any CSS color).
- * control: variant = outlined | borderless | filled | elevated | accent*
+ * description: variant mengganti tampilan kartu. elevated (bawaan) memakai bayangan tanpa garis, outlined memakai garis tipis, borderless memakai bayangan ringan, filled berlatar abu lembut tanpa garis, accent memberi strip warna tebal di kiri dengan warna dari prop color (warna tema atau warna CSS apa saja).
+ * description.en: variant changes the card's look. elevated (default) uses a shadow instead of a border, outlined uses a thin border, borderless a light shadow, filled has a soft grey background without a border, accent adds a thick colored strip on the left, colored by the color prop (a theme color or any CSS color).
+ * control: variant = elevated | outlined | borderless | filled | accent*
  * control: color = primary | success | warning | danger
  */
 import { Card } from '@/components';

@@ -23,7 +23,7 @@ const FAILED = new Set(['red', 'danger']);
  * line up; gap / gapPx: space after an item (class and px); line: connecting line thickness (px).
  */
 const VARIANTS = {
-  default: { size: 16, top: 2, gap: 'pb-5', gapPx: 20, hgap: 'pt-2', line: 2 },
+  classic: { size: 16, top: 2, gap: 'pb-5', gapPx: 20, hgap: 'pt-2', line: 2 },
   card: { size: 24, top: 6, gap: 'pb-4', gapPx: 16, hgap: 'pt-3', line: 3 },
   compact: { size: 12, top: 4, gap: 'pb-3', gapPx: 12, hgap: 'pt-2', line: 2 },
   steps: { size: 28, top: 0, gap: 'pb-6', gapPx: 24, hgap: 'pt-2', line: 2 },
@@ -37,8 +37,8 @@ const VARIANTS = {
  *        title / label:      its time or a short note (both names work)
  *        color: 'blue' | 'green' | 'red' | 'gray' | 'orange' (or a theme color / any CSS color)
  *        dot:   custom icon instead of the circle
- * @param {'default'|'card'|'compact'|'steps'} variant   look:
- *        default: hollow dots, label on the other side of the line
+ * @param {'compact'|'card'|'steps'|'classic'} variant   look (default compact; classic when `mode` is set):
+ *        classic: hollow dots, label on the other side of the line
  *        card:    solid dots with an icon, each event in a card with its time in the corner
  *        compact: small square dots, the time as a chip before the text; dense, for activity logs
  *        steps:   numbered dots (✓ when green, ✕ when red), the line colored after finished steps
@@ -50,9 +50,11 @@ const VARIANTS = {
  * @param {React.ReactNode} pendingDot
  * @param {boolean} reverse                   newest first
  */
-export default function Timeline({ items = [], variant = 'default', mode, orientation = 'vertical', pending, pendingDot, reverse = false, className }) {
-  const v = VARIANTS[variant] ?? VARIANTS.default;
-  const plain = !VARIANTS[variant] || variant === 'default';
+export default function Timeline({ items = [], variant: variantProp, mode, orientation = 'vertical', pending, pendingDot, reverse = false, className }) {
+  // `mode` (left / right / alternate) only exists in the classic look, so asking for it picks that look
+  const variant = variantProp === 'default' ? 'classic' : (variantProp ?? (mode ? 'classic' : 'compact'));
+  const v = VARIANTS[variant] ?? VARIANTS.classic;
+  const plain = !VARIANTS[variant] || variant === 'classic';
 
   let list = items.map((item, i) => ({ ...item, content: item.content ?? item.children, label: item.title ?? item.label, number: i + 1 }));
   if (pending) {
@@ -120,7 +122,7 @@ export default function Timeline({ items = [], variant = 'default', mode, orient
   const lineColor = (item) => (variant === 'steps' && done(item) ? colorOf(item) : undefined);
   const lineClass = (item) => (lineColor(item) ? '' : 'bg-line dark:bg-line-dark');
 
-  /** The event's own block: text plus, outside the default look, its time / note. */
+  /** The event's own block: text plus, outside the classic look, its time / note. */
   const bodyOf = (item, align) => {
     const text = item.content != null && <div className={cx('min-w-0', item.pending && muted)}>{item.content}</div>;
     const label = item.label != null && <div className={cx('text-xs tabular-nums', muted)}>{item.label}</div>;
@@ -168,7 +170,7 @@ export default function Timeline({ items = [], variant = 'default', mode, orient
   const onUsualSide = (item, i) =>
     effectiveMode === 'right' ? item.position === 'right' : effectiveMode === 'alternate' ? (item.position ? item.position === 'right' : i % 2 === 0) : item.position !== 'left';
 
-  // In the default look the label sits opposite the content; the other looks keep it in the body.
+  // In the classic look the label sits opposite the content; the other looks keep it in the body.
   const sides = (item, i, align) => {
     const body = bodyOf(item, align);
     const other = plain && item.label != null ? <div className={muted}>{item.label}</div> : null;

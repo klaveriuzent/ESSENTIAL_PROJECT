@@ -1,9 +1,9 @@
 /**
  * title: Panel terpisah
  * title.en: Separated panels
- * description: variant="separated" menjadikan setiap panel kartu tersendiri dengan jarak di antaranya; panel yang terbuka diberi garis primary yang lembut. Cocok untuk FAQ atau daftar pengaturan. accordion, expandIconPosition, dan extra tetap berlaku.
- * description.en: variant="separated" turns every panel into its own card with a gap between them; the open panel gets a soft primary outline. Good for FAQs or settings lists. accordion, expandIconPosition, and extra still apply.
- * control: variant = default | separated*
+ * description: variant="separated" (bawaan) menjadikan setiap panel kartu tersendiri dengan jarak di antaranya; panel yang terbuka diberi garis primary yang lembut. Cocok untuk FAQ atau daftar pengaturan. joined menyatukan semua panel dalam satu kotak bergaris. accordion, expandIconPosition, dan extra tetap berlaku.
+ * description.en: variant="separated" (the default) turns every panel into its own card with a gap between them; the open panel gets a soft primary outline. Good for FAQs or settings lists. joined puts all panels in one box with lines between them. accordion, expandIconPosition, and extra still apply.
+ * control: variant = separated* | joined
  * control: accordion = boolean
  */
 import { Collapse } from '@/components';

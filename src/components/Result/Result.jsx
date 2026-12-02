@@ -2,10 +2,17 @@ import { CircleAlert, CircleCheck, CircleX, Info, Lock, SearchX, ServerCrash } f
 import { PADDING, cx, unless } from '../../lib/cx.js';
 
 const ICONS = {
-  success: <CircleCheck className="text-success" />,
-  error: <CircleX className="text-danger" />,
-  info: <Info className="text-primary" />,
-  warning: <CircleAlert className="text-warning" />,
+  success: <CircleCheck />,
+  error: <CircleX />,
+  info: <Info />,
+  warning: <CircleAlert />,
+};
+/** The tinted square behind the icon, per status (a custom icon uses the info tone unless status says otherwise). */
+const TILES = {
+  success: 'bg-success/10 text-success',
+  error: 'bg-danger/10 text-danger',
+  info: 'bg-primary/10 text-primary',
+  warning: 'bg-warning/15 text-warning',
 };
 
 /**
@@ -23,7 +30,7 @@ function CodePicture({ code }) {
   return (
     <div className="relative mx-auto flex w-fit items-center justify-center" aria-hidden="true">
       <span className="text-[96px] leading-none font-bold tracking-tight text-ink/10 select-none dark:text-ink-dark/10">{code}</span>
-      <span className={cx('absolute flex size-20 items-center justify-center rounded-full [&_svg]:size-10', p.tone)}>{p.icon}</span>
+      <span className={cx('absolute flex size-20 items-center justify-center rounded-3xl [&_svg]:size-10', p.tone)}>{p.icon}</span>
     </div>
   );
 }
@@ -44,10 +51,16 @@ export default function Result({ status = 'info', title, subTitle, extra, icon, 
   return (
     <div className={cx(unless(className, 'px-4 py-12 sm:px-8', PADDING), 'text-center text-ink dark:text-ink-dark', className)} style={style}>
       <div className="mb-6">
-        {hasPicture ? <CodePicture code={code} /> : <span className="inline-flex [&_svg]:size-[72px]">{icon ?? ICONS[code] ?? ICONS.info}</span>}
+        {hasPicture ? (
+          <CodePicture code={code} />
+        ) : (
+          <span aria-hidden="true" className={cx('inline-flex size-16 items-center justify-center rounded-2xl [&_svg]:size-8', TILES[code] ?? TILES.info)}>
+            {icon ?? ICONS[code] ?? ICONS.info}
+          </span>
+        )}
       </div>
-      {title && <div className="text-2xl leading-snug">{title}</div>}
-      {subTitle && <div className="mt-2 text-sm text-ink/45 dark:text-ink-dark/45">{subTitle}</div>}
+      {title && <div className="text-xl leading-snug font-semibold">{title}</div>}
+      {subTitle && <div className="mx-auto mt-2 max-w-lg text-sm text-ink/60 dark:text-ink-dark/60">{subTitle}</div>}
       {extra && <div className="mt-6 flex flex-wrap items-center justify-center gap-2">{extra}</div>}
       {children && (
         // rounded wrapper clips the scrollbar of the inner scroller (see Select for the reason)
