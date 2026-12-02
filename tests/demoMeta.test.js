@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { bilingual, parse, parseControl } from '../src/docs/demoMeta.js';
+import { bilingual, localImports, parse, parseControl } from '../src/docs/demoMeta.js';
 
 describe('parse (demo metadata comment)', () => {
   const raw = `/**
@@ -49,5 +49,15 @@ describe('parseControl', () => {
 
   it('ignores lines it cannot read', () => {
     assert.equal(parseControl('just text'), null);
+  });
+});
+
+describe('localImports', () => {
+  it('finds helper files imported from the same or a sibling demo folder', () => {
+    const code = `import { Card } from '@/components';
+import { PAGES } from './_pages.jsx';
+import { orders } from '../table/_data.js';
+import Other from './02-other.jsx';`;
+    assert.deepEqual(localImports(code, 'adminlayout'), ['adminlayout/_pages.jsx', 'table/_data.js']);
   });
 });

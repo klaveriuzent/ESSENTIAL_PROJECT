@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Axes, ChartFrame, ChartTooltip, DataTable, Legend, cartesianLayout, fieldMeta, keyboardProps, legendPosition, useHidden } from './ChartFrame.jsx';
-import { barPath, colorAt, extent, formatNumber, groupSeries, stackValues, textWidth } from './chartUtils.js';
+import { barPath, colorAt, extent, formatNumber, groupSeries, stackSegments, textWidth } from './chartUtils.js';
 
 const GAP = 2; // surface gap between touching columns and stacked segments
 
@@ -51,8 +51,8 @@ export default function Column({
 
   const all = series.map((s, i) => ({ ...s, name: field ? s.name : y.name, color: colorAt(i, color) }));
   const visible = all.filter((s) => !hidden.has(s.name));
-  const stacked = stack ? stackValues(visible.map((s) => s.values)) : null;
-  const domain = stacked ? extent(stacked.flat().flatMap((seg) => seg ?? [])) : extent(visible.flatMap((s) => s.values));
+  const stacked = stack ? stackSegments(visible.map((s) => s.values)) : null;
+  const domain = stacked ? extent(stacked.flat().flatMap((seg) => (seg ? [seg.lo, seg.hi] : []))) : extent(visible.flatMap((s) => s.values));
   const totals = categories.map((_, i) => visible.reduce((sum, s) => sum + (s.values[i] ?? 0), 0));
 
   const position = all.length > 1 ? legendPosition(legend) : null;
@@ -83,17 +83,11 @@ export default function Column({
         if (stacked) {
           const seg = stacked[j][i];
           if (!seg) return;
-          const [lo, hi] = seg;
-          negative = hi <= 0;
-          top0 = py(hi);
-          h = py(lo) - top0;
-          const atBaseline = negative ? hi === 0 : lo === 0;
-          const outermost = visible.every((other, o) => {
-            const os = stacked[o][i];
-            return !os || (negative ? os[0] >= lo : os[1] <= hi);
-          });
-          if (!outermost) radius = 0;
-          if (!atBaseline) {
+          negative = seg.negative;
+          top0 = py(seg.hi);
+          h = py(seg.lo) - top0;
+          if (!seg.outermost) radius = 0;
+          if (!seg.atBaseline) {
             h -= GAP;
             if (negative) top0 += GAP;
           }

@@ -36,3 +36,19 @@ export function bilingual(meta, key) {
   if (id === undefined) return undefined;
   return { id, en: meta[`${key}.en`] ?? id };
 }
+
+/**
+ * Helper files (names starting with "_") that a demo or helper imports with a relative path, as
+ * "<folder>/<file>" ids: in folder "adminlayout", './_pages.jsx' -> 'adminlayout/_pages.jsx' and
+ * '../column/_data.js' -> 'column/_data.js'. Shown next to the demo code so a copied example is complete.
+ */
+export function localImports(code, folder) {
+  const found = [];
+  for (const [, spec] of code.matchAll(/\bfrom\s+['"](\.\.?\/[^'"]+)['"]/g)) {
+    const m = spec.match(/^\.\/(_[^/]+)$/) ?? spec.match(/^\.\.\/([^/]+\/_[^/]+)$/);
+    if (!m) continue;
+    const id = spec.startsWith('./') ? `${folder}/${m[1]}` : m[1];
+    if (!found.includes(id)) found.push(id);
+  }
+  return found;
+}

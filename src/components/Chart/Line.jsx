@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Axes, ChartFrame, ChartTooltip, DataTable, Legend, cartesianLayout, fieldMeta, keyboardProps, legendPosition, useHidden } from './ChartFrame.jsx';
-import { colorAt, extent, formatNumber, groupSeries, linePath, segmentsOf } from './chartUtils.js';
+import { colorAt, cumulate, extent, formatNumber, groupSeries, linePath, segmentsOf } from './chartUtils.js';
 
 /**
  * Line chart. A missing value breaks the line there.
@@ -12,6 +12,7 @@ import { colorAt, extent, formatNumber, groupSeries, linePath, segmentsOf } from
  * @param {boolean} smooth         curved line that never overshoots the data
  * @param {boolean} point          dot on every data point (always shown on the hovered one)
  * @param {boolean} area           light fill under the line
+ * @param {boolean} stack          stack the series (each line sits on the one below; missing values count as 0)
  * @param {number} height          default 300 (the width follows the container)
  * @param {string|string[]} color  series colors; default: the theme palette (--color-chart-1..8)
  * @param {false|{position}} legend   'top' (default) | 'bottom'; shown for 2+ series
@@ -27,6 +28,8 @@ export default function Line({
   smooth = false,
   point = false,
   area = false,
+  stack = false,
+  areaOpacity,
   height = 300,
   color,
   legend,
@@ -49,7 +52,10 @@ export default function Line({
 
   const all = series.map((s, i) => ({ ...s, name: field ? s.name : y.name, color: colorAt(i, color) }));
   const visible = all.filter((s) => !hidden.has(s.name));
-  const domain = extent(visible.flatMap((s) => s.values));
+  // drawn position of each value: the value itself, or the running total when stacked
+  const tops = stack ? cumulate(visible.map((s) => s.values)) : visible.map((s) => s.values);
+  const domain = extent(tops.flat());
+  const fill = areaOpacity ?? (stack ? 0.2 : 0.12);
 
   const position = all.length > 1 ? legendPosition(legend) : null;
   const legendNode = position && (
@@ -80,26 +86,34 @@ export default function Line({
         <svg width={width} height={height} className="block" aria-hidden="true">
           <Axes layout={layout} categories={categories} xAt={xAt} xLabel={xLabel} />
           {tip && <line x1={tip.x} x2={tip.x} y1={top} y2={top + plotH} className="stroke-ink/30 dark:stroke-ink-dark/30" strokeWidth={1} />}
-          {visible.map((s) =>
-            segmentsOf(s.values).map((run) => {
-              const pts = run.map((i) => [xAt(i), py(s.values[i])]);
+          {visible.map((s, j) => {
+            const ys = tops[j];
+            // stacked lines never break: a missing value sits on the series below
+            const runs = stack ? [ys.map((_, i) => i)] : segmentsOf(s.values);
+            return runs.map((run) => {
+              const pts = run.map((i) => [xAt(i), py(ys[i])]);
               const d = linePath(pts, smooth);
+              let areaD = null;
+              if (area && pts.length > 1) {
+                const base = stack && j > 0 ? run.map((i) => [xAt(i), py(tops[j - 1][i])]).reverse() : [[pts[pts.length - 1][0], zero], [pts[0][0], zero]];
+                areaD = `${d}L${linePath(base, smooth && stack && j > 0).slice(1)}Z`;
+              }
               return (
                 <g key={`${s.name}-${run[0]}`}>
-                  {area && pts.length > 1 && (
-                    <path d={`${d}L${pts[pts.length - 1][0]} ${zero}L${pts[0][0]} ${zero}Z`} style={{ fill: s.color }} fillOpacity={0.12} />
-                  )}
+                  {areaD && <path d={areaD} style={{ fill: s.color }} fillOpacity={fill} />}
                   <path d={d} fill="none" style={{ stroke: s.color }} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
                   {(point || pts.length === 1) &&
-                    pts.map(([px, pyv], p) => <circle key={p} cx={px} cy={pyv} r={4} style={{ fill: s.color }} strokeWidth={2} className={dot} />)}
+                    run.map((i, p) =>
+                      s.values[i] == null ? null : <circle key={p} cx={pts[p][0]} cy={pts[p][1]} r={4} style={{ fill: s.color }} strokeWidth={2} className={dot} />
+                    )}
                 </g>
               );
-            })
-          )}
+            });
+          })}
           {tip &&
-            visible.map((s) =>
+            visible.map((s, j) =>
               s.values[active] == null ? null : (
-                <circle key={s.name} cx={tip.x} cy={py(s.values[active])} r={5} style={{ fill: s.color }} strokeWidth={2} className={dot} />
+                <circle key={s.name} cx={tip.x} cy={py(tops[j][active])} r={5} style={{ fill: s.color }} strokeWidth={2} className={dot} />
               )
             )}
           {categories.map((_, i) => (

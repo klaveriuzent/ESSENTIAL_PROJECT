@@ -85,8 +85,17 @@ export default function Tabs({
 
   function measureInk() {
     const el = tabRefs.current[activeKey];
-    if (!el || card) return;
-    setInk(vertical ? { top: el.offsetTop, height: el.offsetHeight } : { left: el.offsetLeft, width: el.offsetWidth });
+    const list = listRef.current;
+    if (!el || !list || card) return;
+    // Measured against the tab list (the ink bar's positioning parent), not offsetLeft/offsetTop:
+    // each tab button sits in its own `relative` wrapper, so its offsets would always be ~0.
+    const a = el.getBoundingClientRect();
+    const b = list.getBoundingClientRect();
+    setInk(
+      vertical
+        ? { top: a.top - b.top + list.scrollTop, height: el.offsetHeight }
+        : { left: a.left - b.left + list.scrollLeft, width: el.offsetWidth }
+    );
   }
 
   // The ink bar follows size changes too: a renamed label (language switch), a centered strip whose

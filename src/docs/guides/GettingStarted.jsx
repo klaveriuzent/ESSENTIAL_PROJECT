@@ -227,6 +227,11 @@ export default function Dashboard() {
           <C>description.en</C> comment. It shows up on the component's page automatically.
         </li>
         <li>
+          <b>Example helper files:</b> shared data or code goes in a file starting with an underscore, e.g.{' '}
+          <C>_data.js</C>. It is not an example itself, but its source shows as a tab under <b>Show code</b> in every
+          example that imports it (<C>./_data.js</C> or <C>../table/_data.js</C>), so copied code stays complete.
+        </li>
+        <li>
           <b>Variant choices in an example:</b> do not put buttons that switch variants inside the example. Add a{' '}
           <C>control: status = success | info | error</C> line (buttons; <C>*</C> marks the starting choice, e.g.{' '}
           <C>404*</C>) or <C>control: loading = boolean on</C> (a switch) to that comment. The control shows in the

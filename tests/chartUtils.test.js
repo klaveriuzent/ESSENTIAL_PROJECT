@@ -4,16 +4,20 @@ import {
   arcPath,
   barPath,
   colorAt,
+  cumulate,
   extent,
   formatNumber,
   groupSeries,
+  hbarPath,
   labelStep,
   linePath,
   niceTicks,
   pieSlices,
   segmentsOf,
+  stackSegments,
   stackValues,
   toNumber,
+  truncate,
 } from '../src/components/Chart/chartUtils.js';
 
 describe('groupSeries', () => {
@@ -143,5 +147,31 @@ describe('SVG paths', () => {
   it('a single 100% slice still draws a full circle (and ring for a donut)', () => {
     assert.equal((arcPath(0, 0, 10, 0, 0, Math.PI * 2).match(/A/g) ?? []).length, 2);
     assert.equal((arcPath(0, 0, 10, 5, 0, Math.PI * 2).match(/A/g) ?? []).length, 4);
+  });
+});
+
+describe('stacking and horizontal bars', () => {
+  it('stackSegments marks the outermost segment and the one on the baseline', () => {
+    const [a, b] = stackSegments([
+      [2, -1],
+      [3, -2],
+    ]);
+    assert.deepEqual(a[0], { lo: 0, hi: 2, negative: false, atBaseline: true, outermost: false });
+    assert.deepEqual(b[0], { lo: 2, hi: 5, negative: false, atBaseline: false, outermost: true });
+    assert.deepEqual(b[1], { lo: -3, hi: -1, negative: true, atBaseline: false, outermost: true });
+  });
+
+  it('cumulate stacks area tops, counting missing values as 0', () => {
+    assert.deepEqual(cumulate([[1, 2], [3, null]]), [[1, 2], [4, 2]]);
+  });
+
+  it('a horizontal bar rounds only its value end', () => {
+    assert.equal(hbarPath(0, 0, 20, 10, 4), 'M0 0h16a4 4 0 0 1 4 4v2a4 4 0 0 1 -4 4h-16Z');
+    assert.equal(hbarPath(0, 0, 20, 10, 4, true), 'M20 0v10h-16a4 4 0 0 1 -4 -4v-2a4 4 0 0 1 4 -4Z');
+  });
+
+  it('truncate cuts long labels with an ellipsis', () => {
+    assert.equal(truncate('PT Sinar', 100), 'PT Sinar');
+    assert.equal(truncate('PT Global Supply Indonesia', 60), 'PT Globa…');
   });
 });

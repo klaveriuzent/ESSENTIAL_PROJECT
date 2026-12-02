@@ -541,6 +541,32 @@ const entries = [
     ],
   },
   {
+    id: 'bar',
+    group: 'dataDisplay',
+    title: 'Bar',
+    description: {
+      id: 'Grafik batang mendatar, cocok untuk peringkat dan nama kategori yang panjang, mis. belanja per vendor. xField berisi nilai, yField berisi kategori.',
+      en: "A horizontal bar chart, good for rankings and long category names, e.g. spend per vendor. xField holds the value, yField the category.",
+    },
+    api: [
+      {
+        name: 'Bar',
+        props: [
+          ['data', { id: 'Baris data', en: 'Data rows' }, 'object[]', '[]'],
+          ['xField', { id: 'Field nilai (sumbu x)', en: 'Value field (x axis)' }, 'string', '-'],
+          ['yField', { id: 'Field kategori (sumbu y), urut dari atas sesuai data', en: 'Category field (y axis), top to bottom in data order' }, 'string', '-'],
+          ['colorField', { id: 'Field pemisah seri; seriesField juga diterima', en: 'Field that splits rows into series; seriesField is accepted too' }, 'string', '-'],
+          ['stack', { id: 'Tumpuk seri; tanpa ini seri berdampingan', en: 'Stack the series; otherwise they sit side by side' }, 'boolean', 'false'],
+          ['label', { id: 'Angka di ujung batang (atau total tumpukan)', en: 'Value at the end of each bar (or stack total)' }, 'boolean', 'false'],
+          ['maxBarWidth', { id: 'Tebal batang maksimum (px)', en: 'Maximum bar thickness (px)' }, 'number', '24'],
+          ...CHART_COMMON.map((row) =>
+            row[0] === 'height' ? ['height', { id: 'Tinggi grafik (px); bawaan menyesuaikan jumlah kategori', en: 'Chart height (px); by default it grows with the number of categories' }, 'number', '-'] : row
+          ),
+        ],
+      },
+    ],
+  },
+  {
     id: 'line',
     group: 'dataDisplay',
     title: 'Line',
@@ -559,6 +585,28 @@ const entries = [
           ['smooth', { id: 'Garis melengkung yang tidak melewati data', en: 'Curved line that never overshoots the data' }, 'boolean', 'false'],
           ['point', { id: 'Titik di setiap data (titik yang disorot selalu tampil)', en: 'Dot on every data point (the hovered one always shows)' }, 'boolean', 'false'],
           ['area', { id: 'Arsiran tipis di bawah garis', en: 'Light fill under the line ' }, 'boolean', 'false'],
+          ...CHART_COMMON,
+        ],
+      },
+    ],
+  },
+  {
+    id: 'area',
+    group: 'dataDisplay',
+    title: 'Area',
+    description: {
+      id: 'Grafik area: garis dengan bidang di bawahnya terisi. Dengan colorField dan stack, seri ditumpuk sehingga tepi atasnya menunjukkan total. Menerima semua props Line.',
+      en: "An area chart: a line with the space below it filled. With colorField and stack, the series pile up so the top edge shows the total. Takes every Line prop.",
+    },
+    api: [
+      {
+        name: 'Area',
+        props: [
+          ['data / xField / yField / colorField', { id: 'Sama seperti Line', en: 'Same as Line' }, '-', '-'],
+          ['stack', { id: 'Tumpuk seri; nilai kosong dihitung 0', en: 'Stack the series; missing values count as 0' }, 'boolean', 'false'],
+          ['smooth', { id: 'Tepi melengkung yang tidak melewati data', en: 'Curved edge that never overshoots the data' }, 'boolean', 'false'],
+          ['point', { id: 'Titik di setiap data', en: 'Dot on every data point' }, 'boolean', 'false'],
+          ['areaOpacity', { id: 'Kepekatan bidang', en: 'Fill opacity' }, 'number', '0.2 / 0.12'],
           ...CHART_COMMON,
         ],
       },
@@ -594,6 +642,29 @@ const entries = [
     ],
   },
   {
+    id: 'tiny',
+    group: 'dataDisplay',
+    title: 'Tiny',
+    description: {
+      id: 'Grafik mini tanpa sumbu dan legenda (sparkline) untuk kotak Statistic atau sel tabel: Tiny.Line, Tiny.Area, Tiny.Column. Data cukup berupa array angka.',
+      en: "Tiny charts without axes or legend (sparklines) for Statistic tiles or table cells: Tiny.Line, Tiny.Area, Tiny.Column. Data is just an array of numbers.",
+    },
+    api: [
+      {
+        name: 'Tiny.Line / Tiny.Area / Tiny.Column',
+        props: [
+          ['data', { id: 'Nilai berurutan', en: 'Values in order' }, 'number[]', '[]'],
+          ['height', { id: 'Tinggi (px); lebarnya mengikuti wadah', en: 'Height (px); the width follows the container' }, 'number', '48'],
+          ['color', { id: 'Warna; bawaan warna grafik pertama', en: 'Color; default: the first chart color' }, 'string', '-'],
+          ['smooth', { id: 'Line / Area: garis melengkung', en: 'Line / Area: curved line' }, 'boolean', 'false'],
+          ['tooltip', { id: 'Nilai saat disorot; formatter mengatur formatnya, false menyembunyikan', en: 'Value on hover; formatter sets its format, false hides it' }, '{ formatter? } | false', '-'],
+          ['aria-label', { id: 'Nama untuk pembaca layar; bawaan jenis grafik dan nilai terakhir', en: 'Name for screen readers; default: the chart type and the last value' }, 'string', '-'],
+          ['className', { id: 'Class tambahan', en: 'Extra classes' }, 'string', '-'],
+        ],
+      },
+    ],
+  },
+  {
     id: 'table',
     group: 'dataDisplay',
     title: 'Table',
@@ -622,7 +693,7 @@ const entries = [
             '-',
           ],
           ['size', { id: 'Kerapatan baris', en: 'Row density' }, "'large' | 'middle' | 'small'", "'large'"],
-          ['bordered', { id: 'Garis di semua sisi sel', en: 'Borders around every cell' }, 'boolean', 'false'],
+          ['bordered', { id: 'Garis di semua sisi sel; selalu aktif bila ada kolom resizable', en: 'Borders around every cell; always on when a column is resizable' }, 'boolean', 'false'],
           ['loading', { id: 'Tampilkan indikator muat', en: 'Show a loading indicator' }, 'boolean', 'false'],
           [
             'filterRow',
@@ -642,6 +713,16 @@ const entries = [
             '(pagination, filters, sorter) => void',
             '-',
           ],
+          [
+            'resizable',
+            {
+              id: 'Lebar kolom bisa diubah dengan menyeret tepi kanan judul kolom. Kolom lain tidak ikut berubah dan tabel bisa di-scroll ke samping; { fit: true } menjaga tabel tetap selebar wadahnya sehingga kolom lain menyesuaikan. Klik dua kali tepi itu untuk kembali ke lebar awal',
+              en: 'Columns can be resized by dragging the right edge of their title. The other columns keep their width and the table may scroll sideways; { fit: true } keeps the table as wide as its container, so the other columns adjust. Double-click that edge to go back to the starting width',
+            },
+            'boolean | { fit?: boolean }',
+            'false',
+          ],
+          ['onColumnResize', { id: 'Dipanggil setelah pengguna mengubah lebar kolom', en: 'Called after the user resizes a column' }, '(column, width) => void', '-'],
           ['locale', { id: 'Ganti teks bawaan, mis. untuk terjemahan', en: 'Override built-in texts, e.g. for translation' }, 'Locale', '-'],
           ['expandable', { id: 'Baris yang bisa dibuka untuk menampilkan detail', en: 'Rows that expand to show details' }, 'Expandable', '-'],
           [
@@ -665,6 +746,8 @@ const entries = [
           ['key', { id: 'Kunci unik kolom; wajib bila tidak ada dataIndex', en: 'Unique column key; required without dataIndex' }, 'string', 'dataIndex'],
           ['render', { id: 'Ubah isi sel', en: 'Customizes the cell content' }, '(value, record, index) => ReactNode', '-'],
           ['width', { id: 'Lebar kolom', en: 'Column width' }, 'number | string', '-'],
+          ['minWidth', { id: 'Lebar terkecil saat kolom diubah ukurannya', en: 'Narrowest width when the column is resized' }, 'number', '48'],
+          ['resizable', { id: 'Menimpa resizable milik Table untuk kolom ini', en: "Overrides the Table's resizable for this column" }, 'boolean', '-'],
           ['align', { id: 'Rata teks', en: 'Text alignment' }, "'left' | 'center' | 'right'", "'left'"],
           ['ellipsis', { id: 'Potong teks panjang dengan …', en: 'Truncates long text with …' }, 'boolean', 'false'],
           [
@@ -874,6 +957,15 @@ const entries = [
             },
             'string | false',
             "'Skip to main content'",
+          ],
+          [
+            'loading',
+            {
+              id: 'Tampilkan LoadingBar di paling atas jendela, mis. selama data halaman dimuat setelah pindah menu (tampilkan Skeleton di isi halaman)',
+              en: "Shows a LoadingBar along the top of the window, e.g. while a page's data loads after navigation (show Skeleton in the content)",
+            },
+            'boolean',
+            'false',
           ],
           ['children', { id: 'Isi halaman', en: 'Page content' }, 'ReactNode', '-'],
         ],
@@ -1364,15 +1456,35 @@ const entries = [
     group: 'dataDisplay',
     title: 'Timeline',
     description: {
-      id: 'Urutan kejadian dari waktu ke waktu, mis. riwayat approval.',
-      en: "Events in time order, e.g. an approval history.",
+      id: 'Urutan kejadian dari waktu ke waktu, mis. riwayat approval, tegak atau mendatar.',
+      en: "Events in time order, e.g. an approval history, vertical or horizontal.",
     },
     api: [
       {
         name: 'Timeline',
         props: [
           ['items', { id: 'Daftar kejadian', en: 'Events' }, 'TimelineItem[]', '[]'],
-          ['mode', { id: 'Posisi isi terhadap garis', en: 'Content position relative to the line' }, "'left' | 'alternate' | 'right'", '-'],
+          [
+            'variant',
+            {
+              id: 'Tampilan: card = titik solid + kartu, compact = ringkas dengan chip waktu, steps = langkah bernomor',
+              en: 'Look: card = solid dots + cards, compact = dense with time chips, steps = numbered steps',
+            },
+            "'default' | 'card' | 'compact' | 'steps'",
+            "'default'",
+          ],
+          [
+            'orientation',
+            { id: 'Arah garis; horizontal menaruh isi di bawah garis dan label di atasnya', en: 'Line direction; horizontal puts content below the line and labels above it' },
+            "'vertical' | 'horizontal'",
+            "'vertical'",
+          ],
+          [
+            'mode',
+            { id: 'Posisi isi terhadap garis (horizontal: left = bawah, right = atas)', en: 'Content position relative to the line (horizontal: left = below, right = above)' },
+            "'left' | 'alternate' | 'right'",
+            '-',
+          ],
           ['pending', { id: 'Tambah langkah terakhir yang sedang berjalan', en: 'Adds a last in-progress step' }, 'boolean | ReactNode', '-'],
           ['pendingDot', { id: 'Ikon langkah pending', en: 'Icon of the pending step' }, 'ReactNode', '<Loader2 />'],
           ['reverse', { id: 'Urutan terbalik (terbaru di atas)', en: 'Reverse order (newest first)' }, 'boolean', 'false'],
@@ -1381,9 +1493,22 @@ const entries = [
       {
         name: 'TimelineItem',
         props: [
-          ['children', { id: 'Isi kejadian', en: 'Event content' }, 'ReactNode', '-'],
-          ['label', { id: 'Teks di sisi lain garis, mis. tanggal', en: 'Text on the other side of the line, e.g. a date' }, 'ReactNode', '-'],
-          ['color', { id: 'Warna titik', en: 'Dot color' }, "'blue' | 'green' | 'red' | 'gray' | theme color | CSS color", "'blue'"],
+          ['content / children', { id: 'Isi kejadian (content dan children sama saja)', en: 'Event content (content and children both work)' }, 'ReactNode', '-'],
+          [
+            'title / label',
+            {
+              id: 'Waktu atau catatan singkat (title dan label sama saja). Tampilan default: di sisi lain garis; variant lain: di dalam kejadian',
+              en: 'Time or a short note (title and label both work). Default look: on the other side of the line; other variants: inside the event',
+            },
+            'ReactNode',
+            '-',
+          ],
+          [
+            'color',
+            { id: 'Warna titik; di variant steps hijau = selesai (✓), merah = gagal (✕)', en: 'Dot color; in the steps variant green = finished (✓), red = failed (✕)' },
+            "'blue' | 'green' | 'red' | 'gray' | 'orange' | theme color | CSS color",
+            "'blue'",
+          ],
           ['dot', { id: 'Ikon pengganti titik', en: 'Icon instead of the dot' }, 'ReactNode', '-'],
           ['position', { id: 'Paksa sisi isi (mode alternate/right)', en: 'Force the content side (alternate/right mode)' }, "'left' | 'right'", '-'],
         ],
@@ -1494,6 +1619,33 @@ const entries = [
             '(options) => void',
             "{ placement: 'topRight', top: 24, bottom: 24, duration: 4.5 }",
           ],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'loadingbar',
+    group: 'feedback',
+    title: 'LoadingBar',
+    description: {
+      id: 'Garis tipis di paling atas halaman selama sesuatu dimuat, mis. data halaman setelah pindah menu atau reload. Garis maju perlahan selama loading, lalu penuh dan menghilang. Pasangkan dengan Skeleton di isi halaman. Di AdminLayout cukup pakai prop loading.',
+      en: "A thin line along the top of the page while something loads, e.g. a page's data after navigation or a reload. It creeps forward while loading, then fills up and fades out. Pair it with Skeleton in the content. In AdminLayout just use its loading prop.",
+    },
+    api: [
+      {
+        name: 'LoadingBar',
+        props: [
+          ['loading', { id: 'Sedang memuat', en: 'Whether something is loading' }, 'boolean', 'false'],
+          [
+            'fixed',
+            { id: 'true: di atas jendela, di atas header. false: di atas induk terdekat yang diberi class relative', en: 'true: top of the window, above the header. false: top of the nearest parent with the relative class' },
+            'boolean',
+            'true',
+          ],
+          ['height', { id: 'Tebal garis (px)', en: 'Line thickness (px)' }, 'number', '3'],
+          ['color', { id: 'Warna garis', en: 'Line color' }, 'string', "'var(--color-primary)'"],
+          ['delay', { id: 'Tunggu (ms) sebelum tampil, agar loading yang sangat cepat tidak berkedip', en: "Wait (ms) before showing, so very quick loads don't flash" }, 'number', '0'],
+          ['aria-label', { id: 'Nama untuk pembaca layar', en: 'Name for screen readers' }, 'string', "'Loading'"],
         ],
       },
     ],
@@ -1815,10 +1967,10 @@ export const pages = [
     'dataDisplay',
     { id: 'Grafik', en: 'Charts' },
     {
-      id: 'Grafik tanpa library tambahan, digambar dengan SVG: Column untuk perbandingan, Line untuk tren, Pie untuk komposisi. Warna mengikuti tema dan mode gelap; arahkan kursor atau pakai tombol panah untuk melihat nilainya.',
-      en: 'Charts with no extra library, drawn with SVG: Column for comparisons, Line for trends, Pie for composition. Colors follow the theme and dark mode; hover or use the arrow keys to read the values.',
+      id: 'Grafik tanpa library tambahan, digambar dengan SVG: Column dan Bar untuk perbandingan, Line dan Area untuk tren, Pie untuk komposisi, Tiny untuk grafik mini di kotak Statistic. Warna mengikuti tema dan mode gelap; arahkan kursor atau pakai tombol panah untuk melihat nilainya.',
+      en: 'Charts with no extra library, drawn with SVG: Column and Bar for comparisons, Line and Area for trends, Pie for composition, Tiny for small charts in Statistic tiles. Colors follow the theme and dark mode; hover or use the arrow keys to read the values.',
     },
-    ['column', 'line', 'pie']
+    ['column', 'bar', 'line', 'area', 'pie', 'tiny']
   ),
   page(
     'descriptions-timeline',
@@ -1846,10 +1998,10 @@ export const pages = [
     'feedback',
     { id: 'Status', en: 'Status' },
     {
-      id: 'Memberi tahu keadaan: Alert untuk pesan penting di halaman, message dan notification untuk pemberitahuan yang hilang sendiri, Progress untuk kemajuan proses, Spin dan Skeleton selama data dimuat.',
-      en: 'Telling users what is going on: Alert for important messages on the page, message and notification for notices that close by themselves, Progress for how far a process has gone, Spin and Skeleton while data loads.',
+      id: 'Memberi tahu keadaan: Alert untuk pesan penting di halaman, message dan notification untuk pemberitahuan yang hilang sendiri, Progress untuk kemajuan proses, LoadingBar, Spin, dan Skeleton selama data dimuat.',
+      en: 'Telling users what is going on: Alert for important messages on the page, message and notification for notices that close by themselves, Progress for how far a process has gone, LoadingBar, Spin, and Skeleton while data loads.',
     },
-    ['alert', 'message', 'notification', 'progress', 'spin', 'skeleton'],
+    ['alert', 'message', 'notification', 'progress', 'loadingbar', 'spin', 'skeleton'],
     ['alert-progress']
   ),
   page(

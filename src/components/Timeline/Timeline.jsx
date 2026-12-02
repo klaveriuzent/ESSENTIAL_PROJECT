@@ -1,4 +1,4 @@
-import { Loader2 } from 'lucide-react';
+import { Check, Loader2, X } from 'lucide-react';
 import { cx } from '../../lib/cx.js';
 
 // named colors plus the theme names
@@ -15,72 +15,238 @@ const COLORS = {
   warning: 'var(--color-warning)',
   info: 'var(--color-info)',
 };
+const DONE = new Set(['green', 'success']);
+const FAILED = new Set(['red', 'danger']);
+
+/*
+ * Per-variant geometry. size: dot diameter; top: dot offset from the item's first text line so they
+ * line up; gap / gapPx: space after an item (class and px); line: connecting line thickness (px).
+ */
+const VARIANTS = {
+  default: { size: 16, top: 2, gap: 'pb-5', gapPx: 20, hgap: 'pt-2', line: 2 },
+  card: { size: 24, top: 6, gap: 'pb-4', gapPx: 16, hgap: 'pt-3', line: 3 },
+  compact: { size: 12, top: 4, gap: 'pb-3', gapPx: 12, hgap: 'pt-2', line: 2 },
+  steps: { size: 28, top: 0, gap: 'pb-6', gapPx: 24, hgap: 'pt-2', line: 2 },
+};
 
 /**
- * Vertical list of events in time order.
+ * List of events in time order: vertical (default) or horizontal, in four looks.
  *
- * @param {{children, label?, color?, dot?, position?}[]} items
- *        color: 'blue' | 'green' | 'red' | 'gray' (or a theme color / any CSS color)
+ * @param {{children?, content?, label?, title?, color?, dot?, position?}[]} items
+ *        content / children: the event (both names work)
+ *        title / label:      its time or a short note (both names work)
+ *        color: 'blue' | 'green' | 'red' | 'gray' | 'orange' (or a theme color / any CSS color)
  *        dot:   custom icon instead of the circle
- *        label: text on the other side of the line (e.g. a date)
- * @param {'left'|'right'|'alternate'} mode   where the content goes relative to the line
+ * @param {'default'|'card'|'compact'|'steps'} variant   look:
+ *        default: hollow dots, label on the other side of the line
+ *        card:    solid dots with an icon, each event in a card with its time in the corner
+ *        compact: small square dots, the time as a chip before the text; dense, for activity logs
+ *        steps:   numbered dots (✓ when green, ✕ when red), the line colored after finished steps
+ * @param {'vertical'|'horizontal'} orientation   horizontal: dots along one line; scrolls
+ *                                            sideways when narrow
+ * @param {'left'|'right'|'alternate'} mode   where the content goes relative to the line (horizontal:
+ *                                            left = below, right = above, alternate = taking turns)
  * @param {boolean|React.ReactNode} pending   adds a last "in progress" item
  * @param {React.ReactNode} pendingDot
  * @param {boolean} reverse                   newest first
  */
-export default function Timeline({ items = [], mode, pending, pendingDot, reverse = false, className }) {
-  let list = items.map((item) => ({ ...item }));
+export default function Timeline({ items = [], variant = 'default', mode, orientation = 'vertical', pending, pendingDot, reverse = false, className }) {
+  const v = VARIANTS[variant] ?? VARIANTS.default;
+  const plain = !VARIANTS[variant] || variant === 'default';
+
+  let list = items.map((item, i) => ({ ...item, content: item.content ?? item.children, label: item.title ?? item.label, number: i + 1 }));
   if (pending) {
-    list.push({ children: pending === true ? null : pending, dot: pendingDot ?? <Loader2 className="size-3.5 animate-spin text-primary" />, pending: true });
+    list.push({ content: pending === true ? null : pending, dot: pendingDot, pending: true, number: list.length + 1 });
   }
   if (reverse) list = list.reverse();
 
-  // With labels and no mode, labels go left and content right.
-  const hasLabel = list.some((i) => i.label);
+  // Default look: with labels and no mode, labels go left and content right.
+  // The other looks keep the label inside the event, so only `mode` makes them two-sided.
+  const hasLabel = plain && list.some((i) => i.label);
   const effectiveMode = mode ?? (hasLabel ? 'left' : undefined);
-  const twoSided = effectiveMode === 'alternate' || hasLabel || effectiveMode === 'right';
+  const twoSided = effectiveMode === 'alternate' || effectiveMode === 'right' || hasLabel;
+
+  const colorOf = (item) => COLORS[item.color ?? 'blue'] ?? item.color;
+  const done = (item) => DONE.has(item.color);
+  const muted = 'text-ink/55 dark:text-ink-dark/55';
+
+  const dotOf = (item) => {
+    const color = colorOf(item);
+    const box = 'relative z-10 flex shrink-0 items-center justify-center';
+    const style = { width: v.size, height: v.size };
+    if (item.pending && !item.dot) {
+      return (
+        <span className={box} style={style}>
+          <Loader2 className="animate-spin text-primary" style={{ width: Math.min(16, v.size), height: Math.min(16, v.size) }} />
+        </span>
+      );
+    }
+    if (variant === 'card') {
+      const icon = item.dot ?? (done(item) ? <Check /> : FAILED.has(item.color) ? <X /> : <span className="size-2 rounded-full bg-white" />);
+      return (
+        <span className={cx(box, 'rounded-full text-white ring-4 ring-surface dark:ring-surface-dark [:where(&)_svg]:size-3.5')} style={{ ...style, background: color }}>
+          {icon}
+        </span>
+      );
+    }
+    if (variant === 'compact') {
+      return item.dot ? (
+        <span className={cx(box, '[:where(&)_svg]:size-3')} style={{ ...style, color }}>
+          {item.dot}
+        </span>
+      ) : (
+        <span className={cx(box, 'rounded-[3px]')} style={{ ...style, background: color }} />
+      );
+    }
+    if (variant === 'steps') {
+      const solid = done(item) || FAILED.has(item.color);
+      return (
+        <span
+          className={cx(box, 'rounded-full border-2 bg-surface text-xs font-semibold tabular-nums dark:bg-surface-dark [:where(&)_svg]:size-4')}
+          style={{ ...style, borderColor: color, color: solid ? '#fff' : color, background: solid ? color : undefined }}
+        >
+          {item.dot ?? (done(item) ? <Check strokeWidth={3} /> : FAILED.has(item.color) ? <X strokeWidth={3} /> : item.number)}
+        </span>
+      );
+    }
+    return (
+      <span className={cx(box, '[:where(&)_svg]:size-4')} style={{ ...style, color }}>
+        {item.dot ?? <span className="size-2.5 rounded-full border-2 bg-surface dark:bg-surface-dark" style={{ borderColor: color }} />}
+      </span>
+    );
+  };
+
+  /** Line after item i: in the steps look it takes the item's color once that step is finished. */
+  const lineColor = (item) => (variant === 'steps' && done(item) ? colorOf(item) : undefined);
+  const lineClass = (item) => (lineColor(item) ? '' : 'bg-line dark:bg-line-dark');
+
+  /** The event's own block: text plus, outside the default look, its time / note. */
+  const bodyOf = (item, align) => {
+    const text = item.content != null && <div className={cx('min-w-0', item.pending && muted)}>{item.content}</div>;
+    const label = item.label != null && <div className={cx('text-xs tabular-nums', muted)}>{item.label}</div>;
+    if (variant === 'card') {
+      if (item.pending) return text;
+      return (
+        <div className="rounded-md border border-line bg-surface px-3 py-2 text-left shadow-sm dark:border-line-dark dark:bg-surface-dark">
+          <div className="flex items-start gap-3">
+            <div className="min-w-0 flex-1">{text}</div>
+            {label && <div className="shrink-0 pt-0.5">{label}</div>}
+          </div>
+        </div>
+      );
+    }
+    if (variant === 'compact') {
+      return (
+        // horizontal (centered): the chip always sits on its own line above the text, so every column
+        // looks the same whatever the text length
+        <div
+          className={cx(
+            'flex gap-x-2 gap-y-1',
+            align === 'center' ? 'flex-col items-center' : 'flex-wrap items-baseline',
+            align === 'right' && 'justify-end'
+          )}
+        >
+          {item.label != null && (
+            <span className="rounded bg-black/5 px-1.5 py-px text-xs whitespace-nowrap text-ink/70 tabular-nums dark:bg-white/10 dark:text-ink-dark/70">{item.label}</span>
+          )}
+          {text}
+        </div>
+      );
+    }
+    if (variant === 'steps') {
+      return (
+        <div className={variant === 'steps' && orientation === 'vertical' ? 'pt-1' : undefined}>
+          {text}
+          {label && <div className="mt-0.5">{label}</div>}
+        </div>
+      );
+    }
+    return text;
+  };
+
+  // on the content's usual side (right of a vertical line, below a horizontal one) or the other side
+  const onUsualSide = (item, i) =>
+    effectiveMode === 'right' ? item.position === 'right' : effectiveMode === 'alternate' ? (item.position ? item.position === 'right' : i % 2 === 0) : item.position !== 'left';
+
+  // In the default look the label sits opposite the content; the other looks keep it in the body.
+  const sides = (item, i, align) => {
+    const body = bodyOf(item, align);
+    const other = plain && item.label != null ? <div className={muted}>{item.label}</div> : null;
+    return onUsualSide(item, i) ? { usual: body, opposite: other } : { usual: other, opposite: body };
+  };
+
+  if (orientation === 'horizontal') {
+    const cells = list.map((item, i) => {
+      const { usual, opposite } = sides(item, i, 'center');
+      return { item, top: opposite, bottom: usual };
+    });
+    const hasTop = cells.some((c) => c.top);
+    const reach = `${v.size / 2 + 4}px`;
+    return (
+      // A 2- or 3-row grid filled column by column: every item is one column (top text, dot, bottom
+      // text), so all dots sit on the same line however long the texts are.
+      <ul
+        className={cx('isolate grid overflow-x-auto pb-1 text-sm text-ink [scrollbar-width:thin] dark:text-ink-dark', className)}
+        style={{
+          gridTemplateColumns: `repeat(${list.length}, minmax(${variant === 'card' ? '10rem' : '7.5rem'}, 1fr))`,
+          gridTemplateRows: hasTop ? 'auto auto auto' : 'auto auto',
+          gridAutoFlow: 'column',
+        }}
+      >
+        {cells.map(({ item, top, bottom }, i) => (
+          <li key={item.key ?? i} className="contents">
+            {hasTop && <div className="flex min-w-0 items-end justify-center px-2 pb-2 text-center">{top}</div>}
+            <div className="relative flex justify-center">
+              {i < list.length - 1 && (
+                <span
+                  className={cx('absolute top-1/2 -translate-y-1/2 rounded-full', lineClass(item))}
+                  style={{ left: `calc(50% + ${reach})`, right: `calc(-50% + ${reach})`, height: v.line, background: lineColor(item) }}
+                />
+              )}
+              {dotOf(item)}
+            </div>
+            <div className={cx('min-w-0 px-2 text-center', v.hgap)}>{bottom}</div>
+          </li>
+        ))}
+      </ul>
+    );
+  }
 
   return (
     <ul className={cx('isolate text-sm text-ink dark:text-ink-dark', className)}>
       {list.map((item, i) => {
         const last = i === list.length - 1;
-        const color = COLORS[item.color ?? 'blue'] ?? item.color;
-        // which side the content is on: right of the line by default
-        const contentRight =
-          effectiveMode === 'right' ? item.position === 'right' : effectiveMode === 'alternate' ? (item.position ? item.position === 'right' : i % 2 === 0) : item.position !== 'left';
-
-        const dot = (
-          <span className="relative z-10 flex size-4 items-center justify-center [:where(&)_svg]:size-4" style={{ color }}>
-            {item.dot ?? <span className="size-2.5 rounded-full border-2 bg-surface dark:bg-surface-dark" style={{ borderColor: color }} />}
-          </span>
-        );
         const axis = (
-          <span className="relative flex w-4 shrink-0 justify-center">
-            {/* reaches into the item padding (pb-5) so it connects to the next dot */}
-            {!last && <span className="absolute top-5 -bottom-4.5 w-0.5 bg-line dark:bg-line-dark" />}
-            <span className="mt-0.5">{dot}</span>
+          <span className="relative flex shrink-0 justify-center" style={{ width: v.size }}>
+            {/* from just below this dot to just above the next one: across this item's bottom padding
+                (gapPx) and `top` into the next item, where its dot sits */}
+            {!last && (
+              <span
+                className={cx('absolute rounded-full', lineClass(item))}
+                style={{ top: v.top + v.size + 3, bottom: -(v.gapPx + v.top - 3), width: v.line, background: lineColor(item) }}
+              />
+            )}
+            <span style={{ marginTop: v.top }}>{dotOf(item)}</span>
           </span>
         );
-        const content = <div className={cx('min-w-0', item.pending && 'text-ink/55 dark:text-ink-dark/55')}>{item.children}</div>;
-        const label = item.label && <div className="text-ink/55 dark:text-ink-dark/55">{item.label}</div>;
 
         if (!twoSided) {
           return (
-            <li key={item.key ?? i} className={cx('flex gap-3', !last && 'pb-5')}>
+            <li key={item.key ?? i} className={cx('flex gap-3', !last && v.gap)}>
               {axis}
-              <div className="min-w-0 flex-1">{content}</div>
+              <div className="min-w-0 flex-1">{bodyOf(item, 'left')}</div>
             </li>
           );
         }
 
         // two-sided: [left half] axis [right half]
-        const left = contentRight ? label : content;
-        const right = contentRight ? content : label;
+        const right = onUsualSide(item, i);
+        const { usual, opposite } = sides(item, i, right ? 'left' : 'right');
         return (
-          <li key={item.key ?? i} className={cx('grid grid-cols-[1fr_auto_1fr] gap-3', !last && 'pb-5')}>
-            <div className="min-w-0 text-right">{left}</div>
+          <li key={item.key ?? i} className={cx('grid grid-cols-[1fr_auto_1fr] gap-3', !last && v.gap)}>
+            <div className="min-w-0 text-right">{opposite}</div>
             {axis}
-            <div className="min-w-0">{right}</div>
+            <div className="min-w-0">{usual}</div>
           </li>
         );
       })}

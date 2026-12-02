@@ -92,7 +92,7 @@ export default function Progress({
         style={width ? { width } : undefined}
       >
         {steps ? (
-          <div className="flex flex-1 gap-0.5">
+          <div className="flex min-w-8 flex-1 gap-0.5">
             {Array.from({ length: steps }, (_, i) => (
               <span
                 key={i}
@@ -105,7 +105,7 @@ export default function Progress({
             ))}
           </div>
         ) : (
-          <div className={cx('relative flex-1 overflow-hidden', round && 'rounded-full')} style={{ height, background: trailColor ?? TRAIL }}>
+          <div className={cx('relative min-w-8 flex-1 overflow-hidden', round && 'rounded-full')} style={{ height, background: trailColor ?? TRAIL }}>
             <div
               className={cx('h-full transition-[width] duration-300', round && 'rounded-full', status === 'active' && 'progress-active')}
               style={{ width: `${value}%`, background: fill }}
@@ -115,7 +115,13 @@ export default function Progress({
             )}
           </div>
         )}
-        {info && <span className="flex min-w-9 shrink-0 items-center text-ink/70 dark:text-ink-dark/70">{info}</span>}
+        {/* In a narrow place (e.g. a slim table column) the bar keeps at least 32px and the text gives
+            way: it shrinks first and is clipped, instead of the bar disappearing. */}
+        {info && (
+          <span className="flex min-w-0 shrink-[999] items-center overflow-hidden whitespace-nowrap text-ink/70 dark:text-ink-dark/70">
+            <span className="inline-flex min-w-9 items-center">{info}</span>
+          </span>
+        )}
       </div>
     );
   }

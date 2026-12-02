@@ -29,6 +29,7 @@ const DEFAULT_LOCALE = {
   selectRow: 'Select row',
   expand: 'Expand row',
   collapse: 'Collapse row',
+  resizeColumn: 'Resize column',
   itemsPerPage: '/ page',
   prevPage: 'Previous page',
   nextPage: 'Next page',
@@ -51,6 +52,9 @@ const DEFAULT_LOCALE = {
     isnotempty: 'Is not empty',
   },
 };
+
+/** Narrowest a resizable column can be dragged to, unless column.minWidth says otherwise. */
+const MIN_COLUMN_WIDTH = 48;
 
 const SIZES = {
   large: 'px-4 py-3',
@@ -435,7 +439,7 @@ function ExpandIcon({ expanded, onClick, label }) {
  * @param {object} rowSelection       { type?, selectedRowKeys?, defaultSelectedRowKeys?, onChange?, getCheckboxProps? }
  * @param {{x?: number|string|true, y?: number|string}} scroll
  * @param {'large'|'middle'|'small'} size
- * @param {boolean} bordered
+ * @param {boolean} bordered         lines around every cell; always on when a column is resizable
  * @param {boolean} loading
  * @param {boolean|'menu'} filterRow  filter row below the header; 'menu' adds an operator menu button per cell
  * @param {(pageData) => ReactNode} title   content above the table
@@ -447,6 +451,11 @@ function ExpandIcon({ expanded, onClick, label }) {
  *                                      defaultExpandAllRows?, onExpand?, onExpandedRowsChange?, expandRowByClick?,
  *                                      columnWidth?, columnTitle?, showExpandColumn? }
  * @param {(pageData) => ReactNode} summary  footer rows inside the table (Table.Summary.Row / Table.Summary.Cell)
+ * @param {boolean|{fit?: boolean}} resizable  drag a column's right edge to change its width (column.resizable
+ *                                    overrides it). Other columns keep their width and the table may scroll
+ *                                    sideways; { fit: true } keeps the table as wide as its container instead,
+ *                                    so the other columns give or take the space
+ * @param {(column, width) => void} onColumnResize  after a column was resized by the user
  */
 export default function Table({
   dataSource = [],
@@ -456,7 +465,7 @@ export default function Table({
   rowSelection,
   scroll,
   size = 'large',
-  bordered = false,
+  bordered: borderedProp = false,
   loading = false,
   filterRow = false,
   title,
@@ -466,6 +475,8 @@ export default function Table({
   locale: localeProp,
   expandable,
   summary,
+  resizable = false,
+  onColumnResize,
 }) {
   const locale = {
     ...DEFAULT_LOCALE,
@@ -480,6 +491,8 @@ export default function Table({
   const getKey = (record) => (typeof rowKey === 'function' ? rowKey(record) : (record[rowKey] ?? dataIndex.get(record)));
 
   const cols = columns.map((c, i) => ({ ...c, _key: columnKey(c, i) }));
+  // Resizable columns always get the bordered look: the column lines show where to drag.
+  const bordered = borderedProp || cols.some((c) => c.resizable ?? !!resizable);
 
   // --- state (uncontrolled, "default*" props seed it) ---
   const [sorter, setSorter] = useState(() => {
@@ -667,6 +680,66 @@ export default function Table({
   const selIndex = 0;
   const expIndex = rowSelection ? 1 : 0;
 
+  // --- resizable columns ---
+  // The first resize "detaches" the table from its container: every column's current width is locked
+  // (`frozen`) and the table becomes exactly as wide as its columns, so changing one column never
+  // stretches or squeezes the others. A wider table scrolls sideways. Widths last until a remount.
+  const [resized, setResized] = useState({});
+  const [frozen, setFrozen] = useState(null); // { [column key]: width when the table was detached }
+  const fit = typeof resizable === 'object' && !!resizable?.fit;
+  const canResize = (c) => c.resizable ?? !!resizable;
+  const widthOf = (c) => resized[c._key] ?? (fit ? undefined : frozen?.[c._key]) ?? c.width;
+  const freeze = () => {
+    if (frozen || fit) return;
+    const cells = [...(headRowRef.current?.children ?? [])].slice(lead);
+    setFrozen(Object.fromEntries(cols.map((c, i) => [c._key, Math.round(cells[i]?.getBoundingClientRect().width ?? 0)])));
+  };
+  const leadWidth = (rowSelection ? 48 : 0) + (showExpandColumn ? (expandable.columnWidth ?? 48) : 0);
+  const detachedWidth = frozen && !fit ? leadWidth + cols.reduce((sum, c) => sum + Number(widthOf(c) || 0), 0) : null;
+  const setColumnWidth = (c, w, done) => {
+    const width = Math.max(c.minWidth ?? MIN_COLUMN_WIDTH, Math.round(w));
+    setResized((r) => (r[c._key] === width ? r : { ...r, [c._key]: width }));
+    if (done) onColumnResize?.(c, width);
+    return width;
+  };
+  const startResize = (e, c) => {
+    if (e.button !== 0) return;
+    e.preventDefault(); // no text selection while dragging
+    freeze();
+    const handle = e.currentTarget;
+    const startX = e.clientX;
+    const startW = handle.parentElement.getBoundingClientRect().width;
+    let last = startW;
+    handle.setPointerCapture?.(e.pointerId);
+    const root = document.documentElement;
+    const prevCursor = root.style.cursor;
+    root.style.cursor = 'col-resize';
+    const move = (ev) => (last = setColumnWidth(c, startW + ev.clientX - startX));
+    const up = () => {
+      handle.removeEventListener('pointermove', move);
+      handle.removeEventListener('pointerup', up);
+      handle.removeEventListener('pointercancel', up);
+      root.style.cursor = prevCursor;
+      if (last !== startW) onColumnResize?.(c, last);
+    };
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('pointerup', up);
+    handle.addEventListener('pointercancel', up);
+  };
+  const resizeKeys = (e, c) => {
+    const step = { ArrowLeft: -16, ArrowRight: 16 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    freeze();
+    setColumnWidth(c, e.currentTarget.parentElement.getBoundingClientRect().width + step, true);
+  };
+  /** Back to the width the column had before any resizing (the other columns stay as they are). */
+  const resetWidth = (c) =>
+    setResized((r) => {
+      const { [c._key]: _drop, ...rest } = r;
+      return rest;
+    });
+
   // --- rendering ---
   const pad = SIZES[size] ?? SIZES.large;
   const cellBorder = cx('border-b border-line dark:border-line-dark', bordered && 'border-r last:border-r-0');
@@ -692,12 +765,21 @@ export default function Table({
         )}
       >
         <div ref={scrollRef} onScroll={hasFixed ? updatePing : undefined} className="overflow-auto" style={scroll?.y ? { maxHeight: scroll.y } : undefined}>
-          <table className="w-full border-separate border-spacing-0" style={tableMinWidth ? { minWidth: tableMinWidth } : undefined}>
+          <table
+            className={cx('border-separate border-spacing-0', !detachedWidth && 'w-full')}
+            style={
+              detachedWidth
+                ? { width: detachedWidth, tableLayout: 'fixed' }
+                : tableMinWidth
+                  ? { minWidth: tableMinWidth }
+                  : undefined
+            }
+          >
             <colgroup>
               {rowSelection && <col style={{ width: 48 }} />}
               {showExpandColumn && <col style={{ width: expandable.columnWidth ?? 48 }} />}
               {cols.map((c) => (
-                <col key={c._key} style={c.width ? { width: c.width } : undefined} />
+                <col key={c._key} style={widthOf(c) ? { width: widthOf(c) } : undefined} />
               ))}
             </colgroup>
             <thead className="sticky top-0 z-10 bg-page dark:bg-page-dark">
@@ -727,7 +809,15 @@ export default function Table({
                     <th
                       key={c._key}
                       aria-sort={order ? (order === 'ascend' ? 'ascending' : 'descending') : undefined}
-                      className={cx(cellBorder, pad, align, 'font-semibold whitespace-nowrap', fx.className)}
+                      className={cx(
+                        cellBorder,
+                        pad,
+                        align,
+                        'font-semibold whitespace-nowrap',
+                        detachedWidth && 'overflow-hidden',
+                        // the resize handle is positioned against the cell; a fixed cell is already sticky
+                        fx.className ?? (canResize(c) && 'relative')
+                      )}
                       style={fx.style}
                     >
                       <div className={cx('flex items-center', c.align === 'right' ? 'justify-end' : c.align === 'center' && 'justify-center')}>
@@ -755,6 +845,26 @@ export default function Table({
                           />
                         )}
                       </div>
+                      {canResize(c) && (
+                        <span
+                          role="separator"
+                          aria-orientation="vertical"
+                          aria-label={`${locale.resizeColumn} ${typeof c.title === 'string' ? c.title : ''}`.trim()}
+                          aria-valuenow={widthOf(c) ? Math.round(widthOf(c)) : undefined}
+                          tabIndex={0}
+                          title={locale.resizeColumn}
+                          onPointerDown={(e) => startResize(e, c)}
+                          onKeyDown={(e) => resizeKeys(e, c)}
+                          onDoubleClick={() => resetWidth(c)}
+                          onClick={(e) => e.stopPropagation()}
+                          className={cx(
+                            'absolute inset-y-0 right-0 z-[2] w-2 cursor-col-resize touch-none outline-none',
+                            // the column line itself marks the edge; while hovered / focused a primary line
+                            // is drawn over it to show it can be dragged
+                            "after:absolute after:inset-y-0 after:-right-px after:w-0.5 after:bg-primary after:opacity-0 after:content-[''] hover:after:opacity-100 focus-visible:after:opacity-100"
+                          )}
+                        />
+                      )}
                     </th>
                   );
                 })}
@@ -853,7 +963,14 @@ export default function Table({
                             <td
                               key={c._key}
                               title={c.ellipsis && typeof content !== 'object' ? String(content ?? '') : undefined}
-                              className={cx(cellBorder, pad, alignClass[c.align ?? 'left'], c.ellipsis && 'max-w-0 truncate', fx.className)}
+                              className={cx(
+                                cellBorder,
+                                pad,
+                                alignClass[c.align ?? 'left'],
+                                // locked widths: content that cannot wrap is clipped instead of spilling over
+                                c.ellipsis ? 'max-w-0 truncate' : detachedWidth && 'overflow-hidden break-words',
+                                fx.className
+                              )}
                               style={fx.style}
                             >
                               {content}

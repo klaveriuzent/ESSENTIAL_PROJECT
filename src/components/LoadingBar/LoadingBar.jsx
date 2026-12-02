@@ -1,0 +1,78 @@
+import { useEffect, useState } from 'react';
+import { cx } from '../../lib/cx.js';
+import { START, trickle } from './loadingBar.js';
+
+const DONE_MS = 450; // fill to 100%, then fade out, before the bar unmounts
+
+/**
+ * Thin progress line along the top of the page (or of a container) while something loads, e.g. a
+ * page's data after navigation or a reload. It creeps forward while `loading` is true, then fills
+ * up and fades out. Pair it with Skeleton in the content area. 
+ *
+ * @param {boolean} loading
+ * @param {boolean} fixed       true: top of the window, above the header. false: top of the nearest
+ *                              positioned parent (give that parent `relative`)
+ * @param {number} height       line thickness in px, default 3
+ * @param {string} color        default the primary color
+ * @param {number} delay        ms to wait before showing, so very quick loads don't flash the bar
+ * @param {string} aria-label   default 'Loading'
+ */
+export default function LoadingBar({ loading = false, fixed = true, height = 3, color = 'var(--color-primary)', delay = 0, className, 'aria-label': ariaLabel = 'Loading' }) {
+  const [phase, setPhase] = useState('idle'); // idle | running | done
+  const [percent, setPercent] = useState(0);
+
+  useEffect(() => {
+    if (!loading) {
+      setPhase((p) => (p === 'running' ? 'done' : p));
+      return undefined;
+    }
+    let tick;
+    const begin = () => {
+      setPhase('running');
+      setPercent(START);
+      tick = setInterval(() => setPercent(trickle), 300);
+    };
+    const wait = delay > 0 ? setTimeout(begin, delay) : (begin(), undefined);
+    return () => {
+      clearTimeout(wait);
+      clearInterval(tick);
+    };
+  }, [loading, delay]);
+
+  useEffect(() => {
+    if (phase !== 'done') return undefined;
+    setPercent(100);
+    const t = setTimeout(() => {
+      setPhase('idle');
+      setPercent(0);
+    }, DONE_MS);
+    return () => clearTimeout(t);
+  }, [phase]);
+
+  if (phase === 'idle') return null;
+  const done = phase === 'done';
+
+  return (
+    <div
+      role="progressbar"
+      aria-label={ariaLabel}
+      aria-busy={!done}
+      className={cx('pointer-events-none inset-x-0 top-0 z-[1100]', fixed ? 'fixed' : 'absolute', className)}
+      style={{ height }}
+    >
+      <div
+        className="relative h-full"
+        style={{
+          width: `${percent}%`,
+          background: color,
+          opacity: done ? 0 : 1,
+          // fill quickly; when done, fade only after the bar has reached the end
+          transition: done ? 'width 200ms ease-out, opacity 250ms ease 200ms' : 'width 300ms ease-out',
+        }}
+      >
+        {/* soft glow at the leading edge */}
+        <span className="absolute inset-y-0 right-0 w-24" style={{ boxShadow: `0 0 10px ${color}, 0 0 5px ${color}` }} />
+      </div>
+    </div>
+  );
+}

@@ -5,6 +5,7 @@ import { CircleCheck, ClipboardList, Hourglass, Plus, Truck } from 'lucide-react
 import {
   Alert,
   Avatar,
+  Bar,
   Button,
   Card,
   Col,
@@ -23,6 +24,7 @@ import {
   Radio,
   Row,
   Select,
+  Skeleton,
   Statistic,
   Steps,
   Switch,
@@ -30,10 +32,11 @@ import {
   Tabs,
   Tag,
   Timeline,
+  Tiny,
   initialsOf,
   message,
 } from '@/components';
-import { poValue, requestsByDept, requestsByStatus, rupiah } from '../column/_data.js';
+import { poValue, requestsByDept, requestsByStatus, rupiah, spendByVendor, weeklyLate, weeklyRequests } from '../column/_data.js';
 import { formatDate, formatRupiah, orders } from '../table/_data.js';
 
 const STATUS_COLORS = { Approved: 'success', Pending: 'warning', Rejected: 'error', Draft: 'default' };
@@ -45,14 +48,15 @@ function Dashboard() {
   return (
     <Row gutter={[16, 16]}>
       {[
-        ['Purchase Request', 150, <ClipboardList className="text-primary" />],
+        ['Purchase Request', 150, <ClipboardList className="text-primary" />, undefined, weeklyRequests],
         ['Completed PO', 53, <CircleCheck className="text-success" />, '%'],
         ['Active Vendors', 44, <Truck className="text-warning" />],
-        ['Pending Approval', 12, <Hourglass className="text-danger" />],
-      ].map(([title, value, icon, suffix]) => (
+        ['Pending Approval', 12, <Hourglass className="text-danger" />, undefined, weeklyLate],
+      ].map(([title, value, icon, suffix, trend]) => (
         <Col key={title} xs={12} lg={6}>
-          <Card>
+          <Card className="h-full">
             <Statistic title={title} value={value} prefix={icon} suffix={suffix} />
+            {trend && <Tiny.Area data={trend} height={32} className="mt-2" aria-label={`${title}, last 12 weeks`} />}
           </Card>
         </Col>
       ))}
@@ -298,6 +302,7 @@ function PurchaseOrder() {
       />
       <Table
         className="mt-4"
+        resizable
         dataSource={rows}
         pagination={false}
         scroll={{ x: 'max-content' }}
@@ -310,6 +315,7 @@ function PurchaseOrder() {
             title: 'Received',
             key: 'received',
             width: 160,
+            minWidth: 90,
             render: (_, r) => <Progress size="small" percent={r.status === 'Approved' ? (r.key * 37) % 101 : 0} />,
           },
           {
@@ -362,6 +368,11 @@ function Reports() {
         <Col xs={24} lg={12}>
           <Card title="Requests by department">
             <Column data={requestsByDept.slice(-months * 4)} xField="month" yField="requests" colorField="dept" height={240} aria-label="Requests by department" />
+          </Card>
+        </Col>
+        <Col span={24}>
+          <Card title="Spend per vendor">
+            <Bar data={spendByVendor} xField="spend" yField="vendor" label meta={{ spend: { alias: 'Spend', formatter: rupiah } }} aria-label="Spend per vendor" />
           </Card>
         </Col>
       </Row>
@@ -421,6 +432,47 @@ function Settings() {
           },
         ]}
       />
+    </Card>
+  );
+}
+
+/**
+ * Placeholder while a page's data loads: the dashboard gets tiles and chart boxes, the other pages a
+ * card with table-like rows, so the layout doesn't jump when the data arrives.
+ */
+export function PageSkeleton({ page }) {
+  if (page === 'dashboard') {
+    return (
+      <Row gutter={[16, 16]}>
+        {[1, 2, 3, 4].map((i) => (
+          <Col key={i} xs={12} lg={6}>
+            <Card>
+              <Skeleton active title={{ width: '50%' }} paragraph={{ rows: 1, width: '30%' }} />
+            </Card>
+          </Col>
+        ))}
+        <Col xs={24} lg={16}>
+          <Card>
+            <Skeleton active paragraph={{ rows: 7 }} />
+          </Card>
+        </Col>
+        <Col xs={24} lg={8}>
+          <Card>
+            <div className="flex justify-center py-4">
+              <Skeleton.Avatar active size={180} />
+            </div>
+          </Card>
+        </Col>
+      </Row>
+    );
+  }
+  return (
+    <Card>
+      <div className="mb-5 flex gap-2">
+        <Skeleton.Input active />
+        <Skeleton.Button active />
+      </div>
+      <Skeleton active title={false} paragraph={{ rows: 8 }} />
     </Card>
   );
 }

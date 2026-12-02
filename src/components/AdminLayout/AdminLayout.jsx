@@ -3,6 +3,7 @@ import { cx } from '../../lib/cx.js';
 import { getFocusable } from '../../lib/focus.js';
 import { lockScroll, unlockScroll, useEscapeLayer } from '../../lib/overlay.js';
 import Breadcrumb from '../Breadcrumb/Breadcrumb.jsx';
+import LoadingBar from '../LoadingBar/LoadingBar.jsx';
 
 // Below Tailwind's `lg` breakpoint (1024px) the sidebar becomes off-canvas
 // (floating over the content).
@@ -62,6 +63,8 @@ function PageHeader({ title, breadcrumb }) {
  * @param {boolean} defaultCollapsed  initial desktop state (uncontrolled)
  * @param {(collapsed: boolean) => void} onCollapse
  * @param {string|false} skipLink   text of the "skip to content" link shown on the first Tab press; false removes it
+ * @param {boolean} loading          shows a LoadingBar along the top of the window, e.g. while a page's data
+ *                                    loads after navigation (show Skeleton in the content meanwhile)
  */
 export default function AdminLayout({
   header,
@@ -74,6 +77,7 @@ export default function AdminLayout({
   defaultCollapsed = false,
   onCollapse,
   skipLink = 'Skip to main content',
+  loading = false,
   children,
 }) {
   const mainId = useId();
@@ -156,6 +160,7 @@ export default function AdminLayout({
 
   return (
     <LayoutContext.Provider value={ctx}>
+      <LoadingBar loading={loading} />
       {skipLink && (
         // Hidden until focused: lets keyboard users jump past the sidebar menu.
         <a

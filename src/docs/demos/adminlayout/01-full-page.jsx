@@ -1,14 +1,14 @@
 /**
  * title: Halaman lengkap
  * title.en: Full page
- * description: Contoh aplikasi lengkap: setiap menu membuka halaman contoh yang berbeda (dashboard dengan grafik, tabel dengan pencarian dan Modal, Drawer detail vendor, form PR dengan Steps, tab PO dengan Progress dan Popconfirm, laporan, pengaturan). Judul dan breadcrumb ikut berubah; tombol ☰ membuka/menutup sidebar. Isi tiap halaman ada di _pages.jsx di folder demo ini.
- * description.en: A complete sample app: every menu item opens a different sample page (a dashboard with charts, a table with search and a Modal, a vendor detail Drawer, a request form with Steps, PO tabs with Progress and Popconfirm, reports, settings). The title and breadcrumb follow along; the ☰ button opens/closes the sidebar. The pages live in _pages.jsx in this demo folder.
+ * description: Contoh aplikasi lengkap: setiap menu membuka halaman contoh yang berbeda (dashboard dengan grafik, tabel dengan pencarian dan Modal, Drawer detail vendor, form PR dengan Steps, tab PO dengan Progress dan Popconfirm, laporan, pengaturan). Saat halaman dibuka, di-reload, atau berpindah menu, AdminLayout loading menampilkan garis LoadingBar di paling atas sementara isi halaman memakai Skeleton sampai datanya siap. Judul dan breadcrumb ikut berubah; tombol ☰ membuka/menutup sidebar. Isi tiap halaman ada di _pages.jsx (tab tersendiri di Lihat kode).
+ * description.en: A complete sample app: every menu item opens a different sample page (a dashboard with charts, a table with search and a Modal, a vendor detail Drawer, a request form with Steps, PO tabs with Progress and Popconfirm, reports, settings). When the page opens, is reloaded, or the menu changes, AdminLayout's loading shows a LoadingBar line at the very top while the content uses Skeleton until the data is ready. The title and breadcrumb follow along; the ☰ button opens/closes the sidebar. The pages live in _pages.jsx (its own tab under Show code).
  * iframe: 640
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Bell, Database, FileChartColumn, Gauge, LogOut, Settings, ShoppingCart, User } from 'lucide-react';
 import { AdminLayout, AppFooter, AppHeader, AppSidebar, Badge, findItem, findParentKeys } from '@/components';
-import { PAGES } from './_pages.jsx';
+import { PAGES, PageSkeleton } from './_pages.jsx';
 
 const menu = [
   {
@@ -48,8 +48,18 @@ export default function Demo() {
   const parent = findParentKeys(menu, selectedKey).map((k) => findItem(menu, k).label);
   const Page = PAGES[selectedKey];
 
+  // Pretend each page fetches its data (on first load, after Reload, and on every menu change):
+  // the LoadingBar runs along the top and the content shows a skeleton until the data is there.
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    setLoading(true);
+    const t = setTimeout(() => setLoading(false), 1200);
+    return () => clearTimeout(t);
+  }, [selectedKey]);
+
   return (
     <AdminLayout
+      loading={loading}
       title={current.label}
       breadcrumb={[{ title: 'Home', href: '#' }, ...parent.map((title) => ({ title })), { title: current.label }]}
       header={
@@ -81,7 +91,7 @@ export default function Demo() {
       }
       footer={<AppFooter extra="Version 0.1"><strong>© 2026 Essential Project.</strong></AppFooter>}
     >
-      <Page />
+      {loading ? <PageSkeleton page={selectedKey} /> : <Page />}
     </AdminLayout>
   );
 }

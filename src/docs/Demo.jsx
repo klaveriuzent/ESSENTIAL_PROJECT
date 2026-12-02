@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Code, Copy, ExternalLink, Monitor, RotateCcw, Smartphone } from 'lucide-react';
-import { Radio, Switch } from '@/components';
+import { Button, Radio, Switch } from '@/components';
 import { cx } from '@/lib/cx.js';
 import { useLang } from './i18n.jsx';
 
@@ -11,6 +11,7 @@ const UI = {
   copy: { id: 'Salin kode', en: 'Copy code' },
   copied: { id: 'Tersalin', en: 'Copied' },
   showCode: { id: 'Lihat kode', en: 'Show code' },
+  files: { id: 'File kode', en: 'Source files' },
   hideCode: { id: 'Sembunyikan kode', en: 'Hide code' },
 };
 
@@ -69,6 +70,9 @@ export default function Demo({ demo }) {
   const [showCode, setShowCode] = useState(false);
   const [mobile, setMobile] = useState(false);
   const [copied, setCopied] = useState(false);
+  // which source file the code view shows: the demo itself, or a helper file it imports
+  const [fileIndex, setFileIndex] = useState(0);
+  const file = demo.files[fileIndex] ?? demo.files[0];
   // bumping the key remounts the example (or reloads its iframe), so it starts from its initial state
   const [runKey, setRunKey] = useState(0);
   // current values of the preview controls, starting from each control's initial value
@@ -77,7 +81,7 @@ export default function Demo({ demo }) {
   const src = `./preview.html?demo=${demo.id}`;
 
   const copy = async () => {
-    await navigator.clipboard?.writeText(demo.code).catch(() => {});
+    await navigator.clipboard?.writeText(file.code).catch(() => {});
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };
@@ -117,7 +121,9 @@ export default function Demo({ demo }) {
           </label>
         ))}
         <div className="ml-auto">
-          <ToolButton icon={RotateCcw} label={t(UI.reload)} onClick={() => setRunKey((k) => k + 1)} />
+          <Button size="small" icon={<RotateCcw />} onClick={() => setRunKey((k) => k + 1)}>
+            {t(UI.reload)}
+          </Button>
         </div>
       </div>
 
@@ -148,9 +154,30 @@ export default function Demo({ demo }) {
       </div>
 
       {showCode && (
-        <pre className="overflow-x-auto border-t border-gray-200 bg-gray-50 p-4 font-mono text-[13px] leading-relaxed text-gray-800">
-          <code>{demo.code}</code>
-        </pre>
+        <div className="border-t border-gray-200 bg-gray-50">
+          {demo.files.length > 1 && (
+            <div role="tablist" aria-label={t(UI.files)} className="flex flex-wrap gap-1 border-b border-gray-200 px-3 pt-2">
+              {demo.files.map((f, i) => (
+                <button
+                  key={f.name}
+                  type="button"
+                  role="tab"
+                  aria-selected={f === file}
+                  onClick={() => setFileIndex(i)}
+                  className={cx(
+                    '-mb-px cursor-pointer rounded-t border px-3 py-1 font-mono text-xs',
+                    f === file ? 'border-gray-200 border-b-gray-50 bg-gray-50 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-800'
+                  )}
+                >
+                  {f.name}
+                </button>
+              ))}
+            </div>
+          )}
+          <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-gray-800">
+            <code>{file.code}</code>
+          </pre>
+        </div>
       )}
     </section>
   );

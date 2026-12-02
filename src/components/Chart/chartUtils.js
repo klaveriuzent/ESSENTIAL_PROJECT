@@ -218,3 +218,54 @@ export function arcPath(cx, cy, r, r0, a0, a1) {
 
 /** Point at the middle of a slice, `distance` px from the center (used to lift a hovered slice). */
 export const midPoint = (slice, distance) => at(0, 0, distance, (slice.startAngle + slice.endAngle) / 2);
+
+/**
+ * Stacked segments for Column / Bar: per series and category { lo, hi, negative, atBaseline,
+ * outermost } or null. `outermost` is the segment at the end of the stack (it gets the rounded
+ * corners); `atBaseline` touches 0 (no surface gap on that side).
+ */
+export function stackSegments(seriesValues) {
+  const stacked = stackValues(seriesValues);
+  return stacked.map((row) =>
+    row.map((seg, i) => {
+      if (!seg) return null;
+      const [lo, hi] = seg;
+      const negative = hi <= 0;
+      const outermost = stacked.every((other) => {
+        const os = other[i];
+        return !os || (negative ? os[0] >= lo : os[1] <= hi);
+      });
+      return { lo, hi, negative, atBaseline: negative ? hi === 0 : lo === 0, outermost };
+    })
+  );
+}
+
+/**
+ * Horizontal bar from x (left), y, width, height with the value end rounded (right for positive
+ * values, left for negative) and the baseline end square.
+ */
+export function hbarPath(x, y, w, h, radius = 4, negative = false) {
+  const r = Math.max(0, Math.min(radius, h / 2, w));
+  if (!r) return `M${f(x)} ${f(y)}h${f(w)}v${f(h)}h${f(-w)}Z`;
+  if (negative) {
+    return `M${f(x + w)} ${f(y)}v${f(h)}h${f(-(w - r))}a${f(r)} ${f(r)} 0 0 1 ${f(-r)} ${f(-r)}v${f(-(h - 2 * r))}a${f(r)} ${f(r)} 0 0 1 ${f(r)} ${f(-r)}Z`;
+  }
+  return `M${f(x)} ${f(y)}h${f(w - r)}a${f(r)} ${f(r)} 0 0 1 ${f(r)} ${f(r)}v${f(h - 2 * r)}a${f(r)} ${f(r)} 0 0 1 ${f(-r)} ${f(r)}h${f(-(w - r))}Z`;
+}
+
+/** Cuts text to about `maxWidth` px (12px font) with an ellipsis. */
+export function truncate(text, maxWidth) {
+  const s = String(text ?? '');
+  if (textWidth(s) <= maxWidth) return s;
+  const keep = Math.max(1, Math.floor(maxWidth / 6.6) - 1);
+  return `${s.slice(0, keep)}…`;
+}
+
+/**
+ * Cumulative tops for stacked areas (missing values count as 0):
+ * [[1, 2], [3, null]] -> [[1, 2], [4, 2]].
+ */
+export function cumulate(seriesValues) {
+  const sums = [];
+  return seriesValues.map((values) => values.map((v, i) => (sums[i] = (sums[i] ?? 0) + (v ?? 0))));
+}

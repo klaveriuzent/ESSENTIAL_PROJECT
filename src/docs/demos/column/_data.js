@@ -35,3 +35,24 @@ const id = (n) => n.toLocaleString('id-ID', { maximumFractionDigits: 1 });
 
 /** Compact rupiah for axes and tooltips: "Rp 715 jt", "Rp 1,2 M". */
 export const rupiah = (v) => (Math.abs(v) >= 1e9 ? `Rp ${id(v / 1e9)} M` : v === 0 ? 'Rp 0' : `Rp ${id(v / 1e6)} jt`);
+
+/** Spend per vendor this year, largest first (a ranking). */
+export const spendByVendor = [
+  { vendor: 'PT Sinar Jaya', spend: 1240e6 },
+  { vendor: 'PT Teknik Utama', spend: 965e6 },
+  { vendor: 'CV Maju Bersama', spend: 710e6 },
+  { vendor: 'PT Global Supply Indonesia', spend: 528e6 },
+  { vendor: 'CV Karya Mandiri', spend: 316e6 },
+  { vendor: 'PT Nusa Indah', spend: 184e6 },
+];
+
+/** Orders per vendor split by status (several series on a Bar). */
+export const ordersByVendor = ['PT Sinar Jaya', 'PT Teknik Utama', 'CV Maju Bersama', 'PT Global Supply'].flatMap((vendor, i) => [
+  { vendor, status: 'On time', orders: [42, 35, 28, 19][i] },
+  { vendor, status: 'Late', orders: [6, 9, 4, 7][i] },
+]);
+
+/** Last 12 weeks of a few numbers, for the tiny charts in Statistic tiles. */
+export const weeklyRequests = [31, 28, 35, 33, 40, 38, 36, 44, 41, 47, 45, 52];
+export const weeklySpend = [182, 175, 210, 198, 236, 221, 204, 251, 243, 268, 259, 290];
+export const weeklyLate = [9, 11, 8, 10, 7, 8, 6, 7, 5, 6, 4, 3];

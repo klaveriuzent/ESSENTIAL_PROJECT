@@ -228,6 +228,12 @@ export default function Dashboard() {
           <C>description.en</C>. File itu otomatis muncul di halaman komponennya.
         </li>
         <li>
+          <b>File pembantu contoh:</b> data atau potongan kode bersama ditaruh di file berawalan garis bawah, mis.{' '}
+          <C>_data.js</C>. File ini bukan contoh, tetapi isinya ikut tampil sebagai tab di <b>Lihat kode</b> pada
+          setiap contoh yang mengimpornya (<C>./_data.js</C> atau <C>../table/_data.js</C>), jadi kode yang disalin
+          tetap lengkap.
+        </li>
+        <li>
           <b>Pilihan varian di contoh:</b> jangan taruh tombol pengganti varian di dalam contoh. Tulis baris{' '}
           <C>control: status = success | info | error</C> (tombol; <C>*</C> menandai pilihan awal, mis.{' '}
           <C>404*</C>) atau <C>control: loading = boolean on</C> (sakelar) di komentar tadi. Kontrolnya tampil di pita

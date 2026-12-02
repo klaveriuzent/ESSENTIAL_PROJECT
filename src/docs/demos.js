@@ -21,11 +21,14 @@
  * Demos load lazily: each file (and its source text) becomes its own chunk, fetched the first time
  * its page is opened, so the docs start fast and an iframe preview loads only the demo it shows.
  */
-import { bilingual, parse, parseControl } from './demoMeta.js';
+import { bilingual, localImports, parse, parseControl } from './demoMeta.js';
 
-// Files starting with _ (e.g. _data.js) are helpers, not demos.
+// Files starting with _ (e.g. _data.js) are helpers, not demos; their source is shown as extra tabs
+// in the code view of every demo that imports them (see loadHelpers).
 const modules = import.meta.glob(['./demos/*/*.jsx', '!./demos/*/_*.jsx']);
 const sources = import.meta.glob(['./demos/*/*.jsx', '!./demos/*/_*.jsx'], { query: '?raw', import: 'default' });
+// Helper files' source, shown next to the demos that import them.
+const helperSources = import.meta.glob(['./demos/*/_*.js', './demos/*/_*.jsx'], { query: '?raw', import: 'default' });
 
 const pathOf = (id) => `./demos/${id}.jsx`;
 const idOf = (path) => path.match(/\.\/demos\/(.+)\.jsx$/)[1];
@@ -35,6 +38,24 @@ const ids = Object.keys(modules).map(idOf).sort();
 
 const cache = new Map(); // demo id -> Promise<demo>
 
+/**
+ * Source of the helper files a demo imports (and the helpers those import), in import order:
+ * [{ name: 'adminlayout/_pages.jsx', code }, ...].
+ */
+async function loadHelpers(code, folder) {
+  const files = [];
+  const queue = localImports(code, folder);
+  while (queue.length) {
+    const id = queue.shift();
+    const load = helperSources[`./demos/${id}`];
+    if (!load || files.some((f) => f.name === id)) continue;
+    const raw = (await load()).trimEnd();
+    files.push({ name: id, code: raw });
+    queue.push(...localImports(raw, id.split('/')[0]));
+  }
+  return files;
+}
+
 /** Loads one demo: its component, title, description, iframe height and source code. */
 export function loadDemo(id) {
   const path = pathOf(id);
@@ -42,9 +63,10 @@ export function loadDemo(id) {
   if (!cache.has(id)) {
     cache.set(
       id,
-      Promise.all([modules[path](), sources[path]()]).then(([mod, raw]) => {
+      Promise.all([modules[path](), sources[path]()]).then(async ([mod, raw]) => {
         const { meta, code } = parse(raw);
         const [page, file] = id.split('/');
+        const files = [{ name: `${file}.jsx`, code }, ...(await loadHelpers(code, page))];
         return {
           id,
           page,
@@ -53,6 +75,7 @@ export function loadDemo(id) {
           iframe: meta.iframe ? Number(meta.iframe) : null,
           controls: (meta.controls ?? []).map(parseControl).filter(Boolean),
           code,
+          files,
           Component: mod.default,
         };
       })
