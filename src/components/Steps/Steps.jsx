@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { Check, X } from 'lucide-react';
+import { Check, X } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 
 /** Becomes true when the element is narrower than `px` (horizontal steps turn vertical below 532px). */

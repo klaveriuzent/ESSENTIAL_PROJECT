@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 import Dropdown from '../Dropdown/Dropdown.jsx';
 

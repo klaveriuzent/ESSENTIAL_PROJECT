@@ -1,4 +1,4 @@
-import { CircleAlert, CircleCheck, CircleX, Info, Lock, SearchX, ServerCrash } from 'lucide-react';
+import { CircleAlert, CircleCheck, CircleX, Info, Lock, SearchX, ServerCrash } from '../../lib/icons.jsx';
 import { PADDING, cx, unless } from '../../lib/cx.js';
 
 const ICONS = {

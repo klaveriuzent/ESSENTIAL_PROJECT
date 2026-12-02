@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ChevronRight, Circle } from 'lucide-react';
+import { ChevronRight, Circle } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 import { getFocusable, moveFocus } from '../../lib/focus.js';
 import { useAdminLayout } from '../AdminLayout/AdminLayout.jsx';

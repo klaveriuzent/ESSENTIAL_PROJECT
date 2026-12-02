@@ -2103,6 +2103,51 @@ const entries = [
     ],
   },
   {
+    id: 'icon',
+    group: 'dataDisplay',
+    title: { id: 'Ikon', en: 'Icons' },
+    description: {
+      id: 'Ikon garis yang dipakai di dalam komponen, juga bisa dipakai aplikasi tanpa memasang paket ikon. Namanya berakhiran Icon (CheckIcon, SearchIcon, ...) supaya tidak bentrok dengan nama komponen. Warna mengikuti warna teks, jadi otomatis ikut mode gelap. Ikon lain bisa dibuat dengan createIcon, atau dari paket ikon pilihan aplikasi.',
+      en: 'The line icons used inside the components, also available to apps without installing an icon package. Their names end in Icon (CheckIcon, SearchIcon, ...) so they never clash with a component. They take the text color, so dark mode works on its own. Make more with createIcon, or use any icon package the app prefers.',
+    },
+    api: [
+      {
+        name: 'CheckIcon, SearchIcon, ...',
+        props: [
+          ['size', { id: 'Lebar dan tinggi dalam px', en: 'Width and height in px' }, 'number | string', '24'],
+          ['color', { id: 'Warna garis', en: 'Stroke color' }, 'string', "'currentColor'"],
+          ['strokeWidth', { id: 'Tebal garis', en: 'Stroke width' }, 'number', '2'],
+          ['className', { id: 'Class tambahan, mis. size-4 text-primary', en: 'Extra classes, e.g. size-4 text-primary' }, 'string', '-'],
+          [
+            'aria-label / title',
+            {
+              id: 'Nama ikon untuk pembaca layar. Tanpa ini ikon dianggap hiasan dan disembunyikan dari pembaca layar',
+              en: 'Name for screen readers. Without it the icon counts as decoration and is hidden from screen readers',
+            },
+            'string',
+            '-',
+          ],
+          ['...', { id: 'Atribut SVG lain (onClick, style, ref, ...)', en: 'Any other SVG attribute (onClick, style, ref, ...)' }, '-', '-'],
+        ],
+      },
+      {
+        name: 'createIcon(name, shapes)',
+        props: [
+          ['name', { id: 'Nama komponen (untuk React DevTools)', en: 'Component name (for React DevTools)' }, 'string', '-'],
+          [
+            'shapes',
+            {
+              id: "Bentuk SVG di grid 24x24 sebagai pasangan [tag, atribut], mis. ['circle', { cx: 12, cy: 12, r: 10 }]. Hasilnya komponen dengan props yang sama seperti ikon bawaan",
+              en: "SVG shapes on a 24x24 grid as [tag, attributes] pairs, e.g. ['circle', { cx: 12, cy: 12, r: 10 }]. Returns a component with the same props as the built-in icons",
+            },
+            '[string, object][]',
+            '-',
+          ],
+        ],
+      },
+    ],
+  },
+  {
     id: 'empty',
     group: 'feedback',
     title: 'Empty',
@@ -2289,6 +2334,13 @@ export const pages = [
       en: "Avatar shows a user's photo, icon, or initials; Badge puts a small number or dot on an element's corner; Tag is a small label for a status or category.",
     },
     ['avatar', 'badge', 'tag']
+  ),
+  page(
+    'icon',
+    'dataDisplay',
+    { id: 'Ikon', en: 'Icons' },
+    byId.icon.description,
+    ['icon']
   ),
 
   page(

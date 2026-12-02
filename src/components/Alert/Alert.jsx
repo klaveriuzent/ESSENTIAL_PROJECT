@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { CircleAlert, CircleCheck, CircleX, Info, X } from 'lucide-react';
+import { CircleAlert, CircleCheck, CircleX, Info, X } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 
 // box: default look; solid: full-color look (text color included); strip: accent stripe color

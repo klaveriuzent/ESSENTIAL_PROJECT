@@ -1,5 +1,5 @@
 // Library build: npm run build:lib -> lib/
-//   essential-ui.js  components (ES module; react, react-dom and lucide-react stay external)
+//   essential-ui.js  components (ES module; react and react-dom stay external, icons are built in)
 //   style.css        prebuilt CSS for apps without Tailwind
 //   tailwind.css     for Tailwind v4 apps: theme tokens + @source pointing at essential-ui.js
 //   theme.css        the shared tokens (imported by tailwind.css)
@@ -51,8 +51,8 @@ export default defineConfig({
       cssFileName: 'style',
     },
     rolldownOptions: {
-      // Shared with the app: never bundle a second React, icon set or font copy.
-      external: (id) => /^(react|react-dom|lucide-react|@fontsource-variable)(\/|$)/.test(id),
+      // Shared with the app: never bundle a second React or font copy.
+      external: (id) => /^(react|react-dom|@fontsource-variable)(\/|$)/.test(id),
     },
   },
 });

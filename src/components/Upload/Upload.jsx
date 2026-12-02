@@ -1,5 +1,5 @@
 import { cloneElement, isValidElement, useEffect, useId, useRef, useState } from 'react';
-import { CircleAlert, Eye, FileText, Image as ImageIcon, Loader2, Paperclip, Trash2 } from 'lucide-react';
+import { CircleAlert, Eye, FileText, Image as ImageIcon, Loader2, Paperclip, Trash2 } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 import { fullWidthUnless, useFieldProps } from '../Form/context.js';
 

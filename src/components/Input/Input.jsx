@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { CircleX, Eye, EyeOff, Loader2, Search as SearchIcon } from 'lucide-react';
+import { CircleX, Eye, EyeOff, Loader2, Search as SearchIcon } from '../../lib/icons.jsx';
 import { HEIGHT, ROUNDED, cx, unless } from '../../lib/cx.js';
 import { FIELD_SIZES, addonClass, fakeEvent, fieldBox, fullWidthUnless, innerInput, useControlled, useFieldProps } from '../Form/context.js';
 

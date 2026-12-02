@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 import Button from '../Button/Button.jsx';
 import CurrencyInput from '../CurrencyInput/CurrencyInput.jsx';

@@ -18,7 +18,7 @@ export default function GettingStarted() {
             </>,
             <>
               Required. Runs Vite and manages packages. The minimum follows the requirements of the packages in use
-              (ESLint 10 is the strictest: 20.19+, 22.13+, or 24+) and is recorded in <C>engines</C> in{' '}
+              (Vite 8 and Tailwind CSS v4 together: 20.19+, 22.13+, or 24+) and is recorded in <C>engines</C> in{' '}
               <C>package.json</C>. Node 20.19 can still run the project, but it no longer gets security updates since
               April 2026. Node 23 is not supported.
             </>,
@@ -82,7 +82,7 @@ git --version`}</CodeBlock>
           <b>Tailwind CSS IntelliSense</b>: autocompletion and color previews for Tailwind classes.
         </li>
         <li>
-          <b>ESLint</b> and <b>Prettier</b>: keep the code tidy.
+          <b>Oxc</b>: shows lint findings right in the editor. <b>Prettier</b>: formats the code.
         </li>
       </UL>
 
@@ -108,7 +108,7 @@ git --version`}</CodeBlock>
           [<C>npm run build:lib</C>, <>Builds the library version into the <C>lib/</C> folder for use in other apps.</>],
           [<C>npm run pack:lib</C>, <>Runs <C>build:lib</C>, then packs it into an <C>essential-project-x.y.z.tgz</C> file.</>],
           [<C>npm test</C>, <>Runs the tests in the <C>tests/</C> folder (Node's built-in test runner, no extra packages).</>],
-          [<C>npm run lint</C>, "Checks the code with ESLint, including React's hook rules."],
+          [<C>npm run lint</C>, "Checks the code with Oxlint (a Rust-based linter), including React's hook rules. The rules live in .oxlintrc.json."],
           [<C>npm run check</C>, <>Lint, test, then build in one go. Run it before committing or <C>pack:lib</C>.</>],
         ]}
       />
@@ -135,6 +135,7 @@ git --version`}</CodeBlock>
 │  ├─ i18n.jsx         ← docs language setting (ID / EN)
 │  └─ pages.js         ← page list + API tables
 ├─ lib/cx.js           ← class name join helper
+├─ lib/icons.jsx       ← built-in icons (CheckIcon, ..., createIcon)
 ├─ theme.css           ← color tokens, dark variant, animations
 ├─ index.css           ← docs site CSS (Tailwind + theme.css)
 ├─ style.css           ← prebuilt library CSS (lib/style.css)
@@ -175,7 +176,7 @@ export default function Dashboard() {
       <H2>Using it in another app</H2>
       <P>
         ESSENTIAL UI can be installed into other React apps (purchasing, approval, monitoring, and so on) as a
-        package. React, React DOM, lucide-react and the font are not bundled, so the app keeps a single copy of React.
+        package. React, React DOM and the font are not bundled, so the app keeps a single copy of React. The icons the components need are built in; apps may still add any icon package for their own icons.
       </P>
       <OL>
         <li>In the ESSENTIAL UI folder, build the package file:</li>

@@ -13,16 +13,16 @@ export const PACKAGE_INFO = {
     id: 'Menampilkan komponen React di browser. Peer dependency, sama seperti react.',
     en: 'Renders React components in the browser. Peer dependency, like react.',
   },
-  'lucide-react': {
-    id: 'Ikon di dalam komponen. Aplikasi juga bisa memakainya untuk ikonnya sendiri, mis. icon={<Bell />}.',
-    en: 'Icons inside the components. Apps can use it for their own icons too, e.g. icon={<Bell />}.',
-  },
   '@fontsource-variable/source-sans-3': {
     id: 'Font Source Sans 3, disimpan bersama aplikasi (tanpa memanggil Google Fonts).',
     en: 'The Source Sans 3 font, shipped with the app (no call to Google Fonts).',
   },
 
   // development only: building, docs, lint
+  'lucide-react': {
+    id: 'Ikon tambahan di contoh docs, mis. icon={<Bell />}. Komponen tidak memakainya (ikonnya ada di src/lib/icons.jsx), jadi aplikasi tidak wajib memasangnya.',
+    en: "Extra icons in the docs examples, e.g. icon={<Bell />}. The components don't use it (their icons live in src/lib/icons.jsx), so apps don't have to install it.",
+  },
   vite: {
     id: 'Server development dan build, untuk situs docs maupun library.',
     en: 'Development server and build, for both the docs site and the library.',
@@ -39,21 +39,9 @@ export const PACKAGE_INFO = {
     id: 'Menghubungkan Tailwind ke Vite.',
     en: 'Connects Tailwind to Vite.',
   },
-  eslint: {
-    id: 'Memeriksa kode (npm run lint).',
-    en: 'Checks the code (npm run lint).',
-  },
-  '@eslint/js': {
-    id: 'Aturan dasar JavaScript yang direkomendasikan ESLint.',
-    en: "ESLint's recommended JavaScript rules.",
-  },
-  'eslint-plugin-react-hooks': {
-    id: 'Aturan hooks React: hook bersyarat, dependency effect yang terlewat.',
-    en: "React's hook rules: conditional hooks, missing effect dependencies.",
-  },
-  globals: {
-    id: 'Daftar variabel bawaan browser dan Node (window, document, process) untuk ESLint.',
-    en: 'Lists of built-in browser and Node variables (window, document, process) for ESLint.',
+  oxlint: {
+    id: 'Memeriksa kode (npm run lint), termasuk aturan hooks React. Ditulis dengan Rust: satu program jadi tanpa dependency lain.',
+    en: "Checks the code (npm run lint), including React's hook rules. Written in Rust: one prebuilt program with no other dependencies.",
   },
 };
 

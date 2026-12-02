@@ -1,4 +1,4 @@
-import { ImageIcon } from 'lucide-react';
+import { ImageIcon } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 
 const block = (active, extra) => cx('bg-black/[0.06] dark:bg-white/10', active && 'skeleton-active', extra);

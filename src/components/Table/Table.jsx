@@ -1,6 +1,6 @@
 import { createContext, Fragment, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, ChevronDown, ChevronUp, Filter, Minus, Plus, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Filter, Minus, Plus, X } from '../../lib/icons.jsx';
 import { PADDING_Y, cx, unless } from '../../lib/cx.js';
 import { getFocusable, moveFocus, trapTab } from '../../lib/focus.js';
 import { inNestedPopup, useEscapeLayer } from '../../lib/overlay.js';

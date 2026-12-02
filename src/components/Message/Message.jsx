@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { CircleAlert, CircleCheck, CircleX, Info, Loader2 } from 'lucide-react';
+import { CircleAlert, CircleCheck, CircleX, Info, Loader2 } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 import { createToastStore, useToastLifecycle } from '../../lib/toast.js';
 

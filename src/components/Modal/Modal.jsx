@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import { CircleAlert, CircleCheck, CircleX, Info, X } from 'lucide-react';
+import { CircleAlert, CircleCheck, CircleX, Info, X } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 import { useOverlay, usePresence } from '../../lib/overlay.js';
 import Button from '../Button/Button.jsx';

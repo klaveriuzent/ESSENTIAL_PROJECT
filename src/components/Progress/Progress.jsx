@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { Check, CircleCheck, CircleX, X } from 'lucide-react';
+import { Check, CircleCheck, CircleX, X } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 
 const STATUS_COLOR = {

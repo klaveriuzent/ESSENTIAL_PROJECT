@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X } from 'lucide-react';
+import { X } from '../../lib/icons.jsx';
 import { NAMED_SOLID_COLORS, SOLID_COLORS, textOn } from '../../lib/colors.js';
 import { cx } from '../../lib/cx.js';
 

@@ -1,4 +1,4 @@
-import { Check, Loader2, X } from 'lucide-react';
+import { Check, Loader2, X } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 
 // named colors plus the theme names

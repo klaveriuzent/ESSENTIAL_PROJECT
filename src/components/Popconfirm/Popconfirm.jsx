@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CircleAlert } from 'lucide-react';
+import { CircleAlert } from '../../lib/icons.jsx';
 import Button from '../Button/Button.jsx';
 import { FloatingTrigger } from '../Popover/Popover.jsx';
 

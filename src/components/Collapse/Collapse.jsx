@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 import { useControlled } from '../Form/context.js';
 

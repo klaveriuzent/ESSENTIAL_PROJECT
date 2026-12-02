@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ChevronDown, Maximize, Menu, Minimize } from 'lucide-react';
+import { ChevronDown, Maximize, Menu, Minimize } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 import { useAdminLayout } from '../AdminLayout/AdminLayout.jsx';
 import Avatar, { initialsOf } from '../Avatar/Avatar.jsx';

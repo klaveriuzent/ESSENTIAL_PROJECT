@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Minus } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 
 const THEME = ['primary', 'secondary', 'success', 'danger', 'warning', 'info'];

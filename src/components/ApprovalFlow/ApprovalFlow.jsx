@@ -1,4 +1,4 @@
-import { Check, Clock, MinusCircle, RotateCcw, X } from 'lucide-react';
+import { Check, Clock, MinusCircle, RotateCcw, X } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 import Avatar, { initialsOf } from '../Avatar/Avatar.jsx';
 import Tag from '../Tag/Tag.jsx';

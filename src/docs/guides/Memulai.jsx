@@ -17,8 +17,8 @@ export default function Memulai() {
               <span className="text-gray-500">minimal 22.13</span>
             </>,
             <>
-              Wajib. Menjalankan Vite dan mengelola paket. Versi minimum mengikuti syarat paket yang dipakai (ESLint 10
-              paling ketat: 20.19+, 22.13+, atau 24+) dan dicatat di <C>engines</C> pada <C>package.json</C>. Node 20.19
+              Wajib. Menjalankan Vite dan mengelola paket. Versi minimum mengikuti syarat paket yang dipakai (Vite 8
+              dan Tailwind CSS v4 bersama-sama: 20.19+, 22.13+, atau 24+) dan dicatat di <C>engines</C> pada <C>package.json</C>. Node 20.19
               masih bisa menjalankan project, tetapi sudah tidak mendapat update keamanan sejak April 2026. Node 23 tidak
               didukung.
             </>,
@@ -82,7 +82,7 @@ git --version`}</CodeBlock>
           <b>Tailwind CSS IntelliSense</b>: saran otomatis dan pratinjau warna untuk class Tailwind.
         </li>
         <li>
-          <b>ESLint</b> dan <b>Prettier</b>: menjaga kerapian kode.
+          <b>Oxc</b>: menampilkan temuan lint langsung di editor. <b>Prettier</b>: merapikan format kode.
         </li>
       </UL>
 
@@ -108,7 +108,7 @@ git --version`}</CodeBlock>
           [<C>npm run build:lib</C>, <>Membuat versi library di folder <C>lib/</C> untuk dipakai aplikasi lain.</>],
           [<C>npm run pack:lib</C>, <><C>build:lib</C> lalu membungkusnya menjadi file <C>essential-project-x.y.z.tgz</C>.</>],
           [<C>npm test</C>, <>Menjalankan test di folder <C>tests/</C> (pakai test runner bawaan Node, tanpa paket tambahan).</>],
-          [<C>npm run lint</C>, 'Memeriksa kode dengan ESLint, termasuk aturan hooks React.'],
+          [<C>npm run lint</C>, 'Memeriksa kode dengan Oxlint (linter berbasis Rust), termasuk aturan hooks React. Aturannya ada di .oxlintrc.json.'],
           [<C>npm run check</C>, <>Lint, test, lalu build sekaligus. Jalankan sebelum commit atau <C>pack:lib</C>.</>],
         ]}
       />
@@ -135,6 +135,7 @@ git --version`}</CodeBlock>
 │  ├─ i18n.jsx         ← pengaturan bahasa docs (ID / EN)
 │  └─ pages.js         ← daftar halaman + tabel API
 ├─ lib/cx.js           ← helper penggabung class
+├─ lib/icons.jsx       ← ikon bawaan (CheckIcon, ..., createIcon)
 ├─ theme.css           ← token warna, varian dark, animasi
 ├─ index.css           ← CSS situs docs (Tailwind + theme.css)
 ├─ style.css           ← CSS siap pakai untuk library (lib/style.css)
@@ -175,8 +176,9 @@ export default function Dashboard() {
       <H2>Memakai di aplikasi lain</H2>
       <P>
         ESSENTIAL UI bisa dipasang ke aplikasi React lain (purchasing, approval, monitoring, dan lain-lain) sebagai
-        paket. React, React DOM, lucide-react, dan font tidak ikut dibundel, jadi aplikasi tetap memakai satu salinan
-        React saja.
+        paket. React, React DOM, dan font tidak ikut dibundel, jadi aplikasi tetap memakai satu salinan React saja.
+        Ikon yang dibutuhkan komponen sudah ada di dalam kit; aplikasi tetap boleh memasang paket ikon apa pun untuk
+        ikonnya sendiri.
       </P>
       <OL>
         <li>Di folder ESSENTIAL UI, buat file paketnya:</li>
