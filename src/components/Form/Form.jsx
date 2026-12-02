@@ -112,6 +112,7 @@ const spanClass = (col) => col?.span && 'sm:flex-none sm:basis-(--col) sm:max-w-
  * @param wrapperCol      { span } out of 24, horizontal layout
  * @param size            default size for every field
  * @param disabled        disables every field
+ * @param variant         field look for every field: 'outlined' | 'filled' | 'borderless' | 'underlined'
  * @param requiredMark    show * on required fields
  * @param colon           show ":" after labels (horizontal)
  */
@@ -128,6 +129,7 @@ function Form({
   labelAlign = 'right',
   size,
   disabled,
+  variant,
   requiredMark = true,
   colon = true,
   className,
@@ -150,7 +152,7 @@ function Form({
   useEffect(() => store.subscribe(rerender), [store]);
 
   return (
-    <FormConfigContext.Provider value={{ size, disabled }}>
+    <FormConfigContext.Provider value={{ size, disabled, variant }}>
       <FormContext.Provider value={{ store, idPrefix, layout, labelCol, wrapperCol, labelAlign, requiredMark, colon }}>
         <form
           noValidate

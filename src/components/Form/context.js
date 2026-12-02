@@ -1,19 +1,20 @@
 import { createContext, useContext, useState } from 'react';
 import { cx } from '../../lib/cx.js';
 
-/** Form-wide settings (Form size / disabled are inherited by every field). */
+/** Form-wide settings (Form size / disabled / variant are inherited by every field). */
 export const FormConfigContext = createContext({});
 
 /** Per Form.Item: validation status and the id that links the label to the control. */
 export const FormItemContext = createContext({});
 
 /** Merges a field's own props with what Form / Form.Item provide. */
-export function useFieldProps({ size, disabled, status, id }) {
+export function useFieldProps({ size, disabled, status, id, variant }) {
   const form = useContext(FormConfigContext);
   const item = useContext(FormItemContext);
   return {
     size: size ?? form.size ?? 'middle',
     disabled: disabled ?? form.disabled ?? false,
+    variant: variant ?? form.variant ?? 'outlined',
     status: status ?? item.status,
     id: id ?? item.id,
   };
@@ -40,7 +41,55 @@ export const FIELD_SIZES = {
  * `rounded` is passed explicitly so addon variants never fight with rounded-md;
  * `active` shows the focus look while a popup (e.g. Select list) is open.
  */
-export function fieldBox({ status, disabled, active = false, rounded = 'rounded-md' }) {
+/**
+ * Box classes shared by every text-like field. variant: outlined (default), filled (soft
+ * grey background, no border until focused), borderless, underlined (only a bottom line).
+ */
+export function fieldBox({ status, disabled, active = false, rounded = 'rounded-md', variant = 'outlined' }) {
+  const ring = (c) => `focus-within:ring-2 ${c}`;
+  if (variant === 'underlined') {
+    // one bottom line that changes color; no box, no ring
+    return cx(
+      'rounded-none border border-transparent bg-transparent text-ink transition-[color,border-color] dark:text-ink-dark',
+      disabled
+        ? 'cursor-not-allowed border-b-line opacity-60 dark:border-b-line-dark'
+        : status === 'error'
+          ? 'border-b-danger'
+          : status === 'warning'
+            ? 'border-b-warning'
+            : active
+              ? 'border-b-primary'
+              : 'border-b-line hover:border-b-primary focus-within:border-b-primary dark:border-b-line-dark'
+    );
+  }
+  if (variant === 'borderless') {
+    return cx(
+      'border border-transparent bg-transparent text-ink dark:text-ink-dark',
+      rounded,
+      disabled && 'cursor-not-allowed opacity-60',
+      status === 'error' && 'text-danger',
+      status === 'warning' && 'text-amber-700 dark:text-warning'
+    );
+  }
+  if (variant === 'filled') {
+    // grey until focused / opened, then a normal white field with the primary ring
+    return cx(
+      'border text-ink transition-[color,border-color,box-shadow,background-color] dark:text-ink-dark',
+      rounded,
+      disabled
+        ? 'cursor-not-allowed border-transparent bg-black/[0.04] opacity-60 dark:bg-white/[0.06]'
+        : status === 'error'
+          ? cx('border-transparent bg-danger/10 focus-within:border-danger focus-within:bg-surface dark:focus-within:bg-surface-dark', ring('focus-within:ring-danger/20'))
+          : status === 'warning'
+            ? cx('border-transparent bg-warning/15 focus-within:border-warning focus-within:bg-surface dark:focus-within:bg-surface-dark', ring('focus-within:ring-warning/30'))
+            : active
+              ? 'border-primary bg-surface ring-2 ring-primary/20 dark:bg-surface-dark'
+              : cx(
+                  'border-transparent bg-black/[0.04] hover:bg-black/[0.07] focus-within:border-primary focus-within:bg-surface dark:bg-white/[0.06] dark:hover:bg-white/10 dark:focus-within:bg-surface-dark',
+                  ring('focus-within:ring-primary/20')
+                )
+    );
+  }
   return cx(
     'border text-ink transition-[color,border-color,box-shadow] dark:text-ink-dark',
     rounded,

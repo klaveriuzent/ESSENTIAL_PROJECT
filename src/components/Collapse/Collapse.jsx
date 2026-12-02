@@ -30,6 +30,8 @@ const toKeys = (v) => (v === undefined || v === null ? [] : [].concat(v).map(Str
  * @param {boolean} accordion                only one panel open at a time
  * @param {boolean} bordered                 outer border
  * @param {boolean} ghost                    no background or border
+ * @param {'default'|'separated'} variant    separated: every panel is its own card with
+ *                                           a gap between them; the open one gets a soft primary outline
  * @param {'large'|'middle'|'small'} size
  * @param {'start'|'end'} expandIconPosition
  * @param {({isActive}) => ReactNode} expandIcon
@@ -44,6 +46,7 @@ export default function Collapse({
   accordion = false,
   bordered = true,
   ghost = false,
+  variant = 'default',
   size = 'middle',
   expandIconPosition = 'start',
   expandIcon,
@@ -56,6 +59,7 @@ export default function Collapse({
   const [visited, setVisited] = useState(() => new Set(open));
   const baseId = useId();
   const s = SIZES[size] ?? SIZES.middle;
+  const separated = variant === 'separated' && !ghost;
 
   if (open.some((k) => !visited.has(k))) setVisited(new Set([...visited, ...open]));
 
@@ -83,8 +87,10 @@ export default function Collapse({
   return (
     <div
       className={cx(
-        'overflow-hidden text-ink dark:text-ink-dark',
-        ghost ? '' : bordered ? 'rounded-lg border border-line bg-page dark:border-line-dark dark:bg-page-dark' : 'bg-page dark:bg-page-dark',
+        'text-ink dark:text-ink-dark',
+        separated
+          ? 'flex flex-col gap-2'
+          : cx('overflow-hidden', ghost ? '' : bordered ? 'rounded-lg border border-line bg-page dark:border-line-dark dark:bg-page-dark' : 'bg-page dark:bg-page-dark'),
         className
       )}
     >
@@ -114,7 +120,17 @@ export default function Collapse({
         const keep = isOpen || closing.includes(key) || (!destroyOnHidden && (visited.has(key) || item.forceRender));
 
         return (
-          <div key={key} className={cx(!ghost && i > 0 && 'border-t border-line dark:border-line-dark')}>
+          <div
+            key={key}
+            className={cx(
+              separated
+                ? cx(
+                    'overflow-hidden rounded-lg border bg-surface transition-[border-color,box-shadow] dark:bg-surface-dark',
+                    isOpen ? 'border-primary/40 shadow-sm dark:border-primary/50' : 'border-line dark:border-line-dark'
+                  )
+                : !ghost && i > 0 && 'border-t border-line dark:border-line-dark'
+            )}
+          >
             <div
               id={headerId}
               {...(mode === 'icon' ? {} : toggleProps)}
@@ -148,7 +164,9 @@ export default function Collapse({
                   <div
                     className={cx(
                       s.body,
-                      !ghost && 'border-t border-line bg-surface dark:border-line-dark dark:bg-surface-dark'
+                      separated
+                        ? 'border-t border-black/5 dark:border-white/10'
+                        : !ghost && 'border-t border-line bg-surface dark:border-line-dark dark:bg-surface-dark'
                     )}
                   >
                     {item.children}

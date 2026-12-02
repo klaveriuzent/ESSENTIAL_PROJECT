@@ -82,6 +82,16 @@ const entries = [
         props: [
           ['type', { id: 'Jenis tombol', en: 'Button kind' }, "'primary' | 'default' | 'dashed' | 'text' | 'link'", "'default'"],
           ['danger', { id: 'Versi merah dari type', en: 'Red version of the type' }, 'boolean', 'false'],
+          [
+            'variant',
+            {
+              id: 'Tampilan; filled = latar pudar tanpa garis ("soft"). Menang atas type bila diisi',
+              en: 'Look; filled = soft tinted background without a border. Wins over type when given',
+            },
+            "'solid' | 'outlined' | 'dashed' | 'filled' | 'text' | 'link'",
+            '-',
+          ],
+          ['color', { id: 'Warna untuk variant', en: 'Color for variant' }, "'default' | 'primary' | 'danger' | 'success' | 'warning'", '-'],
           ['size', { id: 'Ukuran tombol', en: 'Button size' }, "'large' | 'middle' | 'small'", "'middle'"],
           ['icon', { id: 'Ikon di depan teks, mis. icon={<Plus />}', en: 'Icon before the text, e.g. icon={<Plus />}' }, 'ReactNode', '-'],
           ['shape', { id: 'Bentuk tombol', en: 'Button shape' }, "'default' | 'circle' | 'round'", "'default'"],
@@ -119,6 +129,7 @@ const entries = [
           ['labelAlign', { id: 'Rata label', en: 'Label alignment' }, "'left' | 'right'", "'right'"],
           ['size', { id: 'Ukuran semua field', en: 'Size of every field' }, "'large' | 'middle' | 'small'", '-'],
           ['disabled', { id: 'Nonaktifkan semua field', en: 'Disable every field' }, 'boolean', 'false'],
+          ['variant', { id: 'Tampilan semua field di dalam form', en: 'Look of every field in the form' }, "'outlined' | 'filled' | 'underlined' | 'borderless'", "'outlined'"],
           ['requiredMark', { id: 'Tampilkan * pada field wajib', en: 'Show * on required fields' }, 'boolean', 'true'],
           ['colon', { id: 'Tampilkan ":" setelah label (horizontal)', en: 'Show ":" after labels (horizontal)' }, 'boolean', 'true'],
         ],
@@ -182,6 +193,15 @@ const entries = [
           ['placeholder', { id: 'Teks petunjuk', en: 'Placeholder text' }, 'string', '-'],
           ['size', { id: 'Ukuran', en: 'Size' }, "'large' | 'middle' | 'small'", "'middle'"],
           ['status', { id: 'Warna status', en: 'Status color' }, "'error' | 'warning'", '-'],
+          [
+            'variant',
+            {
+              id: 'Tampilan: outlined, filled (latar abu, jadi putih saat fokus), underlined (garis bawah saja), borderless. Bisa diatur sekali di Form',
+              en: 'Look: outlined, filled (grey background, white when focused), underlined (bottom line only), borderless. Can be set once on Form',
+            },
+            "'outlined' | 'filled' | 'underlined' | 'borderless'",
+            "'outlined'",
+          ],
           ['prefix / suffix', { id: 'Ikon/teks di dalam kotak', en: 'Icon/text inside the box' }, 'ReactNode', '-'],
           ['addonBefore / addonAfter', { id: 'Kotak abu-abu di luar', en: 'Grey boxes outside' }, 'ReactNode', '-'],
           ['allowClear', { id: 'Tombol hapus isi', en: 'Clear button' }, 'boolean', 'false'],
@@ -223,6 +243,15 @@ const entries = [
       {
         name: 'InputNumber',
         props: [
+          [
+            'variant',
+            {
+              id: 'Tampilan: outlined, filled (latar abu, jadi putih saat fokus), underlined (garis bawah saja), borderless. Bisa diatur sekali di Form',
+              en: 'Look: outlined, filled (grey background, white when focused), underlined (bottom line only), borderless. Can be set once on Form',
+            },
+            "'outlined' | 'filled' | 'underlined' | 'borderless'",
+            "'outlined'",
+          ],
           ['value / defaultValue', { id: 'Nilai (controlled / awal)', en: 'Value (controlled / initial)' }, 'number | null', '-'],
           ['onChange', { id: 'Menerima angka, atau null bila kosong', en: 'Receives a number, or null when empty' }, '(value) => void', '-'],
           ['min / max', { id: 'Batas nilai', en: 'Value limits' }, 'number', '-'],
@@ -248,6 +277,15 @@ const entries = [
       {
         name: 'Select',
         props: [
+          [
+            'variant',
+            {
+              id: 'Tampilan: outlined, filled (latar abu, jadi putih saat fokus), underlined (garis bawah saja), borderless. Bisa diatur sekali di Form',
+              en: 'Look: outlined, filled (grey background, white when focused), underlined (bottom line only), borderless. Can be set once on Form',
+            },
+            "'outlined' | 'filled' | 'underlined' | 'borderless'",
+            "'outlined'",
+          ],
           ['options', { id: 'Daftar pilihan', en: 'Options' }, '{ label, value, disabled? }[]', '[]'],
           ['value / defaultValue', { id: 'Nilai terpilih; array pada mode multiple', en: 'Selected value; an array in multiple mode' }, 'any', '-'],
           ['onChange', { id: 'Dipanggil saat pilihan berubah', en: 'Called when the selection changes' }, '(value, option) => void', '-'],
@@ -361,6 +399,15 @@ const entries = [
       {
         name: 'DatePicker',
         props: [
+          [
+            'variant',
+            {
+              id: 'Tampilan: outlined, filled (latar abu, jadi putih saat fokus), underlined (garis bawah saja), borderless. Bisa diatur sekali di Form',
+              en: 'Look: outlined, filled (grey background, white when focused), underlined (bottom line only), borderless. Can be set once on Form',
+            },
+            "'outlined' | 'filled' | 'underlined' | 'borderless'",
+            "'outlined'",
+          ],
           ['value / defaultValue', { id: 'Nilai teks sesuai picker', en: 'String value matching the picker' }, 'string | null', '-'],
           ['onChange', { id: 'Menerima teks, atau null bila dihapus', en: 'Receives the string, or null when cleared' }, '(value, dateString) => void', '-'],
           ['picker', { id: 'Jenis pilihan', en: 'Picker type' }, "'date' | 'week' | 'month' | 'time'", "'date'"],
@@ -398,8 +445,40 @@ const entries = [
           ['children', { id: 'Teks bila tidak ada gambar & ikon, mis. inisial', en: 'Text when there is no image or icon, e.g. initials' }, 'ReactNode', '-'],
           ['size', { id: 'Ukuran', en: 'Size' }, "'large' | 'default' | 'small' | number", "'default'"],
           ['shape', { id: 'Bentuk', en: 'Shape' }, "'circle' | 'square'", "'circle'"],
+          [
+            'variant',
+            {
+              id: 'gradient (tambahan): latar dua warna diagonal yang dipilih dari teks, jadi orang yang sama selalu berwarna sama',
+              en: 'gradient (extra): a diagonal two-color background picked from the text, so the same person always gets the same colors',
+            },
+            "'solid' | 'gradient'",
+            "'solid'",
+          ],
+          [
+            'gradient',
+            { id: 'Paksa satu gradien: nama preset atau dua warna CSS', en: 'Force one gradient: a preset name or two CSS colors' },
+            "'ocean' | 'sunset' | 'forest' | 'grape' | 'fire' | 'lagoon' | 'berry' | 'slate' | [string, string]",
+            '-',
+          ],
+          ['seed', { id: 'Teks penentu gradien bila children bukan teks', en: 'Text that picks the gradient when children is not plain text' }, 'string', '-'],
           ['alt', { id: 'Teks alternatif gambar', en: 'Image alt text' }, 'string', "''"],
           ['onError', { id: 'Saat gambar gagal dimuat; icon/children tampil sebagai gantinya, kecuali fungsi ini mengembalikan false', en: 'When the image fails to load; icon / children show instead unless this returns false' }, '() => boolean | void', '-'],
+        ],
+      },
+      {
+        name: 'Avatar.Group',
+        props: [
+          [
+            'max',
+            {
+              id: 'count = jumlah yang tampil, sisanya jadi "+N"; style untuk avatar "+N"; popover: false mematikan daftar, atau props Popover',
+              en: 'count = how many show, the rest become "+N"; style for the "+N" avatar; popover: false turns the list off, or Popover props',
+            },
+            '{ count?: number, style?: CSSProperties, popover?: object | false }',
+            '-',
+          ],
+          ['size', { id: 'Ukuran untuk avatar yang tidak mengatur sendiri', en: "Size for avatars that don't set their own" }, "'large' | 'default' | 'small' | number", "'default'"],
+          ['shape', { id: 'Bentuk untuk avatar yang tidak mengatur sendiri', en: "Shape for avatars that don't set their own" }, "'circle' | 'square'", "'circle'"],
         ],
       },
       {
@@ -450,7 +529,16 @@ const entries = [
             "'default'",
           ],
           ['icon', { id: 'Ikon di depan teks', en: 'Icon before the text' }, 'ReactNode', '-'],
-          ['bordered', { id: 'Tampilkan garis tepi', en: 'Show the border' }, 'boolean', 'true'],
+          [
+            'variant',
+            {
+              id: 'Tampilan: outlined / filled / solid; dot = titik warna + teks tanpa kotak',
+              en: 'Look: outlined / filled / solid; dot = colored dot + text, no box',
+            },
+            "'outlined' | 'filled' | 'solid' | 'dot'",
+            "'outlined'",
+          ],
+          ['bordered', { id: 'Prop lama (false = filled); variant menang bila keduanya diisi', en: 'Older prop (false = filled); variant wins when both are given' }, 'boolean', 'true'],
           ['closable / closeIcon', { id: 'Tombol tutup', en: 'Close button' }, 'boolean / ReactNode', 'false'],
           ['onClose', { id: 'Saat ditutup; e.preventDefault() membatalkan', en: 'On close; e.preventDefault() cancels it' }, '(e) => void', '-'],
         ],
@@ -480,7 +568,17 @@ const entries = [
           ['title', { id: 'Judul kartu', en: 'Card title' }, 'ReactNode', '-'],
           ['extra', { id: 'Isi di kanan judul, mis. link atau tombol', en: 'Content on the right of the title, e.g. a link or button' }, 'ReactNode', '-'],
           ['actions', { id: 'Baris aksi di bawah, dibagi rata', en: 'Bottom action bar, split evenly' }, 'ReactNode[]', '-'],
-          ['bordered', { id: 'Garis tepi; false = bayangan', en: 'Border; false = shadow' }, 'boolean', 'true'],
+          [
+            'variant',
+            {
+              id: 'Tampilan: outlined, borderless, filled (latar abu, tanpa garis), elevated (bayangan), accent (strip warna di kiri)',
+              en: 'Look: outlined, borderless, filled (grey background, no border), elevated (shadow), accent (colored strip on the left)',
+            },
+            "'outlined' | 'borderless' | 'filled' | 'elevated' | 'accent'",
+            "'outlined'",
+          ],
+          ['color', { id: 'Warna strip accent: warna tema atau warna CSS', en: 'Accent strip color: a theme color or any CSS color' }, THEME_COLORS + ' | string', "'primary'"],
+          ['bordered', { id: 'Prop lama (false = borderless); variant menang bila keduanya diisi', en: 'Older prop (false = borderless); variant wins when both are given' }, 'boolean', 'true'],
           ['size', { id: 'Kerapatan', en: 'Density' }, "'default' | 'small'", "'default'"],
           ['loading', { id: 'Tampilkan placeholder', en: 'Show a placeholder' }, 'boolean', 'false'],
           ['hoverable', { id: 'Efek saat kursor di atas kartu', en: 'Effect when the pointer is over the card' }, 'boolean', 'false'],
@@ -512,6 +610,23 @@ const entries = [
           ['valueStyle', { id: 'Style angka, mis. warna', en: 'Value style, e.g. color' }, 'CSSProperties', '-'],
           ['formatter', { id: 'Tampilan angka kustom', en: 'Custom value rendering' }, '(value) => ReactNode', '-'],
           ['loading', { id: 'Tampilkan placeholder', en: 'Show a placeholder' }, 'boolean', 'false'],
+          [
+            'variant',
+            { id: 'tile (tambahan): icon dalam kotak berwarna di kiri angka, untuk kotak KPI', en: 'tile (extra): icon in a colored square left of the number, for KPI cards' },
+            "'default' | 'tile'",
+            "'default'",
+          ],
+          ['icon', { id: 'Ikon untuk variant tile', en: 'Icon for the tile variant' }, 'ReactNode', '-'],
+          ['color', { id: 'Warna kotak ikon tile: warna tema atau warna CSS', en: 'Tile icon square color: a theme color or any CSS color' }, THEME_COLORS + ' | string', "'primary'"],
+          [
+            'trend',
+            {
+              id: "Perubahan dibanding periode lalu (tambahan): hijau bila bergerak ke arah baik, merah bila tidak; good: 'down' untuk angka yang lebih baik bila turun",
+              en: "Change against an earlier period (extra): green when it moves the good way, red when not; good: 'down' for numbers that are better when lower",
+            },
+            "{ value: number, suffix?: string, label?: ReactNode, good?: 'up' | 'down' }",
+            '-',
+          ],
         ],
       },
     ],
@@ -665,6 +780,131 @@ const entries = [
     ],
   },
   {
+    id: 'currencyinput',
+    group: 'dataEntry',
+    title: 'CurrencyInput',
+    description: {
+      id: 'Isian uang yang langsung terformat saat diketik (Rp 1.250.000) dan mengembalikan angka mentah. Bawaan mengikuti Rupiah; pemisah dan desimal bisa diatur.',
+      en: 'A money field that formats as you type (Rp 1.250.000) and hands back the plain number. Defaults follow rupiah; separators and decimals can be changed.',
+    },
+    api: [
+      {
+        name: 'CurrencyInput',
+        props: [
+          ['value / defaultValue', { id: 'Nilai angka (controlled / awal)', en: 'Number value (controlled / initial)' }, 'number | null', '-'],
+          ['onChange', { id: 'Menerima angka, atau null bila kosong', en: 'Receives the number, or null when empty' }, '(value) => void', '-'],
+          ['prefix', { id: 'Teks di depan angka; null menyembunyikan', en: 'Text before the number; null hides it' }, 'ReactNode', "'Rp'"],
+          ['precision', { id: 'Jumlah desimal', en: 'Decimal places' }, 'number', '0'],
+          ['groupSeparator / decimalSeparator', { id: 'Pemisah ribuan / desimal', en: 'Thousands / decimal separator' }, 'string', "'.' / ','"],
+          ['min / max', { id: 'Batas nilai, diterapkan saat isian ditinggalkan', en: 'Value limits, applied when the field loses focus' }, 'number', '-'],
+          ['allowNegative', { id: 'Boleh bernilai minus', en: 'Allow negative values' }, 'boolean', 'false'],
+          ['size / status / variant / disabled / placeholder', { id: 'Sama seperti Input', en: 'Same as Input' }, '-', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'lineitems',
+    group: 'dataEntry',
+    title: 'LineItems',
+    description: {
+      id: 'Tabel baris barang untuk PR/PO yang bisa diedit: nama barang, qty, satuan, harga satuan, dan jumlah per baris, dengan subtotal, diskon, pajak (mis. PPN 11%), dan total otomatis.',
+      en: 'Editable item lines for a purchase request / order: item, quantity, unit, unit price, and amount per line, with subtotal, discount, tax (e.g. PPN 11%), and total worked out for you.',
+    },
+    api: [
+      {
+        name: 'LineItems',
+        props: [
+          [
+            'value / defaultValue',
+            { id: 'Baris barang; beri setiap baris key tetap agar isian tidak kehilangan fokus', en: 'The lines; give each a stable key so inputs keep focus' },
+            '{ key?, item?, qty?, unit?, price? }[]',
+            '[{}]',
+          ],
+          ['onChange', { id: 'Dipanggil di setiap perubahan dengan semua baris', en: 'Called on every edit with all lines' }, '(rows) => void', '-'],
+          ['units', { id: 'Pilihan satuan; tanpa ini kolom satuan tidak tampil', en: 'Unit choices; without it there is no unit column' }, 'string[] | { label, value }[]', '-'],
+          ['itemOptions', { id: 'Pilihan barang (Select dengan pencarian); tanpa ini nama barang diketik bebas', en: 'Item choices (searchable Select); without it the item name is free text' }, '{ label, value }[]', '-'],
+          ['taxRate / taxLabel', { id: 'Tarif pajak, mis. 0.11 untuk PPN 11%; 0 menyembunyikan baris pajak', en: 'Tax rate, e.g. 0.11 for PPN 11%; 0 hides the tax row' }, 'number / ReactNode', '0'],
+          ['discount / discountType', { id: "Diskon: nominal, atau 'percent' (0.05 = 5%); diambil sebelum pajak", en: "Discount: an amount, or 'percent' (0.05 = 5%); taken off before tax" }, "number / 'amount' | 'percent'", "0 / 'amount'"],
+          ['currency / precision', { id: 'Awalan uang dan jumlah desimal', en: 'Money prefix and decimal places' }, 'string / number', "'Rp' / 0"],
+          ['readOnly', { id: 'Tampilkan sebagai teks tanpa isian dan tombol tambah', en: 'Show as text, without inputs or the add button' }, 'boolean', 'false'],
+          ['onTotalsChange', { id: 'Dipanggil saat angka total berubah', en: 'Called when the totals change' }, '({ subtotal, discount, tax, total }) => void', '-'],
+          ['locale', { id: 'Ganti teks bawaan (judul kolom, tombol, label total)', en: 'Override built-in texts (column titles, buttons, total labels)' }, 'object', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'approvalflow',
+    group: 'dataDisplay',
+    title: 'ApprovalFlow',
+    description: {
+      id: 'Rantai approver sebuah dokumen (supervisor, manager, direktur, ...) dengan keputusan, waktu, dan catatan tiap level. Status yang tidak diisi dihitung otomatis.',
+      en: "A document's chain of approvers (supervisor, manager, director, ...) with each level's decision, time, and note. Missing statuses are worked out for you.",
+    },
+    api: [
+      {
+        name: 'ApprovalFlow',
+        props: [
+          ['items', { id: 'Level approval', en: 'Approval levels' }, 'ApprovalItem[]', '[]'],
+          ['orientation', { id: 'Arah susunan', en: 'Layout direction' }, "'vertical' | 'horizontal'", "'vertical'"],
+          ['locale', { id: 'Label status', en: 'Status labels' }, '{ approved, rejected, revision, pending, waiting, skipped }', '-'],
+        ],
+      },
+      {
+        name: 'ApprovalItem',
+        props: [
+          ['title', { id: 'Nama level, mis. "Department head"', en: 'Level name, e.g. "Department head"' }, 'ReactNode', '-'],
+          ['approver', { id: 'Yang memutuskan; avatar = URL gambar (tanpa itu: inisial bergradien)', en: 'Who decides; avatar = image URL (otherwise initials on a gradient)' }, '{ name, avatar?, description? }', '-'],
+          [
+            'status',
+            {
+              id: 'Keputusan. Kosong: level sebelum yang pertama belum diputuskan dianggap approved, level itu pending, sisanya waiting',
+              en: 'The decision. Left out: levels before the first undecided one count as approved, that one as pending, the rest as waiting',
+            },
+            "'approved' | 'rejected' | 'revision' | 'pending' | 'waiting' | 'skipped'",
+            '-',
+          ],
+          ['time', { id: 'Waktu keputusan', en: 'When it was decided' }, 'ReactNode', '-'],
+          ['comment', { id: 'Catatan approver', en: "The approver's note" }, 'ReactNode', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'reasonmodal',
+    group: 'feedback',
+    title: 'ReasonModal',
+    description: {
+      id: 'Dialog konfirmasi yang menanyakan alasan, mis. saat menolak atau mengembalikan dokumen untuk revisi: pilihan alasan cepat plus catatan bebas, dengan validasi wajib isi. Dibangun dari Modal.',
+      en: 'A confirmation dialog that asks why, e.g. when rejecting a document or sending it back for revision: quick reasons plus a free note, with a required check. Built on Modal.',
+    },
+    api: [
+      {
+        name: 'ReasonModal',
+        props: [
+          ['open', { id: 'Tampil atau tidak', en: 'Whether it is shown' }, 'boolean', 'false'],
+          ['title / description', { id: 'Judul dan teks di atas pilihan alasan', en: 'Title and text above the reasons' }, 'ReactNode', '-'],
+          ['reasons', { id: 'Alasan cepat, bisa dipilih lebih dari satu', en: 'Quick reasons; several can be picked' }, 'string[]', '[]'],
+          ['required', { id: 'Wajib memilih alasan atau mengisi catatan', en: 'A reason or a note is needed' }, 'boolean', 'true'],
+          [
+            'onOk',
+            {
+              id: 'Menerima gabungan alasan dan catatan; mengembalikan Promise membuat tombol OK loading sampai selesai',
+              en: 'Receives the reasons and note joined; returning a Promise keeps the OK button loading until it settles',
+            },
+            '(reason, { reasons, note }) => void | Promise',
+            '-',
+          ],
+          ['onCancel', { id: 'Saat dibatalkan', en: 'On cancel' }, '() => void', '-'],
+          ['okText / danger', { id: 'Teks tombol OK; danger = tombol merah (tolak)', en: 'OK button text; danger = red button (reject)' }, 'ReactNode / boolean', "'OK' / false"],
+          ['maxLength', { id: 'Batas panjang catatan', en: 'Note length limit' }, 'number', '500'],
+          ['locale', { id: 'Ganti teks bawaan', en: 'Override built-in texts' }, '{ quickReasons, note, placeholder, required, cancel }', '-'],
+        ],
+      },
+    ],
+  },
+  {
     id: 'table',
     group: 'dataDisplay',
     title: 'Table',
@@ -694,6 +934,13 @@ const entries = [
           ],
           ['size', { id: 'Kerapatan baris', en: 'Row density' }, "'large' | 'middle' | 'small'", "'large'"],
           ['bordered', { id: 'Garis di semua sisi sel; selalu aktif bila ada kolom resizable', en: 'Borders around every cell; always on when a column is resizable' }, 'boolean', 'false'],
+          ['striped', { id: 'Baris selang-seling berwarna', en: 'Every other row shaded' }, 'boolean', 'false'],
+          [
+            'variant',
+            { id: 'clean (tambahan): header tanpa latar, judul kecil kapital, garis bawah lebih tegas', en: 'clean (extra): header without a fill, small uppercase titles, a firmer line under them' },
+            "'default' | 'clean'",
+            "'default'",
+          ],
           ['loading', { id: 'Tampilkan indikator muat', en: 'Show a loading indicator' }, 'boolean', 'false'],
           [
             'filterRow',
@@ -1094,7 +1341,15 @@ const entries = [
           ['items', { id: 'Daftar tab', en: 'Tab list' }, 'TabItem[]', '[]'],
           ['activeKey / defaultActiveKey', { id: 'Tab aktif (controlled / awal)', en: 'Active tab (controlled / initial)' }, 'string', 'first tab'],
           ['onChange', { id: 'Dipanggil saat tab berganti', en: 'Called when the tab changes' }, '(key) => void', '-'],
-          ['type', { id: 'Gaya tab', en: 'Tab style' }, "'line' | 'card' | 'editable-card'", "'line'"],
+          [
+            'type',
+            {
+              id: 'Gaya tab. Tambahan: pills (latar membulat di tab aktif), segmented (tab dalam satu jalur abu, tab aktif terangkat)',
+              en: 'Tab style. Extra: pills (rounded background on the active tab), segmented (tabs in one grey track, the active one raised)',
+            },
+            "'line' | 'card' | 'editable-card' | 'pills' | 'segmented'",
+            "'line'",
+          ],
           ['size', { id: 'Ukuran', en: 'Size' }, "'large' | 'middle' | 'small'", "'middle'"],
           ['tabPosition', { id: 'Posisi bar tab', en: 'Tab bar position' }, "'top' | 'bottom' | 'left' | 'right'", "'top'"],
           ['centered', { id: 'Tab di tengah', en: 'Center the tabs' }, 'boolean', 'false'],
@@ -1216,11 +1471,20 @@ const entries = [
           ['showQuickJumper', { id: 'Kotak "Go to" untuk lompat halaman', en: '"Go to" box to jump to a page' }, 'boolean', 'false'],
           ['showTotal', { id: 'Teks jumlah data', en: 'Item count text' }, '(total, [from, to]) => ReactNode', '-'],
           ['simple', { id: 'Versi ringkas "< 3 / 12 >"', en: 'Compact "< 3 / 12 >" version' }, 'boolean', 'false'],
+          [
+            'variant',
+            {
+              id: 'Tampilan (tambahan): pills = nomor bulat, halaman aktif terisi; minimal = "Page 3 of 12" dengan tombol Previous/Next berlabel',
+              en: 'Look (extra): pills = round numbers, current page filled; minimal = "Page 3 of 12" with labelled Previous / Next buttons',
+            },
+            "'default' | 'pills' | 'minimal'",
+            "'default'",
+          ],
           ['size', { id: 'Ukuran', en: 'Size' }, "'default' | 'small'", "'default'"],
           ['align', { id: 'Posisi', en: 'Alignment' }, "'start' | 'center' | 'end'", "'end'"],
           ['hideOnSinglePage', { id: 'Sembunyikan bila hanya satu halaman', en: 'Hide when there is only one page' }, 'boolean', 'false'],
           ['disabled', { id: 'Nonaktif', en: 'Disabled' }, 'boolean', 'false'],
-          ['locale', { id: 'Ganti teks bawaan', en: 'Override built-in texts' }, '{ itemsPerPage, jumpTo, prevPage, nextPage }', '-'],
+          ['locale', { id: 'Ganti teks bawaan', en: 'Override built-in texts' }, '{ itemsPerPage, jumpTo, prevPage, nextPage, prevText, nextText, pageOf }', '-'],
         ],
       },
     ],
@@ -1365,6 +1629,16 @@ const entries = [
           ['labelPlacement', { id: 'Teks di samping atau di bawah ikon', en: 'Text beside or under the icons' }, "'horizontal' | 'vertical'", "'horizontal'"],
           ['size', { id: 'Ukuran', en: 'Size' }, "'default' | 'small'", "'default'"],
           ['progressDot', { id: 'Titik sebagai pengganti angka', en: 'Dots instead of numbers' }, 'boolean', 'false'],
+          [
+            'type',
+            {
+              id: 'bar (tambahan): tiap langkah jadi potongan batang progres dengan keterangan "Step N"; selalu mendatar',
+              en: 'bar (extra): each step is a segment of a progress bar with a "Step N" caption; always horizontal',
+            },
+            "'default' | 'bar'",
+            "'default'",
+          ],
+          ['stepLabel', { id: 'Keterangan di atas judul pada type bar', en: 'Caption above each title in the bar type' }, '(n) => ReactNode', '(n) => `Step ${n}`'],
           ['initial', { id: 'Angka awal - 1', en: 'Starting number - 1' }, 'number', '0'],
           ['responsive', { id: 'Jadi vertikal bila lebar < 532px', en: 'Turns vertical below 532px wide' }, 'boolean', 'true'],
         ],
@@ -1398,6 +1672,12 @@ const entries = [
           ['onChange', { id: 'Array key terbuka; di mode accordion satu key', en: 'Array of open keys; a single key in accordion mode' }, '(keys) => void', '-'],
           ['bordered', { id: 'Garis luar', en: 'Outer border' }, 'boolean', 'true'],
           ['ghost', { id: 'Tanpa latar dan garis', en: 'No background or borders' }, 'boolean', 'false'],
+          [
+            'variant',
+            { id: 'separated (tambahan): tiap panel jadi kartu terpisah dengan jarak', en: 'separated (extra): every panel is its own card with a gap' },
+            "'default' | 'separated'",
+            "'default'",
+          ],
           ['size', { id: 'Kerapatan', en: 'Density' }, "'large' | 'middle' | 'small'", "'middle'"],
           ['expandIconPosition', { id: 'Posisi panah', en: 'Arrow position' }, "'start' | 'end'", "'start'"],
           ['expandIcon', { id: 'Panah kustom', en: 'Custom arrow' }, '({ isActive }) => ReactNode', '-'],
@@ -1536,6 +1816,15 @@ const entries = [
           ['onClose / afterClose', { id: 'Saat ditutup / setelah animasi selesai', en: 'On close / after the animation' }, '(e) => void / () => void', '-'],
           ['action', { id: 'Isi di kanan, mis. tombol', en: 'Content on the right, e.g. a button' }, 'ReactNode', '-'],
           ['banner', { id: 'Bar selebar halaman tanpa sudut bulat', en: 'Full-width bar without rounded corners' }, 'boolean', 'false'],
+          [
+            'variant',
+            {
+              id: 'Tampilan (tambahan): accent = kotak putih dengan garis warna tebal di kiri, solid = kotak berwarna penuh',
+              en: 'Look (extra): accent = white box with a thick colored stripe on the left, solid = full-color box',
+            },
+            "'default' | 'accent' | 'solid'",
+            "'default'",
+          ],
         ],
       },
     ],
@@ -1674,6 +1963,15 @@ const entries = [
           ['steps', { id: 'Bar dipecah menjadi blok', en: 'Split the bar into blocks' }, 'number', '-'],
           ['success', { id: 'Bagian hijau di depan', en: 'Green segment in front' }, '{ percent, strokeColor? }', '-'],
           ['gapDegree', { id: 'Dashboard: besar celah bawah', en: 'Dashboard: size of the bottom gap' }, 'number', '75'],
+          [
+            'percentPosition',
+            {
+              id: "Bar saja: type 'inner' menaruh persen di dalam bagian terisi; align start/center/end",
+              en: "Bar only: type 'inner' puts the percentage inside the filled part; align start / center / end",
+            },
+            "{ type?: 'inner' | 'outer', align?: 'start' | 'center' | 'end' }",
+            "{ type: 'outer', align: 'end' }",
+          ],
         ],
       },
     ],
@@ -1925,20 +2223,20 @@ export const pages = [
     'dataEntry',
     { id: 'Form', en: 'Form' },
     {
-      id: 'Form dengan validasi (Form, Form.Item, useForm) dan Upload untuk melampirkan file, yang juga bisa dipakai di dalam form.',
-      en: 'Forms with validation (Form, Form.Item, useForm) and Upload for attaching files, which works inside forms too.',
+      id: 'Form dengan validasi (Form, Form.Item, useForm), LineItems untuk baris barang PR/PO beserta totalnya, dan Upload untuk melampirkan file, yang juga bisa dipakai di dalam form.',
+      en: 'Forms with validation (Form, Form.Item, useForm), LineItems for purchase request / order lines with their totals, and Upload for attaching files, which works inside forms too.',
     },
-    ['form', 'upload']
+    ['form', 'lineitems', 'upload']
   ),
   page(
     'text-input',
     'dataEntry',
     { id: 'Isian', en: 'Fields' },
     {
-      id: 'Kotak isian untuk teks, angka, dan tanggal: Input (termasuk Password, TextArea, Search), InputNumber, dan DatePicker.',
-      en: 'Fields for text, numbers, and dates: Input (including Password, TextArea, Search), InputNumber, and DatePicker.',
+      id: 'Kotak isian untuk teks, angka, uang, dan tanggal: Input (termasuk Password, TextArea, Search), InputNumber, CurrencyInput, dan DatePicker.',
+      en: 'Fields for text, numbers, money, and dates: Input (including Password, TextArea, Search), InputNumber, CurrencyInput, and DatePicker.',
     },
-    ['input', 'inputnumber', 'datepicker']
+    ['input', 'inputnumber', 'currencyinput', 'datepicker']
   ),
   page(
     'selection',
@@ -1977,10 +2275,10 @@ export const pages = [
     'dataDisplay',
     { id: 'Detail', en: 'Details' },
     {
-      id: 'Untuk halaman detail data: Descriptions menampilkan rincian satu data, Timeline menampilkan riwayatnya.',
-      en: 'For record detail pages: Descriptions shows the details of one record, Timeline shows its history.',
+      id: 'Untuk halaman detail data: Descriptions menampilkan rincian satu data, Timeline menampilkan riwayatnya, ApprovalFlow menampilkan rantai approver-nya.',
+      en: 'For record detail pages: Descriptions shows the details of one record, Timeline shows its history, ApprovalFlow shows its chain of approvers.',
     },
-    ['descriptions', 'timeline']
+    ['descriptions', 'timeline', 'approvalflow']
   ),
   page(
     'avatar-badge',
@@ -2029,10 +2327,10 @@ export const pages = [
     'feedback',
     { id: 'Dialog', en: 'Dialogs' },
     {
-      id: 'Jendela di atas halaman: Modal untuk dialog dan konfirmasi di tengah layar, Drawer untuk panel yang muncul dari tepi layar.',
-      en: 'Windows above the page: Modal for dialogs and confirmations in the middle of the screen, Drawer for panels that slide in from an edge.',
+      id: 'Jendela di atas halaman: Modal untuk dialog dan konfirmasi di tengah layar, ReasonModal untuk konfirmasi yang meminta alasan (tolak/revisi), Drawer untuk panel yang muncul dari tepi layar.',
+      en: 'Windows above the page: Modal for dialogs and confirmations in the middle of the screen, ReasonModal for confirmations that ask why (reject / revise), Drawer for panels that slide in from an edge.',
     },
-    ['modal', 'drawer']
+    ['modal', 'reasonmodal', 'drawer']
   ),
 ];
 

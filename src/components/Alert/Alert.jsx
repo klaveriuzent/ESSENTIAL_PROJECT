@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { CircleAlert, CircleCheck, CircleX, Info, X } from 'lucide-react';
 import { cx } from '../../lib/cx.js';
 
+// box: default look; solid: full-color look (text color included); strip: accent stripe color
 const TYPES = {
-  success: { box: 'border-success/30 bg-success/10', icon: <CircleCheck />, color: 'text-success' },
-  info: { box: 'border-primary/30 bg-primary/10', icon: <Info />, color: 'text-primary' },
-  warning: { box: 'border-warning/50 bg-warning/15', icon: <CircleAlert />, color: 'text-amber-600 dark:text-warning' },
-  error: { box: 'border-danger/30 bg-danger/10', icon: <CircleX />, color: 'text-danger' },
+  success: { box: 'border-success/30 bg-success/10', solid: 'bg-success text-white', strip: 'var(--color-success)', icon: <CircleCheck />, color: 'text-success' },
+  info: { box: 'border-primary/30 bg-primary/10', solid: 'bg-primary text-white', strip: 'var(--color-primary)', icon: <Info />, color: 'text-primary' },
+  warning: { box: 'border-warning/50 bg-warning/15', solid: 'bg-warning text-ink', strip: 'var(--color-warning)', icon: <CircleAlert />, color: 'text-amber-600 dark:text-warning' },
+  error: { box: 'border-danger/30 bg-danger/10', solid: 'bg-danger text-white', strip: 'var(--color-danger)', icon: <CircleX />, color: 'text-danger' },
 };
 
 /**
@@ -23,6 +24,8 @@ const TYPES = {
  * @param {() => void} afterClose        after the hide animation
  * @param {React.ReactNode} action       content on the right, e.g. a button
  * @param {boolean} banner               full width bar without border radius, e.g. at the top of a page
+ * @param {'default'|'accent'|'solid'} variant   look: accent = white box with a thick
+ *                                       colored stripe on the left; solid = full-color box with light text
  */
 export default function Alert({
   type: typeProp,
@@ -37,6 +40,7 @@ export default function Alert({
   afterClose,
   action,
   banner = false,
+  variant = 'default',
   className,
 }) {
   const [closing, setClosing] = useState(false);
@@ -49,6 +53,8 @@ export default function Alert({
   const t = TYPES[type] ?? TYPES.info;
   const text = message ?? title;
   const big = !!description;
+  const solid = variant === 'solid';
+  const accent = variant === 'accent';
 
   if (closed) return null;
 
@@ -75,18 +81,25 @@ export default function Alert({
       <div className="overflow-hidden">
         <div
           className={cx(
-            'flex gap-3 text-sm text-ink dark:text-ink-dark',
-            t.box,
+            'flex gap-3 text-sm',
+            solid ? t.solid : 'text-ink dark:text-ink-dark',
+            solid
+              ? 'border-transparent'
+              : accent
+                ? 'border-line bg-surface shadow-sm dark:border-line-dark dark:bg-surface-dark'
+                : t.box,
             banner ? 'border-0 px-4 py-2' : cx('rounded-lg border', big ? 'px-5 py-4' : 'px-4 py-2'),
+            accent && 'border-l-4',
             big ? 'items-start' : 'items-center'
           )}
+          style={accent ? { borderLeftColor: t.strip } : undefined}
         >
           {showIcon && (
-            <span className={cx('flex shrink-0', t.color, big ? 'mt-0.5 [&_svg]:size-6' : '[&_svg]:size-4')}>{icon ?? t.icon}</span>
+            <span className={cx('flex shrink-0', !solid && t.color, big ? 'mt-0.5 [&_svg]:size-6' : '[&_svg]:size-4')}>{icon ?? t.icon}</span>
           )}
           <div className="min-w-0 flex-1">
             {text && <div className={cx(big && 'mb-1 text-base font-medium')}>{text}</div>}
-            {description && <div className="text-ink/75 dark:text-ink-dark/75">{description}</div>}
+            {description && <div className={solid ? 'opacity-85' : 'text-ink/75 dark:text-ink-dark/75'}>{description}</div>}
           </div>
           {action && <div className="shrink-0">{action}</div>}
           {(closable || closeIcon) && (
@@ -94,7 +107,10 @@ export default function Alert({
               type="button"
               aria-label="Close"
               onClick={close}
-              className="flex shrink-0 cursor-pointer items-center rounded text-ink/45 transition-colors hover:text-ink dark:text-ink-dark/45 dark:hover:text-ink-dark [&_svg]:size-4"
+              className={cx(
+                'flex shrink-0 cursor-pointer items-center rounded transition-colors [&_svg]:size-4',
+                solid ? 'opacity-70 hover:opacity-100' : 'text-ink/45 hover:text-ink dark:text-ink-dark/45 dark:hover:text-ink-dark'
+              )}
             >
               {closeIcon ?? <X />}
             </button>

@@ -1,32 +1,49 @@
 import { ROUNDED, SHADOW, cx, unless } from '../../lib/cx.js';
 
+const THEME = ['primary', 'secondary', 'success', 'danger', 'warning', 'info'];
+const colorVar = (c) => (THEME.includes(c) ? `var(--color-${c})` : c);
+
 /**
  * Content card.
  *
  * @param {React.ReactNode} title
  * @param {React.ReactNode} extra      content on the right of the header (links, buttons)
  * @param {React.ReactNode[]} actions  bottom action bar, items split into equal columns
- * @param {boolean} bordered
+ * @param {'outlined'|'borderless'|'filled'|'elevated'|'accent'} variant   look: outlined, borderless,
+ *        filled = soft grey background without a border, elevated = shadow without a
+ *        border, accent = outlined with a thick colored strip on the left (see `color`)
+ * @param {string} color               accent strip color: a theme color ('primary', 'success', ...) or any CSS color
+ * @param {boolean} bordered           older prop; variant wins when both are given
  * @param {'default'|'small'} size
  * @param {boolean} loading            shows a placeholder instead of the content
  * @param {boolean} hoverable          lifts the card on hover
  */
-export default function Card({ title, extra, actions, bordered = true, size = 'default', loading = false, hoverable = false, className, children }) {
+export default function Card({ title, extra, actions, variant: variantProp, color = 'primary', bordered = true, size = 'default', loading = false, hoverable = false, className, children }) {
   const small = size === 'small';
+  const variant = variantProp ?? (bordered ? 'outlined' : 'borderless');
+  const filled = variant === 'filled';
+  // header / action bar dividers: a hairline that suits the card's background
+  const divider = filled ? 'border-black/5 dark:border-white/10' : 'border-line dark:border-line-dark';
   return (
     <div
       className={cx(
-        'overflow-hidden bg-surface dark:bg-surface-dark',
+        'overflow-hidden',
+        filled ? 'bg-page dark:bg-white/5' : 'bg-surface dark:bg-surface-dark',
         unless(className, 'rounded-md', ROUNDED),
-        bordered ? 'border border-line dark:border-line-dark' : unless(className, 'shadow-sm', SHADOW),
-        hoverable && 'transition-shadow hover:shadow-md',
+        (variant === 'outlined' || variant === 'accent') && 'border border-line dark:border-line-dark',
+        variant === 'accent' && 'border-l-4',
+        variant === 'borderless' && unless(className, 'shadow-sm', SHADOW),
+        variant === 'elevated' && unless(className, 'shadow-md shadow-black/5 ring-1 ring-black/5 dark:ring-white/10', SHADOW),
+        hoverable && (variant === 'elevated' ? 'transition-shadow hover:shadow-lg' : 'transition-shadow hover:shadow-md'),
         className
       )}
+      style={variant === 'accent' ? { borderLeftColor: colorVar(color) } : undefined}
     >
       {(title || extra) && (
         <div
           className={cx(
-            'flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-line dark:border-line-dark',
+            'flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b',
+            divider,
             small ? 'min-h-10 px-3 py-1.5' : 'min-h-14 px-4 py-2'
           )}
         >
@@ -46,7 +63,12 @@ export default function Card({ title, extra, actions, bordered = true, size = 'd
         )}
       </div>
       {actions?.length > 0 && (
-        <ul className="flex divide-x divide-line border-t border-line bg-page/60 dark:divide-line-dark dark:border-line-dark dark:bg-page-dark/60">
+        <ul
+          className={cx(
+            'flex divide-x border-t',
+            filled ? 'divide-black/5 border-black/5 dark:divide-white/10 dark:border-white/10' : 'divide-line border-line bg-page/60 dark:divide-line-dark dark:border-line-dark dark:bg-page-dark/60'
+          )}
+        >
           {actions.map((a, i) => (
             <li key={i} className="flex flex-1 justify-center py-2.5 text-ink/60 dark:text-ink-dark/60">
               {a}

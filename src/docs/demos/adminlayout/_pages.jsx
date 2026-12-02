@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { CircleCheck, ClipboardList, Hourglass, Plus, Truck } from 'lucide-react';
 import {
   Alert,
+  ApprovalFlow,
   Avatar,
   Bar,
   Button,
@@ -17,6 +18,7 @@ import {
   Input,
   InputNumber,
   Line,
+  LineItems,
   Modal,
   Pie,
   Popconfirm,
@@ -235,37 +237,53 @@ function PurchaseRequest() {
         current={step}
         items={[{ title: 'Request' }, { title: 'Approval' }, { title: 'Purchase Order' }, { title: 'Received' }]}
       />
-      {step > 0 && <Alert className="mb-4" type="success" showIcon message="Request submitted and waiting for approval." />}
+      {step > 0 && (
+        <>
+          <Alert className="mb-4" type="success" variant="accent" showIcon message="Request submitted and waiting for approval." />
+          <ApprovalFlow
+            orientation="horizontal"
+            className="mb-6"
+            items={[
+              { title: 'Requester', approver: { name: 'Admin Demo' }, status: 'approved', time: 'Just now' },
+              { title: 'Supervisor', approver: { name: 'Budi Santoso' } },
+              { title: 'Purchasing manager', approver: { name: 'Sari Dewi' } },
+              { title: 'Finance', approver: { name: 'Andi Pratama' } },
+            ]}
+          />
+        </>
+      )}
       <Form
         form={form}
         labelCol={{ span: 6 }}
         wrapperCol={{ span: 18 }}
-        initialValues={{ qty: 1, priority: 'normal' }}
+        initialValues={{ priority: 'normal', lines: [{ key: 'first', item: '', qty: 1, unit: 'Pcs', price: null }] }}
         onFinish={() => {
           message.success('Purchase request submitted');
           setStep(1);
         }}
-        className="max-w-2xl"
       >
-        <Form.Item name="title" label="Title" rules={[{ required: true }]}>
-          <Input placeholder="e.g. Safety equipment for line 2" />
+        <div className="max-w-2xl">
+          <Form.Item name="title" label="Title" rules={[{ required: true }]}>
+            <Input placeholder="e.g. Safety equipment for line 2" />
+          </Form.Item>
+          <Form.Item name="vendor" label="Vendor" rules={[{ required: true }]}>
+            <Select showSearch placeholder="Choose a vendor" options={VENDORS.map((v) => ({ label: v, value: v }))} />
+          </Form.Item>
+          <Form.Item name="needBy" label="Needed by" rules={[{ required: true }]}>
+            <DatePicker className="max-w-52" />
+          </Form.Item>
+          <Form.Item name="priority" label="Priority">
+            <Radio.Group optionType="button" options={['low', 'normal', 'urgent'].map((v) => ({ label: v[0].toUpperCase() + v.slice(1), value: v }))} />
+          </Form.Item>
+          <Form.Item name="notes" label="Notes">
+            <Input.TextArea rows={3} />
+          </Form.Item>
+        </div>
+        <div className="mb-2 text-sm font-medium">Items</div>
+        <Form.Item name="lines" noStyle>
+          <LineItems units={['Pcs', 'Box', 'Pair', 'Unit', 'Liter']} taxRate={0.11} taxLabel="PPN 11%" />
         </Form.Item>
-        <Form.Item name="vendor" label="Vendor" rules={[{ required: true }]}>
-          <Select showSearch placeholder="Choose a vendor" options={VENDORS.map((v) => ({ label: v, value: v }))} />
-        </Form.Item>
-        <Form.Item name="qty" label="Quantity" rules={[{ required: true }]}>
-          <InputNumber min={1} className="max-w-40" />
-        </Form.Item>
-        <Form.Item name="needBy" label="Needed by" rules={[{ required: true }]}>
-          <DatePicker className="max-w-52" />
-        </Form.Item>
-        <Form.Item name="priority" label="Priority">
-          <Radio.Group optionType="button" options={['low', 'normal', 'urgent'].map((v) => ({ label: v[0].toUpperCase() + v.slice(1), value: v }))} />
-        </Form.Item>
-        <Form.Item name="notes" label="Notes">
-          <Input.TextArea rows={3} />
-        </Form.Item>
-        <Form.Item wrapperCol={{ offset: 6, span: 18 }}>
+        <Form.Item wrapperCol={{ span: 24 }} className="mt-5">
           <div className="flex gap-2">
             <Button type="primary" htmlType="submit">
               Submit

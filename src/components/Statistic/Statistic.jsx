@@ -1,3 +1,9 @@
+import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react';
+import { cx } from '../../lib/cx.js';
+
+const THEME = ['primary', 'secondary', 'success', 'danger', 'warning', 'info'];
+const colorVar = (c) => (THEME.includes(c) ? `var(--color-${c})` : c);
+
 /** Formats numbers: precision + thousands separator. Non-numeric values are shown as-is. */
 function formatValue(value, precision, groupSeparator, decimalSeparator) {
   const num = typeof value === 'number' ? value : typeof value === 'string' && value.trim() !== '' ? Number(value) : NaN;
@@ -24,6 +30,13 @@ function formatValue(value, precision, groupSeparator, decimalSeparator) {
  * @param {object} valueStyle        style of the value, e.g. { color: 'var(--color-success)' }
  * @param {(value) => React.ReactNode} formatter  fully custom value rendering
  * @param {boolean} loading
+ * @param {'default'|'tile'} variant  tile: `icon` in a tinted square on the left,
+ *                                    title and value on its right; for dashboard KPI cards
+ * @param {React.ReactNode} icon      tile icon, e.g. icon={<ClipboardList />}
+ * @param {string} color              tile color: a theme color ('primary', 'success', ...) or any CSS color
+ * @param {{value: number, suffix?, label?, good?: 'up'|'down'}} trend  change against an earlier period
+ *        (extra): ▲/▼ with the number, green when it moves the good way (good: 'down' for costs, late
+ *        deliveries, ...), red otherwise; label is the comparison, e.g. 'vs last month'
  */
 export default function Statistic({
   title,
@@ -36,11 +49,15 @@ export default function Statistic({
   valueStyle,
   formatter,
   loading = false,
+  variant = 'default',
+  icon,
+  color = 'primary',
+  trend,
   className,
 }) {
   const { int, decimal } = formatValue(value, precision, groupSeparator, decimalSeparator);
-  return (
-    <div className={className}>
+  const body = (
+    <>
       {title && <div className="mb-1 text-sm text-ink/60 dark:text-ink-dark/60">{title}</div>}
       {loading ? (
         <div className="h-8 w-32 animate-pulse rounded bg-black/10 dark:bg-white/10" aria-busy="true" />
@@ -58,6 +75,44 @@ export default function Statistic({
           {suffix && <span className="ml-1 inline-flex items-center text-base [&_svg]:size-5">{suffix}</span>}
         </div>
       )}
+      {trend && !loading && <Trend {...trend} />}
+    </>
+  );
+
+  if (variant === 'tile') {
+    const c = colorVar(color);
+    return (
+      <div className={cx('flex items-center gap-4', className)}>
+        {icon && (
+          <span
+            aria-hidden="true"
+            className="flex size-12 shrink-0 items-center justify-center rounded-lg [:where(&)_svg]:size-6"
+            style={{ color: c, background: `color-mix(in srgb, ${c} 14%, transparent)` }}
+          >
+            {icon}
+          </span>
+        )}
+        <div className="min-w-0 flex-1">{body}</div>
+      </div>
+    );
+  }
+  return <div className={className}>{body}</div>;
+}
+
+/** ▲ 12% vs last month: green when the change goes the good way, red when not, grey when flat. */
+function Trend({ value, suffix = '%', label, good = 'up' }) {
+  const n = Number(value) || 0;
+  const tone = n === 0 ? 'text-ink/50 dark:text-ink-dark/50' : (n > 0) === (good === 'up') ? 'text-success' : 'text-danger';
+  const Icon = n > 0 ? ArrowUpRight : n < 0 ? ArrowDownRight : Minus;
+  return (
+    <div className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs">
+      <span className={cx('inline-flex items-center gap-0.5 font-medium tabular-nums', tone)}>
+        <Icon className="size-3.5" strokeWidth={2.5} aria-hidden="true" />
+        {n > 0 ? '+' : ''}
+        {n}
+        {suffix}
+      </span>
+      {label && <span className="text-ink/50 dark:text-ink-dark/50">{label}</span>}
     </div>
   );
 }

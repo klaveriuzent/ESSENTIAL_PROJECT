@@ -43,10 +43,11 @@ export default function Input({
   maxLength,
   showCount = false,
   type = 'text',
+  variant: variantProp,
   className,
   ...rest
 }) {
-  const { size, disabled, status, id } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp });
+  const { size, disabled, status, id, variant } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
   const [value, setValue] = useControlled(valueProp, defaultValue);
   const text = value ?? '';
   const s = FIELD_SIZES[size];
@@ -69,7 +70,7 @@ export default function Input({
         addonBefore || addonAfter ? s.h : unless(className, s.h, HEIGHT),
         s.px,
         s.text,
-        fieldBox({ status, disabled, rounded: addonBefore || addonAfter ? radiusFor(addonBefore, addonAfter) : unless(className, 'rounded-md', ROUNDED) }),
+        fieldBox({ status, disabled, variant, rounded: addonBefore || addonAfter ? radiusFor(addonBefore, addonAfter) : unless(className, 'rounded-md', ROUNDED) }),
         !addonBefore && !addonAfter && className
       )}
     >
@@ -153,10 +154,11 @@ function TextArea({
   status: statusProp,
   disabled: disabledProp,
   id: idProp,
+  variant: variantProp,
   className,
   ...rest
 }) {
-  const { size, disabled, status, id } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp });
+  const { size, disabled, status, id, variant } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
   const [value, setValue] = useControlled(valueProp, defaultValue);
   const ref = useRef(null);
   const text = value ?? '';
@@ -215,7 +217,7 @@ function TextArea({
           'block w-full py-1.5 outline-none placeholder:text-ink/40 dark:placeholder:text-ink-dark/40',
           FIELD_SIZES[size].px,
           FIELD_SIZES[size].text,
-          fieldBox({ status, disabled }),
+          fieldBox({ status, disabled, variant }),
           autoSize ? 'resize-none' : 'resize-y',
           '[scrollbar-width:thin]' // its own border is the rounded box, so a thin bar keeps the corner neat
         )}

@@ -8,6 +8,12 @@ const SIZES = {
   middle: 'px-4 py-2.5 text-sm',
   large: 'px-4 py-3 text-base',
 };
+// pills / segmented: tighter, since the background (not a line) marks the active tab
+const BOX_SIZES = {
+  small: 'px-2.5 py-1 text-sm',
+  middle: 'px-3 py-1.5 text-sm',
+  large: 'px-4 py-2 text-base',
+};
 
 /**
  * Tabs.
@@ -16,7 +22,9 @@ const SIZES = {
  * @param {string} activeKey                 controlled
  * @param {string} defaultActiveKey          first enabled tab by default
  * @param {(key) => void} onChange
- * @param {'line'|'card'|'editable-card'} type
+ * @param {'line'|'card'|'editable-card'|'pills'|'segmented'} type   pills / segmented:
+ *        pills = the active tab gets a soft rounded background, no bar line; segmented = the tabs sit in
+ *        one grey track and the active one is a raised white button (good for status filters)
  * @param {'large'|'middle'|'small'} size
  * @param {'top'|'left'|'right'|'bottom'} tabPosition
  * @param {boolean} centered
@@ -54,6 +62,10 @@ export default function Tabs({
 
   const vertical = tabPosition === 'left' || tabPosition === 'right';
   const card = type === 'card' || type === 'editable-card';
+  const pills = type === 'pills';
+  const segmented = type === 'segmented';
+  // only the line type has an ink bar; card / pills / segmented mark the active tab themselves
+  const noInk = card || pills || segmented;
   const destroy = destroyOnHidden ?? destroyInactiveTabPane;
 
   if (!visited.has(activeKey)) setVisited(new Set([...visited, activeKey]));
@@ -67,7 +79,7 @@ export default function Tabs({
   // Line type: slide the ink bar under / next to the active tab.
   useLayoutEffect(() => {
     const el = tabRefs.current[activeKey];
-    if (!el || card) return;
+    if (!el || noInk) return;
     measureInk();
     // Bring the active tab into view inside the tab strip only. scrollIntoView would also scroll
     // the page, making it jump to a Tabs further down when it mounts.
@@ -81,12 +93,12 @@ export default function Tabs({
       } else if (a.left < b.left) list.scrollLeft -= b.left - a.left;
       else if (a.right > b.right) list.scrollLeft += a.right - b.right;
     }
-  }, [activeKey, vertical, card, items.length, size]); // eslint-disable-line react-hooks/exhaustive-deps -- measureInk reads the same values
+  }, [activeKey, vertical, noInk, items.length, size]); // eslint-disable-line react-hooks/exhaustive-deps -- measureInk reads the same values
 
   function measureInk() {
     const el = tabRefs.current[activeKey];
     const list = listRef.current;
-    if (!el || !list || card) return;
+    if (!el || !list || noInk) return;
     // Measured against the tab list (the ink bar's positioning parent), not offsetLeft/offsetTop:
     // each tab button sits in its own `relative` wrapper, so its offsets would always be ~0.
     const a = el.getBoundingClientRect();
@@ -102,12 +114,12 @@ export default function Tabs({
   // width changes, or a Tabs that was mounted hidden (0 size) and became visible.
   useEffect(() => {
     const el = tabRefs.current[activeKey];
-    if (!el || card || !listRef.current) return undefined;
+    if (!el || noInk || !listRef.current) return undefined;
     const ro = new ResizeObserver(() => measureInk());
     ro.observe(listRef.current);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [activeKey, vertical, card]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [activeKey, vertical, noInk]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Closing the active tab moves to its neighbour (next, else previous) and reports it. */
   const remove = (key) => {
@@ -153,7 +165,7 @@ export default function Tabs({
       className={cx(
         'flex shrink-0',
         vertical ? 'flex-col' : 'items-center',
-        barLine
+        !pills && !segmented && barLine
       )}
     >
       {extra.left && <div className={cx('shrink-0', vertical ? 'pb-2' : 'pr-3')}>{extra.left}</div>}
@@ -164,7 +176,9 @@ export default function Tabs({
         onKeyDown={onKeyDown}
         className={cx(
           'relative isolate flex min-w-0',
-          vertical ? 'flex-col overflow-y-auto' : 'flex-1 self-stretch overflow-x-auto [scrollbar-width:none]',
+          vertical ? 'flex-col overflow-y-auto' : cx(segmented ? 'max-w-full' : 'flex-1 self-stretch', 'overflow-x-auto [scrollbar-width:none]'),
+          pills && 'gap-1',
+          segmented && 'gap-0.5 rounded-lg bg-page p-1 dark:bg-white/5',
           // "safe" centering: when the tabs overflow they start at the left edge and stay scrollable
           centered && !vertical && 'justify-center-safe',
           card && !vertical && 'gap-0.5',
@@ -203,9 +217,19 @@ export default function Tabs({
                 onClick={() => select(item.key)}
                 className={cx(
                   'flex cursor-pointer items-center gap-2 whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-4',
-                  SIZES[size] ?? SIZES.middle,
+                  pills || segmented ? cx(BOX_SIZES[size] ?? BOX_SIZES.middle, 'rounded-md') : (SIZES[size] ?? SIZES.middle),
                   closable && 'pr-1',
-                  active ? 'text-primary' : 'text-ink/80 hover:text-primary dark:text-ink-dark/80'
+                  pills
+                    ? active
+                      ? 'bg-primary/10 font-medium text-primary dark:bg-primary/20'
+                      : 'text-ink/70 hover:bg-black/5 hover:text-ink dark:text-ink-dark/70 dark:hover:bg-white/10 dark:hover:text-ink-dark'
+                    : segmented
+                      ? active
+                        ? 'bg-surface font-medium text-ink shadow-sm ring-1 ring-black/5 dark:bg-surface-dark dark:text-ink-dark dark:ring-white/10'
+                        : 'text-ink/60 hover:text-ink dark:text-ink-dark/60 dark:hover:text-ink-dark'
+                      : active
+                        ? 'text-primary'
+                        : 'text-ink/80 hover:text-primary dark:text-ink-dark/80'
                 )}
               >
                 {item.icon}
@@ -224,7 +248,7 @@ export default function Tabs({
             </div>
           );
         })}
-        {!card && ink && (
+        {!noInk && ink && (
           <span
             aria-hidden="true"
             className={cx(

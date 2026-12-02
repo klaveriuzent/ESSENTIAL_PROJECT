@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
-import { textOn } from '../../lib/colors.js';
+import { NAMED_SOLID_COLORS, SOLID_COLORS, textOn } from '../../lib/colors.js';
 import { cx } from '../../lib/cx.js';
 
 const NEUTRAL = ['border-line dark:border-line-dark', 'bg-page text-ink/85 dark:bg-page-dark dark:text-ink-dark/85'];
@@ -34,7 +34,14 @@ const COLORS = {
   gray: NEUTRAL,
 };
 
-const base = 'inline-flex h-[22px] max-w-full items-center gap-1 rounded-sm px-[7px] text-xs leading-5 whitespace-nowrap align-middle [&_svg]:size-3 [&_svg]:shrink-0';
+// solid look: status names map onto the theme colors
+const SOLID_ALIAS = { processing: 'primary', error: 'danger', default: 'secondary', gray: 'secondary' };
+const solidOf = (color) => {
+  const k = SOLID_ALIAS[color] ?? color;
+  return SOLID_COLORS[k] ?? NAMED_SOLID_COLORS[k];
+};
+
+const base = 'inline-flex h-[22px] max-w-full items-center rounded-sm text-xs leading-5 whitespace-nowrap align-middle [&_svg]:size-3 [&_svg]:shrink-0';
 
 /**
  * Small label for status, category or keywords.
@@ -44,16 +51,21 @@ const base = 'inline-flex h-[22px] max-w-full items-center gap-1 rounded-sm px-[
  *                                'red' | 'magenta' | 'purple' | 'gray')
  *                                or any CSS color (solid background; dark text on light hex colors)
  * @param {React.ReactNode} icon  icon before the text
- * @param {boolean} bordered      default true
+ * @param {'outlined'|'filled'|'solid'|'dot'} variant   look; outlined / filled / solid (tinted with a
+ *                                border / tinted without one / full color), dot: a colored dot before
+ *                                plain text, no box, light enough for busy tables
+ * @param {boolean} bordered      older prop (false = filled); variant wins when both are given
  * @param {boolean} closable      show a × button
  * @param {React.ReactNode} closeIcon
  * @param {(e) => void} onClose   call e.preventDefault() to keep the tag visible
  */
-export default function Tag({ color = 'default', icon, bordered = true, closable = false, closeIcon, onClose, className, style, children, ...rest }) {
+export default function Tag({ color = 'default', variant: variantProp, icon, bordered = true, closable = false, closeIcon, onClose, className, style, children, ...rest }) {
   const [visible, setVisible] = useState(true);
   if (!visible) return null;
 
+  const variant = variantProp ?? (bordered ? 'outlined' : 'filled');
   const preset = COLORS[color];
+  const solid = solidOf(color);
   const close = (e) => {
     e.stopPropagation();
     onClose?.(e);
@@ -64,9 +76,27 @@ export default function Tag({ color = 'default', icon, bordered = true, closable
     <span
       {...rest}
       // Border color and fill are separate classes, so 'border-transparent' never fights a preset border color.
-      className={cx(base, 'border', preset && cx(bordered ? preset[0] : 'border-transparent', preset[1]), className)}
-      style={preset ? style : { background: color, borderColor: color, color: textOn(color), ...style }}
+      className={cx(
+        base,
+        'border',
+        // padding per look (a dot tag has no box); kept out of `base` so classes never conflict
+        variant === 'dot' ? 'gap-1.5' : 'gap-1 px-[7px]',
+        variant === 'dot'
+          ? 'border-transparent text-ink/85 dark:text-ink-dark/85'
+          : variant === 'solid'
+            ? cx('border-transparent', solid)
+            : preset && cx(variant === 'outlined' ? preset[0] : 'border-transparent', preset[1]),
+        className
+      )}
+      style={variant === 'dot' || (preset && (variant !== 'solid' || solid)) ? style : { background: color, borderColor: color, color: textOn(color), ...style }}
     >
+      {variant === 'dot' && (
+        <span
+          aria-hidden="true"
+          className={cx('size-1.5 shrink-0 rounded-full', solid?.split(' ')[0])}
+          style={solid ? undefined : { background: color }}
+        />
+      )}
       {icon}
       {children !== undefined && children !== null && <span className="min-w-0 truncate">{children}</span>}
       {(closable || closeIcon) && (
@@ -105,6 +135,7 @@ function CheckableTag({ checked = false, onChange, icon, className, children, ..
       }}
       className={cx(
         base,
+        'gap-1 px-[7px]',
         'cursor-pointer border border-transparent transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
         checked ? 'bg-primary text-white' : 'text-ink/85 hover:text-primary dark:text-ink-dark/85',
         className

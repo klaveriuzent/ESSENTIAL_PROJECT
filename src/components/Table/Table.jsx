@@ -371,8 +371,9 @@ function FilterMenuCell({ type, filter, onChange, locale }) {
  */
 const FIXED_BODY =
   'bg-surface dark:bg-surface-dark before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:transition-colors';
-const FIXED_TINT = 'group-hover/row:before:bg-black/[0.03] dark:group-hover/row:before:bg-white/[0.04]';
+const FIXED_TINT = 'group-hover/row:before:bg-black/[0.04] dark:group-hover/row:before:bg-white/[0.05]';
 const FIXED_TINT_SELECTED = 'before:bg-primary/10 group-hover/row:before:bg-primary/15';
+const FIXED_STRIPE = 'before:bg-black/[0.025] dark:before:bg-white/[0.03]';
 const SHADOW_LEFT =
   'after:pointer-events-none after:absolute after:inset-y-0 after:-right-2.5 after:w-2.5 after:shadow-[inset_10px_0_8px_-8px_rgb(0_0_0/0.15)]';
 const SHADOW_RIGHT =
@@ -451,6 +452,9 @@ function ExpandIcon({ expanded, onClick, label }) {
  *                                      defaultExpandAllRows?, onExpand?, onExpandedRowsChange?, expandRowByClick?,
  *                                      columnWidth?, columnTitle?, showExpandColumn? }
  * @param {(pageData) => ReactNode} summary  footer rows inside the table (Table.Summary.Row / Table.Summary.Cell)
+ * @param {boolean} striped          every other row slightly shaded
+ * @param {'default'|'clean'} variant  clean (extra): header without a fill, small uppercase muted titles and a
+ *                                    firmer line under them
  * @param {boolean|{fit?: boolean}} resizable  drag a column's right edge to change its width (column.resizable
  *                                    overrides it). Other columns keep their width and the table may scroll
  *                                    sideways; { fit: true } keeps the table as wide as its container instead,
@@ -477,6 +481,8 @@ export default function Table({
   summary,
   resizable = false,
   onColumnResize,
+  striped = false,
+  variant = 'default',
 }) {
   const locale = {
     ...DEFAULT_LOCALE,
@@ -663,7 +669,9 @@ export default function Table({
 
   const lastLeft = leafFixed.lastIndexOf('left');
   const firstRight = leafFixed.indexOf('right');
-  /** Sticky class + offset for header cell / body cell number i ('head' | 'body' | 'selected'). */
+  const clean = variant === 'clean';
+  const headBg = clean ? 'bg-surface dark:bg-surface-dark' : 'bg-page dark:bg-page-dark';
+  /** Sticky class + offset for header cell / body cell number i ('head' | 'body' | 'selected' | 'stripe'). */
   const fixedCell = (i, part) => {
     const side = leafFixed[i];
     if (!side) return {};
@@ -674,7 +682,8 @@ export default function Table({
       for (let j = i + 1; j < leafFixed.length; j++) if (leafFixed[j] === 'right') offset += widths[j] ?? 0;
     }
     const shadow = side === 'left' ? i === lastLeft && ping.left && SHADOW_LEFT : i === firstRight && ping.right && SHADOW_RIGHT;
-    const bg = part === 'head' ? 'bg-page dark:bg-page-dark' : cx(FIXED_BODY, part === 'selected' ? FIXED_TINT_SELECTED : FIXED_TINT);
+    const bg =
+      part === 'head' ? headBg : cx(FIXED_BODY, part === 'selected' ? FIXED_TINT_SELECTED : cx(FIXED_TINT, part === 'stripe' && FIXED_STRIPE));
     return { className: cx('sticky z-[1]', bg, shadow), style: { [side]: offset } };
   };
   const selIndex = 0;
@@ -782,7 +791,7 @@ export default function Table({
                 <col key={c._key} style={widthOf(c) ? { width: widthOf(c) } : undefined} />
               ))}
             </colgroup>
-            <thead className="sticky top-0 z-10 bg-page dark:bg-page-dark">
+            <thead className={cx('sticky top-0 z-10', headBg)}>
               <tr ref={headRowRef}>
                 {rowSelection && (
                   <th className={cx(cellBorder, pad, 'text-center', fixedCell(selIndex, 'head').className)} style={fixedCell(selIndex, 'head').style}>
@@ -814,6 +823,7 @@ export default function Table({
                         pad,
                         align,
                         'font-semibold whitespace-nowrap',
+                        clean && 'text-xs tracking-wide text-ink/55 uppercase shadow-[inset_0_-1px_0_rgb(0_0_0/0.12)] dark:text-ink-dark/55 dark:shadow-[inset_0_-1px_0_rgb(255_255_255/0.15)]',
                         detachedWidth && 'overflow-hidden',
                         // the resize handle is positioned against the cell; a fixed cell is already sticky
                         fx.className ?? (canResize(c) && 'relative')
@@ -908,7 +918,8 @@ export default function Table({
                   const expandableRow = canExpand && (expandable.rowExpandable?.(record) ?? true);
                   const expanded = expandableRow && expandedKeys.includes(key);
                   const byClick = expandableRow && expandable.expandRowByClick;
-                  const part = selected ? 'selected' : 'body';
+                  const stripe = striped && i % 2 === 1;
+                  const part = selected ? 'selected' : stripe ? 'stripe' : 'body';
                   return (
                     <Fragment key={key}>
                       <tr
@@ -924,7 +935,9 @@ export default function Table({
                         aria-selected={rowSelection ? selected : undefined}
                         className={cx(
                           'group/row transition-colors',
-                          selected ? 'bg-primary/10 hover:bg-primary/15' : 'hover:bg-black/[0.03] dark:hover:bg-white/[0.04]',
+                          selected
+                            ? 'bg-primary/10 hover:bg-primary/15'
+                            : cx(stripe && 'bg-black/[0.025] dark:bg-white/[0.03]', 'hover:bg-black/[0.04] dark:hover:bg-white/[0.05]'),
                           (rowProps.onClick || byClick) && 'cursor-pointer',
                           rowProps.className
                         )}

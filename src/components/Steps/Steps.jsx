@@ -63,6 +63,10 @@ function StepIcon({ status, index, icon, small, dot }) {
  * @param {'horizontal'|'vertical'} labelPlacement     labels beside or below the icons (horizontal only)
  * @param {'default'|'small'} size
  * @param {boolean} progressDot                 dots instead of numbered circles
+ * @param {'default'|'bar'} type                bar: each step is a segment of one progress
+ *                                              bar with a small "Step N" caption and the title below it; the
+ *                                              current step is half filled. Always horizontal
+ * @param {(n) => ReactNode} stepLabel          bar: caption above each title, default n => `Step ${n}`
  * @param {(current) => void} onChange          makes steps clickable
  * @param {number} initial                      number shown on the first step - 1
  * @param {boolean} responsive                  switch to vertical when narrower than 532px
@@ -75,6 +79,8 @@ export default function Steps({
   labelPlacement = 'horizontal',
   size = 'default',
   progressDot = false,
+  type = 'default',
+  stepLabel = (n) => `Step ${n}`,
   onChange,
   initial = 0,
   responsive = true,
@@ -89,6 +95,43 @@ export default function Steps({
 
   const statusOf = (item, i) => item.status ?? (i < current ? 'finish' : i === current ? status : 'wait');
   const line = (done) => (done ? 'bg-primary' : 'bg-line dark:bg-line-dark');
+
+  if (type === 'bar') {
+    return (
+      <div ref={ref} role="list" className={cx('flex gap-2', className)}>
+        {items.map((item, i) => {
+          const st = statusOf(item, i);
+          const clickable = onChange && !item.disabled && i !== current;
+          const Tag = clickable ? 'button' : 'div';
+          // track + fill: done = full, current = half, error = full red, waiting = empty
+          const fill = st === 'finish' ? 'w-full bg-primary' : st === 'process' ? 'w-1/2 bg-primary' : st === 'error' ? 'w-full bg-danger' : 'w-0';
+          return (
+            <div key={item.key ?? i} role="listitem" aria-current={i === current ? 'step' : undefined} className="min-w-0 flex-1">
+              <Tag
+                {...(clickable ? { type: 'button', onClick: () => onChange(i) } : {})}
+                className={cx(
+                  'block w-full text-left',
+                  clickable && 'cursor-pointer rounded-md outline-none transition-opacity hover:opacity-75 focus-visible:ring-2 focus-visible:ring-primary/30',
+                  item.disabled && 'cursor-not-allowed opacity-50'
+                )}
+              >
+                <span className={cx('block overflow-hidden rounded-full', small ? 'h-1' : 'h-1.5', st === 'error' ? 'bg-danger/20' : st === 'wait' ? 'bg-line dark:bg-line-dark' : 'bg-primary/20')}>
+                  <span className={cx('block h-full rounded-full transition-[width] duration-300', fill)} />
+                </span>
+                <span className={cx('mt-2 block text-xs font-medium tracking-wide uppercase', st === 'error' ? 'text-danger' : st === 'wait' ? 'text-ink/40 dark:text-ink-dark/40' : 'text-primary')}>
+                  {stepLabel(i + 1 + initial)}
+                </span>
+                <span className={cx('block truncate', small ? 'text-sm' : 'text-base', TITLE[st])}>{item.title}</span>
+                {item.description && (
+                  <span className={cx('block text-sm', st === 'error' ? 'text-danger/80' : 'text-ink/55 dark:text-ink-dark/55')}>{item.description}</span>
+                )}
+              </Tag>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
 
   return (
     <div ref={ref} role="list" className={cx('flex', vertical ? 'flex-col' : 'items-start', className)}>

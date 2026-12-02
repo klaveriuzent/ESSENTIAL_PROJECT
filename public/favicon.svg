@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- ESSENTIAL UI mark: a black "E" on a white rounded square. The E is drawn as shapes so it does
+       not depend on a font; the thin border keeps the square visible on a white browser tab. -->
+  <rect x="0.5" y="0.5" width="31" height="31" rx="7" fill="#fff" stroke="#d0d4d9"/>
+  <path fill="#111" d="M10 7.5h12v3.4h-8v3.4h7.2v3.3H14v3.5h8.2v3.4H10z"/>
+</svg>

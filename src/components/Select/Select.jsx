@@ -41,11 +41,12 @@ export default function Select({
   status: statusProp,
   disabled: disabledProp,
   id: idProp,
+  variant: variantProp,
   className,
 }) {
   const multiple = mode === 'multiple';
   const searchable = showSearch || multiple;
-  const { size, disabled, status, id } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp });
+  const { size, disabled, status, id, variant } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
   const [value, setValue] = useControlled(valueProp, defaultValue ?? (multiple ? [] : undefined));
   const selectedList = multiple ? (value ?? []) : value === undefined || value === null ? [] : [value];
 
@@ -205,7 +206,7 @@ export default function Select({
           fullWidthUnless(className),
           multiple ? 'min-h-8 flex-wrap py-0.5 pl-1' : cx(unless(className, s.h, HEIGHT), s.pl),
           s.text,
-          fieldBox({ status, disabled, active: open, rounded: unless(className, 'rounded-md', ROUNDED) }),
+          fieldBox({ status, disabled, variant, active: open, rounded: unless(className, 'rounded-md', ROUNDED) }),
           disabled && 'cursor-not-allowed',
           className
         )}

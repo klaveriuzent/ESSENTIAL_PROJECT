@@ -35,13 +35,14 @@ export default function InputNumber({
   status: statusProp,
   disabled: disabledProp,
   id: idProp,
+  variant: variantProp,
   className,
   onFocus,
   onBlur,
   onKeyDown,
   ...rest
 }) {
-  const { size, disabled, status, id } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp });
+  const { size, disabled, status, id, variant } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
   const [rawValue, setValue] = useControlled(valueProp, defaultValue);
   const value = toNumber(rawValue);
   const [text, setText] = useState(() => toText(value, precision));
@@ -90,7 +91,7 @@ export default function InputNumber({
   const radius = addonBefore && addonAfter ? 'rounded-none' : addonBefore ? 'rounded-r-md' : addonAfter ? 'rounded-l-md' : 'rounded-md';
   const box = (
     <span
-      className={cx('group/field relative flex w-full items-center gap-2 overflow-hidden', s.h, controls && !disabled ? s.pl : s.px, s.text, fieldBox({ status, disabled, rounded: radius }))}
+      className={cx('group/field relative flex w-full items-center gap-2 overflow-hidden', s.h, controls && !disabled ? s.pl : s.px, s.text, fieldBox({ status, disabled, variant, rounded: radius }))}
     >
       {prefix && <span className="flex shrink-0 items-center text-ink/45 dark:text-ink-dark/45 [&_svg]:size-4">{prefix}</span>}
       <input

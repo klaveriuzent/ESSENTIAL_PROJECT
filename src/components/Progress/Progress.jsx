@@ -36,6 +36,9 @@ function gradientStops(strokeColor) {
  * @param {number} steps                     line made of separate blocks
  * @param {{percent, strokeColor?}} success  a second, green segment (e.g. done vs in progress)
  * @param {number} gapDegree                 dashboard: size of the gap at the bottom
+ * @param {{type?: 'inner'|'outer', align?: 'start'|'center'|'end'}} percentPosition   line only:
+ *        inner puts the percentage inside the filled part (the bar gets taller); outer + align 'start'
+ *        puts it before the bar
  */
 export default function Progress({
   percent = 0,
@@ -50,6 +53,7 @@ export default function Progress({
   steps,
   success,
   gapDegree = 75,
+  percentPosition,
   className,
 }) {
   const gradientId = useId();
@@ -78,7 +82,13 @@ export default function Progress({
 
   // ---- line --------------------------------------------------------------
   if (type === 'line') {
-    const height = typeof size === 'number' ? size : Array.isArray(size) ? size[1] : size === 'small' ? 6 : 8;
+    const inner = percentPosition?.type === 'inner' && !steps && showInfo;
+    const align = percentPosition?.align ?? 'end';
+    const baseHeight = typeof size === 'number' ? size : Array.isArray(size) ? size[1] : size === 'small' ? 6 : 8;
+    // inner text needs room: at least 14px (small) / 18px tall
+    const height = inner ? Math.max(baseHeight, size === 'small' ? 14 : 18) : baseHeight;
+    // too little fill for the text: show it just after the fill instead
+    const roomInside = value >= (size === 'small' ? 14 : 10);
     const width = Array.isArray(size) ? size[0] : undefined;
     const fill = stops ? `linear-gradient(to right, ${stops.map(([p, c]) => `${c} ${p}%`).join(', ')})` : solid;
 
@@ -107,9 +117,31 @@ export default function Progress({
         ) : (
           <div className={cx('relative min-w-8 flex-1 overflow-hidden', round && 'rounded-full')} style={{ height, background: trailColor ?? TRAIL }}>
             <div
-              className={cx('h-full transition-[width] duration-300', round && 'rounded-full', status === 'active' && 'progress-active')}
+              className={cx(
+                'h-full transition-[width] duration-300',
+                round && 'rounded-full',
+                status === 'active' && 'progress-active',
+                inner && 'flex items-center',
+                inner && { start: 'justify-start', center: 'justify-center', end: 'justify-end' }[align]
+              )}
               style={{ width: `${value}%`, background: fill }}
-            />
+            >
+              {inner && roomInside && (
+                // on the fill the colored status icons would vanish (green on green), so the inner label
+                // uses plain white icons / the number
+                <span className="flex items-center px-1.5 text-[11px] leading-none font-medium whitespace-nowrap text-white tabular-nums">
+                  {format ? info : status === 'success' ? <Check className="size-3" strokeWidth={3} /> : status === 'exception' ? <X className="size-3" strokeWidth={3} /> : info}
+                </span>
+              )}
+            </div>
+            {inner && !roomInside && (
+              <span
+                className="absolute inset-y-0 flex items-center pl-1.5 text-[11px] leading-none font-medium text-ink/70 tabular-nums dark:text-ink-dark/70"
+                style={{ left: `${value}%` }}
+              >
+                {info}
+              </span>
+            )}
             {success && (
               <div className={cx('absolute inset-y-0 left-0 transition-[width] duration-300', round && 'rounded-full')} style={{ width: `${successPercent}%`, background: successColor }} />
             )}
@@ -117,8 +149,13 @@ export default function Progress({
         )}
         {/* In a narrow place (e.g. a slim table column) the bar keeps at least 32px and the text gives
             way: it shrinks first and is clipped, instead of the bar disappearing. */}
-        {info && (
-          <span className="flex min-w-0 shrink-[999] items-center overflow-hidden whitespace-nowrap text-ink/70 dark:text-ink-dark/70">
+        {info && !inner && (
+          <span
+            className={cx(
+              'flex min-w-0 shrink-[999] items-center overflow-hidden whitespace-nowrap text-ink/70 dark:text-ink-dark/70',
+              align === 'start' && percentPosition?.type !== 'inner' && percentPosition && '-order-1'
+            )}
+          >
             <span className="inline-flex min-w-9 items-center">{info}</span>
           </span>
         )}

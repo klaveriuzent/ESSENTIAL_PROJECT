@@ -70,11 +70,12 @@ export default function DatePicker({
   status: statusProp,
   disabled: disabledProp,
   id: idProp,
+  variant: variantProp,
   className,
   locale,
   ...rest
 }) {
-  const field = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp });
+  const field = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
   const [value, setValue] = useControlled(valueProp, defaultValue);
 
   const change = (v) => {
@@ -106,10 +107,10 @@ function ClearButton({ onClick, className }) {
 }
 
 /** week / month / time / showTime: the browser's own input. */
-function NativePicker({ value, change, min, max, allowClear, placeholder, size, status, disabled, id, className, type, rest }) {
+function NativePicker({ value, change, min, max, allowClear, placeholder, size, status, disabled, variant, id, className, type, rest }) {
   const s = FIELD_SIZES[size];
   return (
-    <span className={cx('group/field flex items-center gap-2', fullWidthUnless(className), unless(className, s.h, HEIGHT), s.px, s.text, fieldBox({ status, disabled, rounded: unless(className, 'rounded-md', ROUNDED) }), className)}>
+    <span className={cx('group/field flex items-center gap-2', fullWidthUnless(className), unless(className, s.h, HEIGHT), s.px, s.text, fieldBox({ status, disabled, variant, rounded: unless(className, 'rounded-md', ROUNDED) }), className)}>
       <input
         id={id}
         type={type}
@@ -129,7 +130,7 @@ function NativePicker({ value, change, min, max, allowClear, placeholder, size, 
 }
 
 /** picker="date": text input (type YYYY-MM-DD) + calendar panel. */
-function CalendarPicker({ value, change, min, max, allowClear, placeholder, size, status, disabled, id, className, locale, rest: allRest }) {
+function CalendarPicker({ value, change, min, max, allowClear, placeholder, size, status, disabled, variant, id, className, locale, rest: allRest }) {
   const { onKeyDown: onKeyDownProp, onBlur: onBlurProp, ...rest } = allRest;
   const s = FIELD_SIZES[size];
   const [open, setOpen] = useState(false);
@@ -284,7 +285,7 @@ function CalendarPicker({ value, change, min, max, allowClear, placeholder, size
           unless(className, s.h, HEIGHT),
           s.px,
           s.text,
-          fieldBox({ status, disabled, active: open, rounded: unless(className, 'rounded-md', ROUNDED) }),
+          fieldBox({ status, disabled, variant, active: open, rounded: unless(className, 'rounded-md', ROUNDED) }),
           className
         )}
       >

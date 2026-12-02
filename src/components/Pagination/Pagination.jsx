@@ -13,6 +13,10 @@ const DEFAULT_LOCALE = {
   nextPage: 'Next page',
   prev5: 'Previous 5 pages',
   next5: 'Next 5 pages',
+  // variant="minimal"
+  prevText: 'Previous',
+  nextText: 'Next',
+  pageOf: (current, count) => `Page ${current} of ${count}`,
 };
 
 /** Ellipsis that turns into a double arrow on hover. */
@@ -40,6 +44,9 @@ function JumpButton({ dir, onClick, label, className, disabled }) {
  * @param {(total, [from, to]) => ReactNode} showTotal
  * @param {boolean} showQuickJumper          "Go to [ ]" input
  * @param {boolean} simple                   "< 3 / 12 >" only
+ * @param {'default'|'pills'|'minimal'} variant   look: pills = round page numbers, the
+ *                                           current one filled; minimal = "Page 3 of 12" between labelled
+ *                                           Previous / Next buttons, for narrow places and mobile
  * @param {'default'|'small'} size
  * @param {'start'|'center'|'end'} align
  * @param {boolean} hideOnSinglePage
@@ -59,6 +66,7 @@ export default function Pagination({
   showTotal,
   showQuickJumper = false,
   simple = false,
+  variant = 'default',
   size = 'default',
   align = 'end',
   hideOnSinglePage = false,
@@ -98,7 +106,15 @@ export default function Pagination({
   const from = total === 0 ? 0 : (current - 1) * pageSize + 1;
   const to = Math.min(current * pageSize, total);
   const box = small ? 'h-6 min-w-6 text-sm' : 'h-8 min-w-8 text-sm';
-  const buttonBase = cx('flex cursor-pointer items-center justify-center rounded px-1.5 transition-colors disabled:cursor-not-allowed disabled:opacity-30', box);
+  const pills = variant === 'pills';
+  const minimal = variant === 'minimal' && !simple;
+  const buttonBase = cx(
+    'flex cursor-pointer items-center justify-center transition-colors disabled:cursor-not-allowed disabled:opacity-30',
+    // minimal buttons set their own (uneven) padding around the label + arrow
+    !minimal && 'px-1.5',
+    pills ? 'rounded-full' : 'rounded',
+    box
+  );
   // the current page has no hover tint at all (a dark: hover class used to win over hover:bg-transparent)
   const button = cx(
     buttonBase,
@@ -118,11 +134,39 @@ export default function Pagination({
     >
       {showTotal && <span className="mr-2 text-sm text-ink/70 dark:text-ink-dark/70">{showTotal(total, [from, to])}</span>}
 
-      <button type="button" aria-label={locale.prevPage} disabled={disabled || current <= 1} onClick={() => go(current - 1)} className={button}>
-        <ChevronLeft className="size-4" />
-      </button>
+      {minimal ? (
+        <>
+          <button
+            type="button"
+            aria-label={locale.prevPage}
+            disabled={disabled || current <= 1}
+            onClick={() => go(current - 1)}
+            className={cx(buttonBase, 'gap-1 border border-line pr-3 pl-2 hover:border-primary hover:text-primary disabled:hover:border-line disabled:hover:text-inherit dark:border-line-dark')}
+          >
+            <ChevronLeft className="size-4" />
+            {locale.prevText}
+          </button>
+          <span className="px-2 text-sm text-ink/70 tabular-nums dark:text-ink-dark/70" aria-live="polite">
+            {locale.pageOf(current, count)}
+          </span>
+          <button
+            type="button"
+            aria-label={locale.nextPage}
+            disabled={disabled || current >= count}
+            onClick={() => go(current + 1)}
+            className={cx(buttonBase, 'gap-1 border border-line pr-2 pl-3 hover:border-primary hover:text-primary disabled:hover:border-line disabled:hover:text-inherit dark:border-line-dark')}
+          >
+            {locale.nextText}
+            <ChevronRight className="size-4" />
+          </button>
+        </>
+      ) : (
+        <button type="button" aria-label={locale.prevPage} disabled={disabled || current <= 1} onClick={() => go(current - 1)} className={button}>
+          <ChevronLeft className="size-4" />
+        </button>
+      )}
 
-      {simple ? (
+      {minimal ? null : simple ? (
         <span className="flex items-center gap-1.5 text-sm">
           <Input
             size={small ? 'small' : 'middle'}
@@ -146,7 +190,11 @@ export default function Pagination({
               aria-current={p === current ? 'page' : undefined}
               disabled={disabled}
               onClick={() => go(p)}
-              className={p === current ? cx(buttonBase, 'border border-primary font-medium text-primary') : button}
+              className={
+                p === current
+                  ? cx(buttonBase, pills ? 'bg-primary font-medium text-white' : 'border border-primary font-medium text-primary')
+                  : button
+              }
             >
               {p}
             </button>
@@ -163,9 +211,11 @@ export default function Pagination({
         )
       )}
 
-      <button type="button" aria-label={locale.nextPage} disabled={disabled || current >= count} onClick={() => go(current + 1)} className={button}>
-        <ChevronRight className="size-4" />
-      </button>
+      {!minimal && (
+        <button type="button" aria-label={locale.nextPage} disabled={disabled || current >= count} onClick={() => go(current + 1)} className={button}>
+          <ChevronRight className="size-4" />
+        </button>
+      )}
 
       {!simple && (showSizeChanger ?? total > 50) && (
         <Select
