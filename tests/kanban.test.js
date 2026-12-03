@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { itemsOf, moveItem, positionOf } from '../src/components/KanbanBoard/kanban.js';
+import { itemsOf, moveItem, positionOf, wipLevel } from '../src/components/KanbanBoard/kanban.js';
 
 const items = [
   { key: 'a', column: 'todo' },
@@ -42,5 +42,40 @@ describe('positionOf', () => {
   it('gives the column and the index inside it', () => {
     assert.deepEqual(positionOf(items, 'd'), { column: 'todo', index: 2 });
     assert.equal(positionOf(items, 'zz'), null);
+  });
+});
+
+
+describe('swimlanes', () => {
+  const laned = [
+    { key: 'a', column: 'todo', lane: 'high' },
+    { key: 'b', column: 'todo', lane: 'low' },
+    { key: 'c', column: 'done', lane: 'high' },
+  ];
+  const lk = (list, col, lane) => itemsOf(list, col, 'column', { laneField: 'lane', lane }).map((it) => it.key);
+  it('reads one cell', () => {
+    assert.deepEqual(lk(laned, 'todo', 'high'), ['a']);
+    assert.deepEqual(lk(laned, 'todo', 'low'), ['b']);
+  });
+  it('moves to another column and lane', () => {
+    const next = moveItem(laned, 'b', 'done', 0, { laneField: 'lane', toLane: 'high' });
+    assert.deepEqual(lk(next, 'done', 'high'), ['b', 'c']);
+    assert.deepEqual(lk(next, 'todo', 'low'), []);
+  });
+  it('keeps the lane when none is given', () => {
+    const next = moveItem(laned, 'a', 'done', 9, { laneField: 'lane' });
+    assert.deepEqual(lk(next, 'done', 'high'), ['c', 'a']);
+  });
+  it('gives the position inside the cell', () => {
+    assert.deepEqual(positionOf(laned, 'c', { laneField: 'lane' }), { column: 'done', lane: 'high', index: 0 });
+  });
+});
+
+describe('wipLevel', () => {
+  it('rates the use of a limit', () => {
+    assert.equal(wipLevel(3, 0), null);
+    assert.equal(wipLevel(2, 5).tone, 'ok');
+    assert.equal(wipLevel(4, 5).tone, 'near');
+    assert.equal(wipLevel(6, 5).tone, 'over');
   });
 });

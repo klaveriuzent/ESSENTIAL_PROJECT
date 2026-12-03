@@ -96,11 +96,13 @@ export {
   PaperclipIcon,
   PlusIcon,
   PrinterIcon,
+  Redo2Icon,
   RotateCcwIcon,
   SearchIcon,
   SearchXIcon,
   ServerCrashIcon,
   SunIcon,
   Trash2Icon,
+  Undo2Icon,
   XIcon,
 } from '../lib/icons.jsx';

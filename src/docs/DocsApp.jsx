@@ -68,7 +68,7 @@ function DemoPlaceholders({ count }) {
 function LangToggle() {
   const { lang, setLang, t } = useLang();
   return (
-    <div role="group" aria-label={t(UI.language)} className="flex shrink-0 rounded-md border border-gray-300 dark:border-white/15 p-0.5 text-xs font-medium">
+    <div role="group" aria-label={t(UI.language)} className="flex h-8 shrink-0 items-stretch rounded-md border border-gray-300 p-0.5 text-xs font-medium dark:border-white/15">
       {LANGS.map((l) => (
         <button
           key={l}
@@ -76,7 +76,7 @@ function LangToggle() {
           onClick={() => setLang(l)}
           aria-pressed={lang === l}
           className={cx(
-            'cursor-pointer rounded px-2 py-1 uppercase transition-colors',
+            'flex cursor-pointer items-center rounded px-2 uppercase transition-colors',
             lang === l ? 'bg-blue-600 text-white' : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
           )}
         >

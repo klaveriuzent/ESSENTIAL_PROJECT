@@ -1,23 +1,27 @@
 /*
- * Pure helpers of KanbanBoard: items are one flat array; each item names its column in `field`.
- * The order of the array is the order of the cards inside every column.
+ * Pure helpers of KanbanBoard: items are one flat array; each item names its column in `field` (and,
+ * with swimlanes, its lane in `laneField`). The order of the array is the order of the cards inside
+ * every column / lane cell.
  */
 
-/** Items of one column, in board order. */
-export const itemsOf = (items, column, field = 'column') => items.filter((it) => it[field] === column);
+const inCell = (it, column, field, laneField, lane) => it[field] === column && (!laneField || it[laneField] === lane);
+
+/** Items of one column (and lane, when laneField is given), in board order. */
+export const itemsOf = (items, column, field = 'column', { laneField, lane } = {}) => items.filter((it) => inCell(it, column, field, laneField, lane));
 
 /**
- * Moves the item with `key` to `toColumn` at position `toIndex` among that column's other items.
- * Returns a new array (the input is not changed); unknown keys return the same array.
+ * Moves the item with `key` to `toColumn` (and `toLane`) at position `toIndex` among that cell's other
+ * items. Returns a new array (the input is not changed); unknown keys return the same array.
  */
-export function moveItem(items, key, toColumn, toIndex, { rowKey = 'key', field = 'column' } = {}) {
+export function moveItem(items, key, toColumn, toIndex, { rowKey = 'key', field = 'column', laneField, toLane } = {}) {
   const from = items.findIndex((it) => it[rowKey] === key);
   if (from < 0) return items;
-  const moved = { ...items[from], [field]: toColumn };
+  const lane = laneField ? (toLane !== undefined ? toLane : items[from][laneField]) : undefined;
+  const moved = { ...items[from], [field]: toColumn, ...(laneField ? { [laneField]: lane } : {}) };
   const rest = items.filter((_, i) => i !== from);
-  const targets = rest.filter((it) => it[field] === toColumn);
+  const targets = rest.filter((it) => inCell(it, toColumn, field, laneField, lane));
   const index = Math.max(0, Math.min(toIndex, targets.length));
-  // insert before the target column's item now at `index`, or after its last item
+  // insert before the cell's item now at `index`, or after its last item
   let at;
   if (index < targets.length) at = rest.indexOf(targets[index]);
   else if (targets.length) at = rest.indexOf(targets.at(-1)) + 1;
@@ -25,9 +29,18 @@ export function moveItem(items, key, toColumn, toIndex, { rowKey = 'key', field 
   return [...rest.slice(0, at), moved, ...rest.slice(at)];
 }
 
-/** Where an item sits: { column, index } (index within its column), or null. */
-export function positionOf(items, key, { rowKey = 'key', field = 'column' } = {}) {
+/** Where an item sits: { column, lane, index } (index within its cell), or null. */
+export function positionOf(items, key, { rowKey = 'key', field = 'column', laneField } = {}) {
   const item = items.find((it) => it[rowKey] === key);
   if (!item) return null;
-  return { column: item[field], index: itemsOf(items, item[field], field).indexOf(item) };
+  const lane = laneField ? item[laneField] : undefined;
+  const index = itemsOf(items, item[field], field, { laneField, lane }).indexOf(item);
+  return laneField ? { column: item[field], lane, index } : { column: item[field], index };
+}
+
+/** Share of a work-in-progress limit used, 0..n (1 = full), and its tone. */
+export function wipLevel(count, limit) {
+  if (!limit) return null;
+  const ratio = count / limit;
+  return { ratio, tone: ratio > 1 ? 'over' : ratio >= 0.8 ? 'near' : 'ok' };
 }

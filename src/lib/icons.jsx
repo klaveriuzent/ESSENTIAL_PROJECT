@@ -124,12 +124,14 @@ export const Moon = icon('Moon', [['path',{d:'M20.985 12.486a9 9 0 1 1-9.473-9.4
 export const Paperclip = icon('Paperclip', [['path',{d:'m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551'}]]);
 export const Plus = icon('Plus', [['path',{d:'M5 12h14'}],['path',{d:'M12 5v14'}]]);
 export const Printer = icon('Printer', [['path',{d:'M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2'}],['path',{d:'M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6'}],['rect',{x:'6',y:'14',width:'12',height:'8',rx:'1'}]]);
+export const Redo2 = icon('Redo2', [['path',{d:'m15 14 5-5-5-5'}],['path',{d:'M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13'}]]);
 export const RotateCcw = icon('RotateCcw', [['path',{d:'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8'}],['path',{d:'M3 3v5h5'}]]);
 export const Search = icon('Search', [['path',{d:'m21 21-4.34-4.34'}],['circle',{cx:'11',cy:'11',r:'8'}]]);
 export const SearchX = icon('SearchX', [['path',{d:'m13.5 8.5-5 5'}],['path',{d:'m8.5 8.5 5 5'}],['circle',{cx:'11',cy:'11',r:'8'}],['path',{d:'m21 21-4.3-4.3'}]]);
 export const ServerCrash = icon('ServerCrash', [['path',{d:'M6 10H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2'}],['path',{d:'M6 14H4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2h-2'}],['path',{d:'M6 6h.01'}],['path',{d:'M6 18h.01'}],['path',{d:'m13 6-4 6h6l-4 6'}]]);
 export const Sun = icon('Sun', [['circle',{cx:'12',cy:'12',r:'4'}],['path',{d:'M12 2v2'}],['path',{d:'M12 20v2'}],['path',{d:'m4.93 4.93 1.41 1.41'}],['path',{d:'m17.66 17.66 1.41 1.41'}],['path',{d:'M2 12h2'}],['path',{d:'M20 12h2'}],['path',{d:'m6.34 17.66-1.41 1.41'}],['path',{d:'m19.07 4.93-1.41 1.41'}]]);
 export const Trash2 = icon('Trash2', [['path',{d:'M10 11v6'}],['path',{d:'M14 11v6'}],['path',{d:'M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6'}],['path',{d:'M3 6h18'}],['path',{d:'M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'}]]);
+export const Undo2 = icon('Undo2', [['path',{d:'M9 14 4 9l5-5'}],['path',{d:'M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11'}]]);
 export const X = icon('X', [['path',{d:'M18 6 6 18'}],['path',{d:'m6 6 12 12'}]]);
 
 // Public names (exported from '@/components' with an Icon suffix, so they never clash with a component)
@@ -170,11 +172,13 @@ export {
   Paperclip as PaperclipIcon,
   Plus as PlusIcon,
   Printer as PrinterIcon,
+  Redo2 as Redo2Icon,
   RotateCcw as RotateCcwIcon,
   Search as SearchIcon,
   SearchX as SearchXIcon,
   ServerCrash as ServerCrashIcon,
   Sun as SunIcon,
   Trash2 as Trash2Icon,
+  Undo2 as Undo2Icon,
   X as XIcon,
 };

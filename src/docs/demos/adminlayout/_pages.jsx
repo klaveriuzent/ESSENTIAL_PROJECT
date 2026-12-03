@@ -421,8 +421,36 @@ function Reports() {
   );
 }
 
-/** Settings: Tabs with a profile Form and notification Switches. */
+/** Approval route shown (and editable) under Settings. */
+const APPROVAL_ROUTE = {
+  nodes: [
+    { key: 'submit', title: 'Request', description: 'by the requester', icon: <Send /> },
+    { key: 'amount', title: 'Amount', description: 'over 10 jt?', icon: <GitBranch />, color: 'warning', outputs: ['yes', 'no'] },
+    { key: 'manager', title: 'Manager', description: 'department head', icon: <UserCheck /> },
+    { key: 'director', title: 'Director', description: 'final approval', icon: <Building2 />, color: 'info' },
+    { key: 'supervisor', title: 'Supervisor', description: 'team lead', icon: <Users />, color: 'secondary' },
+    { key: 'purchasing', title: 'Purchasing', description: 'quotations', icon: <ClipboardCheck />, color: 'success' },
+    { key: 'po', title: 'PO', description: 'sent to the vendor', icon: <FileCheck2 />, color: 'success' },
+  ],
+  edges: [
+    { from: 'submit', to: 'amount' },
+    { from: 'amount', to: 'manager', fromPort: 'yes' },
+    { from: 'amount', to: 'supervisor', fromPort: 'no' },
+    { from: 'manager', to: 'director' },
+    { from: 'director', to: 'purchasing' },
+    { from: 'supervisor', to: 'purchasing' },
+    { from: 'purchasing', to: 'po' },
+  ],
+};
+const ROUTE_STEPS = [
+  { type: 'approver', title: 'Approver', description: 'one person approves', icon: <UserCheck /> },
+  { type: 'condition', title: 'Condition', description: 'splits the route', icon: <GitBranch />, color: 'warning', outputs: ['yes', 'no'] },
+  { type: 'purchasing', title: 'Purchasing', description: 'quotations', icon: <ClipboardCheck />, color: 'success' },
+];
+
+/** Settings: Tabs with a profile Form, the approval route editor, and notification Switches. */
 function Settings() {
+  const [route, setRoute] = useState(APPROVAL_ROUTE);
   return (
     <Card>
       <Tabs
@@ -457,30 +485,20 @@ function Settings() {
             children: (
               <div className="mt-4 space-y-3">
                 <p className="text-sm text-ink/60 dark:text-ink-dark/60">
-                  Requests above Rp 10.000.000 go to the manager and the director; smaller ones only to the supervisor.
+                  Requests above Rp 10.000.000 go to the manager and the director; smaller ones only to the supervisor. Drag from a dot to link steps, + adds a step, Delete removes the selection.
                 </p>
                 <FlowDiagram
-                  height={300}
+                  editable
+                  height={320}
                   aria-label="Approval route"
-                  nodes={[
-                    { key: 'submit', title: 'Request', description: 'by the requester', icon: <Send /> },
-                    { key: 'amount', title: 'Amount', description: 'over 10 jt?', icon: <GitBranch />, color: 'warning', outputs: ['yes', 'no'] },
-                    { key: 'manager', title: 'Manager', description: 'department head', icon: <UserCheck /> },
-                    { key: 'director', title: 'Director', description: 'final approval', icon: <Building2 />, color: 'info' },
-                    { key: 'supervisor', title: 'Supervisor', description: 'team lead', icon: <Users />, color: 'secondary' },
-                    { key: 'purchasing', title: 'Purchasing', description: 'quotations', icon: <ClipboardCheck />, color: 'success' },
-                    { key: 'po', title: 'PO', description: 'sent to the vendor', icon: <FileCheck2 />, color: 'success' },
-                  ]}
-                  edges={[
-                    { from: 'submit', to: 'amount' },
-                    { from: 'amount', to: 'manager', fromPort: 'yes' },
-                    { from: 'amount', to: 'supervisor', fromPort: 'no' },
-                    { from: 'manager', to: 'director' },
-                    { from: 'director', to: 'purchasing' },
-                    { from: 'supervisor', to: 'purchasing' },
-                    { from: 'purchasing', to: 'po' },
-                  ]}
+                  nodes={route.nodes}
+                  edges={route.edges}
+                  nodeTemplates={ROUTE_STEPS}
+                  onChange={(next) => setRoute(next)}
                 />
+                <Button type="primary" onClick={() => message.success(`Route saved: ${route.nodes.length} steps`)}>
+                  Save route
+                </Button>
               </div>
             ),
           },

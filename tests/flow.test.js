@@ -1,6 +1,20 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { boundsOf, edgePath, fitView, layoutFlow, layoutFlowWithBends, rankNodes, splitBackEdges, throughPath } from '../src/components/FlowDiagram/flow.js';
+import {
+  boundsOf,
+  connect,
+  edgePath,
+  fitView,
+  freeSpot,
+  layoutFlow,
+  layoutFlowWithBends,
+  nextKey,
+  rankNodes,
+  removeEdge,
+  removeNode,
+  splitBackEdges,
+  throughPath,
+} from '../src/components/FlowDiagram/flow.js';
 
 const keys = ['start', 'check', 'manager', 'supervisor', 'purchasing'];
 const edges = [
@@ -89,5 +103,31 @@ describe('bounds and fit', () => {
     assert.deepEqual(fitView({ x: 0, y: 0, width: 100, height: 50 }, 400, 200, { padding: 0 }), { zoom: 1, x: 150, y: 75 });
     const f = fitView({ x: 0, y: 0, width: 800, height: 100 }, 400, 400, { padding: 0 });
     assert.equal(f.zoom, 0.5);
+  });
+});
+
+
+describe('editing helpers', () => {
+  const base = [{ from: 'a', to: 'b' }, { from: 'a', fromPort: 'no', to: 'c' }];
+  it('connects, refusing self links and duplicates', () => {
+    assert.deepEqual(connect(base, { from: 'b', to: 'c' }), [...base, { from: 'b', to: 'c' }]);
+    assert.equal(connect(base, { from: 'b', to: 'b' }), null);
+    assert.equal(connect(base, { from: 'a', to: 'b' }), null);
+    // another output port to the same target is a different link
+    assert.equal(connect(base, { from: 'a', fromPort: 'no', to: 'b' }).length, 3);
+  });
+  it('removes a step with its links, and a single link', () => {
+    const data = { nodes: [{ key: 'a' }, { key: 'b' }, { key: 'c' }], edges: base };
+    assert.deepEqual(removeNode(data, 'a'), { nodes: [{ key: 'b' }, { key: 'c' }], edges: [] });
+    assert.deepEqual(removeEdge(base, 0), [base[1]]);
+  });
+  it('makes unused keys', () => {
+    assert.equal(nextKey(['step-1', 'step-2'], 'step'), 'step-3');
+    assert.equal(nextKey([], 'approval'), 'approval-1');
+  });
+  it('finds a free spot next to taken ones', () => {
+    const taken = new Map([['a', { x: 200, y: 0 }]]);
+    assert.deepEqual(freeSpot(taken, { x: 200, y: 0 }), { x: 200, y: 120 });
+    assert.deepEqual(freeSpot(taken, { x: 600, y: 0 }), { x: 600, y: 0 });
   });
 });
