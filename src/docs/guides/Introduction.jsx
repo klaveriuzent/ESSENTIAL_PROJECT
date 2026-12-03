@@ -11,29 +11,50 @@ export default function Introduction() {
 
       <H2>Background</H2>
       <P>
-        The web apps I usually build, such as purchasing, approval, or monitoring systems, almost always share
-        the same pattern: a side menu, a header with the user account, a page title with breadcrumbs, summary
-        number tiles, then tables and forms. Until now I often rebuilt or copied that pattern between projects,
-        so the look was inconsistent and I had to repeat bug fixes in many places.
+        The internal web apps I build, such as purchasing, approval, and monitoring systems, are almost always made of
+        the same pattern: a side menu, a header with the user account, a page title with breadcrumbs, summary number
+        tiles, then tables and forms. I kept rebuilding that pattern or copying it from older projects. As a result
+        the apps did not look alike, and I had to fix the same bug in many places.
       </P>
       <P>
-        There is a second reason: security. I have become wary of supply-chain attacks through npm packages, such as
-        hijacked packages, look-alike fakes, or hidden transitive dependencies. Every module I install brings others
-        along, and each one needs checking one by one: is it safe, does it need an update? As one person building
-        many internal apps, that takes a lot of my time. So I built ESSENTIAL UI to contain only the components I
-        actually need, written from scratch on top of React and Tailwind CSS, with no large UI library.
+        The second reason is security. Attacks through npm packages keep growing: hijacked packages, look-alike fakes,
+        or hidden dependencies that come along unnoticed. Every package brings others, and all of them need watching:
+        are they safe, do they need an update? Since I work on many apps on my own, that watching takes a lot of time.
+        So I chose to write only the components I actually need myself, on top of React and Tailwind CSS, with no
+        large UI library.
       </P>
-      <P>I collected those patterns in one place so that:</P>
+      <P>With all those patterns collected in one place:</P>
       <UL>
-        <li><b>Starting is faster.</b> Each new project of mine gets a complete, responsive admin shell right away.</li>
-        <li><b>The look is consistent.</b> All my apps use the same colors, sizes, and behavior.</li>
-        <li><b>Maintenance is easy.</b> I make a fix once, in the component.</li>
         <li>
-          <b>There is less to watch.</b> The fewer packages I install, the less I have to monitor, and I can read and
-          check every component's code right in the project.
+          <b>New projects start right away.</b> A complete, responsive admin shell is there from day one.
+        </li>
+        <li><b>The look is consistent.</b> Every app uses the same colors, sizes, and behavior.</li>
+        <li>
+          <b>A fix is made once.</b> A bug is fixed in the component, and each app only installs the new version.
         </li>
         <li>
-          <b>It is easy to learn.</b> Every component has live examples whose code you can simply copy.
+          <b>There is less to watch.</b> The fewer packages installed, the less there is to monitor, and every
+          component's code can be read right in the project.
+        </li>
+        <li>
+          <b>It is easy to learn.</b> Every component has live examples, and their code can simply be copied.
+        </li>
+      </UL>
+
+      <H2>Where it is heading</H2>
+      <P>
+        Today ESSENTIAL UI holds React components. Next I will widen its scope, while staying focused on web apps (not
+        mobile or desktop apps):
+      </P>
+      <UL>
+        <li>
+          <b>Across frameworks.</b> Modules that are not tied to React, so they work in web projects with other
+          JavaScript frameworks and build tools such as Vite.
+        </li>
+        <li>
+          <b>Calling APIs.</b> Built-in functions for calling endpoints: sending GET, POST, and other requests, adding
+          the login token, handling errors and timeouts, and cancelling requests that are no longer needed. Apps then
+          do not need a separate HTTP package.
         </li>
       </UL>
 

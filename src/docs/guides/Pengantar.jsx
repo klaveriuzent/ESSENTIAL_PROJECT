@@ -11,30 +11,52 @@ export default function Pengantar() {
 
       <H2>Latar belakang</H2>
       <P>
-        Aplikasi web yang biasa saya kerjakan, seperti sistem purchasing, approval, atau monitoring, hampir selalu
-        punya pola yang sama: menu di samping, header dengan akun user, judul halaman dengan breadcrumb, kotak
-        ringkasan angka, lalu tabel dan form. Selama ini saya sering membuat ulang atau menyalin pola itu antar
-        project, sehingga tampilannya tidak seragam dan perbaikan bug harus saya ulang di banyak tempat.
+        Aplikasi web internal yang saya bangun, seperti purchasing, approval, dan monitoring, hampir selalu tersusun
+        dari pola yang sama: menu samping, header dengan akun pengguna, judul halaman dengan breadcrumb, kotak
+        ringkasan angka, lalu tabel dan form. Pola itu terus saya bangun ulang atau salin dari project lama.
+        Akibatnya tampilan antar aplikasi tidak seragam, dan bug yang sama harus saya perbaiki di banyak tempat.
       </P>
       <P>
-        Ada alasan kedua: keamanan. Saya semakin waspada dengan serangan siber lewat paket npm, seperti paket yang
-        dibajak, paket palsu dengan nama mirip, atau dependensi tersembunyi. Setiap modul yang saya pasang ikut
-        membawa modul lain, dan semuanya perlu dicek satu per satu: aman atau tidak, perlu diperbarui atau tidak.
-        Sebagai satu orang yang membangun banyak aplikasi internal, pekerjaan itu menyita waktu saya. Karena itu
-        saya membuat ESSENTIAL UI hanya berisi komponen yang benar-benar saya butuhkan, ditulis sendiri di atas React
-        dan Tailwind CSS, tanpa library UI besar.
+        Alasan kedua adalah keamanan. Serangan lewat paket npm makin sering terjadi: paket yang dibajak, paket palsu
+        dengan nama mirip, atau dependensi tersembunyi yang ikut terpasang. Setiap paket membawa paket lain, dan
+        semuanya perlu dipantau: aman atau tidak, perlu diperbarui atau tidak. Karena saya mengerjakan banyak
+        aplikasi sendirian, pemantauan itu menyita waktu. Jadi saya memilih menulis sendiri hanya komponen yang
+        benar-benar dibutuhkan, di atas React dan Tailwind CSS, tanpa library UI besar.
       </P>
-      <P>Saya mengumpulkan pola-pola itu dalam satu tempat supaya:</P>
+      <P>Dengan semua pola itu terkumpul di satu tempat:</P>
       <UL>
-        <li><b>Lebih cepat memulai.</b> Project baru saya langsung punya kerangka admin yang lengkap dan responsif.</li>
-        <li><b>Tampilan konsisten.</b> Semua aplikasi saya memakai warna, ukuran, dan perilaku yang sama.</li>
-        <li><b>Mudah dirawat.</b> Perbaikan cukup saya lakukan sekali di komponennya.</li>
         <li>
-          <b>Lebih sedikit yang perlu diawasi.</b> Makin sedikit paket yang saya pasang, makin sedikit yang perlu saya
-          pantau, dan kode setiap komponen bisa saya baca serta periksa langsung di project.
+          <b>Project baru langsung jalan.</b> Kerangka admin yang lengkap dan responsif sudah tersedia sejak hari
+          pertama.
+        </li>
+        <li><b>Tampilan seragam.</b> Semua aplikasi memakai warna, ukuran, dan perilaku yang sama.</li>
+        <li>
+          <b>Perbaikan cukup sekali.</b> Bug diperbaiki di komponennya, lalu setiap aplikasi tinggal memasang versi
+          barunya.
         </li>
         <li>
-          <b>Mudah dipelajari.</b> Setiap komponen punya contoh yang bisa dicoba dan kodenya tinggal disalin.
+          <b>Lebih sedikit yang diawasi.</b> Makin sedikit paket yang terpasang, makin sedikit yang perlu dipantau, dan
+          kode setiap komponen bisa dibaca langsung di project.
+        </li>
+        <li>
+          <b>Mudah dipelajari.</b> Setiap komponen punya contoh yang bisa dicoba, dan kodenya tinggal disalin.
+        </li>
+      </UL>
+
+      <H2>Arah pengembangan</H2>
+      <P>
+        Saat ini ESSENTIAL UI berisi komponen React. Ke depan cakupannya akan saya perluas, dengan fokus tetap pada
+        aplikasi web (bukan aplikasi mobile atau desktop):
+      </P>
+      <UL>
+        <li>
+          <b>Lintas framework.</b> Modul yang tidak terikat pada React, sehingga bisa dipakai di project web dengan
+          framework JavaScript lain dan alat build seperti Vite.
+        </li>
+        <li>
+          <b>Pemanggilan API.</b> Fungsi bawaan untuk memanggil endpoint: mengirim permintaan GET, POST, dan lainnya,
+          menyisipkan token login, menangani error dan timeout, serta membatalkan permintaan yang sudah tidak
+          dibutuhkan. Dengan begitu aplikasi tidak perlu memasang paket HTTP tersendiri.
         </li>
       </UL>
 
