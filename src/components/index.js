@@ -15,6 +15,7 @@ export { default as Button } from './Button/Button.jsx';
 export { default as Card } from './Card/Card.jsx';
 export { default as Checkbox } from './Checkbox/Checkbox.jsx';
 export { default as Collapse } from './Collapse/Collapse.jsx';
+export { default as CommentThread } from './CommentThread/CommentThread.jsx';
 export { default as Column } from './Chart/Column.jsx';
 export { default as CurrencyInput } from './CurrencyInput/CurrencyInput.jsx';
 export { default as DatePicker } from './DatePicker/DatePicker.jsx';
@@ -22,18 +23,22 @@ export { default as Descriptions } from './Descriptions/Descriptions.jsx';
 export { default as Drawer } from './Drawer/Drawer.jsx';
 export { default as Dropdown } from './Dropdown/Dropdown.jsx';
 export { default as Empty } from './Empty/Empty.jsx';
+export { default as FilterBar } from './FilterBar/FilterBar.jsx';
 export { default as FlowDiagram } from './FlowDiagram/FlowDiagram.jsx';
+export { validateFlow } from './FlowDiagram/flow.js';
 export { default as Form } from './Form/Form.jsx';
 export { default as Grid, Col, Row } from './Grid/Grid.jsx';
 export { default as Input } from './Input/Input.jsx';
 export { default as InputNumber } from './InputNumber/InputNumber.jsx';
 export { default as Line } from './Chart/Line.jsx';
+export { applyFilters } from './FilterBar/filters.js';
 export { default as KanbanBoard } from './KanbanBoard/KanbanBoard.jsx';
 export { default as LineItems } from './LineItems/LineItems.jsx';
 export { default as LoadingBar } from './LoadingBar/LoadingBar.jsx';
 export { default as message } from './Message/Message.jsx';
 export { default as Modal } from './Modal/Modal.jsx';
 export { default as notification } from './Notification/Notification.jsx';
+export { default as NotificationCenter } from './NotificationCenter/NotificationCenter.jsx';
 export { default as Pagination } from './Pagination/Pagination.jsx';
 export { default as Pie } from './Chart/Pie.jsx';
 export { default as Popconfirm } from './Popconfirm/Popconfirm.jsx';
@@ -44,6 +49,7 @@ export { default as ReasonModal } from './ReasonModal/ReasonModal.jsx';
 export { default as Result } from './Result/Result.jsx';
 export { default as Select } from './Select/Select.jsx';
 export { default as Signature } from './Signature/Signature.jsx';
+export { default as SlaBadge } from './SlaBadge/SlaBadge.jsx';
 export { default as Skeleton } from './Skeleton/Skeleton.jsx';
 export { default as Space } from './Space/Space.jsx';
 export { default as Spin } from './Spin/Spin.jsx';
@@ -60,6 +66,9 @@ export { default as Upload } from './Upload/Upload.jsx';
 
 // Icons the components use, also for apps: <CheckIcon />, createIcon('Name', shapes) for more.
 export {
+  BellIcon,
+  BookmarkIcon,
+  CheckCheckIcon,
   createIcon,
   ArrowDownRightIcon,
   ArrowUpRightIcon,
@@ -71,7 +80,9 @@ export {
   ChevronUpIcon,
   ChevronsLeftIcon,
   ChevronsRightIcon,
+  ClipboardPasteIcon,
   Columns3Icon,
+  CopyIcon,
   CircleIcon,
   CircleAlertIcon,
   CircleCheckIcon,
@@ -82,6 +93,7 @@ export {
   EyeOffIcon,
   FileTextIcon,
   FilterIcon,
+  GroupIcon,
   ImageIcon,
   InboxIcon,
   InfoIcon,
@@ -89,20 +101,30 @@ export {
   LockIcon,
   MaximizeIcon,
   MenuIcon,
+  MessageSquareIcon,
   MinimizeIcon,
   MinusIcon,
   MinusCircleIcon,
   MoonIcon,
   PaperclipIcon,
+  PencilIcon,
   PlusIcon,
   PrinterIcon,
   Redo2Icon,
+  ReplyIcon,
   RotateCcwIcon,
+  ScissorsIcon,
   SearchIcon,
   SearchXIcon,
+  SendIcon,
   ServerCrashIcon,
+  SquareDashedIcon,
+  StickyNoteIcon,
   SunIcon,
   Trash2Icon,
   Undo2Icon,
+  UngroupIcon,
+  UnlinkIcon,
+  WandSparklesIcon,
   XIcon,
 } from '../lib/icons.jsx';

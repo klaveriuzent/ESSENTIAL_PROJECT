@@ -1,13 +1,13 @@
 /**
  * title: Halaman lengkap
  * title.en: Full page
- * description: Contoh aplikasi lengkap: setiap menu membuka halaman contoh yang berbeda (dashboard dengan grafik, tabel dengan pencarian dan Modal, Drawer detail vendor, form PR dengan Steps, tab PO dengan Progress dan Popconfirm, laporan, pengaturan). Saat halaman dibuka, di-reload, atau berpindah menu, AdminLayout loading menampilkan garis LoadingBar di paling atas sementara isi halaman memakai Skeleton sampai datanya siap. Judul dan breadcrumb ikut berubah; tombol ☰ membuka/menutup sidebar, dan tombol bulan/matahari di header mengganti mode gelap lewat theme. Isi tiap halaman ada di _pages.jsx (tab tersendiri di Lihat kode).
- * description.en: A complete sample app: every menu item opens a different sample page (a dashboard with charts, a table with search and a Modal, a vendor detail Drawer, a request form with Steps, PO tabs with Progress and Popconfirm, reports, settings). When the page opens, is reloaded, or the menu changes, AdminLayout's loading shows a LoadingBar line at the very top while the content uses Skeleton until the data is ready. The title and breadcrumb follow along; the ☰ button opens/closes the sidebar, and the moon / sun button in the header switches dark mode through theme. The pages live in _pages.jsx (its own tab under Show code).
+ * description: Contoh aplikasi lengkap: setiap menu membuka halaman contoh yang berbeda (dashboard dengan grafik, tabel dengan pencarian dan Modal, Drawer detail vendor, form PR dengan Steps lalu SLA dan diskusi, tab PO dengan FilterBar, SLA, Progress dan Popconfirm, laporan, pengaturan); lonceng di header adalah NotificationCenter. Saat halaman dibuka, di-reload, atau berpindah menu, AdminLayout loading menampilkan garis LoadingBar di paling atas sementara isi halaman memakai Skeleton sampai datanya siap. Judul dan breadcrumb ikut berubah; tombol ☰ membuka/menutup sidebar, dan tombol bulan/matahari di header mengganti mode gelap lewat theme. Isi tiap halaman ada di _pages.jsx (tab tersendiri di Lihat kode).
+ * description.en: A complete sample app: every menu item opens a different sample page (a dashboard with charts, a table with search and a Modal, a vendor detail Drawer, a request form with Steps then an SLA and a discussion, PO tabs with FilterBar, SLA, Progress and Popconfirm, reports, settings); the bell in the header is NotificationCenter. When the page opens, is reloaded, or the menu changes, AdminLayout's loading shows a LoadingBar line at the very top while the content uses Skeleton until the data is ready. The title and breadcrumb follow along; the ☰ button opens/closes the sidebar, and the moon / sun button in the header switches dark mode through theme. The pages live in _pages.jsx (its own tab under Show code).
  * iframe: 640
  */
 import { useEffect, useState } from 'react';
-import { Bell, Database, FileChartColumn, Gauge, LogOut, Settings, ShoppingCart, User } from 'lucide-react';
-import { AdminLayout, AppFooter, AppHeader, AppSidebar, Badge, findItem, findParentKeys } from '@/components';
+import { Database, FileChartColumn, Gauge, LogOut, Settings, ShoppingCart, User } from 'lucide-react';
+import { AdminLayout, AppFooter, AppHeader, AppSidebar, Badge, NotificationCenter, findItem, findParentKeys } from '@/components';
 import { PAGES, PageSkeleton } from './_pages.jsx';
 
 const menu = [
@@ -42,6 +42,14 @@ const menu = [
   },
 ];
 
+const now = Date.now();
+const notifications = [
+  { key: 1, type: 'warning', title: '3 orders are close to their approval SLA', description: 'Open Purchase Order to see them.', time: now - 15 * 6e4, page: 'po' },
+  { key: 2, avatar: { name: 'Budi Santoso' }, title: 'Budi Santoso mentioned you', description: '"@Admin Demo the budget code is fine now."', time: now - 2 * 36e5, page: 'pr' },
+  { key: 3, type: 'success', title: 'PO-2026-0057 approved', time: now - 5 * 36e5, page: 'po' },
+  { key: 4, type: 'info', title: 'Monthly report is ready', description: 'November 2026', time: now - 30 * 36e5, page: 'reports', read: true },
+];
+
 export default function Demo() {
   const [selectedKey, setSelectedKey] = useState('dashboard');
   // light / dark: AppHeader shows the button, AdminLayout applies it to the whole page
@@ -72,7 +80,6 @@ export default function Demo() {
             { key: 'contact', label: 'Contact', href: '#' },
           ]}
           selectedKeys={['home']}
-          actions={[{ icon: <Bell />, title: 'Notifications', badge: { count: 5 } }]}
           theme={theme}
           onThemeChange={setTheme}
           user={{ name: 'Admin Demo', description: 'Purchasing' }}
@@ -84,7 +91,9 @@ export default function Demo() {
             ],
             onClick: ({ key }) => (key === 'profile' ? setSelectedKey('settings') : alert(key)),
           }}
-        />
+        >
+          <NotificationCenter items={notifications} onItemClick={(it) => it.page && setSelectedKey(it.page)} />
+        </AppHeader>
       }
       sider={
         <AppSidebar

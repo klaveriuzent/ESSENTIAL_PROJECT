@@ -1,0 +1,372 @@
+import { useLayoutEffect, useRef, useState } from 'react';
+import { MessageSquare, Paperclip, Reply, Send } from '../../lib/icons.jsx';
+import { cx } from '../../lib/cx.js';
+import { fullTime, relativeTime } from '../../lib/time.js';
+import { useNow } from '../../lib/useNow.js';
+import Avatar, { initialsOf } from '../Avatar/Avatar.jsx';
+import Button from '../Button/Button.jsx';
+import { insertMention, matchNames, mentionQuery, mentionsIn, parseMentions } from './mentions.js';
+
+const DEFAULT_LOCALE = {
+  placeholder: 'Write a comment… type @ to mention someone',
+  replyPlaceholder: 'Write a reply…',
+  send: 'Send',
+  reply: 'Reply',
+  cancel: 'Cancel',
+  replies: (n) => (n === 1 ? '1 reply' : `${n} replies`),
+  all: 'All',
+  comments: 'Comments',
+  activity: 'Activity',
+  hint: 'Ctrl + Enter to send',
+  empty: 'No comments yet. Start the conversation.',
+  lang: 'en',
+};
+
+/** Activity dot colors: [background, icon color]. */
+const DOT = {
+  primary: 'bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-light',
+  success: 'bg-success/10 text-success dark:bg-success/20 dark:text-success-light',
+  warning: 'bg-warning/15 text-amber-700 dark:text-warning',
+  danger: 'bg-danger/10 text-danger dark:bg-danger/20 dark:text-danger-light',
+  info: 'bg-info/10 text-cyan-700 dark:bg-info/20 dark:text-info',
+  default: 'bg-black/5 text-ink/55 dark:bg-white/10 dark:text-ink-dark/60',
+};
+
+const nameOf = (person) => (typeof person === 'string' ? person : (person?.name ?? ''));
+const srcOf = (person) => (typeof person === 'string' ? undefined : person?.src);
+
+function Face({ person, size = 32 }) {
+  const name = nameOf(person);
+  return (
+    <Avatar src={srcOf(person)} variant="gradient" seed={name} size={size} className="relative z-[1] shrink-0 ring-4 ring-surface dark:ring-surface-dark">
+      {initialsOf(name)}
+    </Avatar>
+  );
+}
+
+/** Text with @mentions highlighted; other content is shown as is. */
+function Content({ content, names }) {
+  if (typeof content !== 'string') return content;
+  return parseMentions(content, names).map((seg, i) =>
+    seg.mention ? (
+      <span key={i} className="rounded bg-primary/10 px-0.5 font-medium text-primary dark:bg-primary/20 dark:text-primary-light">
+        @{seg.mention}
+      </span>
+    ) : (
+      seg.text
+    )
+  );
+}
+
+/** Text box with @mention suggestions, Ctrl+Enter to send; onSubmit may return a Promise. */
+function Composer({ user, names, placeholder, initial = '', autoFocus, onSubmit, onCancel, locale, compact }) {
+  const [text, setText] = useState(initial);
+  const [busy, setBusy] = useState(false);
+  const [query, setQuery] = useState(null); // { start, query }
+  const [pick, setPick] = useState(0);
+  const ref = useRef(null);
+  const suggestions = query ? matchNames(names, query.query) : [];
+
+  // grow with the text
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 240)}px`;
+  }, [text]);
+
+  useLayoutEffect(() => {
+    if (!autoFocus || !ref.current) return;
+    ref.current.focus();
+    ref.current.setSelectionRange(initial.length, initial.length);
+  }, [autoFocus]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const track = (value, caret) => {
+    const q = mentionQuery(value, caret);
+    setQuery(q);
+    setPick(0);
+  };
+
+  const choose = (name) => {
+    const el = ref.current;
+    const next = insertMention(text, query, name, el.selectionStart);
+    setText(next.text);
+    setQuery(null);
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(next.caret, next.caret);
+    });
+  };
+
+  const submit = async () => {
+    const value = text.trim();
+    if (!value || busy) return;
+    setBusy(true);
+    try {
+      await onSubmit(value, mentionsIn(value, names));
+      setText('');
+      setQuery(null);
+    } catch {
+      // keep the text so it can be sent again
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const onKeyDown = (e) => {
+    if (suggestions.length) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        setPick((p) => (p + (e.key === 'ArrowDown' ? 1 : -1) + suggestions.length) % suggestions.length);
+        return;
+      }
+      if (e.key === 'Enter' || e.key === 'Tab') {
+        e.preventDefault();
+        choose(suggestions[pick]);
+        return;
+      }
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        setQuery(null);
+        return;
+      }
+    }
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      submit();
+    } else if (e.key === 'Escape' && onCancel) onCancel();
+  };
+
+  return (
+    <div className="flex gap-3">
+      {user && <Face person={user} size={compact ? 24 : 32} />}
+      <div className="relative min-w-0 flex-1">
+        <div className="rounded-lg border border-line bg-surface transition-[border-color,box-shadow] focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 dark:border-line-dark dark:bg-surface-dark">
+          <textarea
+            ref={ref}
+            rows={compact ? 1 : 2}
+            value={text}
+            placeholder={placeholder}
+            aria-label={placeholder}
+            aria-autocomplete="list"
+            aria-expanded={suggestions.length > 0}
+            onChange={(e) => {
+              setText(e.target.value);
+              track(e.target.value, e.target.selectionStart);
+            }}
+            onClick={(e) => track(e.target.value, e.target.selectionStart)}
+            onKeyDown={onKeyDown}
+            onBlur={() => setTimeout(() => setQuery(null), 120)}
+            className="block w-full resize-none bg-transparent px-3 pt-2 text-sm leading-5 outline-none placeholder:text-ink/40 dark:placeholder:text-ink-dark/40"
+          />
+          <div className="flex items-center justify-end gap-2 px-2 pb-2">
+            <span className="mr-auto hidden pl-1 text-xs text-ink/40 sm:inline dark:text-ink-dark/40">{locale.hint}</span>
+            {onCancel && (
+              <Button size="small" type="text" onClick={onCancel}>
+                {locale.cancel}
+              </Button>
+            )}
+            <Button size="small" type="primary" icon={<Send />} loading={busy} disabled={!text.trim()} onClick={submit}>
+              {locale.send}
+            </Button>
+          </div>
+        </div>
+        {suggestions.length > 0 && (
+          <ul role="listbox" className="absolute top-full left-0 z-10 mt-1 w-64 max-w-full overflow-hidden rounded-md border border-line bg-surface py-1 shadow-lg dark:border-line-dark dark:bg-surface-dark">
+            {suggestions.map((name, i) => (
+              <li key={name} role="option" aria-selected={i === pick}>
+                <button
+                  type="button"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onMouseEnter={() => setPick(i)}
+                  onClick={() => choose(name)}
+                  className={cx('flex w-full cursor-pointer items-center gap-2 px-3 py-1.5 text-left text-sm', i === pick && 'bg-black/5 dark:bg-white/10')}
+                >
+                  <Avatar variant="gradient" seed={name} size={22}>
+                    {initialsOf(name)}
+                  </Avatar>
+                  {name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * A discussion with its activity log on a record page: comments with @mentions, attachments and replies,
+ * mixed with system activity ("Rina approved this request"), and a composer.
+ *
+ * @param {{key, type?: 'comment'|'activity', author, content, time, attachments?: {name, url?, size?}[], replies?: object[], icon?, color?}[]} items
+ *   author: a name or { name, src }; activity items show as one compact line with an icon (color: a theme color)
+ * @param {(text: string, info: {mentions: string[], replyTo?: string}) => void|Promise} onSubmit   shows the composer;
+ *   a rejected Promise keeps the text
+ * @param {(string|{name, src?})[]} users      people who can be @mentioned
+ * @param {string|{name, src?}} currentUser    avatar beside the composer
+ * @param {'oldest'|'newest'} order             oldest first with the composer below (default), or newest first with it on top
+ * @param {boolean} showFilter                  All / Comments / Activity switch (default: when both kinds are present)
+ * @param {boolean} allowReply                  default true
+ * @param {object} locale                       texts and `lang` for relative times
+ */
+export default function CommentThread({ items = [], onSubmit, users = [], currentUser, order = 'oldest', showFilter, allowReply = true, placeholder, locale: localeProp, className }) {
+  const locale = { ...DEFAULT_LOCALE, ...localeProp };
+  const now = useNow(60000);
+  const [filter, setFilter] = useState('all');
+  const [replyTo, setReplyTo] = useState(null);
+  const userNames = users.map(nameOf);
+  const authorNames = [];
+  const collect = (list) =>
+    list.forEach((it) => {
+      if (it.author) authorNames.push(nameOf(it.author));
+      if (it.replies) collect(it.replies);
+    });
+  collect(items);
+  const names = [...new Set([...userNames, ...authorNames])].filter(Boolean);
+
+  const isActivity = (it) => it.type === 'activity';
+  const hasBoth = items.some(isActivity) && items.some((it) => !isActivity(it));
+  const filterOn = showFilter ?? hasBoth;
+  let shown = items.filter((it) => filter === 'all' || (filter === 'activity') === isActivity(it));
+  if (order === 'newest') shown = [...shown].reverse();
+
+  const time = (t) =>
+    t && (
+      <time title={fullTime(t, locale.lang)} className="text-xs text-ink/45 dark:text-ink-dark/45">
+        {relativeTime(t, now, locale.lang)}
+      </time>
+    );
+
+  const activity = (it) => (
+    <li key={it.key} className="flex items-center gap-3 py-1.5">
+      <span className="flex w-8 shrink-0 justify-center">
+        <span className={cx('relative z-[1] flex size-6 items-center justify-center rounded-full ring-4 ring-surface dark:ring-surface-dark [&_svg]:size-3.5', DOT[it.color] ?? DOT.default)}>
+          {it.icon ?? <span className="size-1.5 rounded-full bg-current" />}
+        </span>
+      </span>
+      <p className="min-w-0 text-sm text-ink/65 dark:text-ink-dark/65">
+        {it.author && <span className="font-medium text-ink dark:text-ink-dark">{nameOf(it.author)} </span>}
+        <Content content={it.content} names={names} /> <span className="text-ink/30 dark:text-ink-dark/30">·</span> {time(it.time)}
+      </p>
+    </li>
+  );
+
+  const comment = (it, depth = 0) => (
+    <li key={it.key} className={cx('flex gap-3', depth ? 'pt-3' : 'py-2')}>
+      <Face person={it.author} size={depth ? 24 : 32} />
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-baseline gap-x-2">
+          <span className="text-sm font-semibold">{nameOf(it.author)}</span>
+          {time(it.time)}
+        </div>
+        <div className="mt-1 text-sm leading-relaxed break-words whitespace-pre-wrap text-ink/85 dark:text-ink-dark/85">
+          <Content content={it.content} names={names} />
+        </div>
+        {it.attachments?.length > 0 && (
+          <div className="mt-2 flex flex-wrap gap-2">
+            {it.attachments.map((f) => {
+              const body = (
+                <>
+                  <Paperclip className="size-3.5 shrink-0 text-ink/45 dark:text-ink-dark/45" />
+                  <span className="truncate">{f.name}</span>
+                  {f.size && <span className="shrink-0 text-ink/45 dark:text-ink-dark/45">{f.size}</span>}
+                </>
+              );
+              const cls = 'flex max-w-60 items-center gap-1.5 rounded-md border border-line bg-page px-2 py-1 text-xs dark:border-line-dark dark:bg-page-dark';
+              return f.url ? (
+                <a key={f.name} href={f.url} target="_blank" rel="noreferrer" className={cx(cls, 'transition-colors hover:border-primary/50 hover:text-primary dark:hover:text-primary-light')}>
+                  {body}
+                </a>
+              ) : (
+                <span key={f.name} className={cls}>
+                  {body}
+                </span>
+              );
+            })}
+          </div>
+        )}
+        {allowReply && onSubmit && depth === 0 && (
+          <button
+            type="button"
+            onClick={() => setReplyTo(replyTo === it.key ? null : it.key)}
+            className="-ml-1.5 mt-1 inline-flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-xs font-medium text-ink/50 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/50 dark:hover:bg-white/10 dark:hover:text-ink-dark [&_svg]:size-3.5"
+          >
+            <Reply />
+            {locale.reply}
+            {it.replies?.length > 0 && <span className="font-normal text-ink/40 dark:text-ink-dark/40">· {locale.replies(it.replies.length)}</span>}
+          </button>
+        )}
+        {(it.replies?.length > 0 || replyTo === it.key) && (
+          <ul className="mt-1 border-l-2 border-line pl-3 dark:border-line-dark">
+            {it.replies?.map((r) => comment(r, depth + 1))}
+            {replyTo === it.key && (
+              <li className="pt-3">
+                <Composer
+                  user={currentUser}
+                  names={names}
+                  compact
+                  autoFocus
+                  initial={nameOf(it.author) && nameOf(it.author) !== nameOf(currentUser) ? `@${nameOf(it.author)} ` : ''}
+                  placeholder={locale.replyPlaceholder}
+                  locale={locale}
+                  onCancel={() => setReplyTo(null)}
+                  onSubmit={async (text, mentions) => {
+                    await onSubmit(text, { mentions, replyTo: it.key });
+                    setReplyTo(null);
+                  }}
+                />
+              </li>
+            )}
+          </ul>
+        )}
+      </div>
+    </li>
+  );
+
+  const composer = onSubmit && (
+    <div className={order === 'newest' ? 'mb-4' : 'mt-4'}>
+      <Composer user={currentUser} names={names} placeholder={placeholder ?? locale.placeholder} locale={locale} onSubmit={(text, mentions) => onSubmit(text, { mentions })} />
+    </div>
+  );
+
+  const filterButton = (key) => (
+    <button
+      key={key}
+      type="button"
+      role="tab"
+      aria-selected={filter === key}
+      onClick={() => setFilter(key)}
+      className={cx(
+        'cursor-pointer rounded px-2.5 py-1 text-xs font-medium transition-colors',
+        filter === key ? 'bg-surface text-ink shadow-sm dark:bg-white/15 dark:text-ink-dark' : 'text-ink/60 hover:text-ink dark:text-ink-dark/60 dark:hover:text-ink-dark'
+      )}
+    >
+      {locale[key]}
+    </button>
+  );
+
+  return (
+    <div className={cx('text-ink dark:text-ink-dark', className)}>
+      {filterOn && (
+        <div role="tablist" className="mb-3 inline-flex rounded-md bg-black/5 p-0.5 dark:bg-white/10">
+          {['all', 'comments', 'activity'].map(filterButton)}
+        </div>
+      )}
+      {order === 'newest' && composer}
+      {shown.length ? (
+        // one line runs behind the avatars and activity dots
+        <ul className="relative before:absolute before:top-4 before:bottom-4 before:left-[15px] before:w-px before:bg-line dark:before:bg-line-dark">
+          {shown.map((it) => (isActivity(it) ? activity(it) : comment(it)))}
+        </ul>
+      ) : (
+        <div className="flex items-center gap-2 py-4 text-sm text-ink/50 dark:text-ink-dark/50 [&_svg]:size-4">
+          <MessageSquare />
+          {locale.empty}
+        </div>
+      )}
+      {order !== 'newest' && composer}
+    </div>
+  );
+}

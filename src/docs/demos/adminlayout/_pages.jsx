@@ -11,9 +11,11 @@ import {
   Card,
   Col,
   Column,
+  CommentThread,
   DatePicker,
   Descriptions,
   Drawer,
+  FilterBar,
   FlowDiagram,
   Form,
   Input,
@@ -28,6 +30,7 @@ import {
   Row,
   Select,
   Skeleton,
+  SlaBadge,
   Statistic,
   Steps,
   Switch,
@@ -36,6 +39,7 @@ import {
   Tag,
   Timeline,
   Tiny,
+  applyFilters,
   initialsOf,
   message,
 } from '@/components';
@@ -227,90 +231,130 @@ function Vendors() {
   );
 }
 
-/** Purchase Request: Steps for the approval flow above a validated Form. */
+/** Purchase Request: Steps above a validated Form; after submitting, the approval SLA and a discussion. */
 function PurchaseRequest() {
   const [step, setStep] = useState(0);
+  const [submittedAt, setSubmittedAt] = useState(null);
+  const [comments, setComments] = useState([]);
   const [form] = Form.useForm();
   return (
-    <Card>
-      <Steps
-        className="mb-6"
-        current={step}
-        items={[{ title: 'Request' }, { title: 'Approval' }, { title: 'Purchase Order' }, { title: 'Received' }]}
-      />
-      {step > 0 && (
-        <>
-          <Alert className="mb-4" type="success" variant="accent" showIcon message="Request submitted and waiting for approval." />
-          <ApprovalFlow
-            orientation="horizontal"
-            className="mb-6"
-            items={[
-              { title: 'Requester', approver: { name: 'Admin Demo' }, status: 'approved', time: 'Just now' },
-              { title: 'Supervisor', approver: { name: 'Budi Santoso' } },
-              { title: 'Purchasing manager', approver: { name: 'Sari Dewi' } },
-              { title: 'Finance', approver: { name: 'Andi Pratama' } },
-            ]}
-          />
-        </>
-      )}
-      <Form
-        form={form}
-        labelCol={{ span: 6 }}
-        wrapperCol={{ span: 18 }}
-        initialValues={{ priority: 'normal', lines: [{ key: 'first', item: '', qty: 1, unit: 'Pcs', price: null }] }}
-        onFinish={() => {
-          message.success('Purchase request submitted');
-          setStep(1);
-        }}
-      >
-        <div className="max-w-2xl">
-          <Form.Item name="title" label="Title" rules={[{ required: true }]}>
-            <Input placeholder="e.g. Safety equipment for line 2" />
-          </Form.Item>
-          <Form.Item name="vendor" label="Vendor" rules={[{ required: true }]}>
-            <Select showSearch placeholder="Choose a vendor" options={VENDORS.map((v) => ({ label: v, value: v }))} />
-          </Form.Item>
-          <Form.Item name="needBy" label="Needed by" rules={[{ required: true }]}>
-            <DatePicker className="max-w-52" />
-          </Form.Item>
-          <Form.Item name="priority" label="Priority">
-            <Radio.Group optionType="button" options={['low', 'normal', 'urgent'].map((v) => ({ label: v[0].toUpperCase() + v.slice(1), value: v }))} />
-          </Form.Item>
-          <Form.Item name="notes" label="Notes">
-            <Input.TextArea rows={3} />
-          </Form.Item>
-        </div>
-        <div className="mb-2 text-sm font-medium">Items</div>
-        <Form.Item name="lines" noStyle>
-          <LineItems units={['Pcs', 'Box', 'Pair', 'Unit', 'Liter']} taxRate={0.11} taxLabel="PPN 11%" />
-        </Form.Item>
-        <Form.Item wrapperCol={{ span: 24 }} className="mt-5">
-          <div className="flex gap-2">
-            <Button type="primary" htmlType="submit">
-              Submit
-            </Button>
-            <Button
-              onClick={() => {
-                form.resetFields();
-                setStep(0);
-              }}
-            >
-              Reset
-            </Button>
+    <div className="space-y-4">
+      <Card>
+        <Steps
+          className="mb-6"
+          current={step}
+          items={[{ title: 'Request' }, { title: 'Approval' }, { title: 'Purchase Order' }, { title: 'Received' }]}
+        />
+        {step > 0 && (
+          <>
+            <Alert
+              className="mb-4"
+              type="success"
+              variant="accent"
+              showIcon
+              message="Request submitted and waiting for approval."
+              action={<SlaBadge start={submittedAt} deadline={submittedAt + 24 * 36e5} />}
+            />
+            <ApprovalFlow
+              orientation="horizontal"
+              className="mb-6"
+              items={[
+                { title: 'Requester', approver: { name: 'Admin Demo' }, status: 'approved', time: 'Just now' },
+                { title: 'Supervisor', approver: { name: 'Budi Santoso' } },
+                { title: 'Purchasing manager', approver: { name: 'Sari Dewi' } },
+                { title: 'Finance', approver: { name: 'Andi Pratama' } },
+              ]}
+            />
+          </>
+        )}
+        <Form
+          form={form}
+          labelCol={{ span: 6 }}
+          wrapperCol={{ span: 18 }}
+          initialValues={{ priority: 'normal', lines: [{ key: 'first', item: '', qty: 1, unit: 'Pcs', price: null }] }}
+          onFinish={() => {
+            message.success('Purchase request submitted');
+            const now = Date.now();
+            setSubmittedAt(now);
+            setComments([
+              { key: 'sent', type: 'activity', author: 'Admin Demo', content: 'submitted this request for approval', time: now, icon: <Send />, color: 'info' },
+            ]);
+            setStep(1);
+          }}
+        >
+          <div className="max-w-2xl">
+            <Form.Item name="title" label="Title" rules={[{ required: true }]}>
+              <Input placeholder="e.g. Safety equipment for line 2" />
+            </Form.Item>
+            <Form.Item name="vendor" label="Vendor" rules={[{ required: true }]}>
+              <Select showSearch placeholder="Choose a vendor" options={VENDORS.map((v) => ({ label: v, value: v }))} />
+            </Form.Item>
+            <Form.Item name="needBy" label="Needed by" rules={[{ required: true }]}>
+              <DatePicker className="max-w-52" />
+            </Form.Item>
+            <Form.Item name="priority" label="Priority">
+              <Radio.Group optionType="button" options={['low', 'normal', 'urgent'].map((v) => ({ label: v[0].toUpperCase() + v.slice(1), value: v }))} />
+            </Form.Item>
+            <Form.Item name="notes" label="Notes">
+              <Input.TextArea rows={3} />
+            </Form.Item>
           </div>
-        </Form.Item>
-      </Form>
-    </Card>
+          <div className="mb-2 text-sm font-medium">Items</div>
+          <Form.Item name="lines" noStyle>
+            <LineItems units={['Pcs', 'Box', 'Pair', 'Unit', 'Liter']} taxRate={0.11} taxLabel="PPN 11%" />
+          </Form.Item>
+          <Form.Item wrapperCol={{ span: 24 }} className="mt-5">
+            <div className="flex gap-2">
+              <Button type="primary" htmlType="submit">
+                Submit
+              </Button>
+              <Button
+                onClick={() => {
+                  form.resetFields();
+                  setStep(0);
+                  setComments([]);
+                }}
+              >
+                Reset
+              </Button>
+            </div>
+          </Form.Item>
+        </Form>
+      </Card>
+      {step > 0 && (
+        <Card title="Discussion">
+          <CommentThread
+            items={comments}
+            users={['Budi Santoso', 'Sari Dewi', 'Andi Pratama']}
+            currentUser="Admin Demo"
+            onSubmit={(text, { replyTo }) => {
+              const item = { key: `c${Date.now()}`, author: 'Admin Demo', content: text, time: Date.now() };
+              setComments((list) => (replyTo ? list.map((it) => (it.key === replyTo ? { ...it, replies: [...(it.replies ?? []), item] } : it)) : [...list, item]));
+            }}
+          />
+        </Card>
+      )}
+    </div>
   );
 }
 
-/** Purchase Order: Tabs per status, Progress for goods received, Popconfirm on cancel. */
+const PO_FIELDS = [
+  { key: 'poNumber', label: 'PO number', type: 'text' },
+  { key: 'vendor', label: 'Vendor', type: 'select', options: VENDORS.map((v) => ({ label: v, value: v })) },
+  { key: 'amount', label: 'Amount', type: 'number' },
+  { key: 'date', label: 'Date', type: 'date' },
+];
+
+/** Purchase Order: Tabs per status, FilterBar, approval SLA, Progress for goods received, Popconfirm on cancel. */
 function PurchaseOrder() {
   const [tab, setTab] = useState('all');
+  const [filters, setFilters] = useState([]);
+  const [search, setSearch] = useState('');
   const [cancelled, setCancelled] = useState(() => new Set());
+  const [now] = useState(() => Date.now());
   const rows = useMemo(
-    () => orders.filter((o) => !cancelled.has(o.key) && (tab === 'all' || o.status.toLowerCase() === tab)).slice(0, 8),
-    [tab, cancelled]
+    () => applyFilters(orders, filters, PO_FIELDS, search).filter((o) => !cancelled.has(o.key) && (tab === 'all' || o.status.toLowerCase() === tab)).slice(0, 8),
+    [tab, cancelled, filters, search]
   );
   return (
     <Card>
@@ -319,6 +363,7 @@ function PurchaseOrder() {
         onChange={setTab}
         items={['all', 'pending', 'approved', 'rejected'].map((key) => ({ key, label: key[0].toUpperCase() + key.slice(1) }))}
       />
+      <FilterBar className="mt-4" fields={PO_FIELDS} value={filters} onChange={setFilters} searchValue={search} onSearch={setSearch} />
       <Table
         className="mt-4"
         resizable
@@ -330,6 +375,12 @@ function PurchaseOrder() {
           { title: 'Vendor', dataIndex: 'vendor' },
           { title: 'Amount', dataIndex: 'amount', align: 'right', render: formatRupiah },
           { title: 'Status', dataIndex: 'status', render: statusTag },
+          {
+            title: 'Approval SLA',
+            key: 'sla',
+            render: (_, r) =>
+              r.status === 'Pending' ? <SlaBadge variant="text" start={now - 24 * 36e5} deadline={now + (((r.key * 7) % 30) - 6) * 36e5} /> : <span className="text-ink/35 dark:text-ink-dark/35">-</span>,
+          },
           {
             title: 'Received',
             key: 'received',

@@ -454,6 +454,26 @@ const entries = [
           ['size / status / disabled', { id: 'Sama seperti Input', en: 'Same as Input' }, '-', '-'],
         ],
       },
+      {
+        name: 'DatePicker.RangePicker',
+        props: [
+          ['value / defaultValue', { id: 'Tanggal awal dan akhir', en: 'Start and end date' }, "[string, string] | null", '-'],
+          ['onChange', { id: 'Menerima rentang yang urut, atau null bila dihapus', en: 'Receives the ordered range, or null when cleared' }, '(value, dateStrings) => void', '-'],
+          [
+            'presets',
+            {
+              id: "Pilihan cepat di kiri panel. true = Hari ini, 7 & 30 hari terakhir, Bulan ini, Bulan lalu, Kuartal ini, Tahun ini. Atau daftar nama bawaan ('today', 'yesterday', 'last7Days', 'last30Days', 'thisWeek', 'lastWeek', 'thisMonth', 'lastMonth', 'thisQuarter', 'lastQuarter', 'thisYear', 'lastYear') dan { label, value }; minggu dihitung Senin sampai Minggu",
+              en: "Quick ranges on the panel's left. true = Today, Last 7 & 30 days, This month, Last month, This quarter, This year. Or a list of built-in names ('today', 'yesterday', 'last7Days', 'last30Days', 'thisWeek', 'lastWeek', 'thisMonth', 'lastMonth', 'thisQuarter', 'lastQuarter', 'thisYear', 'lastYear') and { label, value }; weeks run Monday to Sunday",
+            },
+            'true | (string | { label, value: [start, end] | (today: Date) => [start, end] })[]',
+            '-',
+          ],
+          ['placeholder', { id: 'Teks kosong kedua input', en: 'Empty texts of both inputs' }, '[string, string]', "['Start date', 'End date']"],
+          ['min / max / allowClear', { id: 'Sama seperti DatePicker', en: 'Same as DatePicker' }, '-', '-'],
+          ['locale', { id: 'Teks: placeholder, months, weekdays, presets (label per nama), days(n), pickEnd', en: 'Texts: placeholders, months, weekdays, presets (label per name), days(n), pickEnd' }, 'object', '-'],
+          ['size / status / disabled / variant', { id: 'Sama seperti Input', en: 'Same as Input' }, '-', '-'],
+        ],
+      },
     ],
   },
   {
@@ -671,6 +691,16 @@ const entries = [
           ],
         ],
       },
+      {
+        name: 'Statistic.Countdown',
+        props: [
+          ['value', { id: 'Deadline', en: 'The deadline' }, 'Date | string | number', '-'],
+          ['format', { id: 'D (hari), H/HH, m/mm, s/ss, SSS dan [teks]; satuan yang tidak ada ikut ke satuan di bawahnya', en: 'D (days), H/HH, m/mm, s/ss, SSS and [text]; a missing unit folds into the next smaller one' }, 'string', "'HH:mm:ss'"],
+          ['onFinish', { id: 'Sekali, saat mencapai nol', en: 'Once, at zero' }, '() => void', '-'],
+          ['onChange', { id: 'Setiap detik, dengan sisa ms', en: 'Every tick, with the ms left' }, '(remaining) => void', '-'],
+          ['title / prefix / suffix / valueStyle / variant / icon / color', { id: 'Sama seperti Statistic', en: 'Same as Statistic' }, '-', '-'],
+        ],
+      },
     ],
   },
   {
@@ -850,8 +880,8 @@ const entries = [
     group: 'dataDisplay',
     title: 'FlowDiagram',
     description: {
-      id: 'Diagram langkah yang dihubungkan panah lengkung, mis. rute approval yang bercabang menurut nilai PR, atau proses PR → PO → penerimaan → tagihan beserta status tiap langkah. Tata letak dihitung otomatis; bisa digeser, di-zoom, dan langkahnya bisa diseret. Dengan editable menjadi editor untuk menyusun alur sendiri.',
-      en: 'Steps joined by curved arrows, e.g. an approval route that branches on the request amount, or a request → order → receipt → invoice process with the state of every step. Laid out for you; it pans, zooms, and its steps can be dragged. With editable it becomes an editor for building your own route.',
+      id: 'Diagram langkah yang dihubungkan panah lengkung, mis. rute approval yang bercabang menurut nilai PR, atau proses PR → PO → penerimaan → tagihan beserta status tiap langkah. Tata letak dihitung otomatis; bisa digeser, di-zoom, dan langkahnya bisa diseret. Langkah bisa dikelompokkan dalam grup berjudul, punya menu klik kanan, panel detail, dan validasi rute; ada catatan bebas, salin-tempel, mini-map, jumlah data di garis, dan sorotan jalur satu dokumen. Dengan editable menjadi editor untuk menyusun alur sendiri.',
+      en: 'Steps joined by curved arrows, e.g. an approval route that branches on the request amount, or a request → order → receipt → invoice process with the state of every step. Laid out for you; it pans, zooms, and its steps can be dragged. Steps can sit in titled groups and have a right-click menu, a detail panel, and route validation; there are free notes, copy and paste, a minimap, amounts on links, and the highlighted path of one document. With editable it becomes an editor for building your own route.',
     },
     api: [
       {
@@ -866,13 +896,49 @@ const entries = [
             '{ key, title, description?, icon?, color?, status?, outputs?, x?, y? }[]',
             '[]',
           ],
-          ['edges', { id: 'Sambungan; fromPort memilih salah satu outputs langkah asal', en: "Links; fromPort picks one of the source step's outputs" }, '{ from, to, fromPort?, label? }[]', '[]'],
+          [
+            'edges',
+            {
+              id: 'Sambungan; fromPort memilih salah satu outputs langkah asal; count menampilkan jumlah di tengah garis, mis. 12 atau "3 PR"',
+              en: "Links; fromPort picks one of the source step's outputs; count shows an amount in the middle of the line, e.g. 12 or '3 PR'",
+            },
+            '{ from, to, fromPort?, label?, count? }[]',
+            '[]',
+          ],
+          [
+            'notes',
+            {
+              id: 'Catatan bebas di kanvas, tidak terikat langkah. Bila teksnya lebih dari satu baris, baris pertama menjadi judul. Di editor: seret untuk memindah, sudut kanan bawah untuk mengubah ukuran, klik dua kali untuk menulis (Ctrl+Enter menyimpan)',
+              en: 'Free notes on the canvas, not tied to any step. With several lines, the first one is the title. In the editor: drag to move, the bottom-right corner to resize, double-click to write (Ctrl+Enter saves)',
+            },
+            '{ key, x, y, w?, h?, text, color? }[]',
+            '[]',
+          ],
+          [
+            'path',
+            {
+              id: 'Urutan langkah yang dilalui satu dokumen: langkah itu diberi nomor, sambungan di antaranya disorot, sisanya dipudarkan',
+              en: 'The steps one document went through, in order: those steps are numbered, the links between them highlighted, the rest faded',
+            },
+            'string[]',
+            '-',
+          ],
+          ['minimap', { id: 'Peta kecil seluruh diagram di pojok kiri bawah; klik atau seret di peta untuk berpindah', en: 'A small map of the whole diagram in the bottom-left corner; click or drag on it to move there' }, 'boolean', 'false'],
+          [
+            'groups',
+            {
+              id: 'Kotak berwarna dengan judul dan deskripsi di belakang beberapa langkah; mengikuti langkahnya, seret judulnya untuk memindahkan semuanya. Satu langkah masuk satu grup saja. Di editor diatur lewat menu klik kanan dan klik dua kali judul',
+              en: 'Tinted boxes with a title and description behind some steps; they follow their steps, drag a title to move them all. A step is in one group at most. In the editor they are managed from the right-click menu and a double-click on the title',
+            },
+            "{ key, title, description?, color?, nodes: string[] }[]",
+            '[]',
+          ],
           ['height', { id: 'Tinggi area diagram', en: 'Height of the diagram area' }, 'number | string', '360'],
           [
             'editable',
             {
-              id: 'Mode editor: tarik dari titik keluar ke langkah lain untuk menyambung, + untuk menambah langkah, Delete untuk menghapus pilihan, Ctrl+Z / Ctrl+Y untuk undo / redo',
-              en: 'Editor mode: drag from an output dot to another step to link, + to add a step, Delete to remove the selection, Ctrl+Z / Ctrl+Y to undo / redo',
+              id: 'Mode editor: tarik dari titik keluar ke langkah lain untuk menyambung, + untuk menambah langkah, Delete untuk menghapus pilihan, Ctrl+Z / Ctrl+Y untuk undo / redo. Shift+klik atau Shift+seret di kanvas memilih beberapa langkah dan catatan (Ctrl+A semua); Ctrl+C / X / V / D menyalin, memotong, menempel, menduplikat, termasuk grup yang semua langkahnya ikut tersalin; Rapikan menata ulang posisi dan menjaga setiap grup tetap berkumpul; klik kanan kanvas untuk menambah langkah atau catatan di situ',
+              en: 'Editor mode: drag from an output dot to another step to link, + to add a step, Delete to remove the selection, Ctrl+Z / Ctrl+Y to undo / redo. Shift+click or Shift+drag on the canvas selects several steps and notes (Ctrl+A all); Ctrl+C / X / V / D copy, cut, paste, duplicate, groups whose steps are all copied included; Tidy up lays the steps out again and keeps every group together; right-click the canvas to add a step or a note there',
             },
             'boolean',
             'false',
@@ -880,8 +946,8 @@ const entries = [
           [
             'onChange',
             {
-              id: "Setiap perubahan di editor; setelah perubahan pertama setiap langkah membawa x / y. action.type: 'connect' | 'add' | 'delete' | 'move' | 'undo' | 'redo'",
-              en: "Every change in the editor; after the first one every step carries its x / y. action.type: 'connect' | 'add' | 'delete' | 'move' | 'undo' | 'redo'",
+              id: "Setiap perubahan di editor; setelah perubahan pertama setiap langkah membawa x / y. action.type: 'connect' | 'add' | 'duplicate' | 'disconnect' | 'delete' | 'move' | 'update' | 'label' | 'group' | 'note' | 'paste' | 'cut' | 'arrange' | 'undo' | 'redo' (group / note: action.change says what changed)",
+              en: "Every change in the editor; after the first one every step carries its x / y. action.type: 'connect' | 'add' | 'duplicate' | 'disconnect' | 'delete' | 'move' | 'update' | 'label' | 'group' | 'note' | 'paste' | 'cut' | 'arrange' | 'undo' | 'redo' (group / note: action.change says what changed)",
             },
             '({ nodes, edges }, action) => void',
             '-',
@@ -889,13 +955,66 @@ const entries = [
           ['nodeTemplates', { id: 'Jenis langkah yang ditawarkan tombol + (field node tanpa key / x / y; type menjadi awalan key)', en: 'Steps offered by + (node fields without key / x / y; type becomes the key prefix)' }, 'object[]', { id: 'satu "New step"', en: 'one "New step"' }],
           ['canConnect', { id: 'Kembalikan false untuk menolak sambungan baru', en: 'Return false to refuse a new link' }, '(edge, { nodes, edges }) => boolean', '-'],
           ['onNodeDoubleClick', { id: 'Saat langkah diklik dua kali, mis. membuka Drawer untuk mengeditnya', en: 'When a step is double-clicked, e.g. to open a Drawer that edits it' }, '(node) => void', '-'],
+          [
+            'nodeMenu',
+            {
+              id: 'Menu klik kanan sebuah langkah (juga tekan lama di layar sentuh, Shift+F10, atau tombol Menu), dalam bentuk menu Dropdown. defaultItems berisi menu bawaan editor (Tambah langkah setelahnya, Duplikat, Hapus semua sambungan, grup, Hapus; kosong bila tidak editable), sebarkan di tempat yang pas. menu.onClick menerima { key, node, ... } hanya untuk item Anda. null: langkah itu tanpa menu; false: tanpa menu sama sekali',
+              en: "A step's right-click menu (also a long press on touch screens, Shift+F10, or the Menu key), in Dropdown's menu shape. defaultItems are the editor's own items (Add a step after, Duplicate, Remove links, groups, Delete; empty when not editable), to spread where they fit. menu.onClick gets { key, node, ... } for your items only. null: no menu for that step; false: no menus at all",
+            },
+            'false | (node, defaultItems) => menu | items | null',
+            { id: 'menu bawaan saat editable', en: 'the editor items when editable' },
+          ],
+          [
+            'inspector',
+            {
+              id: 'Panel di samping untuk langkah yang dipilih, mis. form untuk mengeditnya. update(fields) mengubah langkah (mengetik tanpa jeda dihitung satu langkah undo); issues berisi masalah validasi langkah itu. Juga bekerja tanpa editable sebagai panel detail',
+              en: 'A side panel for the selected step, e.g. a form that edits it. update(fields) changes the step (typing without a pause is one undo step); issues holds the validation problems of that step. Also works without editable as a detail panel',
+            },
+            '(node, { update, close, issues, editable }) => ReactNode',
+            '-',
+          ],
+          ['inspectorWidth', { id: 'Lebar panel samping', en: 'Width of the side panel' }, 'number', '300'],
+          [
+            'validate',
+            {
+              id: 'Periksa rute: langkah tanpa sambungan, output yang belum diarahkan, langkah yang tidak terjangkau, rute tanpa akhir. Langkah bermasalah diberi tanda merah dan jumlahnya tampil di pojok. Fungsi menambah aturan Anda sendiri',
+              en: 'Check the route: steps with no links, outputs that lead nowhere, unreachable steps, a route with no end. Steps with problems get a red mark and the count shows in the corner. A function adds your own rules',
+            },
+            'boolean | ({ nodes, edges, groups }) => { key?, message }[]',
+            '-',
+          ],
+          ['onValidate', { id: 'Daftar masalah berubah, mis. untuk menonaktifkan tombol Simpan', en: 'The list of problems changed, e.g. to disable a Save button' }, '(issues: { type?, key?, port?, message }[]) => void', '-'],
+          [
+            'edgeMenu',
+            {
+              id: 'Menu klik kanan sebuah sambungan, seperti nodeMenu. Bawaan editor: Edit label, Hapus (klik dua kali sambungan juga mengedit labelnya). onClick menerima { key, edge, index }',
+              en: "A link's right-click menu, like nodeMenu. Editor items: Edit label, Delete (a double-click on a link also edits its label). onClick gets { key, edge, index }",
+            },
+            'false | (edge, defaultItems) => menu | items | null',
+            { id: 'menu bawaan saat editable', en: 'the editor items when editable' },
+          ],
+          ['onNodeContextMenu', { id: 'Menu sebuah langkah diminta; untuk popup buatan sendiri (event null bila dari tekan lama)', en: "A step's menu was asked for; for an own popup (event is null after a long press)" }, '(node, event) => void', '-'],
           ['draggable', { id: 'Langkah bisa diseret untuk dipindah', en: 'Steps can be dragged to a new place' }, 'boolean', 'true'],
           ['onNodeMove', { id: 'Setelah langkah diseret ke posisi baru', en: 'After a step was dragged to a new place' }, '(key, { x, y }) => void', '-'],
           ['onNodeClick', { id: 'Saat langkah diklik (bukan diseret)', en: 'When a step is clicked (not dragged)' }, '(node) => void', '-'],
           ['selectedKey', { id: 'Langkah yang disorot', en: 'The highlighted step' }, 'string', '-'],
           ['controls', { id: 'Tombol zoom dan fit di pojok', en: 'Zoom and fit buttons in the corner' }, 'boolean', 'true'],
           ['aria-label', { id: 'Nama diagram untuk pembaca layar (langkah juga dibacakan sebagai daftar)', en: 'Diagram name for screen readers (the steps are also read as a list)' }, 'string', "'Steps'"],
-          ['locale', { id: 'Teks tombol', en: 'Button texts' }, '{ zoomIn, zoomOut, fit, steps, addStep, addAfter, undo, redo, remove, newStep }', '-'],
+          ['locale', { id: 'Teks tombol', en: 'Button texts' }, '{ zoomIn, zoomOut, fit, steps, addStep, addAfter, undo, redo, remove, newStep, duplicate, disconnect, addToGroup, newGroup, removeFromGroup, editGroup, groupColor, ungroup, groupTitle, groupDescription, colors, close, editLabel, label, issueCount, noIssues, issueUnlinked, issueOpenOutput, issueUnreachable, issueNoEnd, copy, cut, paste, selectAll, tidy, addHere, addNote, editNote, notePlaceholder, minimap, copyItems, duplicateItems, deleteItems }', '-'],
+        ],
+      },
+      {
+        name: 'validateFlow',
+        props: [
+          [
+            'validateFlow({ nodes, edges })',
+            {
+              id: "Masalah rute untuk diperiksa sebelum disimpan: { type: 'unlinked' | 'openOutput' | 'unreachable' | 'noEnd', key?, port? }[]; array kosong berarti rute lengkap",
+              en: "Problems of a route, to check before saving: { type: 'unlinked' | 'openOutput' | 'unreachable' | 'noEnd', key?, port? }[]; an empty array means the route is complete",
+            },
+            'object[]',
+            '-',
+          ],
         ],
       },
     ],
@@ -2422,6 +2541,137 @@ const entries = [
       },
     ],
   },
+  {
+    id: 'filterbar',
+    group: 'dataDisplay',
+    title: 'FilterBar',
+    description: {
+      id: 'Baris filter untuk halaman daftar: kotak pencarian, filter sebagai chip ("Status is Pending, Approved"), tombol "+ Filter" untuk memilih field lalu kondisinya, dan filter tersimpan. Pasangkan dengan Table memakai applyFilters, atau kirim filternya ke server.',
+      en: 'A filter row for list pages: a search box, filters as chips ("Status is Pending, Approved"), a "+ Filter" button that picks a field and then its condition, and saved filters. Pair it with Table using applyFilters, or send the filters to the server.',
+    },
+    api: [
+      {
+        name: 'FilterBar',
+        props: [
+          [
+            'fields',
+            {
+              id: 'Field yang bisa difilter. type menentukan kondisinya: text (contains, notContains, eq, startsWith), number (eq, ne, gt, gte, lt, lte, between), select (in, notIn; perlu options), date (between, on, before, after). operators membatasi daftarnya; searchable: false mengeluarkannya dari pencarian',
+              en: 'Fields that can be filtered. type sets the conditions: text (contains, notContains, eq, startsWith), number (eq, ne, gt, gte, lt, lte, between), select (in, notIn; needs options), date (between, on, before, after). operators limits the list; searchable: false leaves it out of the search',
+            },
+            "{ key, label, type?, options?, dataIndex?, getValue?, operators?, icon?, searchable? }[]",
+            '[]',
+          ],
+          ['value / defaultValue', { id: 'Filter aktif; semuanya harus cocok (AND)', en: 'Active filters; all must match (AND)' }, '{ field, op, value }[]', '[]'],
+          ['onChange', { id: 'Saat filter ditambah, diubah, atau dihapus', en: 'When a filter is added, changed, or removed' }, '(filters) => void', '-'],
+          ['search', { id: 'Kotak pencarian di kiri', en: 'A search box on the left' }, 'boolean | { placeholder }', 'true'],
+          ['searchValue / defaultSearchValue / onSearch', { id: 'Teks pencarian (terkontrol / awal) dan event-nya, di setiap ketikan', en: 'Search text (controlled / initial) and its event, on every keystroke' }, 'string / (text) => void', "''"],
+          ['savedFilters', { id: 'Menampilkan menu filter tersimpan', en: 'Shows the saved filters menu' }, '{ key, label, value }[]', '-'],
+          ['onSaveFilter', { id: 'Pengguna bisa menyimpan filter aktif dengan nama', en: 'Lets users save the active filters under a name' }, '(label, filters) => void', '-'],
+          ['onDeleteSavedFilter', { id: 'Tombol hapus di setiap filter tersimpan', en: 'A delete button on each saved filter' }, '(key) => void', '-'],
+          ['extra', { id: 'Isi di kanan, mis. jumlah hasil', en: 'Content on the right, e.g. the result count' }, 'ReactNode', '-'],
+          ['locale', { id: 'Teks, termasuk ops (label kondisi)', en: 'Texts, incl. ops (condition labels)' }, 'object', '-'],
+        ],
+      },
+      {
+        name: 'applyFilters',
+        props: [
+          [
+            'applyFilters(rows, filters, fields, search?)',
+            { id: 'Baris yang lolos semua filter lengkap dan berisi teks pencarian; teks tanpa beda huruf besar/kecil, pilihan dicari dari label-nya', en: 'Rows that pass every complete filter and contain the search text; text ignores case, options are searched by their label' },
+            'object[]',
+            '-',
+          ],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'commentthread',
+    group: 'dataDisplay',
+    title: 'CommentThread',
+    description: {
+      id: 'Diskusi dan riwayat aktivitas di halaman detail dokumen: komentar dengan @mention, lampiran, dan balasan, bercampur dengan aktivitas sistem ("Rina menyetujui permintaan ini"), plus kotak tulis.',
+      en: 'Discussion and activity log on a record page: comments with @mentions, attachments, and replies, mixed with system activity ("Rina approved this request"), plus a composer.',
+    },
+    api: [
+      {
+        name: 'CommentThread',
+        props: [
+          [
+            'items',
+            {
+              id: "Isi alur. author berupa nama atau { name, src }. type 'activity' = satu baris ringkas dengan icon dan color (warna tema). replies = balasan satu tingkat",
+              en: "The stream. author is a name or { name, src }. type 'activity' = one compact line with icon and color (a theme color). replies = one level of replies",
+            },
+            "{ key, type?, author, content, time, attachments?: { name, url?, size? }[], replies?, icon?, color? }[]",
+            '[]',
+          ],
+          ['onSubmit', { id: 'Menampilkan kotak tulis; Promise yang gagal mempertahankan teksnya', en: 'Shows the composer; a rejected Promise keeps the text' }, '(text, { mentions, replyTo? }) => void | Promise', '-'],
+          ['users', { id: 'Orang yang bisa di-@mention (penulis yang ada juga ikut)', en: 'People who can be @mentioned (existing authors are added too)' }, '(string | { name, src? })[]', '[]'],
+          ['currentUser', { id: 'Avatar di samping kotak tulis', en: 'Avatar beside the composer' }, 'string | { name, src? }', '-'],
+          ['order', { id: 'oldest = lama di atas, kotak tulis di bawah; newest = terbaru di atas, kotak tulis di atas', en: 'oldest = oldest on top, composer below; newest = newest on top, composer above' }, "'oldest' | 'newest'", "'oldest'"],
+          ['showFilter', { id: 'Filter All / Comments / Activity', en: 'All / Comments / Activity filter' }, 'boolean', { id: 'bila keduanya ada', en: 'when both are present' }],
+          ['allowReply', { id: 'Tombol Reply pada komentar', en: 'Reply button on comments' }, 'boolean', 'true'],
+          ['placeholder', { id: 'Teks kosong kotak tulis', en: 'Empty text of the composer' }, 'string', '-'],
+          ['locale', { id: 'Teks dan lang untuk waktu relatif ("2 jam yang lalu" dengan lang: \'id\')', en: "Texts and lang for relative times (\"2 jam yang lalu\" with lang: 'id')" }, 'object', "{ lang: 'en', ... }"],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'slabadge',
+    group: 'dataDisplay',
+    title: 'SlaBadge',
+    description: {
+      id: 'Sisa waktu menuju batas layanan (SLA), mis. approval yang harus selesai dalam 24 jam atau balasan vendor. Menghitung mundur sendiri, kuning saat mendekati batas dan merah saat terlewat; setelah selesai menunjukkan lebih cepat atau terlambat.',
+      en: 'Time left until a service level deadline (SLA), e.g. an approval due within 24 hours or a vendor reply. It counts down by itself, turns yellow when the deadline is near and red once it has passed; when done it shows early or late.',
+    },
+    api: [
+      {
+        name: 'SlaBadge',
+        props: [
+          ['deadline', { id: 'Batas waktu', en: 'The deadline' }, 'Date | string | number', '-'],
+          ['start', { id: 'Kapan hitungan dimulai; perlu untuk bar dan warnAt', en: 'When the clock started; needed for the bar and warnAt' }, 'Date | string | number', '-'],
+          ['warnAt', { id: 'Bagian waktu terpakai yang dianggap mendekati batas', en: 'Share of the time used that counts as near' }, 'number', '0.75'],
+          ['warnBefore', { id: 'Atau: ms sebelum deadline yang dianggap mendekati batas (menang atas warnAt). Tanpa start dan warnBefore: 1 jam terakhir', en: 'Or: ms before the deadline that count as near (wins over warnAt). Without start and warnBefore: the last hour' }, 'number', '-'],
+          ['doneAt', { id: 'Pekerjaan selesai: tampil lebih cepat / terlambat, hitungan berhenti', en: 'The work finished: shows early / late, counting stops' }, 'Date | string | number', '-'],
+          ['variant', { id: 'tag, teks berwarna, atau bar waktu terpakai', en: 'tag, colored text, or a bar of the time used' }, "'tag' | 'text' | 'bar'", "'tag'"],
+          ['format', { id: 'Teks sendiri dari keadaannya', en: 'Own text from the state' }, "({ remaining, elapsed, tone }) => ReactNode", '-'],
+          ['onExpire', { id: 'Sekali, saat deadline lewat ketika tampil', en: 'Once, when the deadline passes while shown' }, '() => void', '-'],
+          ['locale', { id: 'Teks: left(d), overdue(d), doneEarly(d), doneOnTime, doneLate(d), due, units, lang', en: 'Texts: left(d), overdue(d), doneEarly(d), doneOnTime, doneLate(d), due, units, lang' }, 'object', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'notificationcenter',
+    group: 'layout',
+    title: 'NotificationCenter',
+    description: {
+      id: 'Lonceng dengan jumlah belum dibaca yang membuka panel notifikasi: tab All / Unread, dikelompokkan per hari, dan tandai sudah dibaca. Taruh di AppHeader sebagai children.',
+      en: 'A bell with the unread count that opens a notifications panel: All / Unread tabs, grouped by day, and mark as read. Put it in AppHeader as children.',
+    },
+    api: [
+      {
+        name: 'NotificationCenter',
+        props: [
+          ['items', { id: 'Notifikasi; type memberi ikon berwarna, avatar untuk notifikasi dari orang', en: 'Notifications; type gives a colored icon, avatar for notifications from people' }, "{ key, title, description?, time, read?, type?: 'info' | 'success' | 'warning' | 'error', icon?, avatar?: { name, src? } }[]", '[]'],
+          ['onItemClick', { id: 'Notifikasi dibuka (sekaligus ditandai sudah dibaca)', en: 'A notification was opened (it is marked read too)' }, '(item) => void', '-'],
+          ['onRead', { id: 'Notifikasi menjadi sudah dibaca; tanpa ini status baca disimpan di komponen', en: 'Notifications became read; without it the component keeps read state itself' }, '(keys) => void', '-'],
+          ['onReadAll', { id: '"Mark all as read" diklik', en: '"Mark all as read" was clicked' }, '() => void', '-'],
+          ['onViewAll', { id: 'Menampilkan tautan "View all" di bawah', en: 'Shows a "View all" link at the bottom' }, '() => void', '-'],
+          ['groupByDay', { id: 'Kelompok Today / Yesterday / Earlier this week / Older', en: 'Today / Yesterday / Earlier this week / Older groups' }, 'boolean', 'true'],
+          ['tabs', { id: 'Tab All / Unread', en: 'All / Unread tabs' }, 'boolean', 'true'],
+          ['count', { id: 'Angka di lonceng', en: 'Number on the bell' }, 'number', { id: 'jumlah belum dibaca', en: 'unread count' }],
+          ['open / onOpenChange', { id: 'Panel terbuka (terkontrol)', en: 'Panel open (controlled)' }, 'boolean / (open) => void', '-'],
+          ['placement', { id: 'Posisi panel', en: 'Panel position' }, 'string', "'bottomRight'"],
+          ['children', { id: 'Pemicu sendiri menggantikan lonceng', en: 'Own trigger instead of the bell' }, 'ReactNode', '-'],
+          ['locale', { id: 'Teks dan lang untuk waktu relatif', en: 'Texts and lang for relative times' }, 'object', '-'],
+        ],
+      },
+    ],
+  },
 ];
 
 /*
@@ -2446,10 +2696,10 @@ export const pages = [
     'layout',
     { id: 'Kerangka Admin', en: 'Admin Shell' },
     {
-      id: 'Kerangka halaman aplikasi admin: AdminLayout sebagai wadah, AppSidebar untuk menu samping, AppHeader untuk navbar atas, dan AppFooter.',
-      en: 'The admin app page shell: AdminLayout as the frame, AppSidebar for the side menu, AppHeader for the top navbar, and AppFooter.',
+      id: 'Kerangka halaman aplikasi admin: AdminLayout sebagai wadah, AppSidebar untuk menu samping, AppHeader untuk navbar atas, NotificationCenter untuk lonceng notifikasi, dan AppFooter.',
+      en: 'The admin app page shell: AdminLayout as the frame, AppSidebar for the side menu, AppHeader for the top navbar, NotificationCenter for the notification bell, and AppFooter.',
     },
-    ['adminlayout', 'appsidebar', 'appheader']
+    ['adminlayout', 'appsidebar', 'appheader', 'notificationcenter']
   ),
   page(
     'grid-space',
@@ -2506,8 +2756,8 @@ export const pages = [
     'dataEntry',
     { id: 'Isian', en: 'Fields' },
     {
-      id: 'Kotak isian untuk teks, angka, uang, dan tanggal: Input (termasuk Password, TextArea, Search), InputNumber, CurrencyInput, dan DatePicker.',
-      en: 'Fields for text, numbers, money, and dates: Input (including Password, TextArea, Search), InputNumber, CurrencyInput, and DatePicker.',
+      id: 'Kotak isian untuk teks, angka, uang, dan tanggal: Input (termasuk Password, TextArea, Search), InputNumber, CurrencyInput, dan DatePicker (termasuk RangePicker dengan preset).',
+      en: 'Fields for text, numbers, money, and dates: Input (including Password, TextArea, Search), InputNumber, CurrencyInput, and DatePicker (including RangePicker with presets).',
     },
     ['input', 'inputnumber', 'currencyinput', 'datepicker']
   ),
@@ -2527,10 +2777,10 @@ export const pages = [
     'dataDisplay',
     { id: 'Tabel & Papan', en: 'Table & Board' },
     {
-      id: 'Table untuk data berbaris: urut, filter, paging, grup dengan subtotal, pilihan kolom, ekspor CSV, dan cetak. KanbanBoard untuk memantau status dengan kartu yang bisa diseret antar kolom.',
-      en: 'Table for row data: sorting, filters, paging, groups with subtotals, a column chooser, CSV export, and print. KanbanBoard for following statuses with cards dragged between columns.',
+      id: 'Table untuk data berbaris: urut, filter, paging, grup dengan subtotal, pilihan kolom, ekspor CSV, dan cetak. FilterBar untuk pencarian dan chip filter di atas daftar. KanbanBoard untuk memantau status dengan kartu yang bisa diseret antar kolom.',
+      en: 'Table for row data: sorting, filters, paging, groups with subtotals, a column chooser, CSV export, and print. FilterBar for search and filter chips above a list. KanbanBoard for following statuses with cards dragged between columns.',
     },
-    ['table', 'kanbanboard']
+    ['table', 'filterbar', 'kanbanboard']
   ),
   page(
     'card-statistic',
@@ -2557,20 +2807,20 @@ export const pages = [
     'dataDisplay',
     { id: 'Detail', en: 'Details' },
     {
-      id: 'Untuk halaman detail data: Descriptions menampilkan rincian satu data, Timeline menampilkan riwayatnya, ApprovalFlow menampilkan rantai approver-nya, dan FlowDiagram menampilkan alur yang bercabang.',
-      en: 'For record detail pages: Descriptions shows the details of one record, Timeline shows its history, ApprovalFlow shows its chain of approvers, and FlowDiagram shows a route that branches.',
+      id: 'Untuk halaman detail data: Descriptions menampilkan rincian satu data, Timeline menampilkan riwayatnya, ApprovalFlow menampilkan rantai approver-nya, CommentThread untuk diskusi dan riwayat aktivitasnya, dan FlowDiagram menampilkan alur yang bercabang.',
+      en: 'For record detail pages: Descriptions shows the details of one record, Timeline shows its history, ApprovalFlow shows its chain of approvers, CommentThread holds its discussion and activity log, and FlowDiagram shows a route that branches.',
     },
-    ['descriptions', 'timeline', 'approvalflow', 'flowdiagram']
+    ['descriptions', 'timeline', 'approvalflow', 'commentthread', 'flowdiagram']
   ),
   page(
     'avatar-badge',
     'dataDisplay',
     'Avatar, Badge & Tag',
     {
-      id: 'Avatar menampilkan foto, ikon, atau inisial user; Badge memberi angka atau titik kecil di pojok elemen; Tag adalah label kecil untuk status atau kategori.',
-      en: "Avatar shows a user's photo, icon, or initials; Badge puts a small number or dot on an element's corner; Tag is a small label for a status or category.",
+      id: 'Avatar menampilkan foto, ikon, atau inisial user; Badge memberi angka atau titik kecil di pojok elemen; Tag adalah label kecil untuk status atau kategori; SlaBadge menghitung mundur sisa waktu menuju batas layanan.',
+      en: "Avatar shows a user's photo, icon, or initials; Badge puts a small number or dot on an element's corner; Tag is a small label for a status or category; SlaBadge counts down the time left to a service level deadline.",
     },
-    ['avatar', 'badge', 'tag']
+    ['avatar', 'badge', 'tag', 'slabadge']
   ),
   page(
     'icon',

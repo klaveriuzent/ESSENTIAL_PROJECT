@@ -1,5 +1,6 @@
 import { ArrowDownRight, ArrowUpRight, Minus } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
+import Countdown from './Countdown.jsx';
 
 const THEME = ['primary', 'secondary', 'success', 'danger', 'warning', 'info'];
 const colorVar = (c) => (THEME.includes(c) ? `var(--color-${c})` : c);
@@ -39,7 +40,7 @@ function formatValue(value, precision, groupSeparator, decimalSeparator) {
  *        (extra): ▲/▼ with the number, green when it moves the good way (good: 'down' for costs, late
  *        deliveries, ...), red otherwise; label is the comparison, e.g. 'vs last month'
  */
-export default function Statistic({
+function Statistic({
   title,
   value,
   prefix,
@@ -120,3 +121,10 @@ function Trend({ value, suffix = '%', label, good = 'up' }) {
     </div>
   );
 }
+
+/** Statistic.Countdown: counts down to a deadline (see Countdown.jsx). */
+Statistic.Countdown = function StatisticCountdown(props) {
+  return <Countdown Statistic={Statistic} {...props} />;
+};
+
+export default Statistic;

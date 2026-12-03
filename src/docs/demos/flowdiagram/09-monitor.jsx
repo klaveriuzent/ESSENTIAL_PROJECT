@@ -1,0 +1,45 @@
+/**
+ * title: Memantau jumlah dan jalur dokumen
+ * title.en: Watching amounts and the path of a document
+ * description: count pada sambungan menampilkan jumlah di tengah garis, mis. berapa PR yang lewat bulan ini; warnanya mengikuti status langkah di kedua ujungnya. path berisi urutan langkah yang dilalui satu dokumen: langkah itu diberi nomor, sambungannya disorot, dan cabang yang tidak dilalui dipudarkan. minimap menambah peta kecil di pojok kiri bawah untuk diagram yang besar; klik atau seret di peta untuk berpindah.
+ * description.en: count on a link shows an amount in the middle of the line, e.g. how many requests went that way this month; its color follows the state of the steps at both ends. path holds the steps one document went through, in order: those steps are numbered, their links highlighted, and the branches it did not take faded. minimap adds a small map in the bottom-left corner for big diagrams; click or drag on it to move there.
+ * control: doc = all* | PR-0138 | PR-0141
+ */
+import { Building2, ClipboardCheck, FileCheck2, GitBranch, PackageCheck, Receipt, RotateCcw, Send, UserCheck, Wallet } from 'lucide-react';
+import { FlowDiagram } from '@/components';
+
+const nodes = [
+  { key: 'request', title: 'Request', icon: <Send />, status: 'done' },
+  { key: 'manager', title: 'Manager', icon: <UserCheck />, status: 'done' },
+  { key: 'amount', title: 'Amount', description: 'over 10 jt?', icon: <GitBranch />, color: 'warning', outputs: ['yes', 'no'], status: 'done' },
+  { key: 'director', title: 'Director', icon: <Building2 />, color: 'info', status: 'done' },
+  { key: 'budget', title: 'Budget check', icon: <Wallet />, color: 'warning', status: 'done' },
+  { key: 'revise', title: 'Revise', icon: <RotateCcw />, color: 'danger' },
+  { key: 'quotation', title: 'Quotations', icon: <ClipboardCheck />, color: 'success', status: 'running' },
+  { key: 'po', title: 'PO issued', icon: <FileCheck2 />, color: 'success', status: 'waiting' },
+  { key: 'receipt', title: 'Goods receipt', icon: <PackageCheck />, color: 'success', status: 'waiting' },
+  { key: 'invoice', title: 'Invoice', icon: <Receipt />, color: 'info', status: 'waiting' },
+];
+
+const edges = [
+  { from: 'request', to: 'manager', count: 142 },
+  { from: 'manager', to: 'amount', count: 131 },
+  { from: 'amount', to: 'director', fromPort: 'yes', count: 38 },
+  { from: 'amount', to: 'budget', fromPort: 'no', count: 93 },
+  { from: 'director', to: 'quotation', count: 35 },
+  { from: 'director', to: 'revise', label: 'rejected', count: 3 },
+  { from: 'budget', to: 'quotation', count: 90 },
+  { from: 'revise', to: 'manager', label: 'resubmit' },
+  { from: 'quotation', to: 'po', count: '118 PO' },
+  { from: 'po', to: 'receipt', count: 104 },
+  { from: 'receipt', to: 'invoice', count: 97 },
+];
+
+const PATHS = {
+  'PR-0138': ['request', 'manager', 'amount', 'director', 'revise', 'manager', 'amount', 'director', 'quotation'],
+  'PR-0141': ['request', 'manager', 'amount', 'budget', 'quotation', 'po', 'receipt'],
+};
+
+export default function Demo({ doc = 'all' }) {
+  return <FlowDiagram nodes={nodes} edges={edges} path={PATHS[doc]} minimap height={380} aria-label="Purchasing process this month" />;
+}

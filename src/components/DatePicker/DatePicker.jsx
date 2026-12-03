@@ -5,6 +5,8 @@ import { HEIGHT, ROUNDED, cx, unless } from '../../lib/cx.js';
 import { computePosition } from '../../lib/floating.js';
 import { useEscapeLayer } from '../../lib/overlay.js';
 import { FIELD_SIZES, fieldBox, fullWidthUnless, innerInput, useControlled, useFieldProps } from '../Form/context.js';
+import { addDays, addMonths, monthGrid, parseISO, startOfToday, toISO } from './dates.js';
+import RangePicker from './RangePicker.jsx';
 
 const INPUT_TYPES = { date: 'date', week: 'week', month: 'month', time: 'time' };
 
@@ -18,26 +20,6 @@ const DEFAULT_LOCALE = {
   nextYear: 'Next year',
   months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
   weekdays: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
-};
-
-// --- date helpers (local time, 'YYYY-MM-DD' strings compare correctly as text) ---
-const pad = (n) => String(n).padStart(2, '0');
-const toISO = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-function parseISO(s) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s ?? '');
-  if (!m) return null;
-  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-  return d.getMonth() === Number(m[2]) - 1 ? d : null; // rejects 2026-02-31
-}
-const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-function addMonths(d, n) {
-  const first = new Date(d.getFullYear(), d.getMonth() + n, 1);
-  const last = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
-  return new Date(first.getFullYear(), first.getMonth(), Math.min(d.getDate(), last));
-}
-const startOfToday = () => {
-  const t = new Date();
-  return new Date(t.getFullYear(), t.getMonth(), t.getDate());
 };
 
 /**
@@ -56,7 +38,7 @@ const startOfToday = () => {
  * @param {boolean} allowClear
  * @param {object} locale        texts of the calendar panel (placeholder, today, months, weekdays, ...)
  */
-export default function DatePicker({
+function DatePicker({
   value: valueProp,
   defaultValue = null,
   onChange,
@@ -252,9 +234,7 @@ function CalendarPicker({ value, change, min, max, allowClear, placeholder, size
   const onBlur = () => !open && applyText();
 
   // 6 weeks starting on the Sunday on/before the 1st of the shown month.
-  const first = new Date(view.getFullYear(), view.getMonth(), 1);
-  const gridStart = addDays(first, -first.getDay());
-  const days = Array.from({ length: 42 }, (_, i) => addDays(gridStart, i));
+  const days = monthGrid(view);
   const todayISO = toISO(startOfToday());
   const viewISO = toISO(view);
 
@@ -406,3 +386,7 @@ function CalendarPicker({ value, change, min, max, allowClear, placeholder, size
     </>
   );
 }
+
+DatePicker.RangePicker = RangePicker;
+
+export default DatePicker;
