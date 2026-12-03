@@ -47,8 +47,9 @@ export default function Tooltip({
       zIndex={1070}
       popup={title}
       panelStyle={background ? { background } : undefined}
-      panelClassName={`max-w-64 rounded-md px-2 py-1 text-xs leading-relaxed font-medium break-words shadow-md ${background ? '' : 'bg-neutral-800'} ${darkText ? 'text-ink' : 'text-white'}`}
-      arrowClassName={background ? '' : 'bg-neutral-800'}
+      // dark mode: a lighter grey, otherwise the bubble melts into the dark page behind it
+      panelClassName={`max-w-64 rounded-md px-2 py-1 text-xs leading-relaxed font-medium break-words shadow-md ${background ? '' : 'bg-neutral-800 dark:bg-neutral-600'} ${darkText ? 'text-ink' : 'text-white'}`}
+      arrowClassName={background ? '' : 'bg-neutral-800 dark:bg-neutral-600'}
     >
       {children}
     </FloatingTrigger>

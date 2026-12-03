@@ -173,7 +173,7 @@ export default function InputNumber({
               aria-label={label}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => stepBy(dir)}
-              className="flex flex-1 cursor-pointer items-center justify-center text-ink/45 dark:text-ink-dark/45 first:border-b first:border-line hover:bg-black/5 hover:text-primary dark:hover:text-primary-light dark:first:border-line-dark"
+              className="flex flex-1 cursor-pointer items-center justify-center text-ink/45 dark:text-ink-dark/45 first:border-b first:border-line hover:bg-black/5 hover:text-primary dark:hover:bg-white/10 dark:hover:text-primary-light dark:first:border-line-dark"
             >
               <Icon className="size-3" />
             </button>

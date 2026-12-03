@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ChevronDown, Maximize, Menu, Minimize } from '../../lib/icons.jsx';
+import { ChevronDown, Maximize, Menu, Minimize, Moon, Sun } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 import { useAdminLayout } from '../AdminLayout/AdminLayout.jsx';
 import Avatar, { initialsOf } from '../Avatar/Avatar.jsx';
@@ -98,6 +98,9 @@ function UserMenu({ user, menu }) {
  * @param {{name: string, src?: string, description?: React.ReactNode}} user  shows the user menu
  * @param {{items: object[], onClick?: ({key}) => void}} userMenu  dropdown items, Dropdown `menu` shape
  * @param {boolean} showFullscreen
+ * @param {'light'|'dark'} theme             current theme, for the light / dark button
+ * @param {(theme: 'light'|'dark') => void} onThemeChange   shows a light / dark button next to fullscreen;
+ *                                            pass the new theme on to AdminLayout's `theme` (and save it)
  * @param children  free content on the right, before the actions (e.g. a search box)
  */
 export default function AppHeader({
@@ -107,8 +110,12 @@ export default function AppHeader({
   user,
   userMenu,
   showFullscreen = true,
+  theme = 'light',
+  onThemeChange,
   children,
 }) {
+  const dark = theme === 'dark';
+  const themeLabel = dark ? 'Switch to light mode' : 'Switch to dark mode';
   const { toggle } = useAdminLayout();
 
   return (
@@ -149,6 +156,11 @@ export default function AppHeader({
         {actions.map((a, i) => (
           <HeaderAction key={a.key ?? a.title ?? i} {...a} />
         ))}
+        {onThemeChange && (
+          <button type="button" title={themeLabel} aria-label={themeLabel} onClick={() => onThemeChange(dark ? 'light' : 'dark')} className={iconButton}>
+            {dark ? <Sun /> : <Moon />}
+          </button>
+        )}
         {showFullscreen && <FullscreenButton />}
         {user && <UserMenu user={user} menu={userMenu} />}
       </div>

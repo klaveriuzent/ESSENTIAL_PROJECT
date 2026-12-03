@@ -1,10 +1,10 @@
 /**
  * title: Belang dan header bersih
  * title.en: Striped rows and clean header
- * description: striped memberi warna selang-seling pada baris agar tabel panjang mudah diikuti dengan mata. variant="clean" (bawaan) membuat header tanpa latar, dengan judul kolom kecil kapital yang redup dan garis bawah yang lebih tegas; variant="filled" memberi header berlatar abu dengan judul biasa. Keduanya bisa digabung dengan size, bordered, atau kolom fixed.
- * description.en: striped shades every other row so long tables are easier to follow. variant="clean" (the default) gives the header no fill, small muted uppercase titles, and a firmer line under them; variant="filled" gives a grey header with regular titles. Both combine with size, bordered, or fixed columns.
+ * description: striped memberi warna selang-seling pada baris agar tabel panjang mudah diikuti dengan mata. variant="filled" (bawaan) memberi header berlatar abu lembut; variant="clean" membuat header tanpa latar. Keduanya memakai judul kolom kecil kapital yang redup dengan garis bawah yang lebih tegas. Keduanya bisa digabung dengan size, bordered, atau kolom fixed.
+ * description.en: striped shades every other row so long tables are easier to follow. variant="filled" (the default) gives the header a soft grey band; variant="clean" gives it no fill. Both use small muted uppercase titles with a firmer line under them. Both combine with size, bordered, or fixed columns.
  * control: striped = boolean on
- * control: variant = clean* | filled
+ * control: variant = filled | clean*
  * control: size = large | middle* | small
  */
 import { Table, Tag } from '@/components';

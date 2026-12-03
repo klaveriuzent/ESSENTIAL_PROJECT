@@ -22,6 +22,7 @@ export { default as Descriptions } from './Descriptions/Descriptions.jsx';
 export { default as Drawer } from './Drawer/Drawer.jsx';
 export { default as Dropdown } from './Dropdown/Dropdown.jsx';
 export { default as Empty } from './Empty/Empty.jsx';
+export { default as FlowDiagram } from './FlowDiagram/FlowDiagram.jsx';
 export { default as Form } from './Form/Form.jsx';
 export { default as Grid, Col, Row } from './Grid/Grid.jsx';
 export { default as Input } from './Input/Input.jsx';
@@ -91,6 +92,7 @@ export {
   MinimizeIcon,
   MinusIcon,
   MinusCircleIcon,
+  MoonIcon,
   PaperclipIcon,
   PlusIcon,
   PrinterIcon,
@@ -98,6 +100,7 @@ export {
   SearchIcon,
   SearchXIcon,
   ServerCrashIcon,
+  SunIcon,
   Trash2Icon,
   XIcon,
 } from '../lib/icons.jsx';

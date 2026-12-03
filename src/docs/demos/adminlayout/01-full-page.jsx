@@ -1,8 +1,8 @@
 /**
  * title: Halaman lengkap
  * title.en: Full page
- * description: Contoh aplikasi lengkap: setiap menu membuka halaman contoh yang berbeda (dashboard dengan grafik, tabel dengan pencarian dan Modal, Drawer detail vendor, form PR dengan Steps, tab PO dengan Progress dan Popconfirm, laporan, pengaturan). Saat halaman dibuka, di-reload, atau berpindah menu, AdminLayout loading menampilkan garis LoadingBar di paling atas sementara isi halaman memakai Skeleton sampai datanya siap. Judul dan breadcrumb ikut berubah; tombol ☰ membuka/menutup sidebar. Isi tiap halaman ada di _pages.jsx (tab tersendiri di Lihat kode).
- * description.en: A complete sample app: every menu item opens a different sample page (a dashboard with charts, a table with search and a Modal, a vendor detail Drawer, a request form with Steps, PO tabs with Progress and Popconfirm, reports, settings). When the page opens, is reloaded, or the menu changes, AdminLayout's loading shows a LoadingBar line at the very top while the content uses Skeleton until the data is ready. The title and breadcrumb follow along; the ☰ button opens/closes the sidebar. The pages live in _pages.jsx (its own tab under Show code).
+ * description: Contoh aplikasi lengkap: setiap menu membuka halaman contoh yang berbeda (dashboard dengan grafik, tabel dengan pencarian dan Modal, Drawer detail vendor, form PR dengan Steps, tab PO dengan Progress dan Popconfirm, laporan, pengaturan). Saat halaman dibuka, di-reload, atau berpindah menu, AdminLayout loading menampilkan garis LoadingBar di paling atas sementara isi halaman memakai Skeleton sampai datanya siap. Judul dan breadcrumb ikut berubah; tombol ☰ membuka/menutup sidebar, dan tombol bulan/matahari di header mengganti mode gelap lewat theme. Isi tiap halaman ada di _pages.jsx (tab tersendiri di Lihat kode).
+ * description.en: A complete sample app: every menu item opens a different sample page (a dashboard with charts, a table with search and a Modal, a vendor detail Drawer, a request form with Steps, PO tabs with Progress and Popconfirm, reports, settings). When the page opens, is reloaded, or the menu changes, AdminLayout's loading shows a LoadingBar line at the very top while the content uses Skeleton until the data is ready. The title and breadcrumb follow along; the ☰ button opens/closes the sidebar, and the moon / sun button in the header switches dark mode through theme. The pages live in _pages.jsx (its own tab under Show code).
  * iframe: 640
  */
 import { useEffect, useState } from 'react';
@@ -44,6 +44,8 @@ const menu = [
 
 export default function Demo() {
   const [selectedKey, setSelectedKey] = useState('dashboard');
+  // light / dark: AppHeader shows the button, AdminLayout applies it to the whole page
+  const [theme, setTheme] = useState(() => (document.documentElement.classList.contains('dark') ? 'dark' : 'light'));
   const current = findItem(menu, selectedKey);
   const parent = findParentKeys(menu, selectedKey).map((k) => findItem(menu, k).label);
   const Page = PAGES[selectedKey];
@@ -59,6 +61,7 @@ export default function Demo() {
 
   return (
     <AdminLayout
+      theme={theme}
       loading={loading}
       title={current.label}
       breadcrumb={[{ title: 'Home', href: '#' }, ...parent.map((title) => ({ title })), { title: current.label }]}
@@ -70,6 +73,8 @@ export default function Demo() {
           ]}
           selectedKeys={['home']}
           actions={[{ icon: <Bell />, title: 'Notifications', badge: { count: 5 } }]}
+          theme={theme}
+          onThemeChange={setTheme}
           user={{ name: 'Admin Demo', description: 'Purchasing' }}
           userMenu={{
             items: [

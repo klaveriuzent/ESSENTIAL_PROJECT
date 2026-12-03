@@ -109,6 +109,19 @@
   }
 }
 
+/* FlowDiagram: the edge into a running step moves like a conveyor (dashes). */
+@layer components {
+  .flow-edge-running {
+    stroke-dasharray: 6 5;
+    animation: flow-dash 0.9s linear infinite;
+  }
+  @keyframes flow-dash {
+    to {
+      stroke-dashoffset: -22;
+    }
+  }
+}
+
 /* Skeleton active: a soft light sweep over the placeholder blocks. */
 @layer components {
   .skeleton-active {

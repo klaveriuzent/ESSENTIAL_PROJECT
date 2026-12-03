@@ -99,7 +99,7 @@ function ClearButton({ onClick, className }) {
       aria-label="Clear"
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
-      className={cx('shrink-0 cursor-pointer text-ink/40 hover:text-ink/70 dark:text-ink-dark/40 [&_svg]:size-4', className)}
+      className={cx('shrink-0 cursor-pointer text-ink/40 hover:text-ink/70 dark:text-ink-dark/40 dark:hover:text-ink-dark/70 [&_svg]:size-4', className)}
     >
       <CircleX />
     </button>

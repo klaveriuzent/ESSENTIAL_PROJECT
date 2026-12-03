@@ -1,7 +1,7 @@
 // Sample pages for the "Full page" Admin Shell demo: each menu item opens a page built from a
 // different mix of components, so the shell can be seen with real content.
 import { useMemo, useState } from 'react';
-import { CircleCheck, ClipboardList, Hourglass, Plus, Truck } from 'lucide-react';
+import { Building2, CircleCheck, ClipboardCheck, ClipboardList, FileCheck2, GitBranch, Hourglass, Plus, Send, Truck, UserCheck, Users } from 'lucide-react';
 import {
   Alert,
   ApprovalFlow,
@@ -14,6 +14,7 @@ import {
   DatePicker,
   Descriptions,
   Drawer,
+  FlowDiagram,
   Form,
   Input,
   InputNumber,
@@ -448,6 +449,39 @@ function Settings() {
                   Save
                 </Button>
               </Form>
+            ),
+          },
+          {
+            key: 'approval',
+            label: 'Approval route',
+            children: (
+              <div className="mt-4 space-y-3">
+                <p className="text-sm text-ink/60 dark:text-ink-dark/60">
+                  Requests above Rp 10.000.000 go to the manager and the director; smaller ones only to the supervisor.
+                </p>
+                <FlowDiagram
+                  height={300}
+                  aria-label="Approval route"
+                  nodes={[
+                    { key: 'submit', title: 'Request', description: 'by the requester', icon: <Send /> },
+                    { key: 'amount', title: 'Amount', description: 'over 10 jt?', icon: <GitBranch />, color: 'warning', outputs: ['yes', 'no'] },
+                    { key: 'manager', title: 'Manager', description: 'department head', icon: <UserCheck /> },
+                    { key: 'director', title: 'Director', description: 'final approval', icon: <Building2 />, color: 'info' },
+                    { key: 'supervisor', title: 'Supervisor', description: 'team lead', icon: <Users />, color: 'secondary' },
+                    { key: 'purchasing', title: 'Purchasing', description: 'quotations', icon: <ClipboardCheck />, color: 'success' },
+                    { key: 'po', title: 'PO', description: 'sent to the vendor', icon: <FileCheck2 />, color: 'success' },
+                  ]}
+                  edges={[
+                    { from: 'submit', to: 'amount' },
+                    { from: 'amount', to: 'manager', fromPort: 'yes' },
+                    { from: 'amount', to: 'supervisor', fromPort: 'no' },
+                    { from: 'manager', to: 'director' },
+                    { from: 'director', to: 'purchasing' },
+                    { from: 'supervisor', to: 'purchasing' },
+                    { from: 'purchasing', to: 'po' },
+                  ]}
+                />
+              </div>
             ),
           },
           {

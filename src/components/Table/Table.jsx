@@ -470,8 +470,8 @@ function ExpandIcon({ expanded, onClick, label }) {
  *                                      columnWidth?, columnTitle?, showExpandColumn? }
  * @param {(pageData) => ReactNode} summary  footer rows inside the table (Table.Summary.Row / Table.Summary.Cell)
  * @param {boolean} striped          every other row slightly shaded
- * @param {'clean'|'filled'} variant   clean (default): header without a fill, small uppercase muted titles and
- *                                    a firmer line under them; filled = grey header with regular titles
+ * @param {'filled'|'clean'} variant   header look; both use small uppercase muted titles with a firmer line
+ *                                    under them. filled (default): a soft grey header band; clean: no fill
  * @param {boolean|{fit?: boolean}} resizable  drag a column's right edge to change its width (column.resizable
  *                                    overrides it). Other columns keep their width and the table may scroll
  *                                    sideways; { fit: true } keeps the table as wide as its container instead,
@@ -507,7 +507,7 @@ export default function Table({
   resizable = false,
   onColumnResize,
   striped = false,
-  variant = 'clean',
+  variant = 'filled',
   groupBy,
   groupRender,
   columnChooser = false,
@@ -978,7 +978,7 @@ export default function Table({
                         pad,
                         align,
                         'font-semibold whitespace-nowrap',
-                        clean && 'text-xs tracking-wide text-ink/55 uppercase shadow-[inset_0_-1px_0_rgb(0_0_0/0.12)] dark:text-ink-dark/55 dark:shadow-[inset_0_-1px_0_rgb(255_255_255/0.15)]',
+                        'text-xs tracking-wide text-ink/60 uppercase shadow-[inset_0_-1px_0_rgb(0_0_0/0.12)] dark:text-ink-dark/60 dark:shadow-[inset_0_-1px_0_rgb(255_255_255/0.15)]',
                         detachedWidth && 'overflow-hidden',
                         // the resize handle is positioned against the cell; a fixed cell is already sticky
                         fx.className ?? (canResize(c) && 'relative')

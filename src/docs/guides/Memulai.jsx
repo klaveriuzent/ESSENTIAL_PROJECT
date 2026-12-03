@@ -125,7 +125,7 @@ git --version`}</CodeBlock>
 │  ├─ Badge/
 │  ├─ Button/
 │  ├─ Card/
-│  ├─ ApprovalFlow/  Breadcrumb/  Chart/  Checkbox/  Collapse/  CurrencyInput/  DatePicker/  Descriptions/  Drawer/  Dropdown/  Empty/  Form/  Grid/  Input/  InputNumber/  KanbanBoard/  LineItems/  LoadingBar/  Message/  Modal/  Notification/  Pagination/  Popconfirm/  Popover/  Progress/  Radio/  ReasonModal/  Result/  Select/  Signature/  Skeleton/  Space/  Spin/  Steps/  Switch/  Tabs/  Tag/  Timeline/  Tooltip/  Upload/
+│  ├─ ApprovalFlow/  Breadcrumb/  Chart/  Checkbox/  Collapse/  CurrencyInput/  DatePicker/  Descriptions/  Drawer/  Dropdown/  Empty/  FlowDiagram/  Form/  Grid/  Input/  InputNumber/  KanbanBoard/  LineItems/  LoadingBar/  Message/  Modal/  Notification/  Pagination/  Popconfirm/  Popover/  Progress/  Radio/  ReasonModal/  Result/  Select/  Signature/  Skeleton/  Space/  Spin/  Steps/  Switch/  Tabs/  Tag/  Timeline/  Tooltip/  Upload/
 │  ├─ Table/           ← tabel data (urut, filter + baris filter)
 │  ├─ Statistic/
 │  └─ index.js         ← semua export

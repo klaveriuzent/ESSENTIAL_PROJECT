@@ -846,6 +846,40 @@ const entries = [
     ],
   },
   {
+    id: 'flowdiagram',
+    group: 'dataDisplay',
+    title: 'FlowDiagram',
+    description: {
+      id: 'Diagram langkah yang dihubungkan panah lengkung, mis. rute approval yang bercabang menurut nilai PR, atau proses PR → PO → penerimaan → tagihan beserta status tiap langkah. Tata letak dihitung otomatis; bisa digeser, di-zoom, dan langkahnya bisa diseret.',
+      en: 'Steps joined by curved arrows, e.g. an approval route that branches on the request amount, or a request → order → receipt → invoice process with the state of every step. Laid out for you; it pans, zooms, and its steps can be dragged.',
+    },
+    api: [
+      {
+        name: 'FlowDiagram',
+        props: [
+          [
+            'nodes',
+            {
+              id: 'Langkah. status: done | running | error | waiting. outputs: nama beberapa titik keluar (mis. cabang ya / tidak). x / y: posisi tetap, menggantikan tata letak otomatis',
+              en: 'Steps. status: done | running | error | waiting. outputs: names of several exits (e.g. yes / no branches). x / y: a fixed place instead of the automatic layout',
+            },
+            '{ key, title, description?, icon?, color?, status?, outputs?, x?, y? }[]',
+            '[]',
+          ],
+          ['edges', { id: 'Sambungan; fromPort memilih salah satu outputs langkah asal', en: "Links; fromPort picks one of the source step's outputs" }, '{ from, to, fromPort?, label? }[]', '[]'],
+          ['height', { id: 'Tinggi area diagram', en: 'Height of the diagram area' }, 'number | string', '360'],
+          ['draggable', { id: 'Langkah bisa diseret untuk dipindah', en: 'Steps can be dragged to a new place' }, 'boolean', 'true'],
+          ['onNodeMove', { id: 'Setelah langkah diseret ke posisi baru', en: 'After a step was dragged to a new place' }, '(key, { x, y }) => void', '-'],
+          ['onNodeClick', { id: 'Saat langkah diklik (bukan diseret)', en: 'When a step is clicked (not dragged)' }, '(node) => void', '-'],
+          ['selectedKey', { id: 'Langkah yang disorot', en: 'The highlighted step' }, 'string', '-'],
+          ['controls', { id: 'Tombol zoom dan fit di pojok', en: 'Zoom and fit buttons in the corner' }, 'boolean', 'true'],
+          ['aria-label', { id: 'Nama diagram untuk pembaca layar (langkah juga dibacakan sebagai daftar)', en: 'Diagram name for screen readers (the steps are also read as a list)' }, 'string', "'Steps'"],
+          ['locale', { id: 'Teks tombol', en: 'Button texts' }, '{ zoomIn, zoomOut, fit, steps }', '-'],
+        ],
+      },
+    ],
+  },
+  {
     id: 'kanbanboard',
     group: 'dataDisplay',
     title: 'KanbanBoard',
@@ -1054,9 +1088,9 @@ const entries = [
           ['printable', { id: 'Tombol cetak baris yang sama sebagai tabel polos', en: 'Button that prints the same rows as a plain table' }, 'boolean | { title? }', 'false'],
           [
             'variant',
-            { id: 'clean: header tanpa latar, judul kecil kapital, garis bawah lebih tegas; filled: header berlatar abu', en: 'clean: header without a fill, small uppercase titles, a firmer line under them; filled: grey header' },
-            "'clean' | 'filled'",
-            "'clean'",
+            { id: 'filled: header berlatar abu lembut; clean: header tanpa latar. Keduanya memakai judul kecil kapital dengan garis bawah tegas', en: 'filled: a soft grey header band; clean: a header without a fill. Both use small uppercase titles with a firm line under them' },
+            "'filled' | 'clean'",
+            "'filled'",
           ],
           ['loading', { id: 'Tampilkan indikator muat', en: 'Show a loading indicator' }, 'boolean', 'false'],
           [
@@ -1436,6 +1470,16 @@ const entries = [
           ['user', { id: 'Data user; tanpa user, menu user tidak tampil', en: 'User data; without it there is no user menu' }, '{ name, src?, description? }', '-'],
           ['userMenu', { id: 'Isi dropdown user, bentuk menu Dropdown', en: "User dropdown content, Dropdown menu shape" }, '{ items, onClick? }', '-'],
           ['showFullscreen', { id: 'Tampilkan tombol layar penuh', en: 'Show the fullscreen button' }, 'boolean', 'true'],
+          ['theme', { id: 'Tema sekarang, untuk tombol terang / gelap', en: 'Current theme, for the light / dark button' }, "'light' | 'dark'", "'light'"],
+          [
+            'onThemeChange',
+            {
+              id: 'Menampilkan tombol bulan / matahari di samping layar penuh; teruskan nilainya ke theme milik AdminLayout (dan simpan bila perlu)',
+              en: "Shows a moon / sun button next to fullscreen; pass the value on to AdminLayout's theme (and save it if needed)",
+            },
+            "(theme: 'light' | 'dark') => void",
+            '-',
+          ],
           ['children', { id: 'Isi bebas di kanan sebelum actions, mis. kotak pencarian', en: 'Free content on the right before the actions, e.g. a search box' }, 'ReactNode', '-'],
         ],
       },
@@ -2475,10 +2519,10 @@ export const pages = [
     'dataDisplay',
     { id: 'Detail', en: 'Details' },
     {
-      id: 'Untuk halaman detail data: Descriptions menampilkan rincian satu data, Timeline menampilkan riwayatnya, ApprovalFlow menampilkan rantai approver-nya.',
-      en: 'For record detail pages: Descriptions shows the details of one record, Timeline shows its history, ApprovalFlow shows its chain of approvers.',
+      id: 'Untuk halaman detail data: Descriptions menampilkan rincian satu data, Timeline menampilkan riwayatnya, ApprovalFlow menampilkan rantai approver-nya, dan FlowDiagram menampilkan alur yang bercabang.',
+      en: 'For record detail pages: Descriptions shows the details of one record, Timeline shows its history, ApprovalFlow shows its chain of approvers, and FlowDiagram shows a route that branches.',
     },
-    ['descriptions', 'timeline', 'approvalflow']
+    ['descriptions', 'timeline', 'approvalflow', 'flowdiagram']
   ),
   page(
     'avatar-badge',

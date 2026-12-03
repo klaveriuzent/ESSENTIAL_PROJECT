@@ -278,7 +278,7 @@ export default function KanbanBoard({
           // the card under the pointer while dragging
           <div
             aria-hidden="true"
-            className="pointer-events-none fixed z-[1050] rotate-2 rounded-md bg-surface p-3 text-sm text-ink shadow-xl ring-1 ring-black/10 dark:bg-surface-dark dark:text-ink-dark"
+            className="pointer-events-none fixed z-[1050] rotate-2 rounded-md bg-surface p-3 text-sm text-ink shadow-xl ring-1 ring-black/10 dark:bg-surface-dark dark:text-ink-dark dark:ring-white/15"
             style={{ left: drag.x - drag.dx, top: drag.y - drag.dy, width: drag.width }}
           >
             {card(dragged)}

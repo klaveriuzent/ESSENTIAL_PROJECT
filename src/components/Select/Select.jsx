@@ -233,7 +233,7 @@ export default function Select({
             <span key={String(v)} className="flex h-6 max-w-full items-center gap-1 rounded bg-black/5 pr-1 pl-2 text-sm dark:bg-white/10">
               <span className="truncate">{labelOf(v)}</span>
               {!disabled && (
-                <button type="button" aria-label={`Remove ${labelOf(v)}`} onClick={(e) => removeTag(v, e)} className="cursor-pointer text-ink/45 dark:text-ink-dark/45 hover:text-ink">
+                <button type="button" aria-label={`Remove ${labelOf(v)}`} onClick={(e) => removeTag(v, e)} className="cursor-pointer text-ink/45 hover:text-ink dark:text-ink-dark/45 dark:hover:text-ink-dark">
                   <X className="size-3" />
                 </button>
               )}
