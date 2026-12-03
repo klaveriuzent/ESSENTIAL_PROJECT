@@ -4,10 +4,10 @@ import { cx } from '../../lib/cx.js';
 
 // box: default look; solid: full-color look (text color included); strip: accent stripe color
 const TYPES = {
-  success: { box: 'border-success/30 bg-success/10', solid: 'bg-success text-white', strip: 'var(--color-success)', icon: <CircleCheck />, color: 'text-success' },
-  info: { box: 'border-primary/30 bg-primary/10', solid: 'bg-primary text-white', strip: 'var(--color-primary)', icon: <Info />, color: 'text-primary' },
+  success: { box: 'border-success/30 bg-success/10', solid: 'bg-success text-white', strip: 'var(--color-success)', icon: <CircleCheck />, color: 'text-success dark:text-success-light' },
+  info: { box: 'border-primary/30 bg-primary/10', solid: 'bg-primary text-white', strip: 'var(--color-primary)', icon: <Info />, color: 'text-primary dark:text-primary-light' },
   warning: { box: 'border-warning/50 bg-warning/15', solid: 'bg-warning text-ink', strip: 'var(--color-warning)', icon: <CircleAlert />, color: 'text-amber-600 dark:text-warning' },
-  error: { box: 'border-danger/30 bg-danger/10', solid: 'bg-danger text-white', strip: 'var(--color-danger)', icon: <CircleX />, color: 'text-danger' },
+  error: { box: 'border-danger/30 bg-danger/10', solid: 'bg-danger text-white', strip: 'var(--color-danger)', icon: <CircleX />, color: 'text-danger dark:text-danger-light' },
 };
 
 /**

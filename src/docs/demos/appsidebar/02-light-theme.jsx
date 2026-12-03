@@ -23,7 +23,7 @@ export default function Demo() {
         <AppSidebar
           theme="light"
           width={220}
-          logo={<Boxes className="size-7 text-primary" />}
+          logo={<Boxes className="size-7 text-primary dark:text-primary-light" />}
           title="Inventory"
           items={menu}
           defaultSelectedKeys={['dashboard']}

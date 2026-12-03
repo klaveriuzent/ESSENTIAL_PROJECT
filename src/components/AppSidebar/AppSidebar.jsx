@@ -15,6 +15,7 @@ const px = (v) => (typeof v === 'number' ? `${v}px` : v);
  *
  * @param {React.ReactNode} title        app name at the top
  * @param {string|React.ReactNode} logo  image URL or element; without it, the first letter of title is shown
+ *                                       as a dark letter on a white rounded square (the same mark as the favicon)
  * @param {string} href                  link of the title/logo
  * @param {Array} items                  see the format in menuUtils.js
  * @param {string[]} selectedKeys        selected item (controlled)
@@ -221,14 +222,14 @@ export default function AppSidebar({
     >
       <a
         href={href}
-        className="flex h-[57px] shrink-0 items-center gap-3 overflow-hidden border-b border-line px-5 whitespace-nowrap dark:border-line-dark"
+        className="flex h-[57px] shrink-0 items-center gap-3 overflow-hidden px-5 whitespace-nowrap"
       >
         {typeof logo === 'string' ? (
           <img src={logo} alt="" className="size-8 shrink-0 rounded-full object-cover" />
         ) : logo ? (
           <span className="flex size-8 shrink-0 items-center justify-center">{logo}</span>
         ) : (
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary font-bold text-white shadow">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white text-lg leading-none font-bold text-gray-900 shadow-sm ring-1 ring-black/10">
             {typeof title === 'string' ? title[0] : 'A'}
           </span>
         )}

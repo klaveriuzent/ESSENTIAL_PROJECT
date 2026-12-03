@@ -36,8 +36,8 @@ export default function Demo({ status = 'success' }) {
       {status === 'error' && (
         <div className="space-y-2">
           <p className="font-medium">The request has these problems:</p>
-          <p className="flex items-center gap-2"><CircleX className="size-4 text-danger" /> Item 2 has no cost center.</p>
-          <p className="flex items-center gap-2"><CircleX className="size-4 text-danger" /> The delivery date is in the past.</p>
+          <p className="flex items-center gap-2"><CircleX className="size-4 text-danger dark:text-danger-light" /> Item 2 has no cost center.</p>
+          <p className="flex items-center gap-2"><CircleX className="size-4 text-danger dark:text-danger-light" /> The delivery date is in the past.</p>
         </div>
       )}
     </Result>

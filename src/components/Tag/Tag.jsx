@@ -9,14 +9,14 @@ const NEUTRAL = ['border-line dark:border-line-dark', 'bg-page text-ink/85 dark:
 const COLORS = {
   default: NEUTRAL,
   // status
-  success: ['border-success/30', 'bg-success/10 text-success'],
-  processing: ['border-primary/30', 'bg-primary/10 text-primary'],
-  error: ['border-danger/30', 'bg-danger/10 text-danger'],
+  success: ['border-success/30', 'bg-success/10 text-success dark:text-success-light'],
+  processing: ['border-primary/30', 'bg-primary/10 text-primary dark:text-primary-light'],
+  error: ['border-danger/30', 'bg-danger/10 text-danger dark:text-danger-light'],
   warning: ['border-warning/50', 'bg-warning/15 text-amber-700 dark:text-warning'],
   // theme
-  primary: ['border-primary/30', 'bg-primary/10 text-primary'],
-  secondary: ['border-secondary/30', 'bg-secondary/10 text-secondary dark:text-ink-dark/75'],
-  danger: ['border-danger/30', 'bg-danger/10 text-danger'],
+  primary: ['border-primary/30', 'bg-primary/10 text-primary dark:text-primary-light'],
+  secondary: ['border-secondary/30', 'bg-secondary/10 text-secondary dark:text-secondary-light dark:text-ink-dark/75'],
+  danger: ['border-danger/30', 'bg-danger/10 text-danger dark:text-danger-light'],
   info: ['border-info/40', 'bg-info/10 text-cyan-700 dark:text-info'],
   // named
   blue: ['border-blue-200 dark:border-blue-500/30', 'bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300'],
@@ -137,7 +137,7 @@ function CheckableTag({ checked = false, onChange, icon, className, children, ..
         base,
         'gap-1 px-[7px]',
         'cursor-pointer border border-transparent transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
-        checked ? 'bg-primary text-white' : 'text-ink/85 hover:text-primary dark:text-ink-dark/85',
+        checked ? 'bg-primary text-white' : 'text-ink/85 hover:text-primary dark:hover:text-primary-light dark:text-ink-dark/85',
         className
       )}
     >

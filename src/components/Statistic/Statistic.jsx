@@ -27,7 +27,8 @@ function formatValue(value, precision, groupSeparator, decimalSeparator) {
  * @param {number} precision         decimal places
  * @param {string} groupSeparator    thousands separator
  * @param {string} decimalSeparator
- * @param {object} valueStyle        style of the value, e.g. { color: 'var(--color-success)' }
+ * @param {object} valueStyle        style of the value, e.g. { color: 'var(--fg-success)' } (the --fg-* colors
+ *                                    switch to lighter shades in dark mode)
  * @param {(value) => React.ReactNode} formatter  fully custom value rendering
  * @param {boolean} loading
  * @param {'default'|'tile'} variant  tile: `icon` in a tinted square on the left,
@@ -82,13 +83,15 @@ export default function Statistic({
 
   if (variant === 'tile') {
     const c = colorVar(color);
+    // the icon is text-like: a theme color uses its readable shade (lighter in dark mode); the tint keeps the base
+    const fg = THEME.includes(color) ? `var(--fg-${color})` : c;
     return (
       <div className={cx('flex items-center gap-4', className)}>
         {icon && (
           <span
             aria-hidden="true"
             className="flex size-12 shrink-0 items-center justify-center rounded-lg [:where(&)_svg]:size-6"
-            style={{ color: c, background: `color-mix(in srgb, ${c} 14%, transparent)` }}
+            style={{ color: fg, background: `color-mix(in srgb, ${c} 14%, transparent)` }}
           >
             {icon}
           </span>
@@ -103,7 +106,7 @@ export default function Statistic({
 /** ▲ 12% vs last month: green when the change goes the good way, red when not, grey when flat. */
 function Trend({ value, suffix = '%', label, good = 'up' }) {
   const n = Number(value) || 0;
-  const tone = n === 0 ? 'text-ink/50 dark:text-ink-dark/50' : (n > 0) === (good === 'up') ? 'text-success' : 'text-danger';
+  const tone = n === 0 ? 'text-ink/50 dark:text-ink-dark/50' : (n > 0) === (good === 'up') ? 'text-success dark:text-success-light' : 'text-danger dark:text-danger-light';
   const Icon = n > 0 ? ArrowUpRight : n < 0 ? ArrowDownRight : Minus;
   return (
     <div className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs">

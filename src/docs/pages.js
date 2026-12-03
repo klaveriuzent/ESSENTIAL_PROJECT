@@ -1611,11 +1611,11 @@ const entries = [
           [
             'variant',
             {
-              id: 'Tampilan: pills = nomor bulat, halaman aktif terisi; outlined = nomor kotak, halaman aktif bergaris; minimal = "Page 3 of 12" dengan tombol Previous/Next berlabel',
-              en: 'Look: pills = round numbers, current page filled; outlined = square numbers, current page outlined; minimal = "Page 3 of 12" with labelled Previous / Next buttons',
+              id: 'Tampilan: outlined = nomor dalam kotak membulat, halaman aktif bergaris; pills = nomor bulat, halaman aktif terisi; minimal = "Page 3 of 12" dengan tombol Previous/Next berlabel',
+              en: 'Look: outlined = numbers in rounded squares, current page outlined; pills = round numbers, current page filled; minimal = "Page 3 of 12" with labelled Previous / Next buttons',
             },
-            "'pills' | 'outlined' | 'minimal'",
-            "'pills'",
+            "'outlined' | 'pills' | 'minimal'",
+            "'outlined'",
           ],
           ['size', { id: 'Ukuran', en: 'Size' }, "'default' | 'small'", "'default'"],
           ['align', { id: 'Posisi', en: 'Alignment' }, "'start' | 'center' | 'end'", "'end'"],

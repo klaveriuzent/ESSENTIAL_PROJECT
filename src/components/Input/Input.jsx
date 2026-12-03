@@ -253,7 +253,7 @@ function Search({ onSearch, enterButton = false, loading = false, size: sizeProp
       onPressEnter={search}
       suffix={
         !enterButton && (
-          <button type="button" aria-label="Search" disabled={disabled} onClick={search} className="flex cursor-pointer hover:text-primary">
+          <button type="button" aria-label="Search" disabled={disabled} onClick={search} className="flex cursor-pointer hover:text-primary dark:hover:text-primary-light">
             {icon}
           </button>
         )

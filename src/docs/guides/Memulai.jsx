@@ -14,7 +14,7 @@ export default function Memulai() {
             <>
               24 LTS (disarankan)
               <br />
-              <span className="text-gray-500">minimal 22.13</span>
+              <span className="text-gray-500 dark:text-gray-400">minimal 22.13</span>
             </>,
             <>
               Wajib. Menjalankan Vite dan mengelola paket. Versi minimum mengikuti syarat paket yang dipakai (Vite 8
@@ -162,6 +162,13 @@ export default function Dashboard() {
       <P>
         Semua warna ada di <C>src/theme.css</C> pada bagian <C>@theme</C>. Misalnya, ganti{' '}
         <C>--color-primary</C> untuk mengubah warna utama di semua komponen.
+      </P>
+      <P>
+        Mode gelap aktif dengan class <C>dark</C> pada <C>{'<html>'}</C>. Warna tema sebagai teks terlalu gelap di latar
+        gelap, jadi teks diberi pasangan yang lebih terang: tulis <C>text-primary dark:text-primary-light</C> (juga{' '}
+        <C>success</C>, <C>danger</C>, <C>info</C>, <C>secondary</C>). Untuk warna yang diatur lewat <C>style</C>, pakai{' '}
+        <C>var(--fg-success)</C> dan sejenisnya yang berganti sendiri. Latar seperti <C>bg-primary</C> tetap memakai warna
+        dasar, jadi teks putih di atasnya tetap terbaca.
       </P>
 
       <H3>Mengubah tampilan dengan className</H3>

@@ -21,6 +21,12 @@
   --color-info: #0dcaf0;
   --color-warning: #ffc107;
   --color-danger: #dc3545;
+  /* the same colors as text on dark surfaces: lighter, so they stay readable (backgrounds keep the base) */
+  --color-primary-light: #6ea8fe;
+  --color-secondary-light: #a7acb1;
+  --color-success-light: #75b798;
+  --color-info-light: #6edff6;
+  --color-danger-light: #ea868f;
 
   /* page background */
   --color-page: #f8f9fa;
@@ -37,6 +43,29 @@
   /* text */
   --color-ink: #212529;
   --color-ink-dark: #dee2e6;
+}
+
+/*
+ * Theme colors for text and icons set in inline styles (style={{ color }}, valueStyle, icon color):
+ * they switch to the lighter shades in dark mode, like the dark:text-*-light classes do.
+ */
+@layer base {
+  :root {
+    --fg-primary: var(--color-primary);
+    --fg-secondary: var(--color-secondary);
+    --fg-success: var(--color-success);
+    --fg-info: #087990;
+    --fg-warning: #b45309;
+    --fg-danger: var(--color-danger);
+  }
+  .dark {
+    --fg-primary: var(--color-primary-light);
+    --fg-secondary: var(--color-secondary-light);
+    --fg-success: var(--color-success-light);
+    --fg-info: var(--color-info-light);
+    --fg-warning: var(--color-warning);
+    --fg-danger: var(--color-danger-light);
+  }
 }
 
 @layer base {

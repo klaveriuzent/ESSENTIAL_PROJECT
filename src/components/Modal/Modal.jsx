@@ -178,11 +178,11 @@ const TYPE_ICONS = {
 const TYPE_TONES = {
   confirm: 'bg-warning/15 text-warning',
   warning: 'bg-warning/15 text-warning',
-  info: 'bg-primary/10 text-primary',
-  success: 'bg-success/10 text-success',
-  error: 'bg-danger/10 text-danger',
+  info: 'bg-primary/10 text-primary dark:text-primary-light',
+  success: 'bg-success/10 text-success dark:text-success-light',
+  error: 'bg-danger/10 text-danger dark:text-danger-light',
 };
-const TYPE_TEXT = { confirm: 'text-warning', warning: 'text-warning', info: 'text-primary', success: 'text-success', error: 'text-danger' };
+const TYPE_TEXT = { confirm: 'text-warning', warning: 'text-warning', info: 'text-primary dark:text-primary-light', success: 'text-success dark:text-success-light', error: 'text-danger dark:text-danger-light' };
 
 function ConfirmDialog({ config, open, close }) {
   const [loading, setLoading] = useState(false);

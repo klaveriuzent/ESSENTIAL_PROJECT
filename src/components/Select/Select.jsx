@@ -335,7 +335,7 @@ export default function Select({
                         table ? 'grid items-center gap-3 rounded-md px-3 py-1.5' : 'flex items-center gap-2 rounded-md px-3 py-1.5',
                         o.disabled ? 'cursor-not-allowed opacity-40' : 'cursor-pointer',
                         // chosen options: primary text + a check (no filled row); the hovered / keyboard row gets the grey
-                        selected && 'font-medium text-primary',
+                        selected && 'font-medium text-primary dark:text-primary-light',
                         i === active && !o.disabled && 'bg-black/5 dark:bg-white/10'
                       )}
                     >

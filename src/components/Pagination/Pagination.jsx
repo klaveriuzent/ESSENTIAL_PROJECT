@@ -26,7 +26,7 @@ function JumpButton({ dir, onClick, label, className, disabled }) {
     <button type="button" title={label} aria-label={label} disabled={disabled} onClick={onClick} className={cx('group/jump', className)}>
       {/* the arrow also shows on keyboard focus, not only on hover */}
       <span className="tracking-widest text-ink/35 group-hover/jump:hidden group-focus-visible/jump:hidden dark:text-ink-dark/35">•••</span>
-      <Icon className="hidden size-4 text-primary group-hover/jump:block group-focus-visible/jump:block" />
+      <Icon className="hidden size-4 text-primary dark:text-primary-light group-hover/jump:block group-focus-visible/jump:block" />
     </button>
   );
 }
@@ -44,9 +44,9 @@ function JumpButton({ dir, onClick, label, className, disabled }) {
  * @param {(total, [from, to]) => ReactNode} showTotal
  * @param {boolean} showQuickJumper          "Go to [ ]" input
  * @param {boolean} simple                   "< 3 / 12 >" only
- * @param {'pills'|'outlined'|'minimal'} variant   look: pills (default) = round page numbers, the
- *                                           current one filled; outlined = square numbers, the current one
- *                                           outlined; minimal = "Page 3 of 12" between labelled
+ * @param {'outlined'|'pills'|'minimal'} variant   look: outlined (default) = rounded square numbers, the
+ *                                           current one outlined; pills = round page numbers, the current one
+ *                                           filled; minimal = "Page 3 of 12" between labelled
  *                                           Previous / Next buttons, for narrow places and mobile
  * @param {'default'|'small'} size
  * @param {'start'|'center'|'end'} align
@@ -67,7 +67,7 @@ export default function Pagination({
   showTotal,
   showQuickJumper = false,
   simple = false,
-  variant = 'pills',
+  variant = 'outlined',
   size = 'default',
   align = 'end',
   hideOnSinglePage = false,
@@ -113,7 +113,7 @@ export default function Pagination({
     'flex cursor-pointer items-center justify-center transition-colors disabled:cursor-not-allowed disabled:opacity-30',
     // minimal buttons set their own (uneven) padding around the label + arrow
     !minimal && 'px-1.5',
-    pills ? 'rounded-full' : 'rounded',
+    pills ? 'rounded-full' : 'rounded-md',
     box
   );
   // the current page has no hover tint at all (a dark: hover class used to win over hover:bg-transparent)
@@ -142,7 +142,7 @@ export default function Pagination({
             aria-label={locale.prevPage}
             disabled={disabled || current <= 1}
             onClick={() => go(current - 1)}
-            className={cx(buttonBase, 'gap-1 border border-line pr-3 pl-2 hover:border-primary hover:text-primary disabled:hover:border-line disabled:hover:text-inherit dark:border-line-dark')}
+            className={cx(buttonBase, 'gap-1 border border-line pr-3 pl-2 hover:border-primary hover:text-primary dark:hover:text-primary-light disabled:hover:border-line disabled:hover:text-inherit dark:border-line-dark')}
           >
             <ChevronLeft className="size-4" />
             {locale.prevText}
@@ -155,7 +155,7 @@ export default function Pagination({
             aria-label={locale.nextPage}
             disabled={disabled || current >= count}
             onClick={() => go(current + 1)}
-            className={cx(buttonBase, 'gap-1 border border-line pr-2 pl-3 hover:border-primary hover:text-primary disabled:hover:border-line disabled:hover:text-inherit dark:border-line-dark')}
+            className={cx(buttonBase, 'gap-1 border border-line pr-2 pl-3 hover:border-primary hover:text-primary dark:hover:text-primary-light disabled:hover:border-line disabled:hover:text-inherit dark:border-line-dark')}
           >
             {locale.nextText}
             <ChevronRight className="size-4" />
@@ -193,7 +193,7 @@ export default function Pagination({
               onClick={() => go(p)}
               className={
                 p === current
-                  ? cx(buttonBase, pills ? 'bg-primary font-medium text-white' : 'border border-primary font-medium text-primary')
+                  ? cx(buttonBase, pills ? 'bg-primary font-medium text-white' : 'border border-primary font-medium text-primary dark:text-primary-light')
                   : button
               }
             >

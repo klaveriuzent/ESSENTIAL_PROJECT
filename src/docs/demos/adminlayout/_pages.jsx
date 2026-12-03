@@ -50,10 +50,10 @@ function Dashboard() {
   return (
     <Row gutter={[16, 16]}>
       {[
-        ['Purchase Request', 150, <ClipboardList className="text-primary" />, undefined, weeklyRequests],
-        ['Completed PO', 53, <CircleCheck className="text-success" />, '%'],
+        ['Purchase Request', 150, <ClipboardList className="text-primary dark:text-primary-light" />, undefined, weeklyRequests],
+        ['Completed PO', 53, <CircleCheck className="text-success dark:text-success-light" />, '%'],
         ['Active Vendors', 44, <Truck className="text-warning" />],
-        ['Pending Approval', 12, <Hourglass className="text-danger" />, undefined, weeklyLate],
+        ['Pending Approval', 12, <Hourglass className="text-danger dark:text-danger-light" />, undefined, weeklyLate],
       ].map(([title, value, icon, suffix, trend]) => (
         <Col key={title} xs={12} lg={6}>
           <Card className="h-full">
@@ -73,7 +73,7 @@ function Dashboard() {
         </Card>
       </Col>
       <Col span={24}>
-        <Card title="Latest purchase orders" extra={<a href="#" className="text-primary">View all</a>}>
+        <Card title="Latest purchase orders" extra={<a href="#" className="text-primary dark:text-primary-light">View all</a>}>
           <Table
             size="small"
             pagination={false}

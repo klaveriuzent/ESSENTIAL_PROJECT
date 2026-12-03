@@ -167,8 +167,12 @@ export default function Card({
           )}
         >
           {actions.map((a, i) => (
-            <li key={i} className="flex flex-1 justify-center py-2.5 text-ink/60 dark:text-ink-dark/60">
-              {a}
+            // each action fills its whole cell, so the hover tint covers the cell and not just the text
+            <li
+              key={i}
+              className="flex min-h-11 flex-1 items-stretch text-ink/60 dark:text-ink-dark/60 [&>*]:flex [&>*]:h-auto [&>*]:w-full [&>*]:items-center [&>*]:justify-center [&>*]:rounded-none"
+            >
+              {typeof a === 'string' || typeof a === 'number' ? <span>{a}</span> : a}
             </li>
           ))}
         </ul>

@@ -14,7 +14,7 @@ export default function Demo() {
     const key = `approval-${Date.now()}`;
     notification.open({
       key,
-      icon: <Bell className="text-primary" />,
+      icon: <Bell className="text-primary dark:text-primary-light" />,
       message: 'Approval needed',
       description: 'PR-2026-0153 (Safety Helmet, 40 pcs) is waiting for your approval.',
       duration: 0,

@@ -29,10 +29,10 @@ const columns = [
     width: 100,
     render: (_, record) => (
       <div className="flex justify-center gap-1" onClick={(e) => e.stopPropagation()}>
-        <button type="button" aria-label="Edit" onClick={() => alert(`Edit ${record.poNumber}`)} className="cursor-pointer rounded p-1 text-primary hover:bg-primary/10">
+        <button type="button" aria-label="Edit" onClick={() => alert(`Edit ${record.poNumber}`)} className="cursor-pointer rounded p-1 text-primary dark:text-primary-light hover:bg-primary/10">
           <Pencil className="size-4" />
         </button>
-        <button type="button" aria-label="Delete" onClick={() => alert(`Delete ${record.poNumber}`)} className="cursor-pointer rounded p-1 text-danger hover:bg-danger/10">
+        <button type="button" aria-label="Delete" onClick={() => alert(`Delete ${record.poNumber}`)} className="cursor-pointer rounded p-1 text-danger dark:text-danger-light hover:bg-danger/10">
           <Trash2 className="size-4" />
         </button>
       </div>

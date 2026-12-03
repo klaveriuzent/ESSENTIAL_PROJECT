@@ -158,7 +158,7 @@ export default function Search({ currentPageId }) {
 
   return (
     <div ref={boxRef} className="relative min-w-0 flex-1 md:max-w-sm">
-      <label className="flex h-9 items-center gap-2 rounded-md border border-gray-200 bg-gray-50 px-3 text-sm text-gray-400 transition-colors focus-within:border-blue-400 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-100">
+      <label className="flex h-9 items-center gap-2 rounded-md border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/5 px-3 text-sm text-gray-400 dark:text-gray-500 transition-colors focus-within:border-blue-400 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-100">
         <SearchIcon className="size-4 shrink-0" />
         <input
           ref={inputRef}
@@ -174,23 +174,23 @@ export default function Search({ currentPageId }) {
           aria-expanded={open}
           aria-controls="docs-search-results"
           aria-autocomplete="list"
-          className="min-w-0 flex-1 bg-transparent text-gray-800 outline-none placeholder:text-gray-400"
+          className="min-w-0 flex-1 bg-transparent text-gray-800 dark:text-gray-200 outline-none placeholder:text-gray-400 dark:placeholder:text-gray-500"
         />
-        <kbd className="hidden shrink-0 rounded border border-gray-200 bg-white px-1.5 font-sans text-[11px] text-gray-400 sm:block">Ctrl K</kbd>
+        <kbd className="hidden shrink-0 rounded border border-gray-200 dark:border-white/10 bg-white dark:bg-surface-dark px-1.5 font-sans text-[11px] text-gray-400 dark:text-gray-500 sm:block">Ctrl K</kbd>
       </label>
 
       {open && (
         // the wrapper holds the rounded corners and clips the list's scrollbar to them
-        <div className="absolute top-full right-0 left-0 z-30 mt-1 min-w-72 overflow-hidden rounded-lg border border-gray-200 bg-white text-sm shadow-lg">
+        <div className="absolute top-full right-0 left-0 z-30 mt-1 min-w-72 overflow-hidden rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-surface-dark text-sm shadow-lg">
           <ul ref={listRef} id="docs-search-results" role="listbox" className="max-h-[70vh] overflow-y-auto p-1 [scrollbar-width:thin]">
-            {list.length === 0 && <li className="px-3 py-6 text-center text-gray-400">{t(UI.empty)}</li>}
+            {list.length === 0 && <li className="px-3 py-6 text-center text-gray-400 dark:text-gray-500">{t(UI.empty)}</li>}
             {list.map((item, i) => {
               const name = t(item.title);
               const isMenu = !query.trim();
               const components = isMenu ? (item.page.sections ?? []).map((s) => t(s.title)) : [];
               return (
                 <li key={`${item.id}-${i}`} role="presentation">
-                  {item.groupLabel && <div className="px-3 pt-3 pb-1 text-xs text-gray-400">{t(item.groupLabel)}</div>}
+                  {item.groupLabel && <div className="px-3 pt-3 pb-1 text-xs text-gray-400 dark:text-gray-500">{t(item.groupLabel)}</div>}
                   <button
                     type="button"
                     role="option"
@@ -200,15 +200,15 @@ export default function Search({ currentPageId }) {
                     onClick={() => go(item)}
                     className={cx(
                       'flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-left',
-                      i === active ? 'bg-blue-50' : '',
-                      isMenu && item.page.id === currentPageId && 'font-medium text-blue-600'
+                      i === active ? 'bg-blue-50 dark:bg-blue-500/15' : '',
+                      isMenu && item.page.id === currentPageId && 'font-medium text-blue-600 dark:text-blue-400'
                     )}
                   >
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-gray-900">
+                      <span className="block truncate text-gray-900 dark:text-gray-100">
                         <Highlight text={name} query={query} />
                       </span>
-                      <span className="block truncate text-xs text-gray-400">
+                      <span className="block truncate text-xs text-gray-400 dark:text-gray-500">
                         {isMenu
                           ? components.length > 1 || (components[0] && components[0] !== name)
                             ? components.join(' · ')
@@ -218,7 +218,7 @@ export default function Search({ currentPageId }) {
                             : `${t(groups[item.page.group] ?? '')} › ${t(item.page.title)}`}
                       </span>
                     </span>
-                    {i === active && <CornerDownLeft className="size-3.5 shrink-0 text-gray-400" />}
+                    {i === active && <CornerDownLeft className="size-3.5 shrink-0 text-gray-400 dark:text-gray-500" />}
                   </button>
                 </li>
               );

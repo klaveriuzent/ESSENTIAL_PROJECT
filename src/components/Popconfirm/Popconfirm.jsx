@@ -86,7 +86,7 @@ export default function Popconfirm({
                 aria-hidden="true"
                 className={cx(
                   'flex size-8 shrink-0 items-center justify-center rounded-md [&_svg]:size-4',
-                  okButtonProps?.danger ? 'bg-danger/10 text-danger' : 'bg-warning/15 text-warning'
+                  okButtonProps?.danger ? 'bg-danger/10 text-danger dark:text-danger-light' : 'bg-warning/15 text-warning'
                 )}
               >
                 {icon}

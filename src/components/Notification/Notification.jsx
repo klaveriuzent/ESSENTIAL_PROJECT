@@ -11,10 +11,10 @@ const ICONS = {
 };
 /** Per type: the strip along the top edge and the tinted square behind the icon. */
 const TONES = {
-  success: { strip: 'bg-success', tile: 'bg-success/10 text-success' },
-  info: { strip: 'bg-primary', tile: 'bg-primary/10 text-primary' },
+  success: { strip: 'bg-success', tile: 'bg-success/10 text-success dark:text-success-light' },
+  info: { strip: 'bg-primary', tile: 'bg-primary/10 text-primary dark:text-primary-light' },
   warning: { strip: 'bg-warning', tile: 'bg-warning/15 text-warning' },
-  error: { strip: 'bg-danger', tile: 'bg-danger/10 text-danger' },
+  error: { strip: 'bg-danger', tile: 'bg-danger/10 text-danger dark:text-danger-light' },
 };
 const NEUTRAL = { strip: null, tile: 'bg-black/5 text-ink/70 dark:bg-white/10 dark:text-ink-dark/70' };
 

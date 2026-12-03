@@ -377,7 +377,7 @@ function CalendarPicker({ value, change, min, max, allowClear, placeholder, size
                           ? 'cursor-pointer bg-primary font-medium text-white'
                           : cx(
                               'cursor-pointer',
-                              outside ? 'text-ink/35 dark:text-ink-dark/35' : iso === todayISO && 'font-semibold text-primary',
+                              outside ? 'text-ink/35 dark:text-ink-dark/35' : iso === todayISO && 'font-semibold text-primary dark:text-primary-light',
                               iso === viewISO ? 'bg-black/5 dark:bg-white/10' : 'hover:bg-black/5 dark:hover:bg-white/10'
                             ),
                       iso === todayISO && 'after:absolute after:bottom-1 after:size-1 after:rounded-full',
@@ -395,7 +395,7 @@ function CalendarPicker({ value, change, min, max, allowClear, placeholder, size
                 type="button"
                 disabled={!inRange(todayISO)}
                 onClick={() => commit(startOfToday())}
-                className="cursor-pointer rounded px-2 py-0.5 text-primary hover:bg-primary/10 disabled:cursor-not-allowed disabled:text-ink/30 dark:disabled:text-ink-dark/30 disabled:hover:bg-transparent"
+                className="cursor-pointer rounded px-2 py-0.5 text-primary dark:text-primary-light hover:bg-primary/10 disabled:cursor-not-allowed disabled:text-ink/30 dark:disabled:text-ink-dark/30 disabled:hover:bg-transparent"
               >
                 {locale.today}
               </button>

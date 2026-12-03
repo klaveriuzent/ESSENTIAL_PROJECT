@@ -23,7 +23,7 @@ const InvoiceIcon = createIcon('Invoice', [
 export default function Demo() {
   return (
     <Space size="large" align="center">
-      <TruckIcon className="text-primary" />
+      <TruckIcon className="text-primary dark:text-primary-light" />
       <InvoiceIcon size={32} strokeWidth={1.5} />
       <Button icon={<TruckIcon />}>Track delivery</Button>
     </Space>

@@ -49,9 +49,9 @@ export default function Spin({ spinning = true, size = 'default', tip, delay, in
   const label = typeof tip === 'string' ? tip : 'Loading';
 
   const spinner = (light) => (
-    <div role="status" aria-label={label} className={cx('flex flex-col items-center gap-2', light ? 'text-white' : 'text-primary')}>
+    <div role="status" aria-label={label} className={cx('flex flex-col items-center gap-2', light ? 'text-white' : 'text-primary dark:text-primary-light')}>
       {icon}
-      {tip && <div className={cx(s.text, light ? 'text-white' : 'text-primary')}>{tip}</div>}
+      {tip && <div className={cx(s.text, light ? 'text-white' : 'text-primary dark:text-primary-light')}>{tip}</div>}
     </div>
   );
 

@@ -51,7 +51,7 @@ function ListItem({ file, listType, onRemove, onPreview, disabled }) {
   const uploading = file.status === 'uploading';
   const thumb = file.thumbUrl ?? file.url;
   const name = file.url ? (
-    <a href={file.url} target="_blank" rel="noreferrer" onClick={(e) => onPreview && (e.preventDefault(), onPreview(file))} className="truncate hover:text-primary">
+    <a href={file.url} target="_blank" rel="noreferrer" onClick={(e) => onPreview && (e.preventDefault(), onPreview(file))} className="truncate hover:text-primary dark:hover:text-primary-light">
       {file.name}
     </a>
   ) : (
@@ -71,7 +71,7 @@ function ListItem({ file, listType, onRemove, onPreview, disabled }) {
         ) : thumb && isImage(file) ? (
           <img src={thumb} alt={file.name} className="size-full rounded object-cover" />
         ) : (
-          <div className={cx('flex size-full flex-col items-center justify-center gap-1 px-1 text-center text-xs', error ? 'text-danger' : 'text-ink/60 dark:text-ink-dark/60')}>
+          <div className={cx('flex size-full flex-col items-center justify-center gap-1 px-1 text-center text-xs', error ? 'text-danger dark:text-danger-light' : 'text-ink/60 dark:text-ink-dark/60')}>
             <FileText className="size-6" />
             <span className="line-clamp-2 break-all">{file.name}</span>
           </div>
@@ -107,22 +107,22 @@ function ListItem({ file, listType, onRemove, onPreview, disabled }) {
       {picture ? (
         <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded bg-page dark:bg-page-dark">
           {uploading ? (
-            <Loader2 className="size-5 animate-spin text-primary" />
+            <Loader2 className="size-5 animate-spin text-primary dark:text-primary-light" />
           ) : thumb && isImage(file) ? (
             <img src={thumb} alt="" className="size-full object-cover" />
           ) : (
-            <ImageIcon className={cx('size-5', error ? 'text-danger' : 'text-ink/40 dark:text-ink-dark/40')} />
+            <ImageIcon className={cx('size-5', error ? 'text-danger dark:text-danger-light' : 'text-ink/40 dark:text-ink-dark/40')} />
           )}
         </span>
       ) : (
         <span
           aria-hidden="true"
-          className={cx('flex size-8 shrink-0 items-center justify-center rounded-md [&_svg]:size-4', error ? 'bg-danger/10 text-danger' : 'bg-primary/10 text-primary')}
+          className={cx('flex size-8 shrink-0 items-center justify-center rounded-md [&_svg]:size-4', error ? 'bg-danger/10 text-danger dark:text-danger-light' : 'bg-primary/10 text-primary dark:text-primary-light')}
         >
           {uploading ? <Loader2 className="animate-spin" /> : <FileText />}
         </span>
       )}
-      <span className={cx('flex min-w-0 flex-1 flex-col', error && 'text-danger')}>
+      <span className={cx('flex min-w-0 flex-1 flex-col', error && 'text-danger dark:text-danger-light')}>
         <span className="flex min-w-0 items-center gap-1.5">
           {name}
           {error && <CircleAlert className="size-3.5 shrink-0" title={file.error?.message} />}

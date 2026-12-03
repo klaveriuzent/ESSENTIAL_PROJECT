@@ -15,16 +15,16 @@ function useNarrow(ref, px, enabled) {
 }
 
 const CIRCLE = {
-  finish: 'border-primary bg-surface text-primary dark:bg-surface-dark',
+  finish: 'border-primary bg-surface text-primary dark:text-primary-light dark:bg-surface-dark',
   process: 'border-primary bg-primary text-white',
   wait: 'border-line bg-surface text-ink/45 dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark/45',
-  error: 'border-danger bg-surface text-danger dark:bg-surface-dark',
+  error: 'border-danger bg-surface text-danger dark:text-danger-light dark:bg-surface-dark',
 };
 const TITLE = {
   finish: 'text-ink dark:text-ink-dark',
   process: 'font-medium text-ink dark:text-ink-dark',
   wait: 'text-ink/50 dark:text-ink-dark/50',
-  error: 'text-danger',
+  error: 'text-danger dark:text-danger-light',
 };
 
 function StepIcon({ status, index, icon, small, dot }) {
@@ -41,7 +41,7 @@ function StepIcon({ status, index, icon, small, dot }) {
   }
   if (icon) {
     return (
-      <span className={cx('flex items-center justify-center', small ? 'size-6 [:where(&)_svg]:size-5' : 'size-8 [:where(&)_svg]:size-6', status === 'wait' ? 'text-ink/40 dark:text-ink-dark/40' : status === 'error' ? 'text-danger' : 'text-primary')}>
+      <span className={cx('flex items-center justify-center', small ? 'size-6 [:where(&)_svg]:size-5' : 'size-8 [:where(&)_svg]:size-6', status === 'wait' ? 'text-ink/40 dark:text-ink-dark/40' : status === 'error' ? 'text-danger dark:text-danger-light' : 'text-primary dark:text-primary-light')}>
         {icon}
       </span>
     );
@@ -122,12 +122,12 @@ export default function Steps({
                 <span className={cx('block overflow-hidden rounded-full', small ? 'h-1' : 'h-1.5', st === 'error' ? 'bg-danger/20' : st === 'wait' ? 'bg-line dark:bg-line-dark' : 'bg-primary/20')}>
                   <span className={cx('block h-full rounded-full transition-[width] duration-300', fill)} />
                 </span>
-                <span className={cx('mt-2 block text-xs font-medium tracking-wide uppercase', st === 'error' ? 'text-danger' : st === 'wait' ? 'text-ink/40 dark:text-ink-dark/40' : 'text-primary')}>
+                <span className={cx('mt-2 block text-xs font-medium tracking-wide uppercase', st === 'error' ? 'text-danger dark:text-danger-light' : st === 'wait' ? 'text-ink/40 dark:text-ink-dark/40' : 'text-primary dark:text-primary-light')}>
                   {stepLabel(i + 1 + initial)}
                 </span>
                 <span className={cx('block truncate', small ? 'text-sm' : 'text-base', TITLE[st])}>{item.title}</span>
                 {item.description && (
-                  <span className={cx('block text-sm', st === 'error' ? 'text-danger/80' : 'text-ink/55 dark:text-ink-dark/55')}>{item.description}</span>
+                  <span className={cx('block text-sm', st === 'error' ? 'text-danger/80 dark:text-danger-light/80' : 'text-ink/55 dark:text-ink-dark/55')}>{item.description}</span>
                 )}
               </Tag>
             </div>
@@ -157,7 +157,7 @@ export default function Steps({
           </span>
         );
         const description = item.description && (
-          <span className={cx('block text-sm', st === 'error' ? 'text-danger/80' : 'text-ink/55 dark:text-ink-dark/55', below && 'mt-0.5')}>
+          <span className={cx('block text-sm', st === 'error' ? 'text-danger/80 dark:text-danger-light/80' : 'text-ink/55 dark:text-ink-dark/55', below && 'mt-0.5')}>
             {item.description}
           </span>
         );

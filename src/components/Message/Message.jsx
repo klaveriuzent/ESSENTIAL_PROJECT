@@ -4,11 +4,11 @@ import { cx } from '../../lib/cx.js';
 import { createToastStore, useToastLifecycle } from '../../lib/toast.js';
 
 const ICONS = {
-  success: <CircleCheck className="text-success" />,
-  info: <Info className="text-primary" />,
+  success: <CircleCheck className="text-success dark:text-success-light" />,
+  info: <Info className="text-primary dark:text-primary-light" />,
   warning: <CircleAlert className="text-warning" />,
-  error: <CircleX className="text-danger" />,
-  loading: <Loader2 className="animate-spin text-primary" />,
+  error: <CircleX className="text-danger dark:text-danger-light" />,
+  loading: <Loader2 className="animate-spin text-primary dark:text-primary-light" />,
 };
 // colored stripe on the left edge, the same accent the kit uses on Alert and Card
 const STRIPE = {

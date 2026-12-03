@@ -5,6 +5,9 @@ import '../index.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { loadDemo } from './demos.js';
+import { followTheme } from './theme.js';
+
+followTheme();
 
 const id = new URLSearchParams(location.search).get('demo');
 const root = createRoot(document.getElementById('root'));

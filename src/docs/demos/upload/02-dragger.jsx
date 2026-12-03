@@ -11,11 +11,11 @@ import { fakeRequest } from './_fakeRequest.js';
 export default function Demo() {
   return (
     <Upload.Dragger customRequest={fakeRequest} multiple accept=".pdf,.xlsx,.xls" className="max-w-xl">
-      <span className="mb-3 flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+      <span className="mb-3 flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary dark:text-primary-light">
         <CloudUpload className="size-6" />
       </span>
       <p className="font-medium">
-        Drop files here or <span className="text-primary">browse</span>
+        Drop files here or <span className="text-primary dark:text-primary-light">browse</span>
       </p>
       <p className="mt-1 text-sm text-ink/55 dark:text-ink-dark/55">PDF or Excel only. You can upload several files at once.</p>
     </Upload.Dragger>

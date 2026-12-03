@@ -1,8 +1,8 @@
 /**
  * title: Ukuran, warna, dan tebal garis
  * title.en: Size, color, and stroke
- * description: Ukuran bisa lewat size atau class Tailwind (size-4). Warna mengikuti warna teks di sekitarnya, jadi class text-success atau text-danger sudah cukup dan mode gelap ikut otomatis. strokeWidth mengatur tebal garis. Beri aria-label bila ikon berdiri sendiri tanpa teks, mis. di tombol ikon.
- * description.en: Set the size with size or a Tailwind class (size-4). The color follows the surrounding text, so text-success or text-danger is enough and dark mode just works. strokeWidth sets the line weight. Add an aria-label when an icon stands alone without text, e.g. in an icon button.
+ * description: Ukuran bisa lewat size atau class Tailwind (size-4). Warna mengikuti warna teks di sekitarnya, jadi cukup class text-success; di mode gelap pasangkan dengan dark:text-success-light (versi lebih terang yang tetap terbaca). Untuk warna inline, color="var(--fg-danger)" berganti sendiri di mode gelap. strokeWidth mengatur tebal garis. Beri aria-label bila ikon berdiri sendiri tanpa teks, mis. di tombol ikon.
+ * description.en: Set the size with size or a Tailwind class (size-4). The color follows the surrounding text, so a text-success class is enough; in dark mode pair it with dark:text-success-light (a lighter shade that stays readable). For an inline color, color="var(--fg-danger)" switches by itself in dark mode. strokeWidth sets the line weight. Add an aria-label when an icon stands alone without text, e.g. in an icon button.
  */
 import { Button, CheckIcon, CircleAlertIcon, InfoIcon, SearchIcon, Space, Trash2Icon } from '@/components';
 
@@ -17,10 +17,10 @@ export default function Demo() {
       </Space>
 
       <Space size="large" align="center">
-        <CheckIcon className="text-success" />
+        <CheckIcon className="text-success dark:text-success-light" />
         <CircleAlertIcon className="text-warning" />
-        <InfoIcon className="text-primary" />
-        <Trash2Icon color="var(--color-danger)" />
+        <InfoIcon className="text-primary dark:text-primary-light" />
+        <Trash2Icon color="var(--fg-danger)" />
       </Space>
 
       <Space size="large" align="center">

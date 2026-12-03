@@ -116,7 +116,7 @@ export default function ReasonModal({
         </div>
       )}
       <label htmlFor={noteId} className="mb-2 block text-sm text-ink/70 dark:text-ink-dark/70">
-        {required && reasons.length === 0 && <span className="mr-1 text-danger">*</span>}
+        {required && reasons.length === 0 && <span className="mr-1 text-danger dark:text-danger-light">*</span>}
         {locale.note}
       </label>
       <Input.TextArea
@@ -134,7 +134,7 @@ export default function ReasonModal({
         aria-invalid={error || undefined}
       />
       {error && (
-        <div role="alert" className="mt-1 text-sm text-danger">
+        <div role="alert" className="mt-1 text-sm text-danger dark:text-danger-light">
           {locale.required}
         </div>
       )}

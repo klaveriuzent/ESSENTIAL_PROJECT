@@ -14,7 +14,7 @@ export default function GettingStarted() {
             <>
               24 LTS (recommended)
               <br />
-              <span className="text-gray-500">at least 22.13</span>
+              <span className="text-gray-500 dark:text-gray-400">at least 22.13</span>
             </>,
             <>
               Required. Runs Vite and manages packages. The minimum follows the requirements of the packages in use
@@ -162,6 +162,13 @@ export default function Dashboard() {
       <P>
         All colors live in <C>src/theme.css</C> in the <C>@theme</C> block. For example, change{' '}
         <C>--color-primary</C> to change the main color in every component.
+      </P>
+      <P>
+        Dark mode turns on with the <C>dark</C> class on <C>{'<html>'}</C>. Theme colors as text are too dark on a dark
+        background, so text gets a lighter twin: write <C>text-primary dark:text-primary-light</C> (also{' '}
+        <C>success</C>, <C>danger</C>, <C>info</C>, <C>secondary</C>). For colors set in a <C>style</C>, use{' '}
+        <C>var(--fg-success)</C> and the like, which switch by themselves. Backgrounds such as <C>bg-primary</C> keep the
+        base color, so white text on them stays readable.
       </P>
 
       <H3>Changing the look with className</H3>

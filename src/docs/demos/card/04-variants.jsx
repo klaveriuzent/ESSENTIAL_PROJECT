@@ -11,7 +11,7 @@ import { Card } from '@/components';
 export default function Demo({ variant = 'accent', color = 'primary' }) {
   return (
     <div className="grid gap-4 md:grid-cols-3">
-      <Card variant={variant} color={color} title="Purchase Requests" extra={<a href="#" className="text-primary">View</a>}>
+      <Card variant={variant} color={color} title="Purchase Requests" extra={<a href="#" className="text-primary dark:text-primary-light">View</a>}>
         72 requests this month, 12 still waiting for approval.
       </Card>
       <Card variant={variant} color={color} title="Budget" size="small">

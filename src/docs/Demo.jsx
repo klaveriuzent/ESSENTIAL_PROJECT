@@ -17,8 +17,8 @@ const UI = {
 
 const toolClass = (active) =>
   cx(
-    'inline-flex cursor-pointer items-center gap-1.5 rounded px-2 py-1 text-xs transition-colors hover:bg-gray-100 hover:text-gray-900',
-    active ? 'bg-blue-50 text-blue-600' : 'text-gray-500'
+    'inline-flex cursor-pointer items-center gap-1.5 rounded px-2 py-1 text-xs transition-colors hover:bg-gray-100 dark:hover:bg-white/10 hover:text-gray-900 dark:hover:text-gray-100',
+    active ? 'bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400' : 'text-gray-500 dark:text-gray-400'
   );
 
 /** Demo action button: icon + text label. */
@@ -58,7 +58,7 @@ function DemoFrame({ src, title, height, mobile }) {
         src={src}
         title={title}
         style={style}
-        className={cx('block rounded border border-gray-200 bg-white', mobile && 'mx-auto max-w-full')}
+        className={cx('block rounded border border-gray-200 dark:border-white/10 bg-white dark:bg-surface-dark', mobile && 'mx-auto max-w-full')}
       />
     </div>
   );
@@ -87,8 +87,8 @@ export default function Demo({ demo }) {
   };
 
   return (
-    <section id={demo.id} className="mb-6 overflow-hidden rounded-lg border border-gray-200 bg-white">
-      <div className={cx(demo.iframe ? 'bg-gray-100 p-3' : 'p-6')}>
+    <section id={demo.id} className="mb-6 overflow-hidden rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-surface-dark">
+      <div className={cx(demo.iframe ? 'bg-gray-100 dark:bg-white/10 p-3' : 'p-6')}>
         {demo.iframe ? (
           <DemoFrame key={runKey} src={src} title={t(demo.title)} height={demo.iframe} mobile={mobile} />
         ) : (
@@ -102,10 +102,10 @@ export default function Demo({ demo }) {
       <div
         role="toolbar"
         aria-label={t(UI.exampleActions)}
-        className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-gray-200 bg-gray-50 px-3 py-1.5"
+        className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/5 px-3 py-1.5"
       >
         {demo.controls.map((c) => (
-          <label key={c.name} className="flex items-center gap-2 text-xs text-gray-500">
+          <label key={c.name} className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
             {c.name}
             {c.type === 'boolean' ? (
               <Switch size="small" checked={values[c.name]} onChange={(v) => setValue(c.name, v)} />
@@ -127,9 +127,9 @@ export default function Demo({ demo }) {
         </div>
       </div>
 
-      <div className="border-t border-dashed border-gray-200 px-6 pt-4 pb-2">
-        <h4 className="font-semibold text-gray-900">{t(demo.title)}</h4>
-        {demo.description && <p className="mt-1 text-sm text-gray-600">{t(demo.description)}</p>}
+      <div className="border-t border-dashed border-gray-200 dark:border-white/10 px-6 pt-4 pb-2">
+        <h4 className="font-semibold text-gray-900 dark:text-gray-100">{t(demo.title)}</h4>
+        {demo.description && <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">{t(demo.description)}</p>}
       </div>
 
       <div className="flex flex-wrap justify-center gap-1 px-6 pb-3">
@@ -141,7 +141,7 @@ export default function Demo({ demo }) {
               <ExternalLink className="size-4" />
               {t(UI.newTab)}
             </a>
-            <span className="mx-1 w-px bg-gray-200" />
+            <span className="mx-1 w-px bg-gray-200 dark:bg-white/15" />
           </>
         )}
         <ToolButton icon={copied ? Check : Copy} label={t(copied ? UI.copied : UI.copy)} onClick={copy} />
@@ -154,9 +154,9 @@ export default function Demo({ demo }) {
       </div>
 
       {showCode && (
-        <div className="border-t border-gray-200 bg-gray-50">
+        <div className="border-t border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/5">
           {demo.files.length > 1 && (
-            <div role="tablist" aria-label={t(UI.files)} className="flex flex-wrap gap-1 border-b border-gray-200 px-3 pt-2">
+            <div role="tablist" aria-label={t(UI.files)} className="flex flex-wrap gap-1 border-b border-gray-200 dark:border-white/10 px-3 pt-2">
               {demo.files.map((f, i) => (
                 <button
                   key={f.name}
@@ -166,7 +166,7 @@ export default function Demo({ demo }) {
                   onClick={() => setFileIndex(i)}
                   className={cx(
                     '-mb-px cursor-pointer rounded-t border px-3 py-1 font-mono text-xs',
-                    f === file ? 'border-gray-200 border-b-gray-50 bg-gray-50 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-800'
+                    f === file ? 'border-gray-200 dark:border-white/10 border-b-gray-50 bg-gray-50 dark:bg-white/5 text-gray-900 dark:text-gray-100' : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200'
                   )}
                 >
                   {f.name}
@@ -174,7 +174,7 @@ export default function Demo({ demo }) {
               ))}
             </div>
           )}
-          <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-gray-800">
+          <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-gray-800 dark:text-gray-200">
             <code>{file.code}</code>
           </pre>
         </div>

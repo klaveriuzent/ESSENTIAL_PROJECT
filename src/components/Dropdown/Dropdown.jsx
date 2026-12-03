@@ -18,8 +18,8 @@ const itemClass = (danger, active, disabled) =>
     disabled
       ? 'cursor-not-allowed opacity-40'
       : danger
-        ? 'cursor-pointer text-danger hover:bg-danger/10 focus-visible:bg-danger/10'
-        : cx('cursor-pointer hover:bg-black/5 focus-visible:bg-black/5 dark:hover:bg-white/10 dark:focus-visible:bg-white/10', active && 'bg-primary/10 font-medium text-primary')
+        ? 'cursor-pointer text-danger dark:text-danger-light hover:bg-danger/10 focus-visible:bg-danger/10'
+        : cx('cursor-pointer hover:bg-black/5 focus-visible:bg-black/5 dark:hover:bg-white/10 dark:focus-visible:bg-white/10', active && 'bg-primary/10 font-medium text-primary dark:text-primary-light')
   );
 
 // Items of this menu level, including those inside a type: 'group', but not those of a submenu.

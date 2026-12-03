@@ -29,7 +29,7 @@ const columns = [
     dataIndex: 'stock',
     width: 56,
     align: 'right',
-    render: (n) => <span className={n === 0 ? 'text-danger' : undefined}>{n}</span>,
+    render: (n) => <span className={n === 0 ? 'text-danger dark:text-danger-light' : undefined}>{n}</span>,
   },
 ];
 

@@ -229,7 +229,7 @@ export default function KanbanBoard({
               <span
                 className={cx(
                   'rounded-full px-1.5 text-xs font-medium tabular-nums',
-                  tooMany ? 'bg-danger/10 text-danger' : 'bg-black/5 text-ink/60 dark:bg-white/10 dark:text-ink-dark/60'
+                  tooMany ? 'bg-danger/10 text-danger dark:text-danger-light' : 'bg-black/5 text-ink/60 dark:bg-white/10 dark:text-ink-dark/60'
                 )}
               >
                 {col.limit !== undefined ? `${count}/${col.limit}` : count}

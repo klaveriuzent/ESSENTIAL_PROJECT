@@ -79,7 +79,7 @@ export default function Timeline({ items = [], variant: variantProp, mode, orien
     if (item.pending && !item.dot) {
       return (
         <span className={box} style={style}>
-          <Loader2 className="animate-spin text-primary" style={{ width: Math.min(16, v.size), height: Math.min(16, v.size) }} />
+          <Loader2 className="animate-spin text-primary dark:text-primary-light" style={{ width: Math.min(16, v.size), height: Math.min(16, v.size) }} />
         </span>
       );
     }

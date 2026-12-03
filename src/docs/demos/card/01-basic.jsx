@@ -9,10 +9,10 @@ import { Card } from '@/components';
 export default function Demo() {
   return (
     <div className="grid gap-4 md:grid-cols-2">
-      <Card title="Purchasing Summary" extra={<a href="#" className="text-primary">More</a>}>
+      <Card title="Purchasing Summary" extra={<a href="#" className="text-primary dark:text-primary-light">More</a>}>
         150 purchase requests this month, 53% already converted to POs.
       </Card>
-      <Card size="small" title="Small card" extra={<a href="#" className="text-primary">More</a>}>
+      <Card size="small" title="Small card" extra={<a href="#" className="text-primary dark:text-primary-light">More</a>}>
         Same content, tighter spacing.
       </Card>
     </div>

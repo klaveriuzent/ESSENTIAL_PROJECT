@@ -72,7 +72,7 @@ export default function Progress({
   const iconPx = type === 'line' ? 16 : (typeof size === 'number' ? size : Array.isArray(size) ? size[0] : size === 'small' ? 80 : 120) * 0.3;
   const iconStyle = { width: iconPx, height: iconPx };
 
-  const tone = status === 'success' ? 'text-success' : status === 'exception' ? 'text-danger' : 'text-ink dark:text-ink-dark';
+  const tone = status === 'success' ? 'text-success dark:text-success-light' : status === 'exception' ? 'text-danger dark:text-danger-light' : 'text-ink dark:text-ink-dark';
   const info =
     showInfo &&
     (format ? (
@@ -84,9 +84,9 @@ export default function Progress({
         <span className="text-[0.75em] font-medium">%</span>
       </span>
     ) : status === 'exception' ? (
-      type === 'line' ? <CircleX style={iconStyle} className="text-danger" /> : <X style={iconStyle} className="text-danger" />
+      type === 'line' ? <CircleX style={iconStyle} className="text-danger dark:text-danger-light" /> : <X style={iconStyle} className="text-danger dark:text-danger-light" />
     ) : status === 'success' ? (
-      type === 'line' ? <CircleCheck style={iconStyle} className="text-success" /> : <Check style={iconStyle} className="text-success" />
+      type === 'line' ? <CircleCheck style={iconStyle} className="text-success dark:text-success-light" /> : <Check style={iconStyle} className="text-success dark:text-success-light" />
     ) : (
       `${Math.round(value)}%`
     ));

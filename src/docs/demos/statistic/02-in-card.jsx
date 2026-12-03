@@ -11,13 +11,13 @@ export default function Demo() {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <Card>
-        <Statistic title="Purchase Request" value={150} prefix={<ClipboardList className="text-primary" />} />
+        <Statistic title="Purchase Request" value={150} prefix={<ClipboardList className="text-primary dark:text-primary-light" />} />
       </Card>
       <Card>
-        <Statistic title="Completed PO" value={53.2} precision={1} suffix="%" valueStyle={{ color: 'var(--color-success)' }} prefix={<ArrowUp />} />
+        <Statistic title="Completed PO" value={53.2} precision={1} suffix="%" valueStyle={{ color: 'var(--fg-success)' }} prefix={<ArrowUp />} />
       </Card>
       <Card>
-        <Statistic title="Rejected PO" value={4.7} precision={1} suffix="%" valueStyle={{ color: 'var(--color-danger)' }} prefix={<ArrowDown />} />
+        <Statistic title="Rejected PO" value={4.7} precision={1} suffix="%" valueStyle={{ color: 'var(--fg-danger)' }} prefix={<ArrowDown />} />
       </Card>
       <Card>
         <Statistic title="Pending Approval" value={12} prefix={<Hourglass className="text-warning" />} />

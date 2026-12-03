@@ -9,9 +9,9 @@ const ICONS = {
 };
 /** The tinted square behind the icon, per status (a custom icon uses the info tone unless status says otherwise). */
 const TILES = {
-  success: 'bg-success/10 text-success',
-  error: 'bg-danger/10 text-danger',
-  info: 'bg-primary/10 text-primary',
+  success: 'bg-success/10 text-success dark:text-success-light',
+  error: 'bg-danger/10 text-danger dark:text-danger-light',
+  info: 'bg-primary/10 text-primary dark:text-primary-light',
   warning: 'bg-warning/15 text-warning',
 };
 
@@ -21,8 +21,8 @@ const TILES = {
  */
 const PICTURES = {
   403: { icon: <Lock />, tone: 'bg-amber-50 text-amber-600 dark:bg-amber-950 dark:text-warning' },
-  404: { icon: <SearchX />, tone: 'bg-blue-50 text-primary dark:bg-blue-950' },
-  500: { icon: <ServerCrash />, tone: 'bg-red-50 text-danger dark:bg-red-950' },
+  404: { icon: <SearchX />, tone: 'bg-blue-50 text-primary dark:text-primary-light dark:bg-blue-950' },
+  500: { icon: <ServerCrash />, tone: 'bg-red-50 text-danger dark:text-danger-light dark:bg-red-950' },
 };
 
 function CodePicture({ code }) {

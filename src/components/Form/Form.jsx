@@ -279,7 +279,7 @@ function Item({
             {label}
             {horizontal && ctx?.colon === true && typeof label === 'string' && ':'}
             {isRequired && ctx?.requiredMark !== false && (
-              <span aria-hidden="true" className="ml-0.5 text-danger">
+              <span aria-hidden="true" className="ml-0.5 text-danger dark:text-danger-light">
                 *
               </span>
             )}
@@ -291,7 +291,7 @@ function Item({
       <div style={horizontal ? spanStyle(wrapperCol) : undefined} className={cx(horizontal && cx('w-full min-w-0 flex-1 sm:w-auto', spanClass(wrapperCol)))}>
         <div className="flex min-h-8 items-center">{content}</div>
         {messages.length > 0 && (
-          <div role="alert" className={cx('mt-1 text-sm', status === 'error' ? 'text-danger' : status === 'warning' ? 'text-amber-600' : 'text-ink/60 dark:text-ink-dark/60')}>
+          <div role="alert" className={cx('mt-1 text-sm', status === 'error' ? 'text-danger dark:text-danger-light' : status === 'warning' ? 'text-amber-600' : 'text-ink/60 dark:text-ink-dark/60')}>
             {messages.map((m, i) => (
               <div key={i}>{m}</div>
             ))}

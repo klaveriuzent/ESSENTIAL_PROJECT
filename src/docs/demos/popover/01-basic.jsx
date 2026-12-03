@@ -10,7 +10,7 @@ const content = (
   <div className="space-y-1">
     <p>Contact: Budi · 0812-0000-0000</p>
     <p>Payment term: 30 days</p>
-    <a href="#" className="text-primary">
+    <a href="#" className="text-primary dark:text-primary-light">
       Open vendor page
     </a>
   </div>

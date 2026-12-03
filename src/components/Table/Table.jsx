@@ -234,7 +234,7 @@ function FilterDropdown({ column, value, onConfirm, locale }) {
         onClick={toggle}
         className={cx(
           'ml-1 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded transition-colors hover:bg-black/5 dark:hover:bg-white/10',
-          active ? 'text-primary' : 'text-ink/40 dark:text-ink-dark/40'
+          active ? 'text-primary dark:text-primary-light' : 'text-ink/40 dark:text-ink-dark/40'
         )}
       >
         <Filter className={cx('size-3.5', active && 'fill-current')} />
@@ -262,7 +262,7 @@ function FilterDropdown({ column, value, onConfirm, locale }) {
                 type="button"
                 disabled={draft.length === 0}
                 onClick={() => setDraft([])}
-                className="cursor-pointer rounded px-2 py-1 text-primary hover:bg-primary/10 disabled:cursor-default disabled:text-ink/30 disabled:hover:bg-transparent dark:disabled:text-ink-dark/30"
+                className="cursor-pointer rounded px-2 py-1 text-primary dark:text-primary-light hover:bg-primary/10 disabled:cursor-default disabled:text-ink/30 disabled:hover:bg-transparent dark:disabled:text-ink-dark/30"
               >
                 {locale.filterReset}
               </button>
@@ -341,7 +341,7 @@ function FilterMenuCell({ type, filter, onChange, locale }) {
         className={cx(
           'inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md border transition-colors',
           active
-            ? 'border-primary bg-primary/10 text-primary'
+            ? 'border-primary bg-primary/10 text-primary dark:text-primary-light'
             : 'border-line bg-page text-ink/70 hover:bg-black/5 dark:border-line-dark dark:bg-page-dark dark:text-ink-dark/70 dark:hover:bg-white/10'
         )}
       >
@@ -357,7 +357,7 @@ function FilterMenuCell({ type, filter, onChange, locale }) {
                 role="menuitemradio"
                 aria-checked={op === operator}
                 onClick={() => pickOperator(op)}
-                className={cx(itemClass, op === operator && 'text-primary')}
+                className={cx(itemClass, op === operator && 'text-primary dark:text-primary-light')}
               >
                 <Check className={cx('size-3.5 shrink-0', op !== operator && 'invisible')} />
                 {locale.filterOperators[op]}
@@ -442,7 +442,7 @@ function ExpandIcon({ expanded, onClick, label }) {
       aria-label={label}
       aria-expanded={expanded}
       onClick={onClick}
-      className="inline-flex size-[17px] cursor-pointer items-center justify-center rounded-sm border border-line bg-surface align-middle text-ink/70 transition-colors hover:border-primary hover:text-primary dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark/70"
+      className="inline-flex size-[17px] cursor-pointer items-center justify-center rounded-sm border border-line bg-surface align-middle text-ink/70 transition-colors hover:border-primary hover:text-primary dark:hover:text-primary-light dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark/70"
     >
       {expanded ? <Minus className="size-3" strokeWidth={2.5} /> : <Plus className="size-3" strokeWidth={2.5} />}
     </button>
@@ -676,11 +676,18 @@ export default function Table({
           placement="bottomRight"
           arrow={false}
           content={
-            <div className="flex flex-col gap-1.5">
+            <div className="-mx-2 flex flex-col">
               {allCols.map((c) => {
                 const shown = !hiddenKeys.includes(c._key);
                 return (
-                  <CheckboxField key={c._key} checked={shown} disabled={shown && visibleCount === 1} onChange={() => toggleColumn(c._key)}>
+                  // whole row is the click / hover area, not just the label text
+                  <CheckboxField
+                    key={c._key}
+                    checked={shown}
+                    disabled={shown && visibleCount === 1}
+                    onChange={() => toggleColumn(c._key)}
+                    className="w-full rounded-md px-2 py-1.5 hover:bg-black/5 dark:hover:bg-white/10"
+                  >
                     {titleText(c) || c._key}
                   </CheckboxField>
                 );
@@ -983,12 +990,12 @@ export default function Table({
                           <button
                             type="button"
                             onClick={() => toggleSort(c)}
-                            className="inline-flex cursor-pointer items-center gap-1.5 [text-transform:inherit] hover:text-primary"
+                            className="inline-flex cursor-pointer items-center gap-1.5 [text-transform:inherit] hover:text-primary dark:hover:text-primary-light"
                           >
                             {c.title}
                             <span className="flex flex-col text-ink/30 dark:text-ink-dark/30" aria-hidden="true">
-                              <ChevronUp className={cx('-mb-1 size-3', order === 'ascend' && 'text-primary')} strokeWidth={3} />
-                              <ChevronDown className={cx('size-3', order === 'descend' && 'text-primary')} strokeWidth={3} />
+                              <ChevronUp className={cx('-mb-1 size-3', order === 'ascend' && 'text-primary dark:text-primary-light')} strokeWidth={3} />
+                              <ChevronDown className={cx('size-3', order === 'descend' && 'text-primary dark:text-primary-light')} strokeWidth={3} />
                             </span>
                           </button>
                         ) : (

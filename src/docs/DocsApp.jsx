@@ -1,16 +1,20 @@
 import { useEffect, useState } from 'react';
+import { Moon, Sun } from 'lucide-react';
 import { cx } from '@/lib/cx.js';
 import Demo from './Demo.jsx';
 import Search from './Search.jsx';
 import { demoIdsFor, loadDemosFor } from './demos.js';
 import { LANGS, useLang } from './i18n.jsx';
 import { componentsOf, findPage, groups, pages } from './pages.js';
+import { readTheme, saveTheme } from './theme.js';
 
 const UI = {
   examples: { id: 'Contoh', en: 'Examples' },
   onThisPage: { id: 'Di halaman ini', en: 'On this page' },
   apiHead: { id: ['Prop', 'Keterangan', 'Tipe', 'Default'], en: ['Prop', 'Description', 'Type', 'Default'] },
   language: { id: 'Bahasa', en: 'Language' },
+  toDark: { id: 'Ganti ke mode gelap', en: 'Switch to dark mode' },
+  toLight: { id: 'Ganti ke mode terang', en: 'Switch to light mode' },
 };
 
 /** The current page lives in the URL hash (#/button) so it survives refresh and can be shared. */
@@ -56,7 +60,7 @@ const prefetch = (p) => p.sections && loadDemosFor(p.sections.map((s) => s.id));
 /** Grey boxes in place of the demos while they load, so the page does not jump much. */
 function DemoPlaceholders({ count }) {
   return Array.from({ length: count }, (_, i) => (
-    <div key={i} className="mb-6 h-40 animate-pulse rounded-lg border border-gray-200 bg-gray-50" aria-hidden="true" />
+    <div key={i} className="mb-6 h-40 animate-pulse rounded-lg border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/5" aria-hidden="true" />
   ));
 }
 
@@ -64,7 +68,7 @@ function DemoPlaceholders({ count }) {
 function LangToggle() {
   const { lang, setLang, t } = useLang();
   return (
-    <div role="group" aria-label={t(UI.language)} className="flex shrink-0 rounded-md border border-gray-300 p-0.5 text-xs font-medium">
+    <div role="group" aria-label={t(UI.language)} className="flex shrink-0 rounded-md border border-gray-300 dark:border-white/15 p-0.5 text-xs font-medium">
       {LANGS.map((l) => (
         <button
           key={l}
@@ -73,7 +77,7 @@ function LangToggle() {
           aria-pressed={lang === l}
           className={cx(
             'cursor-pointer rounded px-2 py-1 uppercase transition-colors',
-            lang === l ? 'bg-blue-600 text-white' : 'text-gray-500 hover:text-gray-900'
+            lang === l ? 'bg-blue-600 text-white' : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
           )}
         >
           {l}
@@ -83,14 +87,37 @@ function LangToggle() {
   );
 }
 
+/** Light / dark switch for the whole docs site, demos included. */
+function ThemeToggle() {
+  const { t } = useLang();
+  const [theme, setTheme] = useState(readTheme);
+  const dark = theme === 'dark';
+  const label = t(dark ? UI.toLight : UI.toDark);
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        const next = dark ? 'light' : 'dark';
+        saveTheme(next);
+        setTheme(next);
+      }}
+      aria-label={label}
+      title={label}
+      className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md border border-gray-300 text-gray-500 transition-colors hover:text-gray-900 dark:border-white/15 dark:text-gray-400 dark:hover:text-gray-100"
+    >
+      {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+    </button>
+  );
+}
+
 function ApiTable({ name, props }) {
   const { t } = useLang();
   return (
     <div className="mb-8">
-      <h3 className="mb-3 text-lg font-semibold text-gray-900">{name}</h3>
-      <div className="overflow-x-auto rounded-lg border border-gray-200">
+      <h3 className="mb-3 text-lg font-semibold text-gray-900 dark:text-gray-100">{name}</h3>
+      <div className="overflow-x-auto rounded-lg border border-gray-200 dark:border-white/10">
         <table className="w-full text-left text-sm">
-          <thead className="bg-gray-50 text-gray-900">
+          <thead className="bg-gray-50 dark:bg-white/5 text-gray-900 dark:text-gray-100">
             <tr>
               {t(UI.apiHead).map((h) => (
                 <th key={h} className="px-4 py-2.5 font-semibold">
@@ -99,13 +126,13 @@ function ApiTable({ name, props }) {
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200">
+          <tbody className="divide-y divide-gray-200 dark:divide-white/10">
             {props.map(([prop, desc, type, def]) => (
               <tr key={prop}>
-                <td className="px-4 py-2.5 font-mono text-[13px] text-gray-900">{prop}</td>
-                <td className="px-4 py-2.5 text-gray-600">{t(desc)}</td>
-                <td className="px-4 py-2.5 font-mono text-[13px] text-pink-700">{type}</td>
-                <td className="px-4 py-2.5 font-mono text-[13px] text-gray-600">{t(def)}</td>
+                <td className="px-4 py-2.5 font-mono text-[13px] text-gray-900 dark:text-gray-100">{prop}</td>
+                <td className="px-4 py-2.5 text-gray-600 dark:text-gray-400">{t(desc)}</td>
+                <td className="px-4 py-2.5 font-mono text-[13px] text-pink-700 dark:text-pink-300">{type}</td>
+                <td className="px-4 py-2.5 font-mono text-[13px] text-gray-600 dark:text-gray-400">{t(def)}</td>
               </tr>
             ))}
           </tbody>
@@ -128,17 +155,18 @@ export default function DocsApp() {
   // Old links to a single component (#/inputnumber) scroll to its section, once the demos above it are in.
   const demosReady = demos !== null;
   useEffect(() => {
-    if (sectionId && demosReady) document.getElementById(`section-${sectionId}`)?.scrollIntoView();  }, [sectionId, demosReady]);
+    if (sectionId && demosReady) document.getElementById(`section-${sectionId}`)?.scrollIntoView();
+  }, [sectionId, demosReady]);
 
   const scrollTo = (id) => document.getElementById(`section-${id}`)?.scrollIntoView({ behavior: 'smooth' });
 
   return (
-    <div className="min-h-screen bg-white text-gray-800">
-      <header className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-gray-200 bg-white/90 px-4 backdrop-blur md:gap-4 md:px-6">
-        <a href="#/" className="shrink-0 font-semibold whitespace-nowrap text-gray-900">
+    <div className="min-h-screen bg-white dark:bg-surface-dark text-gray-800 dark:text-gray-200">
+      <header className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-gray-200 dark:border-white/10 bg-white/90 dark:bg-surface-dark/90 px-4 backdrop-blur md:gap-4 md:px-6">
+        <a href="#/" className="shrink-0 font-semibold whitespace-nowrap text-gray-900 dark:text-gray-100">
           ESSENTIAL UI
         </a>
-        <span className="hidden rounded bg-gray-100 px-1.5 text-xs text-gray-500 sm:inline">v0.1</span>
+        <span className="hidden rounded bg-gray-100 dark:bg-white/10 px-1.5 text-xs text-gray-500 dark:text-gray-400 sm:inline">v0.1</span>
         {/* search; with an empty query it lists the whole menu, so it is also the menu on phones.
             From md up it is placed over the content column (sidebar width + the same padding and max
             width as <main>), so it lines up with the page title. Only the search box takes clicks. */}
@@ -149,16 +177,17 @@ export default function DocsApp() {
             </div>
           </div>
         </div>
-        <div className="ml-auto shrink-0">
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          <ThemeToggle />
           <LangToggle />
         </div>
       </header>
 
       <div className="flex">
-        <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-60 shrink-0 overflow-y-auto border-r border-gray-200 py-4 md:block">
+        <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-60 shrink-0 overflow-y-auto border-r border-gray-200 dark:border-white/10 py-4 md:block">
           {Object.entries(groups).map(([key, label]) => (
             <div key={key} className="mb-2">
-              <div className="px-6 py-2 text-xs text-gray-400">{t(label)}</div>
+              <div className="px-6 py-2 text-xs text-gray-400 dark:text-gray-500">{t(label)}</div>
               {pages
                 .filter((p) => p.group === key)
                 .map((p) => (
@@ -169,13 +198,13 @@ export default function DocsApp() {
                     onFocus={() => prefetch(p)}
                     className={cx(
                       'mx-2 block rounded-md px-4 py-2 text-sm transition-colors',
-                      p.id === page.id ? 'bg-blue-50 font-medium text-blue-600' : 'text-gray-700 hover:bg-gray-100'
+                      p.id === page.id ? 'bg-blue-50 dark:bg-blue-500/15 font-medium text-blue-600 dark:text-blue-400' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10'
                     )}
                   >
                     {t(p.title)}
                     {/* the components on this page, so each one can be found from the menu */}
                     {componentsOf(p).length > 0 && (componentsOf(p).length > 1 || componentsOf(p)[0] !== t(p.title)) && (
-                      <span className={cx('mt-0.5 block text-xs leading-snug', p.id === page.id ? 'text-blue-500/80' : 'text-gray-400')}>
+                      <span className={cx('mt-0.5 block text-xs leading-snug', p.id === page.id ? 'text-blue-500/80' : 'text-gray-400 dark:text-gray-500')}>
                         {componentsOf(p).join(' · ')}
                       </span>
                     )}
@@ -187,8 +216,8 @@ export default function DocsApp() {
 
         <main className="min-w-0 flex-1 px-6 py-8 md:px-12">
           <div className="mx-auto max-w-5xl">
-            <h1 className="text-3xl font-semibold text-gray-900">{t(page.title)}</h1>
-            <p className="mt-3 text-gray-600">{t(page.description)}</p>
+            <h1 className="text-3xl font-semibold text-gray-900 dark:text-gray-100">{t(page.title)}</h1>
+            <p className="mt-3 text-gray-600 dark:text-gray-400">{t(page.description)}</p>
 
             {Content ? (
               <div className="mt-6">
@@ -200,13 +229,13 @@ export default function DocsApp() {
               <>
                 {combined && (
                   <nav className="mt-6 flex flex-wrap items-center gap-2 text-sm" aria-label={t(UI.onThisPage)}>
-                    <span className="text-gray-400">{t(UI.onThisPage)}:</span>
+                    <span className="text-gray-400 dark:text-gray-500">{t(UI.onThisPage)}:</span>
                     {sections.map((sec) => (
                       <button
                         key={sec.id}
                         type="button"
                         onClick={() => scrollTo(sec.id)}
-                        className="cursor-pointer rounded-full border border-gray-200 px-3 py-1 text-gray-700 transition-colors hover:border-blue-300 hover:text-blue-600"
+                        className="cursor-pointer rounded-full border border-gray-200 dark:border-white/10 px-3 py-1 text-gray-700 dark:text-gray-300 transition-colors hover:border-blue-300 dark:hover:border-blue-500/50 hover:text-blue-600 dark:hover:text-blue-400"
                       >
                         {t(sec.title)}
                       </button>
@@ -216,18 +245,18 @@ export default function DocsApp() {
                 {sections.map((sec) => (
                   <section key={sec.id} id={`section-${sec.id}`} className={cx('scroll-mt-20', combined && 'mt-14 first-of-type:mt-10')}>
                     {combined && (
-                      <div className="mb-6 border-b border-gray-200 pb-3">
-                        <h2 className="text-2xl font-semibold text-gray-900">{t(sec.title)}</h2>
-                        <p className="mt-2 text-gray-600">{t(sec.description)}</p>
+                      <div className="mb-6 border-b border-gray-200 dark:border-white/10 pb-3">
+                        <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">{t(sec.title)}</h2>
+                        <p className="mt-2 text-gray-600 dark:text-gray-400">{t(sec.description)}</p>
                       </div>
                     )}
-                    <h3 className={cx('mb-4 font-semibold text-gray-900', combined ? 'text-xl' : 'mt-10 text-2xl')}>{t(UI.examples)}</h3>
+                    <h3 className={cx('mb-4 font-semibold text-gray-900 dark:text-gray-100', combined ? 'text-xl' : 'mt-10 text-2xl')}>{t(UI.examples)}</h3>
                     {demos ? (
                       demos[sec.id]?.map((d) => <Demo key={d.id} demo={d} />)
                     ) : (
                       <DemoPlaceholders count={demoIdsFor(sec.id).length} />
                     )}
-                    <h3 className={cx('mt-10 mb-4 font-semibold text-gray-900', combined ? 'text-xl' : 'text-2xl')}>API</h3>
+                    <h3 className={cx('mt-10 mb-4 font-semibold text-gray-900 dark:text-gray-100', combined ? 'text-xl' : 'text-2xl')}>API</h3>
                     {sec.api.map((tbl) => (
                       <ApiTable key={tbl.name} {...tbl} />
                     ))}

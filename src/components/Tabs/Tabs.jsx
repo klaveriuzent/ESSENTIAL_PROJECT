@@ -221,15 +221,15 @@ export default function Tabs({
                   closable && 'pr-1',
                   pills
                     ? active
-                      ? 'bg-primary/10 font-medium text-primary dark:bg-primary/20'
+                      ? 'bg-primary/10 font-medium text-primary dark:text-primary-light dark:bg-primary/20'
                       : 'text-ink/70 hover:bg-black/5 hover:text-ink dark:text-ink-dark/70 dark:hover:bg-white/10 dark:hover:text-ink-dark'
                     : segmented
                       ? active
                         ? 'bg-surface font-medium text-ink shadow-sm ring-1 ring-black/5 dark:bg-surface-dark dark:text-ink-dark dark:ring-white/10'
                         : 'text-ink/60 hover:text-ink dark:text-ink-dark/60 dark:hover:text-ink-dark'
                       : active
-                        ? 'text-primary'
-                        : 'text-ink/80 hover:text-primary dark:text-ink-dark/80'
+                        ? 'text-primary dark:text-primary-light'
+                        : 'text-ink/80 hover:text-primary dark:hover:text-primary-light dark:text-ink-dark/80'
                 )}
               >
                 {item.icon}
@@ -265,7 +265,7 @@ export default function Tabs({
           aria-label="Add tab"
           onClick={() => onEdit?.(undefined, 'add')}
           className={cx(
-            'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md border border-line bg-page text-ink/60 dark:text-ink-dark/60 hover:text-primary dark:border-line-dark dark:bg-page-dark',
+            'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md border border-line bg-page text-ink/60 dark:text-ink-dark/60 hover:text-primary dark:hover:text-primary-light dark:border-line-dark dark:bg-page-dark',
             vertical ? 'mt-1' : 'ml-1'
           )}
         >
