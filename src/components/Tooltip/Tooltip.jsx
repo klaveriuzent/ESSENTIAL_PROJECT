@@ -47,7 +47,7 @@ export default function Tooltip({
       zIndex={1070}
       popup={title}
       panelStyle={background ? { background } : undefined}
-      panelClassName={`max-w-64 rounded-md px-2.5 py-1.5 text-sm leading-snug break-words shadow-md ${background ? '' : 'bg-neutral-800'} ${darkText ? 'text-ink' : 'text-white'}`}
+      panelClassName={`max-w-64 rounded-md px-2 py-1 text-xs leading-relaxed font-medium break-words shadow-md ${background ? '' : 'bg-neutral-800'} ${darkText ? 'text-ink' : 'text-white'}`}
       arrowClassName={background ? '' : 'bg-neutral-800'}
     >
       {children}

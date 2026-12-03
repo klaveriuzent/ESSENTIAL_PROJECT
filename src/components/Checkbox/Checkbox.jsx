@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useRef } from 'react';
+import ChoiceBox from '../../lib/choiceBox.jsx';
 import { cx } from '../../lib/cx.js';
 import { useControlled, useFieldProps } from '../Form/context.js';
 
@@ -46,7 +47,7 @@ export default function Checkbox({
         className
       )}
     >
-      <input
+      <ChoiceBox
         ref={ref}
         type="checkbox"
         id={id}
@@ -59,7 +60,6 @@ export default function Checkbox({
           else setChecked(e.target.checked);
           onChange?.(e);
         }}
-        className="size-4 shrink-0 cursor-pointer accent-primary disabled:cursor-not-allowed"
         {...rest}
       />
       {children !== undefined && <span>{children}</span>}

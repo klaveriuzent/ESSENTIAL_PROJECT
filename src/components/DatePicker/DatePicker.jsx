@@ -369,17 +369,19 @@ function CalendarPicker({ value, change, min, max, allowClear, placeholder, size
                     onClick={() => commit(d)}
                     onMouseEnter={() => allowed && !outside && setView(d)}
                     className={cx(
-                      'mx-auto flex size-8 items-center justify-center rounded',
+                      // round days; the chosen one is a filled circle, today has a small dot under its number
+                      'relative mx-auto flex size-8 items-center justify-center rounded-full',
                       !allowed
                         ? 'cursor-not-allowed text-ink/25 dark:text-ink-dark/25'
                         : selected
                           ? 'cursor-pointer bg-primary font-medium text-white'
                           : cx(
                               'cursor-pointer',
-                              outside && 'text-ink/35 dark:text-ink-dark/35',
+                              outside ? 'text-ink/35 dark:text-ink-dark/35' : iso === todayISO && 'font-semibold text-primary',
                               iso === viewISO ? 'bg-black/5 dark:bg-white/10' : 'hover:bg-black/5 dark:hover:bg-white/10'
                             ),
-                      iso === todayISO && !selected && 'ring-1 ring-primary ring-inset'
+                      iso === todayISO && 'after:absolute after:bottom-1 after:size-1 after:rounded-full',
+                      iso === todayISO && (selected ? 'after:bg-white' : 'after:bg-primary')
                     )}
                   >
                     {d.getDate()}

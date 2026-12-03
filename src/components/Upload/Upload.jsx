@@ -1,5 +1,5 @@
 import { cloneElement, isValidElement, useEffect, useId, useRef, useState } from 'react';
-import { CircleAlert, Eye, FileText, Image as ImageIcon, Loader2, Paperclip, Trash2 } from '../../lib/icons.jsx';
+import { CircleAlert, Eye, FileText, Image as ImageIcon, Loader2, Trash2 } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 import { fullWidthUnless, useFieldProps } from '../Form/context.js';
 
@@ -98,8 +98,10 @@ function ListItem({ file, listType, onRemove, onPreview, disabled }) {
   return (
     <li
       className={cx(
-        'group flex items-center gap-2 rounded-md text-sm',
-        picture ? cx('border p-2', error ? 'border-danger' : 'border-line dark:border-line-dark') : 'px-1 py-1 hover:bg-black/[0.03] dark:hover:bg-white/5'
+        // every file is a small card: icon tile (or thumbnail), name, progress / error, remove button
+        'group flex items-center gap-2.5 rounded-md border bg-surface text-sm dark:bg-surface-dark',
+        picture ? 'p-2' : 'py-1.5 pr-1.5 pl-2',
+        error ? 'border-danger/60' : 'border-line dark:border-line-dark'
       )}
     >
       {picture ? (
@@ -112,10 +114,13 @@ function ListItem({ file, listType, onRemove, onPreview, disabled }) {
             <ImageIcon className={cx('size-5', error ? 'text-danger' : 'text-ink/40 dark:text-ink-dark/40')} />
           )}
         </span>
-      ) : uploading ? (
-        <Loader2 className="size-4 shrink-0 animate-spin text-primary" />
       ) : (
-        <Paperclip className={cx('size-4 shrink-0', error ? 'text-danger' : 'text-ink/45 dark:text-ink-dark/45')} />
+        <span
+          aria-hidden="true"
+          className={cx('flex size-8 shrink-0 items-center justify-center rounded-md [&_svg]:size-4', error ? 'bg-danger/10 text-danger' : 'bg-primary/10 text-primary')}
+        >
+          {uploading ? <Loader2 className="animate-spin" /> : <FileText />}
+        </span>
       )}
       <span className={cx('flex min-w-0 flex-1 flex-col', error && 'text-danger')}>
         <span className="flex min-w-0 items-center gap-1.5">
@@ -348,7 +353,7 @@ export default function Upload({
             ? 'cursor-not-allowed border-line bg-page opacity-60 dark:border-line-dark dark:bg-page-dark'
             : dragging
               ? 'cursor-copy border-primary bg-primary/5'
-              : 'cursor-pointer border-line bg-page hover:border-primary dark:border-line-dark dark:bg-page-dark'
+              : 'cursor-pointer border-line bg-page hover:border-primary hover:bg-primary/[0.03] dark:border-line-dark dark:bg-page-dark'
         )}
       >
         {children}
@@ -404,7 +409,7 @@ export default function Upload({
     <div className={cx(fullWidthUnless(className), className)}>
       {input}
       {trigger}
-      {items?.length > 0 && <ul className={cx('mt-2', listType === 'picture' ? 'space-y-2' : 'space-y-0.5')}>{items}</ul>}
+      {items?.length > 0 && <ul className="mt-2 space-y-1.5">{items}</ul>}
     </div>
   );
 }

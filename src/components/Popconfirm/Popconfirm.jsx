@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { CircleAlert } from '../../lib/icons.jsx';
+import { cx } from '../../lib/cx.js';
 import Button from '../Button/Button.jsx';
 import { FloatingTrigger } from '../Popover/Popover.jsx';
 
@@ -13,7 +14,7 @@ import { FloatingTrigger } from '../Popover/Popover.jsx';
  * @param {React.ReactNode} okText / cancelText
  * @param {'primary'|'default'|'dashed'|'text'|'link'} okType
  * @param {object} okButtonProps / cancelButtonProps
- * @param {React.ReactNode} icon
+ * @param {React.ReactNode} icon       shown in a tinted square (red when the OK button is danger)
  * @param {boolean} showCancel
  * @param {string} placement              default 'top'
  * @param {boolean} open / onOpenChange   controlled
@@ -29,7 +30,7 @@ export default function Popconfirm({
   okType = 'primary',
   okButtonProps,
   cancelButtonProps,
-  icon = <CircleAlert className="text-warning" />,
+  icon = <CircleAlert />,
   showCancel = true,
   placement = 'top',
   open: openProp,
@@ -78,15 +79,25 @@ export default function Popconfirm({
       zIndex={1060}
       autoFocusPanel
       popup={
-        <div className="max-w-80 rounded-lg bg-surface px-4 py-3 text-sm dark:bg-surface-dark">
-          <div className="flex gap-2">
-            <span className="mt-0.5 shrink-0 [&_svg]:size-4">{icon}</span>
-            <div className="min-w-0">
+        <div className="max-w-80 min-w-60 rounded-lg bg-surface p-3 text-sm dark:bg-surface-dark">
+          <div className="flex gap-3">
+            {icon && (
+              <span
+                aria-hidden="true"
+                className={cx(
+                  'flex size-8 shrink-0 items-center justify-center rounded-md [&_svg]:size-4',
+                  okButtonProps?.danger ? 'bg-danger/10 text-danger' : 'bg-warning/15 text-warning'
+                )}
+              >
+                {icon}
+              </span>
+            )}
+            <div className="min-w-0 self-center">
               {title && <div className="font-semibold">{title}</div>}
-              {description && <div className="mt-1 text-ink/75 dark:text-ink-dark/75">{description}</div>}
+              {description && <div className="mt-0.5 text-ink/70 dark:text-ink-dark/70">{description}</div>}
             </div>
           </div>
-          <div className="mt-3 flex justify-end gap-2">
+          <div className="mt-3 flex justify-end gap-2 border-t border-line pt-3 dark:border-line-dark">
             {showCancel && (
               <Button size="small" {...cancelButtonProps} onClick={cancel}>
                 {cancelText}

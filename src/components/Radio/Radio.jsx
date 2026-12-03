@@ -1,8 +1,12 @@
 import { createContext, useContext, useId } from 'react';
+import ChoiceBox from '../../lib/choiceBox.jsx';
 import { cx } from '../../lib/cx.js';
 import { FIELD_SIZES, fakeEvent, useControlled, useFieldProps } from '../Form/context.js';
 
 const GroupContext = createContext(null);
+
+// button radios sit inside a track with 2px padding, so each one is 4px lower than a field of that size
+const SEGMENT_H = { small: 'h-5', middle: 'h-7', large: 'h-9' };
 
 const normalize = (o) => (typeof o === 'object' ? o : { label: String(o), value: o });
 
@@ -22,20 +26,21 @@ export default function Radio({ value, checked: checkedProp, defaultChecked = fa
   };
 
   if (group?.optionType === 'button') {
-    const s = FIELD_SIZES[group.size];
+    const s = FIELD_SIZES[group.size] ?? FIELD_SIZES.middle;
     const solid = group.buttonStyle === 'solid';
+    // segmented: options share one grey track; the chosen one is a raised white (or primary) segment
     return (
       <label
         className={cx(
-          'relative -ml-px inline-flex items-center border px-4 transition-colors select-none first:ml-0 first:rounded-l-md last:rounded-r-md',
-          s.h,
+          'relative inline-flex items-center rounded-md px-3 transition-colors select-none',
+          SEGMENT_H[group.size] ?? SEGMENT_H.middle,
           s.text,
           disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
           checked
             ? solid
-              ? 'z-10 border-primary bg-primary text-white'
-              : 'z-10 border-primary bg-surface text-primary dark:bg-surface-dark'
-            : 'border-line bg-surface text-ink hover:text-primary dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark',
+              ? 'bg-primary font-medium text-white shadow-sm'
+              : 'bg-surface font-medium text-ink shadow-sm ring-1 ring-black/5 dark:bg-surface-dark dark:text-ink-dark dark:ring-white/10'
+            : 'text-ink/60 hover:text-ink dark:text-ink-dark/60 dark:hover:text-ink-dark',
           'has-focus-visible:ring-2 has-focus-visible:ring-primary/30',
           className
         )}
@@ -48,15 +53,7 @@ export default function Radio({ value, checked: checkedProp, defaultChecked = fa
 
   return (
     <label className={cx('inline-flex items-center gap-2 select-none', disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer', className)}>
-      <input
-        type="radio"
-        name={group?.name}
-        value={value}
-        checked={checked}
-        disabled={disabled}
-        onChange={select}
-        className="size-4 shrink-0 cursor-pointer accent-primary disabled:cursor-not-allowed"
-      />
+      <ChoiceBox type="radio" name={group?.name} value={value} checked={checked} disabled={disabled} onChange={select} />
       {children !== undefined && <span>{children}</span>}
     </label>
   );
@@ -69,8 +66,8 @@ export default function Radio({ value, checked: checkedProp, defaultChecked = fa
  * @param {any} value
  * @param {any} defaultValue
  * @param {(e) => void} onChange
- * @param {'default'|'button'} optionType     'button' shows segmented buttons
- * @param {'outline'|'solid'} buttonStyle
+ * @param {'default'|'button'} optionType     'button' shows the options as segments of one grey track
+ * @param {'outline'|'solid'} buttonStyle      chosen segment: raised white (outline) or primary (solid)
  */
 function Group({
   options,
@@ -97,7 +94,7 @@ function Group({
 
   return (
     <GroupContext.Provider value={{ value, select, disabled, optionType, buttonStyle, size, name: name ?? autoName }}>
-      <div id={id} role="radiogroup" className={cx('isolate', optionType === 'button' ? 'inline-flex' : 'flex flex-wrap gap-x-4 gap-y-2', className)}>
+      <div id={id} role="radiogroup" className={cx('isolate', optionType === 'button' ? 'inline-flex gap-0.5 rounded-lg bg-page p-0.5 dark:bg-white/5' : 'flex flex-wrap gap-x-4 gap-y-2', className)}>
         {options?.map((o) => {
           const opt = normalize(o);
           return (

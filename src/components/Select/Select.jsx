@@ -300,14 +300,15 @@ export default function Select({
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={() => choose(o)}
                       className={cx(
-                        'flex items-center gap-2 rounded px-3 py-1.5',
+                        'flex items-center gap-2 rounded-md px-3 py-1.5',
                         o.disabled ? 'cursor-not-allowed opacity-40' : 'cursor-pointer',
-                        selected && 'bg-primary/10 font-medium',
-                        i === active && !o.disabled && !selected && 'bg-black/5 dark:bg-white/10'
+                        // chosen options: primary text + a check (no filled row); the hovered / keyboard row gets the grey
+                        selected && 'font-medium text-primary',
+                        i === active && !o.disabled && 'bg-black/5 dark:bg-white/10'
                       )}
                     >
                       <span className="flex-1 truncate">{o.label}</span>
-                      {multiple && selected && <Check className="size-4 text-primary" />}
+                      {selected && <Check strokeWidth={2.5} className="size-4 shrink-0" />}
                     </li>
                   );
                 })

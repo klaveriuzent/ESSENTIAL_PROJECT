@@ -185,9 +185,10 @@ export default function Popover({ title, content, trigger = 'hover', placement =
   const popup =
     title || content ? (
       // own background so it covers the inner half of the arrow
-      <div className={cx('max-w-80 min-w-44 rounded-lg bg-surface px-4 py-3 text-sm dark:bg-surface-dark', className)}>
-        {title && <div className="mb-1.5 font-semibold">{title}</div>}
-        {content && <div className="text-ink/80 dark:text-ink-dark/80">{content}</div>}
+      <div className={cx('max-w-80 min-w-44 rounded-lg bg-surface text-sm dark:bg-surface-dark', className)}>
+        {/* the title gets its own header row with a line under it */}
+        {title && <div className={cx('px-4 py-2.5 font-semibold', content && 'border-b border-line dark:border-line-dark')}>{title}</div>}
+        {content && <div className="px-4 py-3 text-ink/80 dark:text-ink-dark/80">{content}</div>}
       </div>
     ) : null;
 

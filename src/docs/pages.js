@@ -337,8 +337,8 @@ const entries = [
     group: 'dataEntry',
     title: 'Radio',
     description: {
-      id: 'Pilih satu dari beberapa pilihan, sebagai radio biasa atau tombol bersambung.',
-      en: "Pick one of several options, as plain radios or joined buttons.",
+      id: 'Pilih satu dari beberapa pilihan, sebagai radio biasa atau segmen dalam satu jalur.',
+      en: "Pick one of several options, as plain radios or segments of one track.",
     },
     api: [
       {
@@ -347,8 +347,8 @@ const entries = [
           ['options', { id: 'Daftar pilihan', en: 'Options' }, '(string | { label, value, disabled? })[]', '-'],
           ['value / defaultValue', { id: 'Nilai terpilih', en: 'Selected value' }, 'any', '-'],
           ['onChange', { id: 'e.target.value berisi nilai terpilih', en: 'e.target.value holds the selected value' }, '(e) => void', '-'],
-          ['optionType', { id: "'button' = tombol bersambung", en: "'button' = joined buttons" }, "'default' | 'button'", "'default'"],
-          ['buttonStyle', { id: 'Gaya tombol terpilih', en: 'Selected button style' }, "'outline' | 'solid'", "'outline'"],
+          ['optionType', { id: "'button' = segmen dalam satu jalur abu", en: "'button' = segments of one grey track" }, "'default' | 'button'", "'default'"],
+          ['buttonStyle', { id: 'Segmen terpilih: putih terangkat (outline) atau primary (solid)', en: 'Chosen segment: raised white (outline) or primary (solid)' }, "'outline' | 'solid'", "'outline'"],
           ['size', { id: 'Ukuran (gaya tombol)', en: 'Size (button style)' }, "'large' | 'middle' | 'small'", "'middle'"],
           ['disabled', { id: 'Nonaktifkan semua', en: 'Disable all' }, 'boolean', 'false'],
         ],
@@ -381,7 +381,16 @@ const entries = [
           ['onChange', { id: 'Dipanggil saat berubah', en: 'Called on change' }, '(checked, e) => void', '-'],
           ['size', { id: 'Ukuran', en: 'Size' }, "'default' | 'small'", "'default'"],
           ['loading', { id: 'Ikon putar & tidak bisa diklik', en: 'Spinner & not clickable' }, 'boolean', 'false'],
-          ['checkedChildren / unCheckedChildren', { id: 'Teks di dalam switch', en: 'Text inside the switch' }, 'ReactNode', '-'],
+          ['checkedChildren / unCheckedChildren', { id: 'Teks di dalam switch (segmented: label kanan / kiri)', en: 'Text inside the switch (segmented: right / left label)' }, 'ReactNode', { id: "- (segmented: 'On' / 'Off')", en: "- (segmented: 'On' / 'Off')" }],
+          [
+            'variant',
+            {
+              id: 'pill: kenop yang bergeser; segmented: kedua label berdampingan, sisi aktif terisi warna primary (mis. ID / EN)',
+              en: 'pill: a sliding knob; segmented: both labels side by side, the active side filled in the primary color (e.g. ID / EN)',
+            },
+            "'pill' | 'segmented'",
+            "'pill'",
+          ],
           ['disabled', { id: 'Nonaktif', en: 'Disabled' }, 'boolean', 'false'],
         ],
       },

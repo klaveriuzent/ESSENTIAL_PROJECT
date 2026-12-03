@@ -1,8 +1,8 @@
 /**
  * title: Dasar dan gaya tombol
  * title.en: Basic and button style
- * description: Radio.Group menerima options; onChange memberi event dengan e.target.value. optionType="button" menampilkan pilihan sebagai tombol bersambung; buttonStyle="solid" untuk warna penuh.
- * description.en: Radio.Group takes options; onChange gives an event with e.target.value. optionType="button" shows the choices as joined buttons; buttonStyle="solid" fills the selected one.
+ * description: Radio.Group menerima options; onChange memberi event dengan e.target.value. optionType="button" menampilkan pilihan sebagai segmen dalam satu jalur abu; pilihan aktif menjadi segmen putih yang terangkat, atau berwarna primary dengan buttonStyle="solid".
+ * description.en: Radio.Group takes options; onChange gives an event with e.target.value. optionType="button" shows the choices as segments of one grey track; the chosen one becomes a raised white segment, or a primary one with buttonStyle="solid".
  */
 import { useState } from 'react';
 import { Radio } from '@/components';

@@ -2,6 +2,7 @@ import { createContext, Fragment, useCallback, useContext, useEffect, useLayoutE
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown, ChevronUp, Filter, Minus, Plus, X } from '../../lib/icons.jsx';
 import { PADDING_Y, cx, unless } from '../../lib/cx.js';
+import ChoiceBox from '../../lib/choiceBox.jsx';
 import { getFocusable, moveFocus, trapTab } from '../../lib/focus.js';
 import { inNestedPopup, useEscapeLayer } from '../../lib/overlay.js';
 import DatePicker from '../DatePicker/DatePicker.jsx';
@@ -111,20 +112,13 @@ function FilterValueInput({ type, value, onChange, locale, disabled, placeholder
   return <Input allowClear value={value} disabled={disabled} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />;
 }
 
-function Checkbox({ checked, indeterminate = false, type = 'checkbox', ...props }) {
+/** Row / header selection box, same look as Checkbox and Radio. */
+function Checkbox({ checked, indeterminate = false, type = 'checkbox', disabled, ...props }) {
   const ref = useRef(null);
   useEffect(() => {
     if (ref.current) ref.current.indeterminate = indeterminate;
   }, [indeterminate]);
-  return (
-    <input
-      ref={ref}
-      type={type}
-      checked={checked}
-      className="size-4 cursor-pointer accent-primary disabled:cursor-not-allowed disabled:opacity-40"
-      {...props}
-    />
-  );
+  return <ChoiceBox ref={ref} type={type} checked={checked} disabled={disabled} className={cx('align-middle', disabled && 'opacity-40')} {...props} />;
 }
 
 /**
