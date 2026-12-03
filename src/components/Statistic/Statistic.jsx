@@ -58,11 +58,12 @@ export default function Statistic({
   const { int, decimal } = formatValue(value, precision, groupSeparator, decimalSeparator);
   const body = (
     <>
-      {title && <div className="mb-1 text-sm text-ink/60 dark:text-ink-dark/60">{title}</div>}
+      {/* small caps title: the kit's label look (same as Descriptions and the clean Table header) */}
+      {title && <div className="mb-1.5 text-xs font-medium tracking-wide text-ink/50 uppercase dark:text-ink-dark/50">{title}</div>}
       {loading ? (
         <div className="h-8 w-32 animate-pulse rounded bg-black/10 dark:bg-white/10" aria-busy="true" />
       ) : (
-        <div className="flex flex-wrap items-center text-2xl leading-8 font-medium break-words tabular-nums" style={valueStyle}>
+        <div className="flex flex-wrap items-center text-2xl leading-8 font-semibold break-words tabular-nums" style={valueStyle}>
           {prefix && <span className="mr-1 inline-flex items-center [&_svg]:size-5">{prefix}</span>}
           {formatter ? (
             formatter(value)

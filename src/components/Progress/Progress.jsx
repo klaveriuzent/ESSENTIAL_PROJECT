@@ -39,6 +39,8 @@ function gradientStops(strokeColor) {
  * @param {{type?: 'inner'|'outer', align?: 'start'|'center'|'end'}} percentPosition   line only:
  *        inner puts the percentage inside the filled part (the bar gets taller); outer + align 'start'
  *        puts it before the bar
+ * @param {'bold'|'classic'} variant          bold (default): thicker bar / ring and a bold percentage
+ *        colored by status (green when done, red when failed); classic: thinner, with ✓ / ✕ status icons
  */
 export default function Progress({
   percent = 0,
@@ -54,8 +56,10 @@ export default function Progress({
   success,
   gapDegree = 75,
   percentPosition,
+  variant = 'bold',
   className,
 }) {
+  const classic = variant === 'classic';
   const gradientId = useId();
   const value = clamp(percent);
   const successPercent = success ? clamp(success.percent) : 0;
@@ -68,10 +72,17 @@ export default function Progress({
   const iconPx = type === 'line' ? 16 : (typeof size === 'number' ? size : Array.isArray(size) ? size[0] : size === 'small' ? 80 : 120) * 0.3;
   const iconStyle = { width: iconPx, height: iconPx };
 
+  const tone = status === 'success' ? 'text-success' : status === 'exception' ? 'text-danger' : 'text-ink dark:text-ink-dark';
   const info =
     showInfo &&
     (format ? (
       format(value, successPercent)
+    ) : !classic ? (
+      // bold look: always the number, colored by status (no status icons)
+      <span className={cx('font-semibold tabular-nums', tone)}>
+        {Math.round(value)}
+        <span className="text-[0.75em] font-medium">%</span>
+      </span>
     ) : status === 'exception' ? (
       type === 'line' ? <CircleX style={iconStyle} className="text-danger" /> : <X style={iconStyle} className="text-danger" />
     ) : status === 'success' ? (
@@ -84,7 +95,7 @@ export default function Progress({
   if (type === 'line') {
     const inner = percentPosition?.type === 'inner' && !steps && showInfo;
     const align = percentPosition?.align ?? 'end';
-    const baseHeight = typeof size === 'number' ? size : Array.isArray(size) ? size[1] : size === 'small' ? 6 : 8;
+    const baseHeight = typeof size === 'number' ? size : Array.isArray(size) ? size[1] : size === 'small' ? 6 : classic ? 8 : 10;
     // inner text needs room: at least 14px (small) / 18px tall
     const height = inner ? Math.max(baseHeight, size === 'small' ? 14 : 18) : baseHeight;
     // too little fill for the text: show it just after the fill instead
@@ -130,7 +141,15 @@ export default function Progress({
                 // on the fill the colored status icons would vanish (green on green), so the inner label
                 // uses plain white icons / the number
                 <span className="flex items-center px-1.5 text-[11px] leading-none font-medium whitespace-nowrap text-white tabular-nums">
-                  {format ? info : status === 'success' ? <Check className="size-3" strokeWidth={3} /> : status === 'exception' ? <X className="size-3" strokeWidth={3} /> : info}
+                  {format
+                    ? info
+                    : !classic
+                      ? `${Math.round(value)}%`
+                      : status === 'success'
+                        ? <Check className="size-3" strokeWidth={3} />
+                        : status === 'exception'
+                          ? <X className="size-3" strokeWidth={3} />
+                          : info}
                 </span>
               )}
             </div>
@@ -152,7 +171,8 @@ export default function Progress({
         {info && !inner && (
           <span
             className={cx(
-              'flex min-w-0 shrink-[999] items-center overflow-hidden whitespace-nowrap text-ink/70 dark:text-ink-dark/70',
+              'flex min-w-0 shrink-[999] items-center overflow-hidden whitespace-nowrap',
+              classic && 'text-ink/70 dark:text-ink-dark/70',
               align === 'start' && percentPosition?.type !== 'inner' && percentPosition && '-order-1'
             )}
           >
@@ -165,7 +185,7 @@ export default function Progress({
 
   // ---- circle / dashboard ------------------------------------------------
   const diameter = typeof size === 'number' ? size : Array.isArray(size) ? size[0] : size === 'small' ? 80 : 120;
-  const strokeWidth = Math.max(4, Math.round(diameter * 0.06));
+  const strokeWidth = classic ? Math.max(4, Math.round(diameter * 0.06)) : Math.max(6, Math.round(diameter * 0.09));
   const r = 50 - (strokeWidth / diameter) * 50;
   const circumference = 2 * Math.PI * r;
   const dashboard = type === 'dashboard';

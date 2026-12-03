@@ -1,8 +1,8 @@
 /**
  * title: Layar penuh dan indikator kustom
  * title.en: Fullscreen and custom indicator
- * description: fullscreen menutupi seluruh halaman, misalnya saat menyimpan data yang tidak boleh diganggu. indicator mengganti titik berputar dengan ikon apa saja.
- * description.en: fullscreen covers the whole page, for example while saving data that must not be interrupted. indicator replaces the turning dots with any icon.
+ * description: fullscreen menutupi seluruh halaman, misalnya saat menyimpan data yang tidak boleh diganggu. indicator mengganti cincin berputar dengan ikon apa saja.
+ * description.en: fullscreen covers the whole page, for example while saving data that must not be interrupted. indicator replaces the turning ring with any icon.
  */
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';

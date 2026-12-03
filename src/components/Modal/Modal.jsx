@@ -26,6 +26,8 @@ import Button from '../Button/Button.jsx';
  * @param {boolean} destroyOnHidden        unmount the content when closed (destroyOnClose also works)
  * @param {object} okButtonProps / cancelButtonProps   extra Button props
  * @param {() => void} afterClose          after the close animation
+ * @param {'sectioned'|'classic'} variant  sectioned (default): title row with a line under it and the
+ *                                         buttons in a grey footer band; classic: one plain white panel
  */
 export default function Modal({
   open = false,
@@ -48,9 +50,11 @@ export default function Modal({
   cancelButtonProps,
   afterClose,
   zIndex = 1000,
+  variant = 'sectioned',
   className,
   children,
 }) {
+  const classic = variant === 'classic';
   const { mounted, visible } = usePresence(open);
   const panelRef = useRef(null);
   const titleId = useId();
@@ -116,18 +120,44 @@ export default function Modal({
               type="button"
               aria-label="Close"
               onClick={onCancel}
-              className="absolute top-3.5 right-3.5 flex size-7 cursor-pointer items-center justify-center rounded text-ink/45 transition-colors hover:bg-black/5 hover:text-ink dark:hover:text-ink-dark dark:text-ink-dark/45 dark:hover:bg-white/10"
+              className={cx(
+                'absolute flex cursor-pointer items-center justify-center text-ink/45 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/45 dark:hover:bg-white/10 dark:hover:text-ink-dark',
+                classic ? 'top-3.5 right-3.5 size-7 rounded' : 'top-3 right-3 size-8 rounded-md'
+              )}
             >
               <X className="size-4" />
             </button>
           )}
           {title && (
-            <div id={titleId} className={cx('px-6 pt-5 pb-2 text-base font-semibold', closable && 'pr-12')}>
+            <div
+              id={titleId}
+              className={cx(
+                'text-base font-semibold',
+                classic ? cx('pt-5 pb-2 pl-6', closable ? 'pr-12' : 'pr-6') : cx('border-b border-line py-4 pl-6 dark:border-line-dark', closable ? 'pr-14' : 'pr-6')
+              )}
+            >
               {title}
             </div>
           )}
-          <div className={cx('text-sm leading-relaxed', !title && closable ? 'pr-12 pl-6' : 'px-6', title ? 'pt-3' : 'pt-6', footer === null ? 'pb-6' : 'pb-3')}>{children}</div>
-          {footer !== null && <div className="flex justify-end gap-2 px-6 pt-2 pb-5">{footer ?? defaultFooter}</div>}
+          <div
+            className={cx(
+              'text-sm leading-relaxed',
+              !title && closable ? (classic ? 'pr-12 pl-6' : 'pr-14 pl-6') : 'px-6',
+              classic ? cx(title ? 'pt-3' : 'pt-6', footer === null ? 'pb-6' : 'pb-3') : cx(title ? 'pt-5' : 'pt-6', footer === null ? 'pb-6' : 'pb-5')
+            )}
+          >
+            {children}
+          </div>
+          {footer !== null && (
+            <div
+              className={cx(
+                'flex justify-end gap-2',
+                classic ? 'px-6 pt-2 pb-5' : 'rounded-b-lg border-t border-line bg-page px-6 py-3 dark:border-line-dark dark:bg-page-dark'
+              )}
+            >
+              {footer ?? defaultFooter}
+            </div>
+          )}
         </div>
       </div>
     </div>,
@@ -138,16 +168,26 @@ export default function Modal({
 // ---- Modal.confirm / info / success / warning / error -----------------------------------------
 
 const TYPE_ICONS = {
-  confirm: <CircleAlert className="text-warning" />,
-  warning: <CircleAlert className="text-warning" />,
-  info: <Info className="text-primary" />,
-  success: <CircleCheck className="text-success" />,
-  error: <CircleX className="text-danger" />,
+  confirm: <CircleAlert />,
+  warning: <CircleAlert />,
+  info: <Info />,
+  success: <CircleCheck />,
+  error: <CircleX />,
 };
+/** Tinted square behind the icon per type (classic: the icon alone, colored). */
+const TYPE_TONES = {
+  confirm: 'bg-warning/15 text-warning',
+  warning: 'bg-warning/15 text-warning',
+  info: 'bg-primary/10 text-primary',
+  success: 'bg-success/10 text-success',
+  error: 'bg-danger/10 text-danger',
+};
+const TYPE_TEXT = { confirm: 'text-warning', warning: 'text-warning', info: 'text-primary', success: 'text-success', error: 'text-danger' };
 
 function ConfirmDialog({ config, open, close }) {
   const [loading, setLoading] = useState(false);
-  const { type, title, content, icon, okText = 'OK', cancelText = 'Cancel', okType, okButtonProps, onOk, onCancel, width = 416 } = config;
+  const { type, title, content, icon, okText = 'OK', cancelText = 'Cancel', okType, okButtonProps, onOk, onCancel, width = 416, variant } = config;
+  const classic = variant === 'classic';
   const withCancel = type === 'confirm' || config.okCancel;
 
   const ok = async () => {
@@ -185,12 +225,19 @@ function ConfirmDialog({ config, open, close }) {
       }
       onCancel={withCancel ? cancel : ok}
       afterClose={config.afterClose}
+      variant={variant}
       destroyOnHidden
     >
-      <div className="flex gap-3 pt-3">
-        <span className="mt-0.5 shrink-0 [&_svg]:size-[22px]">{icon ?? TYPE_ICONS[type]}</span>
-        <div className="min-w-0">
-          {title && <div className="mb-2 text-base font-semibold">{title}</div>}
+      <div className={cx('flex', classic ? 'gap-3 pt-3' : 'gap-4')}>
+        {classic ? (
+          <span className={cx('mt-0.5 shrink-0 [&_svg]:size-[22px]', TYPE_TEXT[type])}>{icon ?? TYPE_ICONS[type]}</span>
+        ) : (
+          <span aria-hidden="true" className={cx('flex size-10 shrink-0 items-center justify-center rounded-lg [&_svg]:size-5', TYPE_TONES[type] ?? TYPE_TONES.info)}>
+            {icon ?? TYPE_ICONS[type]}
+          </span>
+        )}
+        <div className={cx('min-w-0', !classic && 'self-center')}>
+          {title && <div className={cx('text-base font-semibold', content && (classic ? 'mb-2' : 'mb-1'))}>{title}</div>}
           <div className="text-ink/80 dark:text-ink-dark/80">{content}</div>
         </div>
       </div>

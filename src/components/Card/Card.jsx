@@ -1,4 +1,9 @@
+import { useEffect, useState } from 'react';
 import { ROUNDED, SHADOW, cx, unless } from '../../lib/cx.js';
+import { ChevronDown, ChevronUp, Maximize, Minimize, RotateCcw, X } from '../../lib/icons.jsx';
+import { lockScroll, unlockScroll, useEscapeLayer } from '../../lib/overlay.js';
+
+const TOOL_LABELS = { collapse: 'Collapse', expand: 'Expand', maximize: 'Maximize', restore: 'Restore', reload: 'Reload', close: 'Close' };
 
 const THEME = ['primary', 'secondary', 'success', 'danger', 'warning', 'info'];
 const colorVar = (c) => (THEME.includes(c) ? `var(--color-${c})` : c);
@@ -17,17 +22,102 @@ const colorVar = (c) => (THEME.includes(c) ? `var(--color-${c})` : c);
  * @param {'default'|'small'} size
  * @param {boolean} loading            shows a placeholder instead of the content
  * @param {boolean} hoverable          lifts the card on hover
+ * @param {('collapse'|'maximize'|'reload'|'close'|React.ReactNode)[]} tools   small buttons at the right of
+ *        the header: collapse folds the body away, maximize fills the window (Esc restores), reload calls
+ *        onReload, close removes the card; any element is shown as is
+ * @param {boolean} collapsed / defaultCollapsed / onCollapse(collapsed)
+ * @param {() => void|Promise} onReload  a returned Promise shows the placeholder until it settles
+ * @param {(e) => void} onClose          call e.preventDefault() to keep the card
+ * @param {object} toolLabels            screen reader names of the tool buttons
  */
-export default function Card({ title, extra, actions, variant: variantProp, color = 'primary', bordered, size = 'default', loading = false, hoverable = false, className, children }) {
+export default function Card({
+  title,
+  extra,
+  actions,
+  variant: variantProp,
+  color = 'primary',
+  bordered,
+  size = 'default',
+  loading = false,
+  hoverable = false,
+  tools,
+  collapsed: collapsedProp,
+  defaultCollapsed = false,
+  onCollapse,
+  onReload,
+  onClose,
+  toolLabels,
+  className,
+  children,
+}) {
   const small = size === 'small';
+  const labels = { ...TOOL_LABELS, ...toolLabels };
+  const [innerCollapsed, setInnerCollapsed] = useState(defaultCollapsed);
+  const collapsed = collapsedProp ?? innerCollapsed;
+  const [maximized, setMaximized] = useState(false);
+  const [reloading, setReloading] = useState(false);
+  const [closed, setClosed] = useState(false);
+  // a maximized card behaves like a dialog: Esc restores it and the page behind does not scroll
+  useEscapeLayer(maximized, () => setMaximized(false));
+  useEffect(() => {
+    if (!maximized) return undefined;
+    lockScroll();
+    return unlockScroll;
+  }, [maximized]);
+  if (closed) return null;
+
+  const toggleCollapse = () => {
+    if (collapsedProp === undefined) setInnerCollapsed(!collapsed);
+    onCollapse?.(!collapsed);
+  };
+  const reload = async () => {
+    const result = onReload?.();
+    if (result && typeof result.then === 'function') {
+      setReloading(true);
+      try {
+        await result;
+      } finally {
+        setReloading(false);
+      }
+    }
+  };
+  const close = (e) => {
+    onClose?.(e);
+    if (!e.defaultPrevented) setClosed(true);
+  };
+  const toolButton = (key, label, icon, onClick) => (
+    <button
+      key={key}
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      className="flex size-7 cursor-pointer items-center justify-center rounded-md text-ink/45 transition-colors hover:bg-black/5 hover:text-ink focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none dark:text-ink-dark/45 dark:hover:bg-white/10 dark:hover:text-ink-dark [&_svg]:size-4"
+    >
+      {icon}
+    </button>
+  );
+  const toolNodes = tools?.map((t, i) => {
+    if (t === 'collapse') return toolButton(t, collapsed ? labels.expand : labels.collapse, collapsed ? <ChevronDown /> : <ChevronUp />, toggleCollapse);
+    if (t === 'maximize') return toolButton(t, maximized ? labels.restore : labels.maximize, maximized ? <Minimize /> : <Maximize />, () => setMaximized(!maximized));
+    if (t === 'reload') return toolButton(t, labels.reload, <RotateCcw className={reloading ? 'animate-spin [animation-direction:reverse]' : undefined} />, reload);
+    if (t === 'close') return toolButton(t, labels.close, <X />, close);
+    return <span key={i}>{t}</span>;
+  });
+  const busy = loading || reloading;
+  const open = !collapsed || maximized;
   const variant = variantProp ?? (bordered === undefined ? 'elevated' : bordered ? 'outlined' : 'borderless');
   const filled = variant === 'filled';
   // header / action bar dividers: a hairline that suits the card's background
   const divider = filled ? 'border-black/5 dark:border-white/10' : 'border-line dark:border-line-dark';
   return (
+    <>
+    {maximized && <div aria-hidden="true" onClick={() => setMaximized(false)} className="fixed inset-0 z-[999] bg-black/45" />}
     <div
+      role={maximized ? 'dialog' : undefined}
+      aria-modal={maximized || undefined}
       className={cx(
-        'overflow-hidden',
+        maximized ? 'fixed inset-4 z-[1000] flex flex-col overflow-auto sm:inset-8' : 'overflow-hidden',
         filled ? 'bg-page dark:bg-white/5' : 'bg-surface dark:bg-surface-dark',
         unless(className, 'rounded-md', ROUNDED),
         (variant === 'outlined' || variant === 'accent') && 'border border-line dark:border-line-dark',
@@ -39,20 +129,26 @@ export default function Card({ title, extra, actions, variant: variantProp, colo
       )}
       style={variant === 'accent' ? { borderLeftColor: colorVar(color) } : undefined}
     >
-      {(title || extra) && (
+      {(title || extra || toolNodes?.length > 0) && (
         <div
           className={cx(
-            'flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b',
-            divider,
+            'flex flex-wrap items-center justify-between gap-x-2 gap-y-1',
+            open && cx('border-b', divider),
             small ? 'min-h-10 px-3 py-1.5' : 'min-h-14 px-4 py-2'
           )}
         >
           <div className={cx('min-w-0 truncate font-semibold', small ? 'text-sm' : 'text-base')}>{title}</div>
-          {extra && <div className="ml-auto flex shrink-0 flex-wrap items-center gap-1">{extra}</div>}
+          {(extra || toolNodes?.length > 0) && (
+            <div className="ml-auto flex shrink-0 flex-wrap items-center gap-1">
+              {extra}
+              {toolNodes?.length > 0 && <span className={cx('flex items-center gap-0.5', extra && 'ml-1')}>{toolNodes}</span>}
+            </div>
+          )}
         </div>
       )}
-      <div className={small ? 'p-3' : 'p-4'}>
-        {loading ? (
+      {open && (
+      <div className={cx(small ? 'p-3' : 'p-4', maximized && 'flex-1')}>
+        {busy ? (
           <div className="animate-pulse space-y-3" aria-busy="true">
             <div className="h-3 w-3/4 rounded bg-black/10 dark:bg-white/10" />
             <div className="h-3 rounded bg-black/10 dark:bg-white/10" />
@@ -62,7 +158,8 @@ export default function Card({ title, extra, actions, variant: variantProp, colo
           children
         )}
       </div>
-      {actions?.length > 0 && (
+      )}
+      {open && actions?.length > 0 && (
         <ul
           className={cx(
             'flex divide-x border-t',
@@ -77,5 +174,6 @@ export default function Card({ title, extra, actions, variant: variantProp, colo
         </ul>
       )}
     </div>
+    </>
   );
 }

@@ -1,6 +1,6 @@
 import { createContext, Fragment, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, ChevronDown, ChevronUp, Filter, Minus, Plus, X } from '../../lib/icons.jsx';
+import { Check, ChevronDown, ChevronUp, Columns3, Download, Filter, Minus, Plus, Printer, X } from '../../lib/icons.jsx';
 import { PADDING_Y, cx, unless } from '../../lib/cx.js';
 import ChoiceBox from '../../lib/choiceBox.jsx';
 import { getFocusable, moveFocus, trapTab } from '../../lib/focus.js';
@@ -12,7 +12,24 @@ import Pagination from '../Pagination/Pagination.jsx';
 import Select from '../Select/Select.jsx';
 import Empty from '../Empty/Empty.jsx';
 import Spin from '../Spin/Spin.jsx';
-import { columnKey, defaultCompare, defaultOperator, getValue, matchesRowFilter, VALUELESS } from './tableUtils.js';
+import Button from '../Button/Button.jsx';
+import CheckboxField from '../Checkbox/Checkbox.jsx';
+import Popover from '../Popover/Popover.jsx';
+import {
+  aggregate,
+  columnKey,
+  defaultCompare,
+  defaultOperator,
+  exportCell,
+  exportColumns,
+  getValue,
+  groupKeyOf,
+  groupRows,
+  matchesRowFilter,
+  titleText,
+  toCsv,
+  VALUELESS,
+} from './tableUtils.js';
 
 /*
  * Table (dataSource, columns, rowKey, pagination, rowSelection, ...),
@@ -38,6 +55,12 @@ const DEFAULT_LOCALE = {
   yes: 'Yes',
   no: 'No',
   filterClear: 'Clear',
+  columns: 'Columns',
+  exportCsv: 'Export',
+  print: 'Print',
+  subtotal: 'Subtotal',
+  expandGroup: 'Show group',
+  collapseGroup: 'Hide group',
   filterOperators: {
     contains: 'Contains',
     doesnotcontain: 'Does not contain',
@@ -454,6 +477,14 @@ function ExpandIcon({ expanded, onClick, label }) {
  *                                    sideways; { fit: true } keeps the table as wide as its container instead,
  *                                    so the other columns give or take the space
  * @param {(column, width) => void} onColumnResize  after a column was resized by the user
+ * @param {string|string[]|(record) => any} groupBy   group rows under a header row (dataIndex or function);
+ *                                    columns with `aggregate` get a subtotal row per group
+ * @param {(key, rows) => ReactNode} groupRender   group header text, default the key
+ * @param {boolean} columnChooser     toolbar button to show / hide columns (column.hidden starts one hidden)
+ * @param {(hiddenKeys) => void} onHiddenColumnsChange
+ * @param {boolean|{filename?, separator?}} exportable   toolbar button that downloads the filtered, sorted
+ *                                    rows as CSV (column.exportValue gives the plain value of a rendered column)
+ * @param {boolean|{title?}} printable   toolbar button that prints the filtered, sorted rows as a plain table
  */
 export default function Table({
   dataSource = [],
@@ -477,6 +508,12 @@ export default function Table({
   onColumnResize,
   striped = false,
   variant = 'clean',
+  groupBy,
+  groupRender,
+  columnChooser = false,
+  onHiddenColumnsChange,
+  exportable = false,
+  printable = false,
 }) {
   const locale = {
     ...DEFAULT_LOCALE,
@@ -490,7 +527,10 @@ export default function Table({
   const dataIndex = useMemo(() => new Map(dataSource.map((r, i) => [r, i])), [dataSource]);
   const getKey = (record) => (typeof rowKey === 'function' ? rowKey(record) : (record[rowKey] ?? dataIndex.get(record)));
 
-  const cols = columns.map((c, i) => ({ ...c, _key: columnKey(c, i) }));
+  const allCols = columns.map((c, i) => ({ ...c, _key: columnKey(c, i) }));
+  // column chooser: hidden columns drop out of the header, body, export and print
+  const [hiddenKeys, setHiddenKeys] = useState(() => allCols.filter((c) => c.hidden).map((c) => c._key));
+  const cols = allCols.filter((c) => !hiddenKeys.includes(c._key));
   // Resizable columns always get the bordered look: the column lines show where to drag.
   const bordered = borderedProp || cols.some((c) => c.resizable ?? !!resizable);
 
@@ -543,15 +583,128 @@ export default function Table({
       const dir = sorter.order === 'descend' ? -1 : 1;
       rows = [...rows].sort((a, b) => dir * cmp(a, b));
     }
+    // grouped: rows of one group sit together (groups in order of first appearance, sort kept inside)
+    if (groupBy) rows = groupRows(rows, groupBy).flatMap((g) => g.rows);
     return rows;
     // cols is rebuilt every render; columns identity is what matters
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dataSource, columns, filters, rowFilters, filterRow, sorter]);
+  }, [dataSource, columns, filters, rowFilters, filterRow, sorter, groupBy]);
 
   const total = processed.length;
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const current = Math.min(pagination?.current ?? innerPage, pageCount);
   const pageData = pagination ? processed.slice((current - 1) * pageSize, current * pageSize) : processed;
+
+  // --- groups: header row per group on the page, subtotal row when a column has `aggregate` ---
+  const [collapsedGroups, setCollapsedGroups] = useState([]);
+  const groupMap = useMemo(() => (groupBy ? new Map(groupRows(processed, groupBy).map((g) => [g.key, g.rows])) : null), [processed, groupBy]);
+  const aggCols = cols.filter((c) => c.aggregate);
+  const displayRows = [];
+  if (groupBy) {
+    let prev;
+    let started = false;
+    pageData.forEach((record, index) => {
+      const k = groupKeyOf(record, groupBy);
+      if (!started || k !== prev) {
+        if (started && aggCols.length) displayRows.push({ group: 'total', key: prev });
+        displayRows.push({ group: 'head', key: k });
+        prev = k;
+        started = true;
+      }
+      if (!collapsedGroups.includes(k)) displayRows.push({ record, index });
+    });
+    if (started && aggCols.length) displayRows.push({ group: 'total', key: prev });
+  } else {
+    pageData.forEach((record, index) => displayRows.push({ record, index }));
+  }
+  const toggleGroup = (k) => setCollapsedGroups((list) => (list.includes(k) ? list.filter((x) => x !== k) : [...list, k]));
+  const formatAggregate = (c, v, rows) =>
+    c.aggregateRender ? c.aggregateRender(v, rows) : typeof v === 'number' ? (Number.isInteger(v) ? v : Math.round(v * 100) / 100).toLocaleString() : v;
+
+  // --- toolbar: column chooser, CSV export, print ---
+  const hasToolbar = columnChooser || exportable || printable;
+  const toggleColumn = (k) => {
+    const next = hiddenKeys.includes(k) ? hiddenKeys.filter((x) => x !== k) : [...hiddenKeys, k];
+    setHiddenKeys(next);
+    onHiddenColumnsChange?.(next);
+  };
+  const downloadCsv = () => {
+    const opt = typeof exportable === 'object' ? exportable : {};
+    // the byte order mark makes Excel read the file as UTF-8 (accents, "Rp", ...)
+    const blob = new Blob(['\ufeff' + toCsv(cols, processed, opt.separator)], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${opt.filename ?? 'table'}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  const printRows = () => {
+    const opt = typeof printable === 'object' ? printable : {};
+    const ec = exportColumns(cols);
+    const esc = (v) => String(v).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+    const head = ec.map((c) => `<th${c.align === 'right' ? ' class="r"' : ''}>${esc(titleText(c))}</th>`).join('');
+    const body = processed
+      .map((r, i) => `<tr>${ec.map((c) => `<td${c.align === 'right' ? ' class="r"' : ''}>${esc(exportCell(r, c, i))}</td>`).join('')}</tr>`)
+      .join('');
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(opt.title ?? '')}</title><style>
+      body{font:12px system-ui,sans-serif;margin:24px;color:#111}h1{font-size:16px;margin:0 0 12px}
+      table{border-collapse:collapse;width:100%}th,td{border:1px solid #d1d5db;padding:4px 8px;text-align:left}
+      th{background:#f3f4f6}.r{text-align:right}</style></head><body>${opt.title ? `<h1>${esc(opt.title)}</h1>` : ''}
+      <table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></body></html>`;
+    // print from a hidden frame so the page itself stays as it is
+    const frame = document.createElement('iframe');
+    frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+    document.body.appendChild(frame);
+    const doc = frame.contentDocument;
+    doc.open();
+    doc.write(html);
+    doc.close();
+    const remove = () => frame.remove();
+    frame.contentWindow.addEventListener('afterprint', remove);
+    setTimeout(remove, 60000);
+    frame.contentWindow.focus();
+    frame.contentWindow.print();
+  };
+  const visibleCount = cols.length;
+  const toolbar = hasToolbar && (
+    <div className="ml-auto flex flex-wrap items-center gap-2">
+      {columnChooser && (
+        <Popover
+          trigger="click"
+          placement="bottomRight"
+          arrow={false}
+          content={
+            <div className="flex flex-col gap-1.5">
+              {allCols.map((c) => {
+                const shown = !hiddenKeys.includes(c._key);
+                return (
+                  <CheckboxField key={c._key} checked={shown} disabled={shown && visibleCount === 1} onChange={() => toggleColumn(c._key)}>
+                    {titleText(c) || c._key}
+                  </CheckboxField>
+                );
+              })}
+            </div>
+          }
+        >
+          <Button size="small" icon={<Columns3 />}>
+            {locale.columns}
+          </Button>
+        </Popover>
+      )}
+      {exportable && (
+        <Button size="small" icon={<Download />} onClick={downloadCsv}>
+          {locale.exportCsv}
+        </Button>
+      )}
+      {printable && (
+        <Button size="small" icon={<Printer />} onClick={printRows}>
+          {locale.print}
+        </Button>
+      )}
+    </div>
+  );
 
   // --- change handlers (onChange signature: pagination, filters, sorter, extra) ---
   const emit = (next) => {
@@ -753,9 +906,10 @@ export default function Table({
   return (
     // isolate: the sticky header, fixed columns and loading overlay (z-10..20) stay below a sticky page header
     <div className="isolate text-sm text-ink dark:text-ink-dark">
-      {title && (
+      {(title || hasToolbar) && (
         <div className={cx('flex flex-wrap items-center gap-2', bordered ? 'rounded-t-md border border-b-0 border-line px-3 py-2 dark:border-line-dark' : 'mb-2')}>
-          {title(pageData)}
+          {title?.(pageData)}
+          {toolbar}
         </div>
       )}
 
@@ -763,7 +917,7 @@ export default function Table({
         className={cx(
           'relative overflow-hidden bg-surface dark:bg-surface-dark',
           bordered ? 'border border-line dark:border-line-dark' : 'rounded-md',
-          bordered && !title && 'rounded-t-md',
+          bordered && !title && !hasToolbar && 'rounded-t-md',
           bordered && !footer && 'rounded-b-md'
         )}
       >
@@ -829,7 +983,7 @@ export default function Table({
                           <button
                             type="button"
                             onClick={() => toggleSort(c)}
-                            className="inline-flex cursor-pointer items-center gap-1.5 hover:text-primary"
+                            className="inline-flex cursor-pointer items-center gap-1.5 [text-transform:inherit] hover:text-primary"
                           >
                             {c.title}
                             <span className="flex flex-col text-ink/30 dark:text-ink-dark/30" aria-hidden="true">
@@ -904,7 +1058,43 @@ export default function Table({
                   </td>
                 </tr>
               ) : (
-                pageData.map((record, i) => {
+                displayRows.map((entry) => {
+                  if (entry.group) {
+                    const rows = groupMap.get(entry.key) ?? [];
+                    const collapsed = collapsedGroups.includes(entry.key);
+                    if (entry.group === 'head') {
+                      return (
+                        <tr key={`group:${String(entry.key)}`} className="bg-page/70 dark:bg-white/[0.03]">
+                          <td colSpan={colCount} className={cx('border-b border-line dark:border-line-dark', pad)}>
+                            <button
+                              type="button"
+                              aria-expanded={!collapsed}
+                              aria-label={`${collapsed ? locale.expandGroup : locale.collapseGroup}: ${String(entry.key ?? '')}`}
+                              onClick={() => toggleGroup(entry.key)}
+                              className="inline-flex cursor-pointer items-center gap-2 font-semibold outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                            >
+                              <ChevronDown className={cx('size-4 text-ink/50 transition-transform dark:text-ink-dark/50', collapsed && '-rotate-90')} />
+                              {groupRender ? groupRender(entry.key, rows) : String(entry.key ?? '-')}
+                              <span className="rounded-full bg-black/5 px-2 text-xs font-medium text-ink/60 dark:bg-white/10 dark:text-ink-dark/60">{rows.length}</span>
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    }
+                    // subtotal row: aggregates of the whole group, the label in the first column without one
+                    const labelAt = cols.findIndex((c) => !c.aggregate);
+                    return (
+                      <tr key={`total:${String(entry.key)}`} className="bg-page/40 font-semibold dark:bg-white/[0.02]">
+                        {lead > 0 && <td colSpan={lead} className={cx(cellBorder, pad)} />}
+                        {cols.map((c, ci) => (
+                          <td key={c._key} className={cx(cellBorder, pad, alignClass[c.align ?? 'left'], 'tabular-nums')}>
+                            {c.aggregate ? formatAggregate(c, aggregate(rows, c), rows) : ci === labelAt ? locale.subtotal : null}
+                          </td>
+                        ))}
+                      </tr>
+                    );
+                  }
+                  const { record, index: i } = entry;
                   const key = getKey(record);
                   const selected = selectedKeys.includes(key);
                   const rowProps = onRow?.(record, i) ?? {};

@@ -10,14 +10,15 @@ const surface = 'bg-surface dark:bg-surface-dark';
 const LOOKS = {
   default: {
     solid: 'border-transparent bg-ink text-white hover:bg-ink/85 dark:bg-ink-dark dark:text-ink dark:hover:bg-ink-dark/85',
-    outlined: `border-line ${surface} text-ink hover:border-primary hover:text-primary dark:border-line-dark dark:text-ink-dark`,
-    dashed: `border-dashed border-line ${surface} text-ink hover:border-primary hover:text-primary dark:border-line-dark dark:text-ink-dark`,
+    // the plain button: a light shadow, and on hover a grey tint (not a colored border)
+    outlined: `border-line ${surface} text-ink shadow-xs shadow-black/5 hover:border-ink/25 hover:bg-page dark:border-line-dark dark:text-ink-dark dark:hover:border-ink-dark/30 dark:hover:bg-white/5`,
+    dashed: `border-dashed border-line ${surface} text-ink hover:border-ink/35 hover:bg-page dark:border-line-dark dark:text-ink-dark dark:hover:border-ink-dark/40 dark:hover:bg-white/5`,
     filled: 'border-transparent bg-black/5 text-ink hover:bg-black/10 dark:bg-white/10 dark:text-ink-dark dark:hover:bg-white/15',
     text: 'border-transparent text-ink hover:bg-black/5 dark:text-ink-dark dark:hover:bg-white/10',
     link: 'border-transparent text-ink hover:text-primary dark:text-ink-dark',
   },
   primary: {
-    solid: 'border-transparent bg-primary text-white hover:bg-primary/85',
+    solid: 'border-transparent bg-primary text-white shadow-xs shadow-primary/30 hover:bg-primary/90',
     outlined: `border-primary ${surface} text-primary hover:bg-primary/5`,
     dashed: `border-dashed border-primary ${surface} text-primary hover:bg-primary/5`,
     filled: 'border-transparent bg-primary/10 text-primary hover:bg-primary/20 dark:bg-primary/20 dark:hover:bg-primary/30',
@@ -25,7 +26,7 @@ const LOOKS = {
     link: 'border-transparent text-primary hover:text-primary/75',
   },
   danger: {
-    solid: 'border-transparent bg-danger text-white hover:bg-danger/85',
+    solid: 'border-transparent bg-danger text-white shadow-xs shadow-danger/30 hover:bg-danger/90',
     outlined: `border-danger ${surface} text-danger hover:bg-danger/5`,
     dashed: `border-dashed border-danger ${surface} text-danger hover:bg-danger/5`,
     filled: 'border-transparent bg-danger/10 text-danger hover:bg-danger/20 dark:bg-danger/20 dark:hover:bg-danger/30',
@@ -33,7 +34,7 @@ const LOOKS = {
     link: 'border-transparent text-danger hover:text-danger/75',
   },
   success: {
-    solid: 'border-transparent bg-success text-white hover:bg-success/85',
+    solid: 'border-transparent bg-success text-white shadow-xs shadow-success/30 hover:bg-success/90',
     outlined: `border-success ${surface} text-success hover:bg-success/5`,
     dashed: `border-dashed border-success ${surface} text-success hover:bg-success/5`,
     filled: 'border-transparent bg-success/10 text-success hover:bg-success/20 dark:bg-success/20 dark:hover:bg-success/30',

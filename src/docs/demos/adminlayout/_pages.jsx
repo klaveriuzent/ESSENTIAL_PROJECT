@@ -63,12 +63,12 @@ function Dashboard() {
         </Col>
       ))}
       <Col xs={24} lg={16}>
-        <Card title="Requests by department">
+        <Card title="Requests by department" tools={['collapse', 'maximize']}>
           <Column data={requestsByDept} xField="month" yField="requests" colorField="dept" stack height={240} aria-label="Requests by department" />
         </Card>
       </Col>
       <Col xs={24} lg={8}>
-        <Card title="Status this month">
+        <Card title="Status this month" tools={['collapse', 'maximize']}>
           <Pie data={requestsByStatus} angleField="count" colorField="status" innerRadius={0.6} height={240} legend={{ position: 'bottom' }} aria-label="Requests by status" />
         </Card>
       </Col>
@@ -391,6 +391,27 @@ function Reports() {
         <Col span={24}>
           <Card title="Spend per vendor">
             <Bar data={spendByVendor} xField="spend" yField="vendor" label meta={{ spend: { alias: 'Spend', formatter: rupiah } }} aria-label="Spend per vendor" />
+          </Card>
+        </Col>
+        <Col span={24}>
+          <Card title="Orders by vendor" tools={['collapse', 'maximize']}>
+            <Table
+              size="small"
+              dataSource={orders}
+              groupBy="vendor"
+              columnChooser
+              exportable={{ filename: 'orders-by-vendor', separator: ';' }}
+              printable={{ title: 'Orders by vendor' }}
+              pagination={{ pageSize: 12 }}
+              columns={[
+                { title: 'PO Number', dataIndex: 'poNumber' },
+                { title: 'Vendor', dataIndex: 'vendor', hidden: true },
+                { title: 'Item', dataIndex: 'item' },
+                { title: 'Qty', dataIndex: 'qty', align: 'right', aggregate: 'sum' },
+                { title: 'Amount', dataIndex: 'amount', align: 'right', render: formatRupiah, aggregate: 'sum', aggregateRender: formatRupiah },
+                { title: 'Date', dataIndex: 'date', render: formatDate },
+              ]}
+            />
           </Card>
         </Col>
       </Row>

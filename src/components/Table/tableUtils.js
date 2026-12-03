@@ -1,5 +1,6 @@
 /*
- * Pure data helpers of Table: reading values, column keys, sorting and filter-row matching.
+ * Pure data helpers of Table: reading values, column keys, sorting, filter-row matching, grouping,
+ * aggregates and CSV export.
  */
 
 export const VALUELESS = ['isempty', 'isnotempty'];
@@ -64,4 +65,73 @@ export function matchesRowFilter(value, filter, type) {
     case 'neq': return a !== b;
     default: return a.includes(b);
   }
+}
+
+/** The group key of a record: groupBy is a dataIndex or a function (record) => key. */
+export const groupKeyOf = (record, groupBy) => (typeof groupBy === 'function' ? groupBy(record) : getValue(record, groupBy));
+
+/**
+ * Splits rows into groups in order of first appearance, keeping the rows' order inside each group.
+ * @returns {{key, rows}[]}
+ */
+export function groupRows(rows, groupBy) {
+  const groups = new Map();
+  for (const r of rows) {
+    const k = groupKeyOf(r, groupBy);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(r);
+  }
+  return [...groups].map(([key, list]) => ({ key, rows: list }));
+}
+
+/**
+ * Value of a column's aggregate over rows: 'sum' | 'avg' | 'min' | 'max' (numbers only, blanks skipped),
+ * 'count' (all rows), or a function (rows) => value. undefined when the column has none.
+ */
+export function aggregate(rows, column) {
+  const how = column.aggregate;
+  if (!how) return undefined;
+  if (typeof how === 'function') return how(rows);
+  if (how === 'count') return rows.length;
+  const nums = rows
+    .map((r) => getValue(r, column.dataIndex))
+    .filter((v) => v !== null && v !== undefined && v !== '')
+    .map(Number)
+    .filter((n) => Number.isFinite(n));
+  if (how === 'sum') return nums.reduce((a, b) => a + b, 0);
+  if (!nums.length) return undefined;
+  if (how === 'avg') return nums.reduce((a, b) => a + b, 0) / nums.length;
+  if (how === 'min') return Math.min(...nums);
+  if (how === 'max') return Math.max(...nums);
+  return undefined;
+}
+
+/** Plain value of a cell for export / print: column.exportValue, else the raw value (objects become ''). */
+export function exportCell(record, column, index) {
+  const raw = getValue(record, column.dataIndex);
+  const v = column.exportValue ? column.exportValue(raw, record, index) : raw;
+  if (v === null || v === undefined) return '';
+  if (v instanceof Date) return v.toISOString();
+  return typeof v === 'object' ? '' : v;
+}
+
+/** Columns that take part in export / print: the ones with a dataIndex or exportValue, and a text title. */
+export const exportColumns = (columns) => columns.filter((c) => c.exportable !== false && (c.dataIndex !== undefined || c.exportValue));
+
+/** A column's title as plain text (for export / print / the column chooser). */
+export const titleText = (c) => (typeof c.title === 'string' || typeof c.title === 'number' ? String(c.title) : (c.exportTitle ?? c.key ?? [].concat(c.dataIndex ?? '').join('.')));
+
+/**
+ * CSV text (RFC 4180 quoting) of rows: a header line of titles, then one line per row.
+ * @param {string} separator  ',' by default; Excel set to Indonesian regional settings expects ';'
+ */
+export function toCsv(columns, rows, separator = ',') {
+  const cols = exportColumns(columns);
+  const quote = (v) => {
+    const t = String(v);
+    return /[",\n\r;]/.test(t) || t !== t.trim() ? `"${t.replace(/"/g, '""')}"` : t;
+  };
+  const lines = [cols.map((c) => quote(c.exportTitle ?? titleText(c))).join(separator)];
+  rows.forEach((r, i) => lines.push(cols.map((c) => quote(exportCell(r, c, i))).join(separator)));
+  return lines.join('\r\n');
 }

@@ -3,20 +3,19 @@ import { createPortal } from 'react-dom';
 import { DISPLAY, cx, unless } from '../../lib/cx.js';
 
 const SIZES = {
-  small: { box: 'size-3.5', dot: 'size-1.5', text: 'text-xs' },
-  default: { box: 'size-5', dot: 'size-2', text: 'text-sm' },
-  large: { box: 'size-8', dot: 'size-3.5', text: 'text-base' },
+  small: { box: 'size-4', text: 'text-xs' },
+  default: { box: 'size-6', text: 'text-sm' },
+  large: { box: 'size-10', text: 'text-base' },
 };
 
-/** Four dots turning in a square, each with its own opacity. */
-function Dots({ size }) {
+/** A faint ring with a quarter arc turning on it. */
+function Ring({ size }) {
   const s = SIZES[size] ?? SIZES.default;
   return (
-    <span className={cx('relative inline-block animate-spin [animation-duration:1.2s]', s.box)} aria-hidden="true">
-      {['top-0 left-0 opacity-100', 'top-0 right-0 opacity-75', 'right-0 bottom-0 opacity-50', 'bottom-0 left-0 opacity-30'].map((pos) => (
-        <span key={pos} className={cx('absolute rounded-full bg-current', s.dot, pos)} />
-      ))}
-    </span>
+    <svg viewBox="0 0 24 24" fill="none" className={cx('animate-spin [animation-duration:0.8s]', s.box)} aria-hidden="true">
+      <circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeOpacity="0.18" strokeWidth="3" />
+      <path d="M21.5 12A9.5 9.5 0 0 0 12 2.5" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+    </svg>
   );
 }
 
@@ -46,7 +45,7 @@ function useDelayed(spinning, delay) {
 export default function Spin({ spinning = true, size = 'default', tip, delay, indicator, fullscreen = false, className, children }) {
   const shown = useDelayed(spinning, delay);
   const s = SIZES[size] ?? SIZES.default;
-  const icon = indicator ? <span className={cx('inline-flex', s.box, '[&_svg]:size-full')}>{indicator}</span> : <Dots size={size} />;
+  const icon = indicator ? <span className={cx('inline-flex', s.box, '[&_svg]:size-full')}>{indicator}</span> : <Ring size={size} />;
   const label = typeof tip === 'string' ? tip : 'Loading';
 
   const spinner = (light) => (

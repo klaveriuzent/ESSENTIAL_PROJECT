@@ -4,9 +4,16 @@ import { Check, ChevronDown, CircleX, Loader2, Search, X } from '../../lib/icons
 import { HEIGHT, ROUNDED, cx, unless } from '../../lib/cx.js';
 import { useEscapeLayer } from '../../lib/overlay.js';
 import { FIELD_SIZES, fieldBox, fullWidthUnless, useControlled, useFieldProps } from '../Form/context.js';
+import { getValue } from '../Table/tableUtils.js';
 import { textOf } from './textOf.js';
 
 const defaultFilter = (input, option) => textOf(option.label).toLowerCase().includes(input.toLowerCase());
+/** With columns, typing searches the label and every column's value (e.g. code, name, unit). */
+const columnFilter = (columns) => (input, option) => {
+  const q = input.toLowerCase();
+  return [option.label, ...columns.map((c) => getValue(option, c.dataIndex))].some((v) => textOf(v ?? '').toLowerCase().includes(q));
+};
+const cellValue = (option, col, i) => (col.render ? col.render(getValue(option, col.dataIndex), option, i) : getValue(option, col.dataIndex));
 
 /**
  * Dropdown select.
@@ -23,6 +30,10 @@ const defaultFilter = (input, option) => textOf(option.label).toLowerCase().incl
  * @param {boolean} loading
  * @param {React.ReactNode} notFoundContent
  * @param {number} listHeight        max height of the dropdown list
+ * @param {{title, dataIndex, width?, align?, render?}[]} columns   show the options as table rows with
+ *        these columns (a lookup list, e.g. code / name / unit / last price); search covers every column.
+ *        Each option still needs value and label (the label is what the field shows once chosen)
+ * @param {number} popupWidth        dropdown width in px (with columns default: the columns' widths, at least the field's)
  */
 export default function Select({
   options = [],
@@ -37,6 +48,8 @@ export default function Select({
   placeholder,
   notFoundContent = 'No data',
   listHeight = 256,
+  columns,
+  popupWidth,
   size: sizeProp,
   status: statusProp,
   disabled: disabledProp,
@@ -62,10 +75,12 @@ export default function Select({
   const listId = useId();
   const s = FIELD_SIZES[size];
 
-  const filtered =
-    searchable && search && filterOption
-      ? options.filter((o) => (typeof filterOption === 'function' ? filterOption(search, o) : defaultFilter(search, o)))
-      : options;
+  const table = Array.isArray(columns) && columns.length > 0;
+  const matches = typeof filterOption === 'function' ? filterOption : table ? columnFilter(columns) : defaultFilter;
+  const filtered = searchable && search && filterOption ? options.filter((o) => matches(search, o)) : options;
+  // with columns: fixed widths stay, the others share the rest; the last track holds the check mark
+  const gridColumns = table ? [...columns.map((c) => (c.width ? `${c.width}px` : 'minmax(6rem, 1fr)')), '1rem'].join(' ') : undefined;
+  const wantedWidth = popupWidth ?? (table ? columns.reduce((sum, c) => sum + (c.width ?? 160), 0) + 56 : undefined);
 
   const place = useCallback(() => {
     const r = triggerRef.current?.getBoundingClientRect();
@@ -74,14 +89,16 @@ export default function Select({
     const up = below < Math.min(listHeight, 200) + 8 && r.top > below;
     // never taller than the room on the chosen side, so the last option can always be reached
     const room = (up ? r.top : below) - 12;
+    // a wider lookup list starts at the field's left edge but stays inside the window
+    const width = Math.min(Math.max(r.width, wantedWidth ?? 0), window.innerWidth - 16);
     setPos({
-      left: r.left,
-      width: r.width,
+      left: Math.max(8, Math.min(r.left, window.innerWidth - width - 8)),
+      width,
       top: up ? undefined : r.bottom + 4,
       bottom: up ? window.innerHeight - r.top + 4 : undefined,
       maxHeight: Math.max(80, Math.min(listHeight, room)),
     });
-  }, [listHeight]);
+  }, [listHeight, wantedWidth]);
 
   const openList = () => {
     if (disabled || open) return;
@@ -277,11 +294,25 @@ export default function Select({
             style={{ position: 'fixed', left: pos.left, width: pos.width, top: pos.top, bottom: pos.bottom }}
             className="z-[1050] overflow-hidden rounded-md border border-line bg-surface text-sm text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark"
           >
+            {table && (
+              // column titles above the rows (not options, so outside the listbox)
+              <div
+                aria-hidden="true"
+                className="grid gap-3 border-b border-line px-4 py-2 text-xs font-medium tracking-wide text-ink/50 uppercase dark:border-line-dark dark:text-ink-dark/50"
+                style={{ gridTemplateColumns: gridColumns }}
+              >
+                {columns.map((c, i) => (
+                  <span key={c.key ?? i} className={cx('truncate', c.align === 'right' && 'text-right', c.align === 'center' && 'text-center')}>
+                    {c.title}
+                  </span>
+                ))}
+              </div>
+            )}
             <ul
               id={listId}
               role="listbox"
               aria-multiselectable={multiple || undefined}
-              style={{ maxHeight: pos.maxHeight - 2 }}
+              style={{ maxHeight: pos.maxHeight - 2 - (table ? 33 : 0) }}
               className="overflow-auto p-1 [scrollbar-width:thin]"
             >
               {filtered.length === 0 ? (
@@ -299,16 +330,25 @@ export default function Select({
                       onMouseEnter={() => !o.disabled && setActive(i)}
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={() => choose(o)}
+                      style={table ? { gridTemplateColumns: gridColumns } : undefined}
                       className={cx(
-                        'flex items-center gap-2 rounded-md px-3 py-1.5',
+                        table ? 'grid items-center gap-3 rounded-md px-3 py-1.5' : 'flex items-center gap-2 rounded-md px-3 py-1.5',
                         o.disabled ? 'cursor-not-allowed opacity-40' : 'cursor-pointer',
                         // chosen options: primary text + a check (no filled row); the hovered / keyboard row gets the grey
                         selected && 'font-medium text-primary',
                         i === active && !o.disabled && 'bg-black/5 dark:bg-white/10'
                       )}
                     >
-                      <span className="flex-1 truncate">{o.label}</span>
-                      {selected && <Check strokeWidth={2.5} className="size-4 shrink-0" />}
+                      {table ? (
+                        columns.map((c, ci) => (
+                          <span key={c.key ?? ci} className={cx('min-w-0 truncate', c.align === 'right' && 'text-right tabular-nums', c.align === 'center' && 'text-center')}>
+                            {cellValue(o, c, i)}
+                          </span>
+                        ))
+                      ) : (
+                        <span className="flex-1 truncate">{o.label}</span>
+                      )}
+                      {selected ? <Check strokeWidth={2.5} className="size-4 shrink-0" /> : table && <span />}
                     </li>
                   );
                 })

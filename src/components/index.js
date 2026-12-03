@@ -27,6 +27,7 @@ export { default as Grid, Col, Row } from './Grid/Grid.jsx';
 export { default as Input } from './Input/Input.jsx';
 export { default as InputNumber } from './InputNumber/InputNumber.jsx';
 export { default as Line } from './Chart/Line.jsx';
+export { default as KanbanBoard } from './KanbanBoard/KanbanBoard.jsx';
 export { default as LineItems } from './LineItems/LineItems.jsx';
 export { default as LoadingBar } from './LoadingBar/LoadingBar.jsx';
 export { default as message } from './Message/Message.jsx';
@@ -41,6 +42,7 @@ export { default as Radio } from './Radio/Radio.jsx';
 export { default as ReasonModal } from './ReasonModal/ReasonModal.jsx';
 export { default as Result } from './Result/Result.jsx';
 export { default as Select } from './Select/Select.jsx';
+export { default as Signature } from './Signature/Signature.jsx';
 export { default as Skeleton } from './Skeleton/Skeleton.jsx';
 export { default as Space } from './Space/Space.jsx';
 export { default as Spin } from './Spin/Spin.jsx';
@@ -68,16 +70,19 @@ export {
   ChevronUpIcon,
   ChevronsLeftIcon,
   ChevronsRightIcon,
+  Columns3Icon,
   CircleIcon,
   CircleAlertIcon,
   CircleCheckIcon,
   CircleXIcon,
   ClockIcon,
+  DownloadIcon,
   EyeIcon,
   EyeOffIcon,
   FileTextIcon,
   FilterIcon,
   ImageIcon,
+  InboxIcon,
   InfoIcon,
   Loader2Icon,
   LockIcon,
@@ -88,6 +93,7 @@ export {
   MinusCircleIcon,
   PaperclipIcon,
   PlusIcon,
+  PrinterIcon,
   RotateCcwIcon,
   SearchIcon,
   SearchXIcon,

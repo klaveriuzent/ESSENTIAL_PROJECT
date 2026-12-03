@@ -126,12 +126,12 @@ const entries = [
           ['layout', { id: 'Posisi label', en: 'Label position' }, "'horizontal' | 'vertical' | 'inline'", "'horizontal'"],
           ['labelCol', { id: 'Lebar label dari 24 kolom (layout horizontal)', en: 'Label width out of 24 columns (horizontal layout)' }, '{ span }', '-'],
           ['wrapperCol', { id: 'Lebar field dari 24 kolom (layout horizontal)', en: 'Field width out of 24 columns (horizontal layout)' }, '{ span }', '-'],
-          ['labelAlign', { id: 'Rata label', en: 'Label alignment' }, "'left' | 'right'", "'right'"],
+          ['labelAlign', { id: 'Rata label (horizontal)', en: 'Label alignment (horizontal)' }, "'left' | 'right'", "'left'"],
           ['size', { id: 'Ukuran semua field', en: 'Size of every field' }, "'large' | 'middle' | 'small'", '-'],
           ['disabled', { id: 'Nonaktifkan semua field', en: 'Disable every field' }, 'boolean', 'false'],
           ['variant', { id: 'Tampilan semua field di dalam form', en: 'Look of every field in the form' }, "'outlined' | 'filled' | 'underlined' | 'borderless'", "'outlined'"],
-          ['requiredMark', { id: 'Tampilkan * pada field wajib', en: 'Show * on required fields' }, 'boolean', 'true'],
-          ['colon', { id: 'Tampilkan ":" setelah label (horizontal)', en: 'Show ":" after labels (horizontal)' }, 'boolean', 'true'],
+          ['requiredMark', { id: 'Tampilkan * merah di belakang label field wajib', en: 'Show a red * after the label of required fields' }, 'boolean', 'true'],
+          ['colon', { id: 'Tampilkan ":" setelah label (horizontal)', en: 'Show ":" after labels (horizontal)' }, 'boolean', 'false'],
         ],
       },
       {
@@ -236,8 +236,8 @@ const entries = [
     group: 'dataEntry',
     title: 'InputNumber',
     description: {
-      id: 'Kotak isian angka dengan tombol naik/turun.',
-      en: "A number field with up/down buttons.",
+      id: 'Kotak isian angka dengan tombol − / + di kedua sisi.',
+      en: "A number field with − / + buttons at both ends.",
     },
     api: [
       {
@@ -257,7 +257,16 @@ const entries = [
           ['min / max', { id: 'Batas nilai', en: 'Value limits' }, 'number', '-'],
           ['step', { id: 'Kenaikan tombol & panah keyboard', en: 'Increment of buttons & arrow keys' }, 'number', '1'],
           ['precision', { id: 'Jumlah desimal', en: 'Decimal places' }, 'number', '-'],
-          ['controls', { id: 'Tampilkan tombol ▲▼', en: 'Show the ▲▼ buttons' }, 'boolean', 'true'],
+          ['controls', { id: 'Tampilkan tombol langkah', en: 'Show the step buttons' }, 'boolean', 'true'],
+          [
+            'controlsLayout',
+            {
+              id: 'sides: tombol − / + selalu terlihat di kedua sisi, angka di tengah; stacked: tombol ▲▼ kecil di kanan, muncul saat kursor di atasnya',
+              en: 'sides: − / + buttons always visible at both ends, the number centered; stacked: small ▲▼ buttons at the right, shown on hover',
+            },
+            "'sides' | 'stacked'",
+            "'sides'",
+          ],
           ['prefix', { id: 'Teks/ikon di dalam kotak', en: 'Text/icon inside the box' }, 'ReactNode', '-'],
           ['addonBefore / addonAfter', { id: 'Kotak abu-abu di luar', en: 'Grey boxes outside' }, 'ReactNode', '-'],
           ['size / status / disabled', { id: 'Sama seperti Input', en: 'Same as Input' }, '-', '-'],
@@ -270,8 +279,8 @@ const entries = [
     group: 'dataEntry',
     title: 'Select',
     description: {
-      id: 'Pilihan dropdown dengan pencarian dan pilihan ganda.',
-      en: "A dropdown with search and multiple selection.",
+      id: 'Pilihan dropdown dengan pencarian, pilihan ganda, dan daftar berkolom untuk memilih dari master data.',
+      en: "A dropdown with search, multiple selection, and a column list for picking from master data.",
     },
     api: [
       {
@@ -297,6 +306,16 @@ const entries = [
           ['loading', { id: 'Ikon putar', en: 'Spinner icon' }, 'boolean', 'false'],
           ['notFoundContent', { id: 'Teks saat tidak ada pilihan', en: 'Text when nothing matches' }, 'ReactNode', "'No data'"],
           ['listHeight', { id: 'Tinggi maksimum daftar', en: 'Max list height' }, 'number', '256'],
+          [
+            'columns',
+            {
+              id: 'Tampilkan pilihan sebagai baris tabel dengan kolom ini (daftar pencarian master data); pencarian mencakup semua kolom',
+              en: 'Show the options as table rows with these columns (a master-data lookup); search covers every column',
+            },
+            '{ title, dataIndex, width?, align?, render? }[]',
+            '-',
+          ],
+          ['popupWidth', { id: 'Lebar daftar dalam px', en: 'List width in px' }, 'number', { id: 'lebar field; dengan columns: jumlah lebar kolom', en: "the field's width; with columns: the columns' widths" }],
           ['size / status / disabled', { id: 'Sama seperti Input', en: 'Same as Input' }, '-', '-'],
         ],
       },
@@ -591,6 +610,20 @@ const entries = [
           ['size', { id: 'Kerapatan', en: 'Density' }, "'default' | 'small'", "'default'"],
           ['loading', { id: 'Tampilkan placeholder', en: 'Show a placeholder' }, 'boolean', 'false'],
           ['hoverable', { id: 'Efek saat kursor di atas kartu', en: 'Effect when the pointer is over the card' }, 'boolean', 'false'],
+          [
+            'tools',
+            {
+              id: "Tombol kecil di kanan judul: 'collapse' melipat isi, 'maximize' memenuhi layar (Esc untuk kembali), 'reload' memanggil onReload, 'close' menghapus kartu; elemen lain tampil apa adanya",
+              en: "Small buttons at the right of the header: 'collapse' folds the body, 'maximize' fills the window (Esc goes back), 'reload' calls onReload, 'close' removes the card; other elements show as is",
+            },
+            "('collapse' | 'maximize' | 'reload' | 'close' | ReactNode)[]",
+            '-',
+          ],
+          ['collapsed / defaultCollapsed', { id: 'Isi terlipat (terkontrol / awal)', en: 'Body folded (controlled / initial)' }, 'boolean', 'false'],
+          ['onCollapse', { id: 'Saat dilipat / dibuka', en: 'When folded / unfolded' }, '(collapsed) => void', '-'],
+          ['onReload', { id: 'Tombol reload; bila mengembalikan Promise, isi menampilkan placeholder sampai selesai', en: 'Reload button; when it returns a Promise, the body shows the placeholder until it settles' }, '() => void | Promise', '-'],
+          ['onClose', { id: 'Tombol close; e.preventDefault() membatalkan', en: 'Close button; e.preventDefault() cancels it' }, '(e) => void', '-'],
+          ['toolLabels', { id: 'Nama tombol untuk pembaca layar', en: 'Screen reader names of the buttons' }, '{ collapse, expand, maximize, restore, reload, close }', '-'],
           ['className', { id: 'Class tambahan', en: 'Extra classes' }, 'string', '-'],
           ['children', { id: 'Isi kartu', en: 'Card content' }, 'ReactNode', '-'],
         ],
@@ -813,6 +846,59 @@ const entries = [
     ],
   },
   {
+    id: 'kanbanboard',
+    group: 'dataDisplay',
+    title: 'KanbanBoard',
+    description: {
+      id: 'Papan berkolom dengan kartu yang bisa diseret antar kolom dan diurutkan, mis. PR yang bergerak dari Draft ke Submitted, Approved, lalu Ordered. Bisa dengan mouse, layar sentuh, maupun keyboard.',
+      en: 'A board of columns with cards that can be dragged between columns and reordered, e.g. requests moving from Draft to Submitted, Approved, and Ordered. Works with a mouse, touch, and the keyboard.',
+    },
+    api: [
+      {
+        name: 'KanbanBoard',
+        props: [
+          ['columns', { id: 'Kolom papan; limit = batas lunak, jumlah memerah bila terlewati', en: 'Board columns; limit = a soft maximum, the count turns red above it' }, '{ key, title, color?, limit? }[]', '[]'],
+          ['items / defaultItems', { id: 'Kartu dalam satu array; tiap kartu menyebut kolomnya di columnField', en: 'Cards in one array; each names its column in columnField' }, 'object[]', '[]'],
+          ['onChange', { id: 'Setelah kartu dipindah, dengan array baru', en: 'After a card moved, with the new array' }, '(items, { item, from, to, index }) => void', '-'],
+          ['canMove', { id: 'Kembalikan false untuk menolak perpindahan', en: 'Return false to refuse a move' }, '(item, from, to) => boolean', '-'],
+          ['rowKey / columnField', { id: 'Nama field kunci dan kolom', en: 'Key and column field names' }, 'string', "'key' / 'column'"],
+          ['itemRender', { id: 'Isi kartu', en: 'Card content' }, '(item) => ReactNode', 'title + description'],
+          ['onItemClick', { id: 'Saat kartu diklik (bukan diseret)', en: 'When a card is clicked (not dragged)' }, '(item) => void', '-'],
+          ['columnExtra', { id: 'Isi di kanan judul kolom, mis. total', en: 'Content at the right of a column title, e.g. a total' }, '(column, items) => ReactNode', '-'],
+          ['columnWidth', { id: "'auto' = kolom berbagi lebar papan (minimal 12rem, lalu di-scroll); atau lebar tetap", en: "'auto' = columns share the board's width (at least 12rem, then it scrolls); or a fixed width" }, "'auto' | number | string", "'auto'"],
+          ['height', { id: 'Tinggi maksimum daftar kartu (lalu di-scroll)', en: 'Max height of the card lists (they scroll beyond it)' }, 'number | string', '-'],
+          ['disabled', { id: 'Tidak bisa diseret', en: 'No dragging' }, 'boolean', 'false'],
+          ['locale', { id: 'Teks, termasuk pengumuman untuk pembaca layar', en: 'Texts, incl. screen reader announcements' }, 'object', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'signature',
+    group: 'dataEntry',
+    title: 'Signature',
+    description: {
+      id: 'Tanda tangan digital dengan mouse, jari, atau pena, mis. saat menyetujui PR atau menerima barang. Nilainya gambar PNG (data URL) sehingga bisa langsung dikirim ke server, dan bisa dipakai di dalam Form.Item. Latarnya selalu putih dengan tinta gelap, juga di mode gelap, supaya hasilnya rapi saat dicetak.',
+      en: 'A digital signature drawn with a mouse, finger, or pen, e.g. when approving a request or receiving goods. The value is a PNG image (data URL) that can go to the server as is, and it works inside Form.Item. The pad is always white with dark ink, also in dark mode, so the result prints well.',
+    },
+    api: [
+      {
+        name: 'Signature',
+        props: [
+          ['value / defaultValue', { id: 'Gambar PNG (data URL); tanda tangan lama tampil sebagai gambar', en: 'PNG image (data URL); an earlier signature shows as an image' }, 'string | null', 'null'],
+          ['onChange', { id: 'Setelah setiap goresan; null setelah dihapus', en: 'After every stroke; null after clearing' }, '(dataUrl) => void', '-'],
+          ['height', { id: 'Tinggi dalam px (lebar mengikuti wadah)', en: 'Height in px (the width follows the container)' }, 'number', '160'],
+          ['penColor / strokeWidth', { id: 'Warna dan tebal tinta', en: 'Ink color and width' }, 'string / number', "'#1f2937' / 2.5"],
+          ['placeholder', { id: 'Teks di area kosong', en: 'Text on the empty pad' }, 'ReactNode', "'Sign here'"],
+          ['allowClear', { id: 'Tombol hapus', en: 'Clear button' }, 'boolean', 'true'],
+          ['disabled / readOnly', { id: 'Tidak bisa digambari', en: 'Cannot be drawn on' }, 'boolean', 'false'],
+          ['status', { id: 'Garis merah / kuning (otomatis di dalam Form.Item)', en: 'Red / yellow border (set automatically inside Form.Item)' }, "'error' | 'warning'", '-'],
+          ['locale', { id: 'Teks tombol dan label pembaca layar', en: 'Button texts and screen reader label' }, '{ clear, undo, label }', '-'],
+        ],
+      },
+    ],
+  },
+  {
     id: 'lineitems',
     group: 'dataEntry',
     title: 'LineItems',
@@ -945,6 +1031,28 @@ const entries = [
           ['bordered', { id: 'Garis di semua sisi sel; selalu aktif bila ada kolom resizable', en: 'Borders around every cell; always on when a column is resizable' }, 'boolean', 'false'],
           ['striped', { id: 'Baris selang-seling berwarna', en: 'Every other row shaded' }, 'boolean', 'false'],
           [
+            'groupBy',
+            {
+              id: 'Kelompokkan baris di bawah baris judul grup yang bisa dibuka-tutup (dataIndex atau fungsi); kolom dengan aggregate mendapat baris subtotal',
+              en: 'Group rows under header rows that open and close (dataIndex or function); columns with aggregate get a subtotal row',
+            },
+            'string | string[] | (record) => any',
+            '-',
+          ],
+          ['groupRender', { id: 'Teks judul grup', en: 'Group header text' }, '(key, rows) => ReactNode', { id: 'nilai grup', en: 'the group value' }],
+          ['columnChooser', { id: 'Tombol untuk menyembunyikan / menampilkan kolom', en: 'Button to hide / show columns' }, 'boolean', 'false'],
+          ['onHiddenColumnsChange', { id: 'Saat kolom disembunyikan / ditampilkan', en: 'When columns are hidden / shown' }, '(hiddenKeys) => void', '-'],
+          [
+            'exportable',
+            {
+              id: "Tombol unduh CSV berisi semua baris yang tersaring dan terurut. separator ';' untuk Excel berbahasa Indonesia",
+              en: "Button that downloads every filtered, sorted row as CSV. separator ';' for Excel set to Indonesian",
+            },
+            'boolean | { filename?, separator? }',
+            'false',
+          ],
+          ['printable', { id: 'Tombol cetak baris yang sama sebagai tabel polos', en: 'Button that prints the same rows as a plain table' }, 'boolean | { title? }', 'false'],
+          [
             'variant',
             { id: 'clean: header tanpa latar, judul kecil kapital, garis bawah lebih tegas; filled: header berlatar abu', en: 'clean: header without a fill, small uppercase titles, a firmer line under them; filled: grey header' },
             "'clean' | 'filled'",
@@ -1006,6 +1114,16 @@ const entries = [
           ['resizable', { id: 'Menimpa resizable milik Table untuk kolom ini', en: "Overrides the Table's resizable for this column" }, 'boolean', '-'],
           ['align', { id: 'Rata teks', en: 'Text alignment' }, "'left' | 'center' | 'right'", "'left'"],
           ['ellipsis', { id: 'Potong teks panjang dengan …', en: 'Truncates long text with …' }, 'boolean', 'false'],
+          ['hidden', { id: 'Tersembunyi sejak awal (bisa ditampilkan lewat columnChooser)', en: 'Starts hidden (can be shown through columnChooser)' }, 'boolean', 'false'],
+          [
+            'aggregate',
+            { id: 'Nilai di baris subtotal grup', en: 'Value in the group subtotal row' },
+            "'sum' | 'count' | 'avg' | 'min' | 'max' | (rows) => any",
+            '-',
+          ],
+          ['aggregateRender', { id: 'Format nilai subtotal', en: 'Formats the subtotal value' }, '(value, rows) => ReactNode', '-'],
+          ['exportValue', { id: 'Nilai polos untuk CSV / cetak (bawaan: nilai mentah dataIndex)', en: 'Plain value for CSV / print (default: the raw dataIndex value)' }, '(value, record, index) => string | number', '-'],
+          ['exportable', { id: 'false = tidak ikut diekspor / dicetak', en: 'false = left out of export / print' }, 'boolean', 'true'],
           [
             'sorter',
             { id: 'true = urut otomatis, atau fungsi pembanding sendiri', en: 'true = automatic sorting, or your own compare function' },
@@ -1137,6 +1255,15 @@ const entries = [
           ['okButtonProps / cancelButtonProps', { id: 'Props tambahan untuk tombol', en: 'Extra props for the buttons' }, 'ButtonProps', '-'],
           ['afterClose', { id: 'Setelah animasi tutup selesai', en: 'After the close animation' }, '() => void', '-'],
           ['zIndex', { id: 'Lapisan tampilan', en: 'Stacking order' }, 'number', '1000'],
+          [
+            'variant',
+            {
+              id: 'sectioned: judul dengan garis di bawahnya dan tombol di footer berlatar abu; classic: satu panel putih polos',
+              en: 'sectioned: a title row with a line under it and the buttons in a grey footer band; classic: one plain white panel',
+            },
+            "'sectioned' | 'classic'",
+            "'sectioned'",
+          ],
         ],
       },
       {
@@ -1147,8 +1274,9 @@ const entries = [
           ['onCancel', { id: 'Tombol Cancel (hanya confirm)', en: 'Cancel button (confirm only)' }, '() => void', '-'],
           ['okText / cancelText', { id: 'Teks tombol', en: 'Button texts' }, 'ReactNode', '-'],
           ['okButtonDanger', { id: 'Tombol OK merah', en: 'Red OK button' }, 'boolean', 'false'],
-          ['icon', { id: 'Ganti ikon', en: 'Replace the icon' }, 'ReactNode', '-'],
+          ['icon', { id: 'Ganti ikon (tampil di kotak berwarna lembut)', en: 'Replace the icon (shown in a tinted square)' }, 'ReactNode', '-'],
           ['width', { id: 'Lebar', en: 'Width' }, 'number', '416'],
+          ['variant', { id: 'Sama seperti Modal', en: 'Same as Modal' }, "'sectioned' | 'classic'", "'sectioned'"],
           ['(return)', { id: 'Objek untuk menutup / mengubah dialog', en: 'Object to close / update the dialog' }, '{ destroy(), update(config) }', '-'],
         ],
       },
@@ -1962,6 +2090,15 @@ const entries = [
         props: [
           ['percent', { id: 'Persentase 0-100', en: 'Percentage 0-100' }, 'number', '0'],
           ['type', { id: 'Bentuk', en: 'Shape' }, "'line' | 'circle' | 'dashboard'", "'line'"],
+          [
+            'variant',
+            {
+              id: 'bold: bar / lingkaran lebih tebal, persen tebal yang berwarna sesuai status; classic: lebih tipis dengan ikon ✓ / ✕',
+              en: 'bold: thicker bar / ring, a bold percentage colored by status; classic: thinner, with ✓ / ✕ icons',
+            },
+            "'bold' | 'classic'",
+            "'bold'",
+          ],
           ['status', { id: 'Status; 100% otomatis success', en: 'Status; 100% becomes success automatically' }, "'normal' | 'active' | 'success' | 'exception'", '-'],
           ['showInfo', { id: 'Tampilkan persentase / ikon', en: 'Show the percentage / icon' }, 'boolean', 'true'],
           ['format', { id: 'Teks kustom', en: 'Custom text' }, '(percent, successPercent) => ReactNode', '-'],
@@ -2174,7 +2311,7 @@ const entries = [
             'ReactNode | string',
             'Empty.PRESENTED_IMAGE_DEFAULT',
           ],
-          ['imageStyle', { id: 'Gaya kotak gambar, mis. { height: 60 }', en: 'Style of the picture box, e.g. { height: 60 }' }, 'object', '-'],
+          ['imageStyle', { id: 'Gaya wadah gambar, mis. { marginBottom: 4 }', en: 'Style of the picture box, e.g. { marginBottom: 4 }' }, 'object', '-'],
           ['description', { id: 'Teks; false menyembunyikan', en: 'Text; false hides it' }, 'ReactNode | false', "'No data'"],
           ['children', { id: 'Aksi di bawah teks', en: 'Action below the text' }, 'ReactNode', '-'],
         ],
@@ -2277,10 +2414,10 @@ export const pages = [
     'dataEntry',
     { id: 'Form', en: 'Form' },
     {
-      id: 'Form dengan validasi (Form, Form.Item, useForm), LineItems untuk baris barang PR/PO beserta totalnya, dan Upload untuk melampirkan file, yang juga bisa dipakai di dalam form.',
-      en: 'Forms with validation (Form, Form.Item, useForm), LineItems for purchase request / order lines with their totals, and Upload for attaching files, which works inside forms too.',
+      id: 'Form dengan validasi (Form, Form.Item, useForm), LineItems untuk baris barang PR/PO beserta totalnya, Upload untuk melampirkan file, dan Signature untuk tanda tangan digital; semuanya bisa dipakai di dalam form.',
+      en: 'Forms with validation (Form, Form.Item, useForm), LineItems for purchase request / order lines with their totals, Upload for attaching files, and Signature for a digital signature; all of them work inside forms.',
     },
-    ['form', 'lineitems', 'upload']
+    ['form', 'lineitems', 'upload', 'signature']
   ),
   page(
     'text-input',
@@ -2303,7 +2440,16 @@ export const pages = [
     ['select', 'checkbox', 'radio', 'switch']
   ),
 
-  page('table', 'dataDisplay', { id: 'Tabel', en: 'Table' }, byId.table.description, ['table']),
+  page(
+    'table',
+    'dataDisplay',
+    { id: 'Tabel & Papan', en: 'Table & Board' },
+    {
+      id: 'Table untuk data berbaris: urut, filter, paging, grup dengan subtotal, pilihan kolom, ekspor CSV, dan cetak. KanbanBoard untuk memantau status dengan kartu yang bisa diseret antar kolom.',
+      en: 'Table for row data: sorting, filters, paging, groups with subtotals, a column chooser, CSV export, and print. KanbanBoard for following statuses with cards dragged between columns.',
+    },
+    ['table', 'kanbanboard']
+  ),
   page(
     'card-statistic',
     'dataDisplay',

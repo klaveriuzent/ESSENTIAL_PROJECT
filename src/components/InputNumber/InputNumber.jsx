@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ChevronDown, ChevronUp } from '../../lib/icons.jsx';
+import { ChevronDown, ChevronUp, Minus, Plus } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 import { toNumber } from './toNumber.js';
 import { FIELD_SIZES, addonClass, fieldBox, fullWidthUnless, innerInput, useControlled, useFieldProps } from '../Form/context.js';
@@ -16,7 +16,9 @@ const toText = (n, precision) => (n === null || n === undefined || Number.isNaN(
  * @param {number} max
  * @param {number} step
  * @param {number} precision   decimal places
- * @param {boolean} controls   show the up/down buttons
+ * @param {boolean} controls   show the step buttons
+ * @param {'sides'|'stacked'} controlsLayout   sides (default): − and + buttons always visible at both
+ *                             ends, the number centered; stacked: small ▲ / ▼ at the right, shown on hover
  */
 export default function InputNumber({
   value: valueProp,
@@ -27,6 +29,7 @@ export default function InputNumber({
   step = 1,
   precision,
   controls = true,
+  controlsLayout = 'sides',
   prefix,
   addonBefore,
   addonAfter,
@@ -89,10 +92,35 @@ export default function InputNumber({
   };
 
   const radius = addonBefore && addonAfter ? 'rounded-none' : addonBefore ? 'rounded-r-md' : addonAfter ? 'rounded-l-md' : 'rounded-md';
+  const showControls = controls && !disabled;
+  const sides = showControls && controlsLayout !== 'stacked';
+  const stacked = showControls && controlsLayout === 'stacked';
+  const sideButton = (dir) => {
+    const Icon = dir > 0 ? Plus : Minus;
+    const atLimit = value !== null && (dir > 0 ? value >= max : value <= min);
+    return (
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label={dir > 0 ? 'Increase' : 'Decrease'}
+        disabled={atLimit}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => stepBy(dir)}
+        className={cx(
+          'flex h-full shrink-0 cursor-pointer items-center justify-center border-line text-ink/55 transition-colors hover:bg-black/5 hover:text-primary disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent dark:border-line-dark dark:text-ink-dark/55 dark:hover:bg-white/10',
+          { small: 'w-6', middle: 'w-8', large: 'w-10' }[size] ?? 'w-8',
+          dir > 0 ? 'border-l' : 'border-r'
+        )}
+      >
+        <Icon className={size === 'small' ? 'size-3' : 'size-3.5'} strokeWidth={2.5} />
+      </button>
+    );
+  };
   const box = (
     <span
-      className={cx('group/field relative flex w-full items-center gap-2 overflow-hidden', s.h, controls && !disabled ? s.pl : s.px, s.text, fieldBox({ status, disabled, variant, rounded: radius }))}
+      className={cx('group/field relative flex w-full items-center gap-2 overflow-hidden', s.h, sides ? null : stacked ? s.pl : s.px, s.text, fieldBox({ status, disabled, variant, rounded: radius }))}
     >
+      {sides && sideButton(-1)}
       {prefix && <span className="flex shrink-0 items-center text-ink/45 dark:text-ink-dark/45 [&_svg]:size-4">{prefix}</span>}
       <input
         id={id}
@@ -129,9 +157,10 @@ export default function InputNumber({
           }
           onKeyDown?.(e);
         }}
-        className={innerInput}
+        className={cx(innerInput, sides && 'text-center tabular-nums')}
       />
-      {controls && !disabled && (
+      {sides && sideButton(1)}
+      {stacked && (
         <span className="flex h-full w-6 shrink-0 flex-col border-l border-line opacity-0 transition-opacity group-hover/field:opacity-100 group-focus-within/field:opacity-100 dark:border-line-dark [@media(hover:none)]:opacity-100">
           {[
             [1, ChevronUp, 'Increase'],

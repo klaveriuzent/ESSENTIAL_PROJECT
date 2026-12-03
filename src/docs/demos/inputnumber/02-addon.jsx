@@ -1,8 +1,8 @@
 /**
  * title: Prefix, addon, ukuran
  * title.en: Prefix, addons, sizes
- * description: prefix di dalam kotak, addonBefore/addonAfter di luar. controls={false} menyembunyikan tombol ▲▼.
- * description.en: prefix inside the box, addonBefore/addonAfter outside. controls={false} hides the ▲▼ buttons.
+ * description: prefix di dalam kotak, addonBefore/addonAfter di luar. controls={false} menyembunyikan tombol − / +.
+ * description.en: prefix inside the box, addonBefore/addonAfter outside. controls={false} hides the − / + buttons.
  */
 import { InputNumber } from '@/components';
 

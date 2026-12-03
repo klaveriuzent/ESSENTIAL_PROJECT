@@ -113,8 +113,9 @@ const spanClass = (col) => col?.span && 'sm:flex-none sm:basis-(--col) sm:max-w-
  * @param size            default size for every field
  * @param disabled        disables every field
  * @param variant         field look for every field: 'outlined' | 'filled' | 'borderless' | 'underlined'
- * @param requiredMark    show * on required fields
- * @param colon           show ":" after labels (horizontal)
+ * @param labelAlign      'left' (default) | 'right', horizontal layout
+ * @param requiredMark    show a red * after the label of required fields
+ * @param colon           show ":" after labels (horizontal); off by default
  */
 function Form({
   form: formProp,
@@ -126,12 +127,12 @@ function Form({
   layout = 'horizontal',
   labelCol,
   wrapperCol,
-  labelAlign = 'right',
+  labelAlign = 'left',
   size,
   disabled,
   variant,
   requiredMark = true,
-  colon = true,
+  colon = false,
   className,
   children,
 }) {
@@ -270,14 +271,18 @@ function Item({
           style={horizontal ? spanStyle(labelCol) : undefined}
           className={cx(
             horizontal ? cx('w-full min-h-8 py-1.5 sm:w-auto sm:pr-3', spanClass(labelCol)) : layout === 'inline' ? 'min-h-8 py-1.5' : 'pb-1.5',
-            horizontal && ctx?.labelAlign !== 'left' && 'sm:text-right',
+            horizontal && ctx?.labelAlign === 'right' && 'sm:text-right',
             layout === 'inline' && 'pr-2'
           )}
         >
-          <label htmlFor={id} className="text-sm text-ink/90 dark:text-ink-dark/90">
-            {isRequired && ctx?.requiredMark !== false && <span className="mr-1 text-danger">*</span>}
+          <label htmlFor={id} className="text-sm font-medium text-ink/85 dark:text-ink-dark/85">
             {label}
-            {horizontal && ctx?.colon !== false && typeof label === 'string' && ':'}
+            {horizontal && ctx?.colon === true && typeof label === 'string' && ':'}
+            {isRequired && ctx?.requiredMark !== false && (
+              <span aria-hidden="true" className="ml-0.5 text-danger">
+                *
+              </span>
+            )}
           </label>
         </div>
       ) : (
