@@ -3,16 +3,14 @@
  * - id      : demo folder name in src/docs/demos/<id>/ and the URL (#/<id>)
  * - group   : key of the left-menu group (see `groups` below)
  * - api     : props tables; a page may have several tables
- * - content : (guide pages only) page body per language, replaces demos + API
+ * - guide   : (guide pages only) file name in src/docs/guides/ per language; its body replaces demos + API
  *
  * Translatable text is written as { id: '...', en: '...' }.
  * Adding a component = add one entry to `entries` + create its demo folder, then put it in `pages`
  * (on its own, or as a section of a combined page).
+ *
+ * Plain data, no JSX: the docs site and the MCP server (mcp/server.js) both read this file.
  */
-import GettingStarted from './guides/GettingStarted.jsx';
-import Introduction from './guides/Introduction.jsx';
-import Memulai from './guides/Memulai.jsx';
-import Pengantar from './guides/Pengantar.jsx';
 
 export const groups = {
   guides: { id: 'Panduan', en: 'Guides' },
@@ -56,7 +54,7 @@ const entries = [
       id: 'Apa itu ESSENTIAL UI, kenapa dibuat, dan dari mana inspirasinya.',
       en: 'What ESSENTIAL UI is, why it was built, and where its ideas come from.',
     },
-    content: { id: Pengantar, en: Introduction },
+    guide: { id: 'Pengantar', en: 'Introduction' },
   },
   {
     id: 'getting-started',
@@ -66,7 +64,17 @@ const entries = [
       id: 'Prasyarat yang perlu dipasang, cara menjalankan project, dan struktur folder.',
       en: 'What to install, how to run the project, and the folder structure.',
     },
-    content: { id: Memulai, en: GettingStarted },
+    guide: { id: 'Memulai', en: 'GettingStarted' },
+  },
+  {
+    id: 'ai-mcp',
+    group: 'guides',
+    title: { id: 'Pakai dengan AI (MCP)', en: 'Using with AI (MCP)' },
+    description: {
+      id: 'Hubungkan asisten AI (Claude Code, ChatGPT Codex, VS Code, Cursor) ke dokumentasi ini lewat server MCP lokal.',
+      en: 'Connect an AI assistant (Claude Code, ChatGPT Codex, VS Code, Cursor) to these docs through the local MCP server.',
+    },
+    guide: { id: 'PakaiDenganAI', en: 'UsingWithAI' },
   },
   {
     id: 'button',
@@ -2690,6 +2698,7 @@ const page = (id, group, title, description, ids, aliases = []) => ({ id, group,
 export const pages = [
   byId.introduction,
   byId['getting-started'],
+  byId['ai-mcp'],
 
   page(
     'admin-layout',

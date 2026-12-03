@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Moon, Sun } from 'lucide-react';
+import { Moon, Sparkles, Sun } from 'lucide-react';
 import { cx } from '@/lib/cx.js';
 import Demo from './Demo.jsx';
+import { guides } from './guides/index.js';
 import Search from './Search.jsx';
 import { demoIdsFor, loadDemosFor } from './demos.js';
 import { LANGS, useLang } from './i18n.jsx';
@@ -15,7 +16,11 @@ const UI = {
   language: { id: 'Bahasa', en: 'Language' },
   toDark: { id: 'Ganti ke mode gelap', en: 'Switch to dark mode' },
   toLight: { id: 'Ganti ke mode terang', en: 'Switch to light mode' },
+  repo: { id: 'Buka repositori di GitHub', en: 'Open the repository on GitHub' },
+  ai: { id: 'Pakai dengan AI (MCP)', en: 'Using with AI (MCP)' },
 };
+
+const REPO_URL = 'https://github.com/klaveriuzent/ESSENTIAL_PROJECT';
 
 /** The current page lives in the URL hash (#/button) so it survives refresh and can be shared. */
 function useRoute() {
@@ -103,10 +108,49 @@ function ThemeToggle() {
       }}
       aria-label={label}
       title={label}
-      className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md border border-gray-300 text-gray-500 transition-colors hover:text-gray-900 dark:border-white/15 dark:text-gray-400 dark:hover:text-gray-100"
+      className={cx(ICON_BUTTON, iconButtonColors(false))}
     >
       {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
     </button>
+  );
+}
+
+/** Header icon button look, shared by the links and the theme switch. */
+const ICON_BUTTON =
+  'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md border transition-colors';
+const iconButtonColors = (active) =>
+  active
+    ? 'border-blue-600 bg-blue-50 text-blue-600 dark:border-blue-400 dark:bg-blue-500/15 dark:text-blue-400'
+    : 'border-gray-300 text-gray-500 hover:text-gray-900 dark:border-white/15 dark:text-gray-400 dark:hover:text-gray-100';
+
+/** Opens the guide on connecting AI assistants through the MCP server; highlighted while on that page. */
+function AiLink({ active }) {
+  const { t } = useLang();
+  const label = t(UI.ai);
+  return (
+    <a href="#/ai-mcp" aria-label={label} title={label} aria-current={active ? 'page' : undefined} className={cx(ICON_BUTTON, iconButtonColors(active))}>
+      <Sparkles className="size-4" />
+    </a>
+  );
+}
+
+/** Link to the source repository, styled like the theme switch. */
+function RepoLink() {
+  const { t } = useLang();
+  const label = t(UI.repo);
+  return (
+    <a
+      href={REPO_URL}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={label}
+      title={label}
+      className={cx(ICON_BUTTON, iconButtonColors(false))}
+    >
+      <svg viewBox="0 0 16 16" fill="currentColor" className="size-4" aria-hidden="true">
+        <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
+      </svg>
+    </a>
   );
 }
 
@@ -146,7 +190,7 @@ export default function DocsApp() {
   const { t } = useLang();
   const route = useRoute();
   const { page, sectionId } = findPage(route);
-  const Content = t(page.content);
+  const Content = page.guide ? guides[t(page.guide)] : null;
   // A plain page is one untitled section; combined pages list several components.
   const sections = page.sections ?? [{ id: page.id, api: page.api }];
   const combined = sections.length > 1;
@@ -178,6 +222,8 @@ export default function DocsApp() {
           </div>
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-2">
+          <AiLink active={page.id === 'ai-mcp'} />
+          <RepoLink />
           <ThemeToggle />
           <LangToggle />
         </div>
@@ -221,7 +267,7 @@ export default function DocsApp() {
 
             {Content ? (
               <div className="mt-6">
-                {/* Content is one of the guide components imported in pages.js, picked by language, not created here */}
+                {/* Content is one of the guide components from guides/index.js, picked by language, not created here */}
                 {/* eslint-disable-next-line react-hooks/static-components */}
                 <Content />
               </div>

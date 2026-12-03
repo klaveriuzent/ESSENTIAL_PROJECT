@@ -110,6 +110,7 @@ git --version`}</CodeBlock>
           [<C>npm test</C>, <>Runs the tests in the <C>tests/</C> folder (Node's built-in test runner, no extra packages).</>],
           [<C>npm run lint</C>, "Checks the code with Oxlint (a Rust-based linter), including React's hook rules. The rules live in .oxlintrc.json."],
           [<C>npm run check</C>, <>Lint, test, then build in one go. Run it before committing or <C>pack:lib</C>.</>],
+          [<C>npm run mcp</C>, <>Runs the MCP server for AI assistants (see <A href="#/ai-mcp">Using with AI</A>).</>],
         ]}
       />
 
@@ -140,6 +141,7 @@ git --version`}</CodeBlock>
 ├─ index.css           ← docs site CSS (Tailwind + theme.css)
 ├─ style.css           ← prebuilt library CSS (lib/style.css)
 └─ library.js          ← library build entry
+mcp/                   ← MCP server for AI assistants (see Using with AI)
 tests/                 ← tests for plain logic (*.test.js), run with npm test`}</CodeBlock>
 
       <H2>Basic usage</H2>

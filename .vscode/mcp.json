@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "essential-ui": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${workspaceFolder}/mcp/server.js"]
+    }
+  }
+}

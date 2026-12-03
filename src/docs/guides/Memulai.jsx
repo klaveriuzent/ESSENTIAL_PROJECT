@@ -110,6 +110,7 @@ git --version`}</CodeBlock>
           [<C>npm test</C>, <>Menjalankan test di folder <C>tests/</C> (pakai test runner bawaan Node, tanpa paket tambahan).</>],
           [<C>npm run lint</C>, 'Memeriksa kode dengan Oxlint (linter berbasis Rust), termasuk aturan hooks React. Aturannya ada di .oxlintrc.json.'],
           [<C>npm run check</C>, <>Lint, test, lalu build sekaligus. Jalankan sebelum commit atau <C>pack:lib</C>.</>],
+          [<C>npm run mcp</C>, <>Menjalankan server MCP untuk asisten AI (lihat <A href="#/ai-mcp">Pakai dengan AI</A>).</>],
         ]}
       />
 
@@ -140,6 +141,7 @@ git --version`}</CodeBlock>
 ├─ index.css           ← CSS situs docs (Tailwind + theme.css)
 ├─ style.css           ← CSS siap pakai untuk library (lib/style.css)
 └─ library.js          ← pintu masuk build library
+mcp/                   ← server MCP untuk asisten AI (lihat Pakai dengan AI)
 tests/                 ← test logika murni (*.test.js), dijalankan dengan npm test`}</CodeBlock>
 
       <H2>Pemakaian dasar</H2>
