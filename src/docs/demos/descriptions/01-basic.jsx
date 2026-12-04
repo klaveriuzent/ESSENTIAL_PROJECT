@@ -9,7 +9,7 @@ import { Badge, Button, Descriptions } from '@/components';
 
 const items = [
   { label: 'PO Number', children: 'PO-2026-0012' },
-  { label: 'Vendor', children: 'PT Sinar Jaya' },
+  { label: 'Vendor', children: 'PT Alfa Jaya' },
   { label: 'Status', children: <Badge count="Approved" color="success" /> },
   { label: 'Order date', children: '12 Nov 2026' },
   { label: 'Delivery', children: '30 Nov 2026' },

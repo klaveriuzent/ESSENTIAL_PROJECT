@@ -62,7 +62,7 @@ export default function Demo() {
               <Tag color={STATUSES[status]}>{status}</Tag>
               {!decided && <SlaBadge start={PR.submitted} deadline={PR.deadline} locale={SLA_ID} />}
             </div>
-            <p className="mt-1 text-sm text-ink/65 dark:text-ink-dark/60">
+            <p className="mt-1 text-sm text-ink/65 dark:text-ink-dark/65">
               {PR.number} · diajukan {PR.requester} ({PR.department}) · {formatDate(PR.submitted)}
             </p>
           </div>

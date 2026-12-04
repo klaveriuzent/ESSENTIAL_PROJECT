@@ -93,7 +93,7 @@ export default function Card({
       aria-label={label}
       title={label}
       onClick={onClick}
-      className="flex size-7 cursor-pointer items-center justify-center rounded-md text-ink/45 transition-colors hover:bg-black/5 hover:text-ink focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none dark:text-ink-dark/45 dark:hover:bg-white/10 dark:hover:text-ink-dark [&_svg]:size-4"
+      className="flex size-7 cursor-pointer items-center justify-center rounded-md text-ink/65 transition-colors hover:bg-black/5 hover:text-ink focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark [&_svg]:size-4"
     >
       {icon}
     </button>
@@ -171,7 +171,7 @@ export default function Card({
             // each action fills its whole cell, so the hover tint covers the cell and not just the text
             <li
               key={i}
-              className="flex min-h-11 flex-1 items-stretch text-ink/60 dark:text-ink-dark/60 [&>*]:flex [&>*]:h-auto [&>*]:w-full [&>*]:items-center [&>*]:justify-center [&>*]:rounded-none"
+              className="flex min-h-11 flex-1 items-stretch text-ink/65 dark:text-ink-dark/65 [&>*]:flex [&>*]:h-auto [&>*]:w-full [&>*]:items-center [&>*]:justify-center [&>*]:rounded-none"
             >
               {typeof a === 'string' || typeof a === 'number' ? <span>{a}</span> : a}
             </li>

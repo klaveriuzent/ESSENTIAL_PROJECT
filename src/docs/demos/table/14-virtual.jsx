@@ -9,7 +9,7 @@ import { useMemo, useState } from 'react';
 import { Table, Tag } from '@/components';
 import { formatRupiah } from './_data.js';
 
-const VENDORS = ['PT Sinar Komputindo', 'CV Aman Jaya Safety', 'PT Mitra Stationery', 'PT Teknik Utama', 'PT Global Supply', 'CV Karya Mandiri', 'PT Nusa Indah'];
+const VENDORS = ['PT Alfa Komputer', 'CV Foxtrot Safety', 'PT Charlie Stationery', 'PT Bravo Teknik', 'PT Delta Supply', 'CV Mike Mandiri', 'PT Kilo Indah'];
 const ITEMS = ['Laptop kerja 14"', 'Helm safety kelas E', 'Kertas A4 80 gsm', 'Oli hidrolik 20 L', 'Toner printer', 'Pipa baja 2"', 'Sarung tangan kerja', 'Kabel tray 100 mm'];
 const PLANTS = ['Jakarta', 'Bekasi', 'Surabaya', 'Medan', 'Balikpapan'];
 const STATUSES = ['Approved', 'Pending', 'Rejected', 'Draft'];
@@ -67,7 +67,7 @@ export default function Demo({ rows = '50000' }) {
       title={() => (
         <span className="text-sm">
           <span className="font-semibold">{data.length.toLocaleString('id-ID')} PO</span>
-          <span className="text-ink/60 dark:text-ink-dark/60"> · {selected.length.toLocaleString('id-ID')} dipilih</span>
+          <span className="text-ink/65 dark:text-ink-dark/65"> · {selected.length.toLocaleString('id-ID')} dipilih</span>
         </span>
       )}
     />

@@ -10,9 +10,9 @@ import { PullToRefresh, Tag } from '@/components';
 import { APPROVALS, Phone, rupiah } from '../swipeaction/_phone.jsx';
 
 const INCOMING = [
-  { id: 'PR-2026-004633', vendor: 'PT Baja Prima', item: 'Plat baja 6 mm × 20', amount: 31_500_000, sla: 'baru masuk', urgent: false },
-  { id: 'PO-2026-000168', vendor: 'CV Sumber Elektrik', item: 'Kabel NYY 4×16 mm × 200 m', amount: 28_400_000, sla: 'baru masuk', urgent: true },
-  { id: 'PR-2026-004640', vendor: 'PT Mitra Stationery', item: 'Kertas A4 80 gsm × 100 rim', amount: 5_200_000, sla: 'baru masuk', urgent: false },
+  { id: 'PR-2026-004633', vendor: 'PT Oscar Baja', item: 'Material A × 20', amount: 31_500_000, sla: 'baru masuk', urgent: false },
+  { id: 'PO-2026-000168', vendor: 'CV Yankee Elektrik', item: 'Material B × 200 m', amount: 28_400_000, sla: 'baru masuk', urgent: true },
+  { id: 'PR-2026-004640', vendor: 'PT Charlie Stationery', item: 'Barang C × 100 rim', amount: 5_200_000, sla: 'baru masuk', urgent: false },
 ];
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -40,7 +40,7 @@ export default function Demo({ mouse = true }) {
         className="h-full"
         locale={{ pull: 'Tarik untuk memuat ulang', release: 'Lepas untuk memuat ulang', refreshing: 'Memuat…', done: 'Sudah terbaru', refresh: 'Muat ulang' }}
       >
-        <p className="px-4 pt-3 pb-1 text-xs text-ink/50 dark:text-ink-dark/50">Diperbarui {updated} · tarik ke bawah untuk memuat ulang</p>
+        <p className="px-4 pt-3 pb-1 text-xs text-ink/65 dark:text-ink-dark/65">Diperbarui {updated} · tarik ke bawah untuk memuat ulang</p>
         <ul className="divide-y divide-line border-y border-line bg-surface dark:divide-line-dark dark:border-line-dark dark:bg-surface-dark">
           {rows.map((r) => (
             <li key={r.id} className={`flex gap-3 px-4 py-3 transition-colors duration-1000 ${fresh === r.id ? 'bg-primary/[0.07]' : ''}`}>
@@ -51,13 +51,13 @@ export default function Demo({ mouse = true }) {
                   {r.urgent && <Tag color="error">Mendesak</Tag>}
                 </div>
                 <p className="truncate text-sm text-ink/70 dark:text-ink-dark/70">{r.item}</p>
-                <p className="truncate text-xs text-ink/50 dark:text-ink-dark/50">{r.vendor}</p>
+                <p className="truncate text-xs text-ink/65 dark:text-ink-dark/65">{r.vendor}</p>
               </div>
               <span className="shrink-0 text-sm font-semibold tabular-nums">{rupiah(r.amount)}</span>
             </li>
           ))}
         </ul>
-        <p className="px-4 py-6 text-center text-xs text-ink/40 dark:text-ink-dark/40">Tidak ada dokumen lain</p>
+        <p className="px-4 py-6 text-center text-xs text-ink/65 dark:text-ink-dark/65">Tidak ada dokumen lain</p>
       </PullToRefresh>
     </Phone>
   );

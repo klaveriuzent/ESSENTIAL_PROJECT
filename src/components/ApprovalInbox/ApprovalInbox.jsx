@@ -170,14 +170,14 @@ export default function ApprovalInbox({
         <div role="button" tabIndex={-1} onClick={() => onOpen?.(item)} className="flex min-w-0 flex-1 cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 py-3 pr-2">
           <div className="min-w-0 flex-1 basis-56">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-              {item.type && <span className="text-xs font-medium text-ink/55 uppercase dark:text-ink-dark/55">{item.type}</span>}
+              {item.type && <span className="text-xs font-medium text-ink/65 uppercase dark:text-ink-dark/65">{item.type}</span>}
               <span className="font-medium">{item.number}</span>
               {urgent && <Tag color="error">{locale.urgent}</Tag>}
               {item.delegatedFrom && <Tag color="processing">{locale.from(item.delegatedFrom)}</Tag>}
             </div>
             <div className="truncate text-sm text-ink/70 dark:text-ink-dark/70">
               {item.title}
-              {item.requester && <span className="text-ink/45 dark:text-ink-dark/45"> · {locale.by(item.requester)}</span>}
+              {item.requester && <span className="text-ink/65 dark:text-ink-dark/65"> · {locale.by(item.requester)}</span>}
             </div>
           </div>
           {item.amount != null && <div className="font-medium whitespace-nowrap tabular-nums">{money(item.amount, item)}</div>}
@@ -243,7 +243,7 @@ export default function ApprovalInbox({
             </Button>
           </>
         ) : (
-          <span className="text-sm text-ink/55 dark:text-ink-dark/55">{locale.selectAll}</span>
+          <span className="text-sm text-ink/65 dark:text-ink-dark/65">{locale.selectAll}</span>
         )}
       </div>
       {visible.length ? (
@@ -261,7 +261,7 @@ export default function ApprovalInbox({
     label: (
       <span className="inline-flex items-center gap-1.5">
         {locale.tabs[key]}
-        <span className="rounded-full bg-black/[0.07] px-1.5 text-xs tabular-nums dark:bg-white/12">{counts[key]}</span>
+        <span className="rounded-full bg-black/[0.07] px-1.5 text-xs text-ink/75 tabular-nums dark:bg-white/12 dark:text-ink-dark/75">{counts[key]}</span>
       </span>
     ),
     children: key === tab ? list : null,

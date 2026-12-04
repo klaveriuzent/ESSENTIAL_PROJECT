@@ -28,7 +28,7 @@ export default function Demo({ showCheckedStrategy = 'child' }) {
           placeholder="Pilih kategori"
           aria-label="Kategori material"
         />
-        <span className="text-xs break-all text-ink/65 dark:text-ink-dark/60">value: {JSON.stringify(categories)}</span>
+        <span className="text-xs break-all text-ink/65 dark:text-ink-dark/65">value: {JSON.stringify(categories)}</span>
       </div>
       <div className="grid gap-1.5">
         <span className="text-sm font-medium">Unit yang boleh melihat PR (multiple)</span>

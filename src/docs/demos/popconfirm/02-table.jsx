@@ -9,9 +9,9 @@ import { Pencil, Trash2 } from 'lucide-react';
 import { Button, Popconfirm, Table, Tooltip } from '@/components';
 
 const initial = [
-  { key: 1, po: 'PO-2026-0001', vendor: 'CV Maju Bersama' },
-  { key: 2, po: 'PO-2026-0002', vendor: 'PT Teknik Utama' },
-  { key: 3, po: 'PO-2026-0003', vendor: 'PT Global Supply' },
+  { key: 1, po: 'PO-2026-0001', vendor: 'CV Echo Bersama' },
+  { key: 2, po: 'PO-2026-0002', vendor: 'PT Bravo Teknik' },
+  { key: 3, po: 'PO-2026-0003', vendor: 'PT Delta Supply' },
 ];
 
 export default function Demo() {

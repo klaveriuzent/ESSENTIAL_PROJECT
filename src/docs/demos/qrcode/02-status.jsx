@@ -30,12 +30,12 @@ export default function Demo() {
       ].map(([status, label]) => (
         <figure key={status} className="flex flex-col items-center gap-2">
           <QRCode value="APPROVE:PR-2026-000457" status={status} size={128} locale={locale} />
-          <figcaption className="text-sm text-ink/65 dark:text-ink-dark/60">{label}</figcaption>
+          <figcaption className="text-sm text-ink/65 dark:text-ink-dark/65">{label}</figcaption>
         </figure>
       ))}
       <figure className="flex flex-col items-center gap-2">
         <QRCode value={`APPROVE:PR-2026-000457:${token}`} status={expired} onRefresh={refresh} size={128} locale={locale} />
-        <figcaption className="text-sm text-ink/65 dark:text-ink-dark/60">Kedaluwarsa (klik Muat ulang)</figcaption>
+        <figcaption className="text-sm text-ink/65 dark:text-ink-dark/65">Kedaluwarsa (klik Muat ulang)</figcaption>
       </figure>
     </div>
   );

@@ -31,6 +31,7 @@ export default function Switch({
   variant = 'pill',
   id: idProp,
   className,
+  'aria-label': ariaLabel,
 }) {
   const locale = useComponentLocale('Switch', DEFAULT_LOCALE, localeProp);
   const field = useFieldProps({ disabled: disabledProp, id: idProp });
@@ -50,7 +51,7 @@ export default function Switch({
         className={cx(
           'flex items-center justify-center gap-1 rounded transition-colors',
           small ? 'min-w-6 px-1.5 py-px' : 'min-w-8 px-2 py-1',
-          active ? 'bg-primary text-white' : 'text-ink/50 dark:text-ink-dark/50'
+          active ? 'bg-primary text-white' : 'text-ink/65 dark:text-ink-dark/65'
         )}
       >
         {active && loading ? <Loader2 className="size-3 animate-spin" /> : label}
@@ -60,6 +61,7 @@ export default function Switch({
       <button
         type="button"
         role="switch"
+        aria-label={ariaLabel}
         id={field.id}
         aria-checked={on}
         disabled={blocked}
@@ -81,6 +83,7 @@ export default function Switch({
     <button
       type="button"
       role="switch"
+      aria-label={ariaLabel}
       id={field.id}
       aria-checked={on}
       disabled={blocked}

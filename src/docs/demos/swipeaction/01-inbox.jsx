@@ -34,9 +34,9 @@ export default function Demo() {
   };
 
   return (
-    <Phone title="Persetujuan" action={<span className="rounded-full bg-white/20 px-2 py-0.5 text-xs font-medium">{rows.length}</span>}>
+    <Phone title="Persetujuan" action={<span className="rounded-full bg-black/20 px-2 py-0.5 text-xs font-medium">{rows.length}</span>}>
       <div className="h-full overflow-y-auto">
-        <p className="px-4 pt-3 pb-1 text-xs text-ink/50 dark:text-ink-dark/50">Geser kanan untuk setujui, kiri untuk tolak</p>
+        <p className="px-4 pt-3 pb-1 text-xs text-ink/65 dark:text-ink-dark/65">Geser kanan untuk setujui, kiri untuk tolak</p>
         <ul className="divide-y divide-line border-y border-line dark:divide-line-dark dark:border-line-dark">
           {rows.map((r) => (
             <li key={r.id}>
@@ -48,20 +48,20 @@ export default function Demo() {
                       {r.urgent && <Tag color="error">Mendesak</Tag>}
                     </div>
                     <p className="truncate text-sm text-ink/70 dark:text-ink-dark/70">{r.item}</p>
-                    <p className="truncate text-xs text-ink/50 dark:text-ink-dark/50">
+                    <p className="truncate text-xs text-ink/65 dark:text-ink-dark/65">
                       {r.vendor} · {r.requester}
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
                     <p className="text-sm font-semibold tabular-nums">{rupiah(r.amount)}</p>
-                    <p className={`text-xs ${r.urgent ? 'text-danger dark:text-danger-light' : 'text-ink/50 dark:text-ink-dark/50'}`}>{r.sla}</p>
+                    <p className={`text-xs ${r.urgent ? 'text-danger dark:text-danger-light' : 'text-ink/65 dark:text-ink-dark/65'}`}>{r.sla}</p>
                   </div>
                 </div>
               </SwipeAction>
             </li>
           ))}
         </ul>
-        {rows.length === 0 && <p className="px-4 py-10 text-center text-sm text-ink/50 dark:text-ink-dark/50">Semua dokumen sudah ditinjau 🎉</p>}
+        {rows.length === 0 && <p className="px-4 py-10 text-center text-sm text-ink/65 dark:text-ink-dark/65">Semua dokumen sudah ditinjau 🎉</p>}
       </div>
       {last && (
         <div role="status" className="absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-lg bg-neutral-900 px-4 py-2.5 text-sm text-white shadow-lg dark:bg-neutral-700">

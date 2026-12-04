@@ -170,15 +170,15 @@ export default function SmartFilter({
           aria-describedby={hasText ? previewId : undefined}
           spellCheck={false}
           autoComplete="off"
-          className={cx('h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink/40 disabled:cursor-not-allowed dark:placeholder:text-ink-dark/40', s.text)}
+          className={cx('h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink/65 disabled:cursor-not-allowed dark:placeholder:text-ink-dark/65', s.text)}
         />
-        {reading && <Loader2 className="size-4 shrink-0 animate-spin text-ink/40 dark:text-ink-dark/40" aria-label={locale.reading} />}
+        {reading && <Loader2 className="size-4 shrink-0 animate-spin text-ink/65 dark:text-ink-dark/65" aria-label={locale.reading} />}
         {hasText && !disabled && (
           <button
             type="button"
             aria-label={locale.remove}
             onClick={() => setText('')}
-            className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded text-ink/40 hover:bg-black/5 hover:text-ink dark:text-ink-dark/40 dark:hover:bg-white/10 dark:hover:text-ink-dark"
+            className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded text-ink/65 hover:bg-black/5 hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark"
           >
             <X className="size-3.5" />
           </button>
@@ -211,7 +211,7 @@ export default function SmartFilter({
             )}
           </p>
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-xs text-ink/50 dark:text-ink-dark/50">{locale.understood}:</span>
+            <span className="text-xs text-ink/65 dark:text-ink-dark/65">{locale.understood}:</span>
             {filters.map((f, i) =>
               dropped.has(i) ? null : (
                 <span
@@ -228,7 +228,7 @@ export default function SmartFilter({
                     type="button"
                     aria-label={`${locale.remove}: ${describe(f, byKey[f.field], locale, fmt)}`}
                     onClick={() => setDropped((d) => new Set(d).add(i))}
-                    className="flex size-4 cursor-pointer items-center justify-center rounded-full text-ink/50 hover:bg-black/10 hover:text-ink dark:text-ink-dark/50 dark:hover:bg-white/15 dark:hover:text-ink-dark"
+                    className="flex size-4 cursor-pointer items-center justify-center rounded-full text-ink/65 hover:bg-black/10 hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/15 dark:hover:text-ink-dark"
                   >
                     <X className="size-3" />
                   </button>
@@ -240,14 +240,14 @@ export default function SmartFilter({
                 {locale.search}: “{search}”
               </span>
             )}
-            {kept.length === 0 && !search && <span className="text-xs text-ink/50 dark:text-ink-dark/50">{locale.nothing}</span>}
+            {kept.length === 0 && !search && <span className="text-xs text-ink/65 dark:text-ink-dark/65">{locale.nothing}</span>}
           </div>
           {failed && <p className="text-xs text-amber-700 dark:text-warning">{locale.parseError}</p>}
         </div>
       ) : (
         examples?.length > 0 && (
           <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
-            <span className="text-ink/50 dark:text-ink-dark/50">{locale.examples}:</span>
+            <span className="text-ink/65 dark:text-ink-dark/65">{locale.examples}:</span>
             {examples.map((ex) => (
               <button
                 key={ex}

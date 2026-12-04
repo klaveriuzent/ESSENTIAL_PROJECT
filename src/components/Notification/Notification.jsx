@@ -11,10 +11,10 @@ const ICONS = {
 };
 /** Per type: the strip along the top edge and the tinted square behind the icon. */
 const TONES = {
-  success: { strip: 'bg-success', tile: 'bg-success/10 text-success dark:text-success-light' },
-  info: { strip: 'bg-primary', tile: 'bg-primary/10 text-primary dark:text-primary-light' },
+  success: { strip: 'bg-success', tile: 'bg-success/10 text-success-strong dark:text-success-light' },
+  info: { strip: 'bg-primary', tile: 'bg-primary/10 text-primary-strong dark:text-primary-light' },
   warning: { strip: 'bg-warning', tile: 'bg-warning/15 text-warning' },
-  error: { strip: 'bg-danger', tile: 'bg-danger/10 text-danger dark:text-danger-light' },
+  error: { strip: 'bg-danger', tile: 'bg-danger/10 text-danger-strong dark:text-danger-light' },
 };
 const NEUTRAL = { strip: null, tile: 'bg-black/5 text-ink/70 dark:bg-white/10 dark:text-ink-dark/70' };
 
@@ -78,7 +78,7 @@ function NotificationItem({ store, item, move }) {
             e.stopPropagation();
             store.close(item.key);
           }}
-          className="absolute top-3 right-3 flex cursor-pointer rounded p-0.5 text-ink/45 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/45 dark:hover:bg-white/10 dark:hover:text-ink-dark [&_svg]:size-4"
+          className="absolute top-3 right-3 flex cursor-pointer rounded p-0.5 text-ink/65 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark [&_svg]:size-4"
         >
           {item.closeIcon ?? <X />}
         </button>

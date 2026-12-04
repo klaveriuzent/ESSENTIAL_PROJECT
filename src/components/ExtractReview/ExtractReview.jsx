@@ -33,9 +33,9 @@ const LEVEL = {
 };
 
 const STATUS_TAG = {
-  accepted: 'bg-success/12 text-success dark:text-success-light',
-  edited: 'bg-primary/12 text-primary dark:text-primary-light',
-  rejected: 'bg-danger/10 text-danger dark:text-danger-light',
+  accepted: 'bg-success/12 text-success-strong dark:text-success-light',
+  edited: 'bg-primary/12 text-primary-strong dark:text-primary-light',
+  rejected: 'bg-danger/10 text-danger-strong dark:text-danger-light',
 };
 
 const iconButton = (tone) =>
@@ -43,7 +43,7 @@ const iconButton = (tone) =>
     'flex size-7 cursor-pointer items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none',
     tone === 'accept' && 'text-success hover:bg-success/12 dark:text-success-light',
     tone === 'reject' && 'text-danger hover:bg-danger/10 dark:text-danger-light',
-    tone === 'neutral' && 'text-ink/55 hover:bg-black/5 hover:text-ink dark:text-ink-dark/55 dark:hover:bg-white/10 dark:hover:text-ink-dark'
+    tone === 'neutral' && 'text-ink/65 hover:bg-black/5 hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark'
   );
 
 const show = (field, value) => {
@@ -181,7 +181,7 @@ export default function ExtractReview({
           <div className="flex items-center gap-2">
             <WandSparkles className="size-4 text-primary dark:text-primary-light" aria-hidden="true" />
             <h3 className="font-semibold">{title ?? locale.title}</h3>
-            <span className="ml-auto text-xs text-ink/55 dark:text-ink-dark/55">{locale.reviewed(counts.reviewed, counts.total)}</span>
+            <span className="ml-auto text-xs text-ink/65 dark:text-ink-dark/65">{locale.reviewed(counts.reviewed, counts.total)}</span>
           </div>
           <div className="mt-2 h-1 overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/10" aria-hidden="true">
             <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${counts.total ? (counts.reviewed / counts.total) * 100 : 0}%` }} />
@@ -210,7 +210,7 @@ export default function ExtractReview({
                 className={cx('flex items-start gap-3 px-4 py-2.5 transition-colors', on ? 'bg-primary/[0.06]' : 'hover:bg-black/[0.02] dark:hover:bg-white/[0.03]', d.status === 'rejected' && 'opacity-60')}
               >
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 text-xs text-ink/55 dark:text-ink-dark/55">
+                  <div className="flex items-center gap-2 text-xs text-ink/65 dark:text-ink-dark/65">
                     <span className="truncate">{f.label}</span>
                     <span className={cx('flex shrink-0 items-center gap-1 tabular-nums', LEVEL[level].text)} title={locale.level[level]}>
                       <span className={cx('size-1.5 rounded-full', LEVEL[level].dot)} aria-hidden="true" />
@@ -243,10 +243,10 @@ export default function ExtractReview({
                       </Button>
                     </form>
                   ) : (
-                    <p className={cx('mt-0.5 font-medium break-words', d.status === 'rejected' && 'line-through')}>{shown ?? <span className="font-normal text-ink/35 italic dark:text-ink-dark/35">{locale.empty}</span>}</p>
+                    <p className={cx('mt-0.5 font-medium break-words', d.status === 'rejected' && 'line-through')}>{shown ?? <span className="font-normal text-ink/65 italic dark:text-ink-dark/65">{locale.empty}</span>}</p>
                   )}
                   {d.status === 'edited' && !isEditing && (
-                    <p className="text-xs text-ink/45 dark:text-ink-dark/45">
+                    <p className="text-xs text-ink/65 dark:text-ink-dark/65">
                       {locale.was}: <span className="line-through">{show(f, f.value) ?? locale.empty}</span>
                     </p>
                   )}

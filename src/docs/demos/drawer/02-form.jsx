@@ -38,7 +38,7 @@ export default function Demo() {
             </Button>
           </>
         }
-        footer={<span className="text-ink/65">Fields marked * are required.</span>}
+        footer={<span className="text-ink/65 dark:text-ink-dark/65">Fields marked * are required.</span>}
       >
         <Form form={form} layout="vertical">
           <div className="grid gap-x-4 sm:grid-cols-2">

@@ -17,7 +17,7 @@ export default function Demo({ placement = 'right' }) {
         Open
       </Button>
       <Drawer title="Vendor details" placement={placement} open={open} onClose={() => setOpen(false)}>
-        <p className="mb-2 font-semibold">PT Sinar Jaya</p>
+        <p className="mb-2 font-semibold">PT Alfa Jaya</p>
         <p>Jl. Industri No. 12, Bekasi</p>
         <p>Contact: Budi · 0812-0000-0000</p>
       </Drawer>

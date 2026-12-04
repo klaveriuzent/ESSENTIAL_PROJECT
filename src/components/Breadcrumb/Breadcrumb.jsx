@@ -8,7 +8,7 @@ import { useComponentLocale } from '../ConfigProvider/context.js';
 const currentClass = 'inline-flex items-center gap-1 font-medium text-ink dark:text-ink-dark [&_svg]:size-4';
 
 const linkClass =
-  'inline-flex items-center gap-1 rounded px-1 -mx-1 text-ink/55 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/55 dark:hover:bg-white/10 dark:hover:text-ink-dark [&_svg]:size-4';
+  'inline-flex items-center gap-1 rounded px-1 -mx-1 text-ink/65 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark [&_svg]:size-4';
 
 const DEFAULT_LOCALE = { label: 'Breadcrumb' };
 
@@ -56,7 +56,7 @@ export default function Breadcrumb({ locale: localeProp, items = [], separator =
               </a>
             );
           } else {
-            node = <span className="inline-flex items-center gap-1 text-ink/55 dark:text-ink-dark/55 [&_svg]:size-4">{item.title}</span>;
+            node = <span className="inline-flex items-center gap-1 text-ink/65 dark:text-ink-dark/65 [&_svg]:size-4">{item.title}</span>;
           }
 
           if (item.menu && !itemRender) {
@@ -75,7 +75,7 @@ export default function Breadcrumb({ locale: localeProp, items = [], separator =
             <Fragment key={item.key ?? i}>
               <li className={cx('inline-flex items-center', item.className)}>{node}</li>
               {!last && (
-                <li aria-hidden="true" className="mx-1.5 inline-flex items-center text-ink/35 dark:text-ink-dark/35 [&_svg]:size-3.5">
+                <li aria-hidden="true" className="mx-1.5 inline-flex items-center text-ink/65 dark:text-ink-dark/65 [&_svg]:size-3.5">
                   {item.separator ?? separator}
                 </li>
               )}

@@ -19,9 +19,9 @@ const isRecord = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
 
 // colors per side; the sign column keeps the meaning readable without color
 const TONE = {
-  remove: { row: 'bg-danger/10', gutter: 'bg-danger/15 text-danger/80 dark:text-danger-light/80', mark: 'rounded-sm bg-danger/25 dark:bg-danger/40', sign: '−' },
-  add: { row: 'bg-success/10', gutter: 'bg-success/15 text-success/90 dark:text-success-light/80', mark: 'rounded-sm bg-success/25 dark:bg-success/40', sign: '+' },
-  equal: { row: '', gutter: 'text-ink/35 dark:text-ink-dark/35', mark: '', sign: '' },
+  remove: { row: 'bg-danger/10', gutter: 'bg-danger/15 text-danger-strong dark:text-danger-light', mark: 'rounded-sm bg-danger/25 dark:bg-danger/40', sign: '−' },
+  add: { row: 'bg-success/10', gutter: 'bg-success/15 text-success-strong dark:text-success-light', mark: 'rounded-sm bg-success/25 dark:bg-success/40', sign: '+' },
+  equal: { row: '', gutter: 'text-ink/65 dark:text-ink-dark/65', mark: '', sign: '' },
 };
 
 /** Line text, with the changed words wrapped in <del> / <ins>. */
@@ -92,11 +92,11 @@ export default function DiffViewer({
 function Summary({ added, removed, locale }) {
   return (
     <span className="ml-auto flex shrink-0 items-center gap-2 font-mono text-xs tabular-nums">
-      <span className="text-success dark:text-success-light" title={`${added} ${locale.added}`}>
+      <span className="text-success-strong dark:text-success-light" title={`${added} ${locale.added}`}>
         +{added}
         <span className="sr-only"> {locale.added}</span>
       </span>
-      <span className="text-danger dark:text-danger-light" title={`${removed} ${locale.removed}`}>
+      <span className="text-danger-strong dark:text-danger-light" title={`${removed} ${locale.removed}`}>
         −{removed}
         <span className="sr-only"> {locale.removed}</span>
       </span>
@@ -221,7 +221,7 @@ function TextDiff({ oldValue, newValue, splitView, context, ignoreWhitespace, sh
           <tbody>
             {added === 0 && removed === 0 ? (
               <tr>
-                <td colSpan={cols} className="px-3 py-6 text-center font-sans text-sm text-ink/50 dark:text-ink-dark/50">
+                <td colSpan={cols} className="px-3 py-6 text-center font-sans text-sm text-ink/65 dark:text-ink-dark/65">
                   {locale.noChanges}
                 </td>
               </tr>
@@ -234,7 +234,7 @@ function TextDiff({ oldValue, newValue, splitView, context, ignoreWhitespace, sh
                         <button
                           type="button"
                           onClick={() => setOpened((s) => new Set(s).add(p.start))}
-                          className="flex w-full cursor-pointer items-center justify-center gap-2 border-y border-line bg-primary/[0.06] py-1 font-sans text-xs text-primary transition-colors hover:bg-primary/[0.12] focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none focus-visible:ring-inset dark:border-line-dark dark:text-primary-light"
+                          className="flex w-full cursor-pointer items-center justify-center gap-2 border-y border-line bg-primary/[0.06] py-1 font-sans text-xs text-primary-strong transition-colors hover:bg-primary/[0.12] focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none focus-visible:ring-inset dark:border-line-dark dark:text-primary-light"
                         >
                           <span aria-hidden="true">↕</span>
                           {locale.unchanged(p.rows.length)}
@@ -265,7 +265,7 @@ function Delta({ from, to, render }) {
   if (typeof from !== 'number' || typeof to !== 'number' || from === to) return null;
   const d = to - from;
   return (
-    <span className="ml-2 rounded bg-black/[0.05] px-1.5 py-px text-xs whitespace-nowrap text-ink/60 tabular-nums dark:bg-white/10 dark:text-ink-dark/60">
+    <span className="ml-2 rounded bg-black/[0.05] px-1.5 py-px text-xs whitespace-nowrap text-ink/65 tabular-nums dark:bg-white/10 dark:text-ink-dark/75">
       {d > 0 ? '+' : '−'}
       {show(Math.abs(d), render)}
     </span>
@@ -277,7 +277,7 @@ function FieldDiff({ oldValue, newValue, fields, hideUnchanged, oldTitle, newTit
   const changed = all.filter((f) => f.changed);
   const list = hideUnchanged ? changed : all;
   const hidden = all.length - list.length;
-  const empty = <span className="text-ink/30 dark:text-ink-dark/30">—</span>;
+  const empty = <span className="text-ink/65 dark:text-ink-dark/65">—</span>;
 
   const cell = (f, side) => {
     const v = side === 'old' ? f.old : f.new;
@@ -307,7 +307,7 @@ function FieldDiff({ oldValue, newValue, fields, hideUnchanged, oldTitle, newTit
               <th className="px-3 py-2 font-medium">
                 <span className="flex items-center gap-3">
                   {newTitle ?? locale.after}
-                  <span className="ml-auto text-xs font-normal text-ink/50 dark:text-ink-dark/50">
+                  <span className="ml-auto text-xs font-normal text-ink/65 dark:text-ink-dark/65">
                     {changed.length} {locale.changed}
                   </span>
                 </span>
@@ -317,14 +317,14 @@ function FieldDiff({ oldValue, newValue, fields, hideUnchanged, oldTitle, newTit
           <tbody>
             {list.length === 0 && (
               <tr>
-                <td colSpan={3} className="px-3 py-6 text-center text-ink/50 dark:text-ink-dark/50">
+                <td colSpan={3} className="px-3 py-6 text-center text-ink/65 dark:text-ink-dark/65">
                   {locale.noChanges}
                 </td>
               </tr>
             )}
             {list.map((f) => (
               <tr key={f.key} className="border-b border-line last:border-b-0 dark:border-line-dark">
-                <th scope="row" className={cx('px-3 py-2 text-left align-top font-normal whitespace-nowrap', f.changed ? 'font-medium' : 'text-ink/60 dark:text-ink-dark/60')}>
+                <th scope="row" className={cx('px-3 py-2 text-left align-top font-normal whitespace-nowrap', f.changed ? 'font-medium' : 'text-ink/65 dark:text-ink-dark/65')}>
                   <span className="flex items-center gap-2">
                     <span className={cx('size-1.5 shrink-0 rounded-full', f.changed ? 'bg-warning' : 'bg-transparent')} aria-hidden="true" />
                     {f.label}
@@ -341,7 +341,7 @@ function FieldDiff({ oldValue, newValue, fields, hideUnchanged, oldTitle, newTit
           </tbody>
         </table>
       </div>
-      {hidden > 0 && <div className="border-t border-line px-3 py-1.5 text-xs text-ink/50 dark:border-line-dark dark:text-ink-dark/50">{locale.unchangedFields(hidden)}</div>}
+      {hidden > 0 && <div className="border-t border-line px-3 py-1.5 text-xs text-ink/65 dark:border-line-dark dark:text-ink-dark/65">{locale.unchangedFields(hidden)}</div>}
     </div>
   );
 }

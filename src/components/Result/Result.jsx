@@ -9,9 +9,9 @@ const ICONS = {
 };
 /** The tinted square behind the icon, per status (a custom icon uses the info tone unless status says otherwise). */
 const TILES = {
-  success: 'bg-success/10 text-success dark:text-success-light',
-  error: 'bg-danger/10 text-danger dark:text-danger-light',
-  info: 'bg-primary/10 text-primary dark:text-primary-light',
+  success: 'bg-success/10 text-success-strong dark:text-success-light',
+  error: 'bg-danger/10 text-danger-strong dark:text-danger-light',
+  info: 'bg-primary/10 text-primary-strong dark:text-primary-light',
   warning: 'bg-warning/15 text-warning',
 };
 
@@ -60,7 +60,7 @@ export default function Result({ status = 'info', title, subTitle, extra, icon, 
         )}
       </div>
       {title && <div className="text-xl leading-snug font-semibold">{title}</div>}
-      {subTitle && <div className="mx-auto mt-2 max-w-lg text-sm text-ink/60 dark:text-ink-dark/60">{subTitle}</div>}
+      {subTitle && <div className="mx-auto mt-2 max-w-lg text-sm text-ink/65 dark:text-ink-dark/65">{subTitle}</div>}
       {extra && <div className="mt-6 flex flex-wrap items-center justify-center gap-2">{extra}</div>}
       {children && (
         // rounded wrapper clips the scrollbar of the inner scroller (see Select for the reason)

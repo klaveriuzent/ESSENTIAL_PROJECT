@@ -21,10 +21,10 @@ const DEFAULT_LOCALE = {
 
 // grade colors (with the letter itself always shown)
 const GRADE_TONE = {
-  A: 'bg-success/15 text-success dark:text-success-light',
-  B: 'bg-primary/12 text-primary dark:text-primary-light',
+  A: 'bg-success/15 text-success-strong dark:text-success-light',
+  B: 'bg-primary/12 text-primary-strong dark:text-primary-light',
   C: 'bg-warning/20 text-amber-800 dark:text-warning',
-  D: 'bg-danger/12 text-danger dark:text-danger-light',
+  D: 'bg-danger/12 text-danger-strong dark:text-danger-light',
 };
 const RING = { A: 'var(--color-success)', B: 'var(--color-primary)', C: 'var(--color-warning)', D: 'var(--color-danger)' };
 
@@ -64,7 +64,7 @@ function ScoreRing({ score, grade, label, numberLocale }) {
       </svg>
       <span className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-2xl leading-none font-semibold tabular-nums">{score === null ? '—' : numberText(score, numberLocale)}</span>
-        <span className="text-[11px] text-ink/50 dark:text-ink-dark/50">/ 100</span>
+        <span className="text-[11px] text-ink/65 dark:text-ink-dark/65">/ 100</span>
       </span>
     </div>
   );
@@ -103,7 +103,7 @@ export default function VendorScorecard({ vendor = {}, criteria = [], max = 5, g
             <h3 className="truncate text-base font-semibold">{vendor.name}</h3>
             <GradeBadge grade={grade} />
           </div>
-          {vendor.description && <p className="text-sm text-ink/60 dark:text-ink-dark/60">{vendor.description}</p>}
+          {vendor.description && <p className="text-sm text-ink/65 dark:text-ink-dark/65">{vendor.description}</p>}
           {trend.delta !== null && (
             <p
               className={cx(
@@ -127,7 +127,7 @@ export default function VendorScorecard({ vendor = {}, criteria = [], max = 5, g
             <div key={c.key} className="grid grid-cols-[minmax(7rem,10rem)_1fr_auto] items-center gap-x-3">
               <dt className="min-w-0 text-sm">
                 <div className="truncate">{c.label ?? c.key}</div>
-                <div className="text-xs text-ink/50 dark:text-ink-dark/50">
+                <div className="text-xs text-ink/65 dark:text-ink-dark/65">
                   {locale.weight} {shares[i]}%
                 </div>
               </dt>
@@ -138,10 +138,10 @@ export default function VendorScorecard({ vendor = {}, criteria = [], max = 5, g
                 {has ? (
                   <>
                     {numberText(v, numberLocale, 1, true)}
-                    <span className="text-xs font-normal text-ink/45 dark:text-ink-dark/45"> / {max}</span>
+                    <span className="text-xs font-normal text-ink/65 dark:text-ink-dark/65"> / {max}</span>
                   </>
                 ) : (
-                  <span className="text-ink/35 dark:text-ink-dark/35">—</span>
+                  <span className="text-ink/65 dark:text-ink-dark/65">—</span>
                 )}
               </dd>
             </div>
@@ -151,7 +151,7 @@ export default function VendorScorecard({ vendor = {}, criteria = [], max = 5, g
 
       {history.length > 1 && (
         <div className="mt-5 border-t border-line pt-3 dark:border-line-dark">
-          <div className="mb-1 flex items-center justify-between text-xs text-ink/55 dark:text-ink-dark/55">
+          <div className="mb-1 flex items-center justify-between text-xs text-ink/65 dark:text-ink-dark/65">
             <span>{locale.trend}</span>
             <span>
               {history[0].period} – {history[history.length - 1].period}
@@ -188,7 +188,7 @@ function VendorScorecardCompare({ vendors = [], criteria = [], max = 5, grades =
             {criteria.map((c, i) => (
               <th key={c.key} className="px-3 py-2 text-right font-medium whitespace-nowrap">
                 {c.label ?? c.key}
-                <div className="text-xs font-normal text-ink/45 dark:text-ink-dark/45">{shares[i]}%</div>
+                <div className="text-xs font-normal text-ink/65 dark:text-ink-dark/65">{shares[i]}%</div>
               </th>
             ))}
             <th className="px-3 py-2 text-right font-medium">{locale.overall}</th>
@@ -210,10 +210,10 @@ function VendorScorecardCompare({ vendors = [], criteria = [], max = 5, grades =
                   onSelect && 'cursor-pointer outline-none hover:bg-black/[0.025] focus-visible:bg-primary/[0.06] dark:hover:bg-white/[0.04]'
                 )}
               >
-                <td className="px-3 py-2.5 text-center font-semibold text-ink/60 tabular-nums dark:text-ink-dark/60">{v.rank ?? '—'}</td>
+                <td className="px-3 py-2.5 text-center font-semibold text-ink/65 tabular-nums dark:text-ink-dark/65">{v.rank ?? '—'}</td>
                 <th scope="row" className="px-3 py-2.5 text-left font-medium">
                   {v.name}
-                  {v.description && <div className="text-xs font-normal text-ink/50 dark:text-ink-dark/50">{v.description}</div>}
+                  {v.description && <div className="text-xs font-normal text-ink/65 dark:text-ink-dark/65">{v.description}</div>}
                 </th>
                 {criteria.map((c) => {
                   const val = v.scores?.[c.key];
@@ -221,12 +221,12 @@ function VendorScorecardCompare({ vendors = [], criteria = [], max = 5, grades =
                   return (
                     <td key={c.key} className="px-3 py-2.5 text-right tabular-nums">
                       {Number.isFinite(val) ? (
-                        <span className={cx('rounded px-1.5 py-0.5', best && 'bg-success/12 font-semibold text-success dark:text-success-light')} title={best ? locale.best : undefined}>
+                        <span className={cx('rounded px-1.5 py-0.5', best && 'bg-success/12 font-semibold text-success-strong dark:text-success-light')} title={best ? locale.best : undefined}>
                           {numberText(val, numberLocale, 1, true)}
                           {best && <span className="sr-only"> ({locale.best})</span>}
                         </span>
                       ) : (
-                        <span className="text-ink/30 dark:text-ink-dark/30">—</span>
+                        <span className="text-ink/65 dark:text-ink-dark/65">—</span>
                       )}
                     </td>
                   );

@@ -138,7 +138,7 @@ export default function Pie({
             className="pointer-events-none absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center text-center"
             style={{ left: cx, top: cy, maxWidth: r0 * 1.6 }}
           >
-            <div className="max-w-full truncate text-xs text-ink/60 dark:text-ink-dark/60">{center.title}</div>
+            <div className="max-w-full truncate text-xs text-ink/65 dark:text-ink-dark/65">{center.title}</div>
             <div className="max-w-full truncate text-xl font-semibold dark:text-ink-dark">{center.content}</div>
           </div>
         )}

@@ -23,7 +23,7 @@ export default function Demo({ showLine = true }) {
         aria-label="Struktur organisasi"
         className="rounded-lg border border-line p-1.5 dark:border-line-dark"
       />
-      <p className="text-sm text-ink/65 dark:text-ink-dark/60">Dipilih: {selected.join(', ') || '-'}</p>
+      <p className="text-sm text-ink/65 dark:text-ink-dark/65">Dipilih: {selected.join(', ') || '-'}</p>
     </div>
   );
 }

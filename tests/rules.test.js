@@ -35,7 +35,7 @@ describe('runRules', () => {
 
   it('email / url / number types', async () => {
     assert.deepEqual(await runRules([{ type: 'email' }], 'budi@', 'Email', {}), ['Email is not a valid email']);
-    assert.deepEqual(await runRules([{ type: 'email' }], 'budi@simp.test', 'Email', {}), []);
+    assert.deepEqual(await runRules([{ type: 'email' }], 'budi@contoh.test', 'Email', {}), []);
     assert.deepEqual(await runRules([{ type: 'url' }], 'ftp://x', 'Site', {}), ['Site is not a valid URL']);
     assert.deepEqual(await runRules([{ type: 'number' }], '12', 'Qty', {}), ['Qty must be a number']);
   });

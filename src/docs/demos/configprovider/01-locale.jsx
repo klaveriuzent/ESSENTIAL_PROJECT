@@ -33,7 +33,7 @@ export default function Demo({ lang = 'id' }) {
 
         <div className="grid items-start gap-4 sm:grid-cols-2">
           <Statistic title={lang === 'id' ? 'Total PO' : 'PO total'} value={1250000.5} precision={2} prefix="Rp" />
-          <Select placeholder={lang === 'id' ? 'Pilih vendor' : 'Choose a vendor'} options={[]} showSearch />
+          <Select placeholder={lang === 'id' ? 'Pilih vendor' : 'Choose a vendor'} options={[]} showSearch aria-label="Vendor" />
         </div>
         <Pagination total={240} showSizeChanger />
         <Empty />

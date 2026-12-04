@@ -35,14 +35,14 @@ export default function Demo({ status = 'pending' }) {
       <DocumentHeader
         type="Purchase Order"
         number="PO-2026-000781"
-        title="Sparepart excavator PC200 untuk workshop Binjai"
+        title="Material A untuk workshop Binjai"
         status={status}
         statusTag={TAGS[status]}
         actions={ACTIONS}
         onBack={say('Kembali ke daftar PO')}
         breadcrumb={<Breadcrumb items={[{ title: 'Purchasing', href: '#' }, { title: 'Purchase Order', href: '#' }, { title: 'PO-2026-000781' }]} />}
         meta={[
-          { label: 'Vendor', value: 'PT Sarana Teknik Mandiri' },
+          { label: 'Vendor', value: 'PT Lima Teknik Mandiri' },
           { label: 'Dibuat oleh', value: 'Rina Wulandari' },
           { label: 'Tanggal PO', value: '02 Des 2026' },
           { label: 'Kirim paling lambat', value: '16 Des 2026' },

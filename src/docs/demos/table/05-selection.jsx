@@ -37,7 +37,7 @@ export default function Demo() {
           <Button size="small" disabled={!selectedRowKeys.length} onClick={() => setSelectedRowKeys([])}>
             Clear
           </Button>
-          <span className="ml-auto text-ink/65">{selectedRowKeys.length} selected</span>
+          <span className="ml-auto text-ink/65 dark:text-ink-dark/65">{selectedRowKeys.length} selected</span>
         </>
       )}
     />

@@ -19,11 +19,11 @@ export default function Demo() {
 
   return (
     <div className="grid max-w-xs gap-3">
-      <Select options={options} value={value} onChange={setValue} />
-      <p className="text-sm text-ink/65">value: {JSON.stringify(value)}</p>
-      <Select options={options} placeholder="With allowClear" allowClear />
-      <Select options={options} placeholder="Disabled" disabled />
-      <Select options={options} placeholder="Loading" loading />
+      <Select options={options} value={value} onChange={setValue} aria-label="Status" />
+      <p className="text-sm text-ink/65 dark:text-ink-dark/65">value: {JSON.stringify(value)}</p>
+      <Select options={options} placeholder="With allowClear" allowClear aria-label="Status (allowClear)" />
+      <Select options={options} placeholder="Disabled" disabled aria-label="Status (disabled)" />
+      <Select options={options} placeholder="Loading" loading aria-label="Status (loading)" />
     </div>
   );
 }

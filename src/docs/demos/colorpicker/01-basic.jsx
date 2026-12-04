@@ -20,7 +20,7 @@ export default function Demo({ size = 'middle' }) {
         <ColorPicker size={size} defaultValue="#fd7e14" disabledAlpha showText />
         <ColorPicker size={size} defaultValue="#6c757d" disabled />
       </div>
-      <p className="font-mono text-xs text-ink/65 dark:text-ink-dark/60">{log || `value: ${color}`}</p>
+      <p className="font-mono text-xs text-ink/65 dark:text-ink-dark/65">{log || `value: ${color}`}</p>
     </div>
   );
 }

@@ -29,7 +29,7 @@ function WhyContent({ reason, source, confidence, locale }) {
     <div className="space-y-2 text-sm">
       {reason && <p>{reason}</p>}
       {(source || confidence != null) && (
-        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs text-ink/60 dark:text-ink-dark/60">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs text-ink/65 dark:text-ink-dark/65">
           {confidence != null && (
             <>
               <dt>{locale.confidence}</dt>
@@ -56,8 +56,8 @@ function Value({ current, label }) {
   if (current == null || current === '') return <span className="font-medium text-ink dark:text-ink-dark">{label}</span>;
   return (
     <span className="inline-flex flex-wrap items-center gap-1">
-      <del className="text-ink/45 decoration-danger/60 dark:text-ink-dark/45">{show(current)}</del>
-      <span aria-hidden="true" className="text-ink/40 dark:text-ink-dark/40">
+      <del className="text-ink/65 decoration-danger/60 dark:text-ink-dark/65">{show(current)}</del>
+      <span aria-hidden="true" className="text-ink/65 dark:text-ink-dark/65">
         →
       </span>
       <ins className="font-medium text-ink no-underline dark:text-ink-dark">{label}</ins>
@@ -150,19 +150,19 @@ export default function AISuggestion({
 
   const actions = (
     <span className="inline-flex items-center gap-0.5">
-      <button type="button" onClick={accept} className={cx(chipButton, 'text-primary hover:bg-primary/10 dark:text-primary-light')}>
+      <button type="button" onClick={accept} className={cx(chipButton, 'text-primary-strong hover:bg-primary/10 dark:text-primary-light')}>
         <Check className="size-3.5" />
         {locale.accept}
       </button>
       {hasWhy && (
         <Popover trigger="click" placement="bottomLeft" title={locale.whyTitle} content={<WhyContent reason={reason} source={source} confidence={confidence} locale={locale} />}>
-          <button type="button" className={cx(chipButton, 'text-ink/60 hover:bg-black/5 hover:text-ink dark:text-ink-dark/60 dark:hover:bg-white/10 dark:hover:text-ink-dark')}>
+          <button type="button" className={cx(chipButton, 'text-ink/75 hover:bg-black/5 hover:text-ink dark:text-ink-dark/75 dark:hover:bg-white/10 dark:hover:text-ink-dark')}>
             <Info className="size-3.5" />
             {locale.why}
           </button>
         </Popover>
       )}
-      <button type="button" onClick={dismiss} aria-label={locale.dismiss} title={locale.dismiss} className={cx(chipButton, 'px-1 text-ink/45 hover:bg-black/5 hover:text-ink dark:text-ink-dark/45 dark:hover:bg-white/10 dark:hover:text-ink-dark')}>
+      <button type="button" onClick={dismiss} aria-label={locale.dismiss} title={locale.dismiss} className={cx(chipButton, 'px-1 text-ink/75 hover:bg-black/5 hover:text-ink dark:text-ink-dark/75 dark:hover:bg-white/10 dark:hover:text-ink-dark')}>
         <X className="size-3.5" />
       </button>
     </span>
@@ -175,18 +175,18 @@ export default function AISuggestion({
         className={cx('flex items-start gap-3 rounded-lg border border-primary/25 bg-primary/[0.05] px-3 py-2.5 text-sm dark:border-primary/30 dark:bg-primary/10', className)}
         style={style}
       >
-        <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary dark:text-primary-light">
+        <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary-strong dark:text-primary-light">
           <WandSparkles className="size-3.5" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium text-primary dark:text-primary-light">
+          <p className="text-xs font-medium text-primary-strong dark:text-primary-light">
             {title ?? locale.suggestion}
-            {confidence != null && <span className="ml-1.5 font-normal text-ink/50 tabular-nums dark:text-ink-dark/50">{percent(confidence)}</span>}
+            {confidence != null && <span className="ml-1.5 font-normal text-ink/65 tabular-nums dark:text-ink-dark/65">{percent(confidence)}</span>}
           </p>
           <p className="mt-0.5">
             <Value current={current} label={shown} />
           </p>
-          {reason && <p className="mt-1 text-xs text-ink/60 dark:text-ink-dark/60">{reason}</p>}
+          {reason && <p className="mt-1 text-xs text-ink/65 dark:text-ink-dark/65">{reason}</p>}
           <div className="mt-1.5 -ml-1.5">{actions}</div>
         </div>
       </div>
@@ -198,9 +198,9 @@ export default function AISuggestion({
       <WandSparkles className="size-3.5 shrink-0 text-primary dark:text-primary-light" aria-hidden="true" />
       <span>{locale.suggestion}:</span>
       <Value current={current} label={shown} />
-      {confidence != null && <span className="text-ink/45 tabular-nums dark:text-ink-dark/45">{percent(confidence)}</span>}
+      {confidence != null && <span className="text-ink/65 tabular-nums dark:text-ink-dark/65">{percent(confidence)}</span>}
       {actions}
-      {forId && fieldFocused && <kbd className="rounded border border-line px-1 font-sans text-[10px] text-ink/50 dark:border-line-dark dark:text-ink-dark/50">{locale.tabHint}</kbd>}
+      {forId && fieldFocused && <kbd className="rounded border border-line px-1 font-sans text-[10px] text-ink/65 dark:border-line-dark dark:text-ink-dark/65">{locale.tabHint}</kbd>}
     </div>
   );
 }
@@ -251,15 +251,15 @@ function Group({ items = [], onAccept, onDismiss, onAcceptAll, title, locale: lo
         )}
       </header>
       {left.length === 0 ? (
-        <p className="px-4 py-4 text-center text-ink/55 dark:text-ink-dark/55">{locale.allDone}</p>
+        <p className="px-4 py-4 text-center text-ink/65 dark:text-ink-dark/65">{locale.allDone}</p>
       ) : (
         <ul className="divide-y divide-line dark:divide-line-dark">
           {left.map((item) => (
             <li key={item.key} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.03]">
-              <span className="w-full min-w-0 text-xs text-ink/55 sm:w-40 sm:shrink-0 dark:text-ink-dark/55">{item.title}</span>
+              <span className="w-full min-w-0 text-xs text-ink/65 sm:w-40 sm:shrink-0 dark:text-ink-dark/65">{item.title}</span>
               <span className="min-w-0 flex-1">
                 <Value current={item.current} label={item.label ?? show(item.value)} />
-                {item.confidence != null && <span className="ml-2 text-xs text-ink/45 tabular-nums dark:text-ink-dark/45">{percent(item.confidence)}</span>}
+                {item.confidence != null && <span className="ml-2 text-xs text-ink/65 tabular-nums dark:text-ink-dark/65">{percent(item.confidence)}</span>}
               </span>
               <span className="inline-flex items-center gap-0.5">
                 <button
@@ -268,14 +268,14 @@ function Group({ items = [], onAccept, onDismiss, onAcceptAll, title, locale: lo
                     mark(item, 'accepted');
                     onAccept?.(item);
                   }}
-                  className={cx(chipButton, 'text-primary hover:bg-primary/10 dark:text-primary-light')}
+                  className={cx(chipButton, 'text-primary-strong hover:bg-primary/10 dark:text-primary-light')}
                 >
                   <Check className="size-3.5" />
                   {locale.accept}
                 </button>
                 {(item.reason || item.source) && (
                   <Popover trigger="click" placement="bottomRight" title={locale.whyTitle} content={<WhyContent reason={item.reason} source={item.source} confidence={item.confidence} locale={locale} />}>
-                    <button type="button" aria-label={`${locale.why} ${item.title ?? ''}`} className={cx(chipButton, 'px-1 text-ink/55 hover:bg-black/5 hover:text-ink dark:text-ink-dark/55 dark:hover:bg-white/10 dark:hover:text-ink-dark')}>
+                    <button type="button" aria-label={`${locale.why} ${item.title ?? ''}`} className={cx(chipButton, 'px-1 text-ink/75 hover:bg-black/5 hover:text-ink dark:text-ink-dark/75 dark:hover:bg-white/10 dark:hover:text-ink-dark')}>
                       <Info className="size-3.5" />
                     </button>
                   </Popover>
@@ -288,7 +288,7 @@ function Group({ items = [], onAccept, onDismiss, onAcceptAll, title, locale: lo
                     mark(item, 'dismissed');
                     onDismiss?.(item);
                   }}
-                  className={cx(chipButton, 'px-1 text-ink/45 hover:bg-black/5 hover:text-ink dark:text-ink-dark/45 dark:hover:bg-white/10 dark:hover:text-ink-dark')}
+                  className={cx(chipButton, 'px-1 text-ink/75 hover:bg-black/5 hover:text-ink dark:text-ink-dark/75 dark:hover:bg-white/10 dark:hover:text-ink-dark')}
                 >
                   <X className="size-3.5" />
                 </button>

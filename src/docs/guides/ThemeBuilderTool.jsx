@@ -122,7 +122,7 @@ function Preview({ dark, lang }) {
             <Statistic title={id ? 'Nilai PO (juta)' : 'PO value (million)'} value={2450} />
           </Card>
           <Card size="small">
-            <div className="mb-1 text-sm text-ink/60 dark:text-ink-dark/60">{id ? 'Realisasi budget' : 'Budget used'}</div>
+            <div className="mb-1 text-sm text-ink/65 dark:text-ink-dark/65">{id ? 'Realisasi budget' : 'Budget used'}</div>
             <Progress percent={72} />
           </Card>
         </div>

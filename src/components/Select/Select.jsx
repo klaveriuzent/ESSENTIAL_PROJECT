@@ -3,7 +3,7 @@ import { createPortal } from '../ConfigProvider/portal.jsx';
 import { Check, ChevronDown, CircleX, Loader2, Search, X } from '../../lib/icons.jsx';
 import { HEIGHT, ROUNDED, cx, unless } from '../../lib/cx.js';
 import { useEscapeLayer } from '../../lib/overlay.js';
-import { FIELD_SIZES, fieldBox, fullWidthUnless, useControlled, useFieldProps } from '../Form/context.js';
+import { FIELD_SIZES, fieldBox, fullWidthUnless, nameProps, useControlled, useFieldProps } from '../Form/context.js';
 import { getValue } from '../Table/tableUtils.js';
 import { textOf } from './textOf.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
@@ -59,13 +59,15 @@ export default function Select({
   disabled: disabledProp,
   id: idProp,
   variant: variantProp,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledby,
   className,
 }) {
   const locale = useComponentLocale('Select', DEFAULT_LOCALE, localeProp);
   const notFoundContent = notFoundContentProp ?? locale.notFound;
   const multiple = mode === 'multiple';
   const searchable = showSearch || multiple;
-  const { size, disabled, status, id, variant } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
+  const { size, disabled, status, id, variant, labelId } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
   const [value, setValue] = useControlled(valueProp, defaultValue ?? (multiple ? [] : undefined));
   const selectedList = multiple ? (value ?? []) : value === undefined || value === null ? [] : [value];
 
@@ -84,6 +86,15 @@ export default function Select({
   const table = Array.isArray(columns) && columns.length > 0;
   const matches = typeof filterOption === 'function' ? filterOption : table ? columnFilter(columns) : defaultFilter;
   const filtered = searchable && search && filterOption ? options.filter((o) => matches(search, o)) : options;
+  // the combobox role and its state sit on the div, or on the search input when there is one
+  const combo = {
+    role: 'combobox',
+    'aria-expanded': open,
+    'aria-controls': listId,
+    'aria-haspopup': 'listbox',
+    'aria-activedescendant': open && filtered[active] ? `${listId}-${active}` : undefined,
+    'aria-invalid': status === 'error' || undefined,
+  };
   // with columns: fixed widths stay, the others share the rest; the last track holds the check mark
   const gridColumns = table ? [...columns.map((c) => (c.width ? `${c.width}px` : 'minmax(6rem, 1fr)')), '1rem'].join(' ') : undefined;
   const wantedWidth = popupWidth ?? (table ? columns.reduce((sum, c) => sum + (c.width ?? 160), 0) + 56 : undefined);
@@ -214,14 +225,7 @@ export default function Select({
     <>
       <div
         ref={triggerRef}
-        id={searchable ? undefined : id}
-        role="combobox"
-        tabIndex={disabled || searchable ? -1 : 0}
-        aria-expanded={open}
-        aria-controls={listId}
-        aria-haspopup="listbox"
-        aria-invalid={status === 'error' || undefined}
-        aria-disabled={disabled || undefined}
+        {...(searchable ? {} : { id, tabIndex: disabled ? -1 : 0, ...combo, ...nameProps(ariaLabel, ariaLabelledby, labelId), 'aria-disabled': disabled || undefined })}
         onClick={() => (open && !searchable ? close() : (openList(), inputRef.current?.focus()))}
         onKeyDown={onKeyDown}
         className={cx(
@@ -239,7 +243,7 @@ export default function Select({
             <span key={String(v)} className="flex h-6 max-w-full items-center gap-1 rounded bg-black/5 pr-1 pl-2 text-sm dark:bg-white/10">
               <span className="truncate">{labelOf(v)}</span>
               {!disabled && (
-                <button type="button" aria-label={locale.remove(labelOf(v))} onClick={(e) => removeTag(v, e)} className="cursor-pointer text-ink/45 hover:text-ink dark:text-ink-dark/45 dark:hover:text-ink-dark">
+                <button type="button" aria-label={locale.remove(labelOf(v))} onClick={(e) => removeTag(v, e)} className="cursor-pointer text-ink/65 hover:text-ink dark:text-ink-dark/65 dark:hover:text-ink-dark">
                   <X className="size-3" />
                 </button>
               )}
@@ -250,7 +254,7 @@ export default function Select({
           <span className={cx('relative flex min-w-[4ch] flex-1 items-center', multiple && 'pl-1')}>
             {!multiple && !search && hasValue && <span className="pointer-events-none absolute inset-0 truncate">{labelOf(selectedList[0])}</span>}
             {!search && !hasValue && placeholder && (
-              <span className="pointer-events-none absolute inset-0 truncate text-ink/40 dark:text-ink-dark/40">{placeholder}</span>
+              <span className="pointer-events-none absolute inset-0 truncate text-ink/65 dark:text-ink-dark/65">{placeholder}</span>
             )}
             <input
               ref={inputRef}
@@ -259,7 +263,9 @@ export default function Select({
               disabled={disabled}
               autoComplete="off"
               aria-autocomplete="list"
-              aria-controls={listId}
+              {...combo}
+              aria-label={ariaLabel}
+              aria-labelledby={ariaLabelledby}
               onChange={(e) => {
                 setSearch(e.target.value);
                 setActive(0);
@@ -270,12 +276,12 @@ export default function Select({
             />
           </span>
         ) : (
-          <span className={cx('flex-1 truncate', !hasValue && 'text-ink/40 dark:text-ink-dark/40')}>
+          <span className={cx('flex-1 truncate', !hasValue && 'text-ink/65 dark:text-ink-dark/65')}>
             {hasValue ? labelOf(selectedList[0]) : placeholder}
           </span>
         )}
 
-        <span className="pointer-events-none absolute top-1/2 right-2.5 flex -translate-y-1/2 text-ink/40 dark:text-ink-dark/40 [&_svg]:size-4">
+        <span className="pointer-events-none absolute top-1/2 right-2.5 flex -translate-y-1/2 text-ink/65 dark:text-ink-dark/65 [&_svg]:size-4">
           {loading ? <Loader2 className="animate-spin" /> : open && searchable ? <Search /> : <ChevronDown />}
         </span>
         {allowClear && hasValue && !disabled && (
@@ -283,7 +289,7 @@ export default function Select({
             type="button"
             aria-label={locale.clear}
             onClick={clear}
-            className="absolute top-1/2 right-2.5 flex -translate-y-1/2 cursor-pointer bg-surface text-ink/40 dark:text-ink-dark/40 opacity-0 group-hover/field:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 hover:text-ink/70 dark:hover:text-ink-dark/70 dark:bg-surface-dark [&_svg]:size-4"
+            className="absolute top-1/2 right-2.5 flex -translate-y-1/2 cursor-pointer bg-surface text-ink/65 dark:text-ink-dark/65 opacity-0 group-hover/field:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 hover:text-ink/70 dark:hover:text-ink-dark/70 dark:bg-surface-dark [&_svg]:size-4"
           >
             <CircleX />
           </button>
@@ -304,7 +310,7 @@ export default function Select({
               // column titles above the rows (not options, so outside the listbox)
               <div
                 aria-hidden="true"
-                className="grid gap-3 border-b border-line px-4 py-2 text-xs font-medium tracking-wide text-ink/50 uppercase dark:border-line-dark dark:text-ink-dark/50"
+                className="grid gap-3 border-b border-line px-4 py-2 text-xs font-medium tracking-wide text-ink/65 uppercase dark:border-line-dark dark:text-ink-dark/65"
                 style={{ gridTemplateColumns: gridColumns }}
               >
                 {columns.map((c, i) => (
@@ -322,13 +328,14 @@ export default function Select({
               className="overflow-auto p-1 [scrollbar-width:thin]"
             >
               {filtered.length === 0 ? (
-                <li className="px-3 py-4 text-center text-ink/45 dark:text-ink-dark/45">{notFoundContent}</li>
+                <li className="px-3 py-4 text-center text-ink/65 dark:text-ink-dark/65">{notFoundContent}</li>
               ) : (
                 filtered.map((o, i) => {
                   const selected = selectedList.includes(o.value);
                   return (
                     <li
                       key={String(o.value)}
+                      id={`${listId}-${i}`}
                       data-index={i}
                       role="option"
                       aria-selected={selected}

@@ -100,8 +100,8 @@ describe('xlsx', () => {
     const date = new Date(2026, 0, 15);
     const rows = [
       ['No. PO', 'Vendor', 'Qty', 'Harga', 'Tanggal', 'Lunas'],
-      ['PO-001', 'PT Sinar & Co <Jkt>', 10, 12450000.5, date, true],
-      ['PO-002', 'CV Aman "Jaya"', 0, -5, null, false],
+      ['PO-001', 'PT Alfa & Co <Jkt>', 10, 12450000.5, date, true],
+      ['PO-002', 'CV Foxtrot "Jaya"', 0, -5, null, false],
       ['PO-003', 'Baris\nbaru', 3, 1e-7, date, null],
     ];
     const bytes = await writeXlsx([{ name: 'PO', rows, header: true, columns: [{ width: 12 }, { width: 30 }, {}, { numFmt: '#,##0' }] }]);
@@ -115,7 +115,7 @@ describe('xlsx', () => {
     assert.deepEqual(back.rows[1].slice(0, 4), rows[1].slice(0, 4));
     assert.equal(back.rows[1][4].getTime(), date.getTime());
     assert.equal(back.rows[1][5], true);
-    assert.deepEqual(back.rows[2], ['PO-002', 'CV Aman "Jaya"', 0, -5, null, false]);
+    assert.deepEqual(back.rows[2], ['PO-002', 'CV Foxtrot "Jaya"', 0, -5, null, false]);
     assert.equal(back.rows[3][1], 'Baris\nbaru');
     assert.equal(back.rows[3][3], 1e-7);
   });

@@ -18,7 +18,7 @@ export default function Demo({ loading = true }) {
       <Spin spinning={loading} tip="Loading vendor data..." delay={300}>
         <Alert
           type="info"
-          message="PT Sinar Jaya"
+          message="PT Alfa Jaya"
           description="Office supplies vendor since 2019. 42 purchase orders this year, on-time delivery 96%."
         />
       </Spin>

@@ -171,7 +171,7 @@ export default function Gantt({
       onClick={() => setScale(s)}
       className={cx(
         'cursor-pointer rounded px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-primary',
-        scale === s ? 'bg-surface text-ink shadow-sm dark:bg-white/15 dark:text-ink-dark' : 'text-ink/60 hover:text-ink dark:text-ink-dark/60 dark:hover:text-ink-dark'
+        scale === s ? 'bg-surface text-ink shadow-sm dark:bg-white/15 dark:text-ink-dark' : 'text-ink/65 hover:text-ink dark:text-ink-dark/65 dark:hover:text-ink-dark'
       )}
     >
       {locale[s]}
@@ -203,7 +203,7 @@ export default function Gantt({
     >
       {zoomControl && (
         <div className="flex h-10 items-center gap-2 border-b border-line px-3 dark:border-line-dark">
-          <span className="text-xs text-ink/50 dark:text-ink-dark/50">{locale.zoom}</span>
+          <span className="text-xs text-ink/65 dark:text-ink-dark/65">{locale.zoom}</span>
           <div className="inline-flex rounded-md bg-black/[0.05] p-0.5 dark:bg-white/[0.07]">{['day', 'week', 'month'].map(zoomButton)}</div>
           {today != null && (
             <button
@@ -220,7 +220,7 @@ export default function Gantt({
       <div className="flex">
         {/* task list */}
         <div className="shrink-0 border-r border-line dark:border-line-dark" style={{ width: listWidth }}>
-          <div className="flex items-end border-b border-line bg-page px-3 pb-1.5 text-xs font-medium text-ink/60 dark:border-line-dark dark:bg-page-dark dark:text-ink-dark/60" style={{ height: HEADER }}>
+          <div className="flex items-end border-b border-line bg-page px-3 pb-1.5 text-xs font-medium text-ink/65 dark:border-line-dark dark:bg-page-dark dark:text-ink-dark/65" style={{ height: HEADER }}>
             {locale.task}
           </div>
           {rows.map((r, i) => {
@@ -243,22 +243,26 @@ export default function Gantt({
                 title={name}
               >
                 {isGroup ? (
-                  <span
-                    role="button"
-                    aria-label={r.open ? locale.collapse : locale.expand}
+                  <button
+                    type="button"
+                    aria-label={`${r.open ? locale.collapse : locale.expand}: ${r.name}`}
                     aria-expanded={r.open}
-                    className="-ml-1 flex size-5 shrink-0 items-center justify-center rounded text-ink/50 dark:text-ink-dark/50"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleGroup(r.name);
+                    }}
+                    className="-ml-1 flex size-5 shrink-0 cursor-pointer items-center justify-center rounded text-ink/65 focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none dark:text-ink-dark/65"
                   >
                     {r.open ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
-                  </span>
+                  </button>
                 ) : (
                   r.task.group != null && <span className="w-4 shrink-0" />
                 )}
                 {!isGroup && <span aria-hidden="true" className={cx('size-2 shrink-0', r.task.milestone ? 'rotate-45 rounded-[1px]' : 'rounded-full')} style={{ background: colorOf(r.task) }} />}
                 <span className="min-w-0 flex-1 truncate">{truncate(name, listWidth - 48)}</span>
-                {isGroup && <span className="shrink-0 text-xs font-normal text-ink/50 tabular-nums dark:text-ink-dark/50">{r.count}</span>}
+                {isGroup && <span className="shrink-0 text-xs font-normal text-ink/65 tabular-nums dark:text-ink-dark/65">{r.count}</span>}
                 {!isGroup && r.task.progress != null && (
-                  <span className="shrink-0 text-xs text-ink/50 tabular-nums dark:text-ink-dark/50">{Math.round(r.task.progress * 100)}%</span>
+                  <span className="shrink-0 text-xs text-ink/65 tabular-nums dark:text-ink-dark/65">{Math.round(r.task.progress * 100)}%</span>
                 )}
               </div>
             );

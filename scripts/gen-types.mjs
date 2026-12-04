@@ -318,6 +318,10 @@ export interface ThemeConfig {
   successLight?: string;
   infoLight?: string;
   dangerLight?: string;
+  primaryStrong?: string;
+  secondaryStrong?: string;
+  successStrong?: string;
+  dangerStrong?: string;
   page?: string;
   pageDark?: string;
   surface?: string;

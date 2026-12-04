@@ -25,7 +25,7 @@ const t = (x, y, s, size = 13, weight = 400, fill = '#1f2937', anchor = 'start')
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
 <rect width="${W}" height="${H}" fill="#ffffff"/>
 <rect x="0" y="0" width="${W}" height="8" fill="#0d6efd"/>
-${t(40, 66, 'PT SINAR KOMPUTINDO', 24, 700, '#0b3d91')}
+${t(40, 66, 'PT ALFA KOMPUTER', 24, 700, '#0b3d91')}
 ${t(40, 88, 'Jl. Gatot Subroto No. 12, Jakarta Selatan · (021) 555-0123', 11, 400, '#6b7280')}
 ${t(40, 118, 'SURAT PENAWARAN HARGA', 15, 700)}
 ${t(300, 120, 'No.', 12, 400, '#6b7280')}${t(384, 120, 'SPH/2026/12/0457', 13, 600)}
@@ -35,8 +35,8 @@ ${t(40, 208, 'PT Contoh Agro Lestari', 12, 600)}
 ${t(40, 240, 'Dengan hormat, bersama ini kami sampaikan penawaran harga sebagai berikut:', 12)}
 <rect x="40" y="268" width="520" height="26" fill="#f1f5f9"/>
 ${t(50, 286, 'Barang', 12, 700)}${t(330, 286, 'Qty', 12, 700, '#1f2937', 'end')}${t(450, 286, 'Harga', 12, 700, '#1f2937', 'end')}${t(550, 286, 'Jumlah', 12, 700, '#1f2937', 'end')}
-${t(50, 318, 'Laptop kerja 14", RAM 16 GB', 12)}${t(330, 318, '10', 12, 400, '#1f2937', 'end')}${t(450, 318, '12.450.000', 12, 400, '#1f2937', 'end')}${t(550, 318, '124.500.000', 12, 400, '#1f2937', 'end')}
-${t(50, 348, 'Monitor 24" IPS', 12)}${t(330, 348, '10', 12, 400, '#1f2937', 'end')}${t(450, 348, '2.300.000', 12, 400, '#1f2937', 'end')}${t(550, 348, '23.000.000', 12, 400, '#1f2937', 'end')}
+${t(50, 318, 'Perangkat A', 12)}${t(330, 318, '10', 12, 400, '#1f2937', 'end')}${t(450, 318, '12.450.000', 12, 400, '#1f2937', 'end')}${t(550, 318, '124.500.000', 12, 400, '#1f2937', 'end')}
+${t(50, 348, 'Perangkat C', 12)}${t(330, 348, '10', 12, 400, '#1f2937', 'end')}${t(450, 348, '2.300.000', 12, 400, '#1f2937', 'end')}${t(550, 348, '23.000.000', 12, 400, '#1f2937', 'end')}
 <line x1="40" y1="372" x2="560" y2="372" stroke="#e5e7eb"/>
 ${t(450, 400, 'Subtotal', 12, 400, '#6b7280', 'end')}${t(550, 400, '147.500.000', 12, 400, '#1f2937', 'end')}
 ${t(450, 426, 'PPN 11%', 12, 400, '#6b7280', 'end')}${t(550, 426, '16.225.000', 12, 400, '#1f2937', 'end')}
@@ -57,11 +57,11 @@ export const QUOTATION_SRC = `data:image/svg+xml;charset=utf-8,${encodeURICompon
 const rupiah = (v) => `Rp ${v.toLocaleString('id-ID')}`;
 
 export const EXTRACTED = [
-  { key: 'vendor', label: 'Vendor', value: 'PT Sinar Komputindo', confidence: 0.98, bbox: pct(BOX.vendor) },
+  { key: 'vendor', label: 'Vendor', value: 'PT Alfa Komputer', confidence: 0.98, bbox: pct(BOX.vendor) },
   { key: 'number', label: 'Nomor penawaran', value: 'SPH/2026/12/0457', confidence: 0.95, bbox: pct(BOX.number) },
   { key: 'date', label: 'Tanggal', value: '2026-12-03', confidence: 0.91, bbox: pct(BOX.date), render: (v) => new Date(`${v}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) },
-  { key: 'item1', label: 'Baris 1', value: 'Laptop kerja 14", RAM 16 GB · 10 × Rp 12.450.000', confidence: 0.88, bbox: pct(BOX.item1) },
-  { key: 'item2', label: 'Baris 2', value: 'Monitor 24" IPS · 10 × Rp 2.300.000', confidence: 0.86, bbox: pct(BOX.item2) },
+  { key: 'item1', label: 'Baris 1', value: 'Perangkat A · 10 × Rp 12.450.000', confidence: 0.88, bbox: pct(BOX.item1) },
+  { key: 'item2', label: 'Baris 2', value: 'Perangkat C · 10 × Rp 2.300.000', confidence: 0.86, bbox: pct(BOX.item2) },
   { key: 'total', label: 'Total', value: 163725000, type: 'money', confidence: 0.79, bbox: pct(BOX.total), render: rupiah },
   { key: 'validity', label: 'Masa berlaku', value: '30 hari', confidence: 0.74, bbox: pct(BOX.validity) },
   { key: 'payment', label: 'Pembayaran', value: 'Termin 30 hari', confidence: 0.83, bbox: pct(BOX.payment) },

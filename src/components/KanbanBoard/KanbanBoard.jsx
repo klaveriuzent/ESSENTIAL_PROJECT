@@ -291,9 +291,9 @@ export default function KanbanBoard({
           </div>
         )}
         <div className="font-medium">{item.title}</div>
-        {item.description && <div className="mt-0.5 line-clamp-2 text-ink/60 dark:text-ink-dark/60">{item.description}</div>}
+        {item.description && <div className="mt-0.5 line-clamp-2 text-ink/65 dark:text-ink-dark/65">{item.description}</div>}
         {item.progress !== undefined && (
-          <div className="mt-2 flex items-center gap-2 text-xs text-ink/55 dark:text-ink-dark/55">
+          <div className="mt-2 flex items-center gap-2 text-xs text-ink/65 dark:text-ink-dark/65">
             <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-black/5 dark:bg-white/10">
               <span className={cx('block h-full rounded-full', item.progress >= 100 ? 'bg-success' : 'bg-primary')} style={{ width: `${Math.min(100, item.progress)}%` }} />
             </span>
@@ -321,7 +321,7 @@ export default function KanbanBoard({
               <span
                 className={cx(
                   'inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-medium [&_svg]:size-3',
-                  overdue ? 'bg-danger/10 text-danger dark:text-danger-light' : 'text-ink/55 dark:text-ink-dark/55'
+                  overdue ? 'bg-danger/10 text-danger-strong dark:text-danger-light' : 'text-ink/65 dark:text-ink-dark/65'
                 )}
               >
                 <Clock />
@@ -354,7 +354,7 @@ export default function KanbanBoard({
       <span
         className={cx(
           'rounded-full px-1.5 text-xs font-medium tabular-nums',
-          tooMany ? 'bg-danger/10 text-danger dark:text-danger-light' : 'bg-black/5 text-ink/60 dark:bg-white/10 dark:text-ink-dark/60'
+          tooMany ? 'bg-danger/10 text-danger-strong dark:text-danger-light' : 'bg-black/5 text-ink/75 dark:bg-white/10 dark:text-ink-dark/75'
         )}
       >
         {col.limit !== undefined ? `${count}/${col.limit}` : count}
@@ -376,7 +376,7 @@ export default function KanbanBoard({
   const tintOf = (col) => colorVar(col.color ?? 'secondary');
   const boxStyle = (col) => (variant === 'colored' ? { borderTop: `3px solid ${tintOf(col)}`, background: `color-mix(in srgb, ${tintOf(col)} 8%, transparent)` } : undefined);
   const iconButton =
-    'flex size-6 shrink-0 cursor-pointer items-center justify-center rounded text-ink/45 hover:bg-black/5 hover:text-ink dark:text-ink-dark/45 dark:hover:bg-white/10 dark:hover:text-ink-dark [&_svg]:size-4';
+    'flex size-6 shrink-0 cursor-pointer items-center justify-center rounded text-ink/65 hover:bg-black/5 hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark [&_svg]:size-4';
 
   const columnHeader = (col, count, colItems, { withFold = true } = {}) => (
     <>
@@ -387,7 +387,7 @@ export default function KanbanBoard({
         {col.color && variant !== 'colored' && variant !== 'minimal' && <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ background: colorVar(col.color) }} />}
         <span className={cx('min-w-0 truncate font-semibold', small ? 'text-[13px]' : 'text-sm')}>{col.title}</span>
         {countBadge(col, count)}
-        {columnExtra && <span className="ml-auto shrink-0 text-xs text-ink/55 dark:text-ink-dark/55">{columnExtra(col, colItems)}</span>}
+        {columnExtra && <span className="ml-auto shrink-0 text-xs text-ink/65 dark:text-ink-dark/65">{columnExtra(col, colItems)}</span>}
         {collapsible && withFold && (
           <button
             type="button"
@@ -448,12 +448,12 @@ export default function KanbanBoard({
           ];
         })}
         {over && drag.over.index >= shown && dropLine}
-        {its.length === 0 && !over && !onAddItem && <div className="py-4 text-center text-xs text-ink/40 dark:text-ink-dark/40">{locale.empty}</div>}
+        {its.length === 0 && !over && !onAddItem && <div className="py-4 text-center text-xs text-ink/65 dark:text-ink-dark/65">{locale.empty}</div>}
         {onAddItem && (
           <button
             type="button"
             onClick={() => onAddItem(col.key, lane)}
-            className="flex w-full cursor-pointer items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-sm text-ink/55 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/55 dark:hover:bg-white/10 dark:hover:text-ink-dark [&_svg]:size-4"
+            className="flex w-full cursor-pointer items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-sm text-ink/65 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark [&_svg]:size-4"
           >
             <Plus />
             {locale.addCard}
@@ -527,7 +527,7 @@ export default function KanbanBoard({
                 </button>
                 {lane.color && <span aria-hidden="true" className="size-2 rounded-full" style={{ background: colorVar(lane.color) }} />}
                 <span className="text-sm font-semibold">{lane.title}</span>
-                <span className="rounded-full bg-black/5 px-1.5 text-xs font-medium text-ink/60 tabular-nums dark:bg-white/10 dark:text-ink-dark/60">{laneItems.length}</span>
+                <span className="rounded-full bg-black/5 px-1.5 text-xs font-medium text-ink/65 tabular-nums dark:bg-white/10 dark:text-ink-dark/65">{laneItems.length}</span>
               </header>
               {!isFolded && (
                 <div className={cx('grid', small ? 'gap-3' : 'gap-4')} style={{ gridTemplateColumns: template }}>

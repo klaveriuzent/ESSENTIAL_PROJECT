@@ -249,7 +249,7 @@ export default function RangePicker({
       aria-label={label}
       onClick={() => setView((v) => addMonths(v, delta))}
       className={cx(
-        'flex size-7 cursor-pointer items-center justify-center rounded text-ink/50 hover:bg-black/5 hover:text-ink dark:text-ink-dark/50 dark:hover:bg-white/10 dark:hover:text-ink-dark',
+        'flex size-7 cursor-pointer items-center justify-center rounded text-ink/65 hover:bg-black/5 hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark',
         extra
       )}
     >
@@ -271,7 +271,7 @@ export default function RangePicker({
       </div>
       <div role="grid" aria-label={`${locale.months[first.getMonth()]} ${first.getFullYear()}`} className="grid grid-cols-7 gap-y-1">
         {locale.weekdays.map((w) => (
-          <span key={w} role="columnheader" className="flex h-7 items-center justify-center text-xs text-ink/50 dark:text-ink-dark/50">
+          <span key={w} role="columnheader" className="flex h-7 items-center justify-center text-xs text-ink/65 dark:text-ink-dark/65">
             {w}
           </span>
         ))}
@@ -372,11 +372,11 @@ export default function RangePicker({
         )}
       >
         {input(0)}
-        <span aria-hidden="true" className="shrink-0 text-ink/35 dark:text-ink-dark/35">
+        <span aria-hidden="true" className="shrink-0 text-ink/65 dark:text-ink-dark/65">
           →
         </span>
         {input(1)}
-        <Calendar className={cx('size-4 shrink-0 text-ink/40 dark:text-ink-dark/40', clearable && 'group-hover/field:hidden')} />
+        <Calendar className={cx('size-4 shrink-0 text-ink/65 dark:text-ink-dark/65', clearable && 'group-hover/field:hidden')} />
         {clearable && (
           <button
             type="button"
@@ -388,7 +388,7 @@ export default function RangePicker({
               setTexts(['', '']);
               close();
             }}
-            className="hidden shrink-0 cursor-pointer text-ink/40 group-hover/field:flex hover:text-ink/70 dark:text-ink-dark/40 dark:hover:text-ink-dark/70 [&_svg]:size-4"
+            className="hidden shrink-0 cursor-pointer text-ink/65 group-hover/field:flex hover:text-ink/70 dark:text-ink-dark/65 dark:hover:text-ink-dark/70 [&_svg]:size-4"
           >
             <CircleX />
           </button>
@@ -420,7 +420,7 @@ export default function RangePicker({
                         onClick={() => range && commit(range)}
                         className={cx(
                           'w-full cursor-pointer rounded px-2 py-1.5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-40',
-                          on ? 'bg-primary/10 font-medium text-primary dark:bg-primary/20 dark:text-primary-light' : 'hover:bg-black/5 dark:hover:bg-white/10'
+                          on ? 'bg-primary/10 font-medium text-primary-strong dark:bg-primary/20 dark:text-primary-light' : 'hover:bg-black/5 dark:hover:bg-white/10'
                         )}
                       >
                         {presetLabel(p)}
@@ -435,7 +435,7 @@ export default function RangePicker({
                 {month(view, false)}
                 {month(addMonths(view, 1), true)}
               </div>
-              <div className="flex min-h-9 items-center justify-between gap-3 border-t border-line px-3 py-2 text-xs text-ink/60 dark:border-line-dark dark:text-ink-dark/60" aria-live="polite">
+              <div className="flex min-h-9 items-center justify-between gap-3 border-t border-line px-3 py-2 text-xs text-ink/65 dark:border-line-dark dark:text-ink-dark/65" aria-live="polite">
                 {draft ? (
                   <span>{locale.pickEnd}</span>
                 ) : preview ? (

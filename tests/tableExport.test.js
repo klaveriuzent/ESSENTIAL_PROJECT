@@ -3,16 +3,16 @@ import { describe, it } from 'node:test';
 import { aggregate, exportCell, exportColumns, groupRows, toCsv } from '../src/components/Table/tableUtils.js';
 
 const rows = [
-  { po: 'PO-1', vendor: 'PT Sinar Jaya', amount: 100 },
-  { po: 'PO-2', vendor: 'CV Maju', amount: 50 },
-  { po: 'PO-3', vendor: 'PT Sinar Jaya', amount: 25 },
-  { po: 'PO-4', vendor: 'CV Maju', amount: null },
+  { po: 'PO-1', vendor: 'PT Alfa Jaya', amount: 100 },
+  { po: 'PO-2', vendor: 'CV Echo', amount: 50 },
+  { po: 'PO-3', vendor: 'PT Alfa Jaya', amount: 25 },
+  { po: 'PO-4', vendor: 'CV Echo', amount: null },
 ];
 
 describe('groupRows', () => {
   it('groups by a dataIndex in order of first appearance', () => {
     const groups = groupRows(rows, 'vendor');
-    assert.deepEqual(groups.map((g) => g.key), ['PT Sinar Jaya', 'CV Maju']);
+    assert.deepEqual(groups.map((g) => g.key), ['PT Alfa Jaya', 'CV Echo']);
     assert.deepEqual(groups[0].rows.map((r) => r.po), ['PO-1', 'PO-3']);
   });
   it('accepts a function', () => {
@@ -54,6 +54,6 @@ describe('export', () => {
     assert.equal(csv, 'PO,Vendor,Amount\r\nPO-9,"PT ""Quote"", Tbk",1.5');
   });
   it('can use a semicolon', () => {
-    assert.equal(toCsv(columns.slice(0, 2), rows.slice(0, 1), ';'), 'PO;Vendor\r\nPO-1;PT Sinar Jaya');
+    assert.equal(toCsv(columns.slice(0, 2), rows.slice(0, 1), ';'), 'PO;Vendor\r\nPO-1;PT Alfa Jaya');
   });
 });

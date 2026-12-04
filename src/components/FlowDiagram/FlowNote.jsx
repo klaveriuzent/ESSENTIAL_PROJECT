@@ -86,7 +86,7 @@ export default function FlowNote({
               finish(true, e.currentTarget.value);
             }
           }}
-          className="relative size-full resize-none bg-transparent px-3 py-2 text-[13px] leading-5 outline-none select-text placeholder:text-ink/40 dark:placeholder:text-ink-dark/40"
+          className="relative size-full resize-none bg-transparent px-3 py-2 text-[13px] leading-5 outline-none select-text placeholder:text-ink/65 dark:placeholder:text-ink-dark/65"
         />
       ) : (
         <div className="relative size-full overflow-hidden px-3 py-2 text-[13px] leading-5 break-words whitespace-pre-wrap">
@@ -96,7 +96,7 @@ export default function FlowNote({
               <div className="text-ink/70 dark:text-ink-dark/70">{rest.join('\n')}</div>
             </>
           ) : (
-            first || <span className="text-ink/40 dark:text-ink-dark/40">{placeholder}</span>
+            first || <span className="text-ink/65 dark:text-ink-dark/65">{placeholder}</span>
           )}
         </div>
       )}

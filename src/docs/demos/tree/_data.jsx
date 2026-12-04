@@ -76,7 +76,7 @@ export const MATERIALS = [
 export const COST_CENTERS = [
   {
     key: '1000',
-    title: '1000 · PT Agro Sejahtera',
+    title: '1000 · PT Sierra Agro',
     children: [
       {
         key: 'P101',
@@ -99,7 +99,7 @@ export const COST_CENTERS = [
   },
   {
     key: '2000',
-    title: '2000 · PT Mitra Logistik',
+    title: '2000 · PT Hotel Logistik',
     children: [
       {
         key: 'P201',

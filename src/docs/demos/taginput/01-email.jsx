@@ -10,7 +10,7 @@ import { TagInput } from '@/components';
 const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
 export default function Demo() {
-  const [cc, setCc] = useState(['purchasing@sinarinti.co.id', 'budi.santoso@sinarinti.co.id']);
+  const [cc, setCc] = useState(['purchasing@alfainti.example', 'budi.santoso@alfainti.example']);
 
   return (
     <div className="mx-auto grid max-w-lg gap-2">
@@ -22,11 +22,11 @@ export default function Demo() {
         validate={(v) => isEmail(v) || 'Alamat email tidak valid'}
         maxCount={6}
         placeholder="nama@perusahaan.co.id"
-        tagProps={(tag) => (tag.endsWith('@sinarinti.co.id') ? {} : { className: 'bg-warning/15 dark:bg-warning/20', title: 'Alamat di luar perusahaan' })}
+        tagProps={(tag) => (tag.endsWith('@alfainti.example') ? {} : { className: 'bg-warning/15 dark:bg-warning/20', title: 'Alamat di luar perusahaan' })}
         locale={{ duplicate: (t) => `${t} sudah ada`, max: (n) => `Maksimal ${n} penerima`, remove: (t) => `Hapus ${t}` }}
         aria-label="CC email"
       />
-      <p className="text-xs text-ink/65 dark:text-ink-dark/60">Alamat di luar domain perusahaan diberi warna kuning. Maksimal 6 penerima.</p>
+      <p className="text-xs text-ink/65 dark:text-ink-dark/65">Alamat di luar domain perusahaan diberi warna kuning. Maksimal 6 penerima.</p>
     </div>
   );
 }

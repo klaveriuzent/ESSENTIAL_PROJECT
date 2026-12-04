@@ -5,7 +5,7 @@ import { FIELD_SIZES, addonClass, fakeEvent, fieldBox, fullWidthUnless, innerInp
 import InputOTP from '../InputOTP/InputOTP.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 
-const iconSlot = 'flex shrink-0 items-center text-ink/45 dark:text-ink-dark/45 [&_svg]:size-4';
+const iconSlot = 'flex shrink-0 items-center text-ink/65 dark:text-ink-dark/65 [&_svg]:size-4';
 
 /** Wraps a field box with optional grey addons on the left/right. */
 function withAddons(box, addonBefore, addonAfter, size) {
@@ -102,7 +102,7 @@ export default function Input({
         </button>
       )}
       {showCount && (
-        <span className="shrink-0 text-xs text-ink/45 dark:text-ink-dark/45">
+        <span className="shrink-0 text-xs text-ink/65 dark:text-ink-dark/65">
           {String(text).length}
           {maxLength ? ` / ${maxLength}` : ''}
         </span>
@@ -220,7 +220,7 @@ function TextArea({
           onChange?.(e);
         }}
         className={cx(
-          'block w-full py-1.5 outline-none placeholder:text-ink/40 dark:placeholder:text-ink-dark/40',
+          'block w-full py-1.5 outline-none placeholder:text-ink/65 dark:placeholder:text-ink-dark/65',
           FIELD_SIZES[size].px,
           FIELD_SIZES[size].text,
           fieldBox({ status, disabled, variant }),
@@ -230,7 +230,7 @@ function TextArea({
         {...rest}
       />
       {showCount && (
-        <div className="mt-1 text-right text-xs text-ink/45 dark:text-ink-dark/45">
+        <div className="mt-1 text-right text-xs text-ink/65 dark:text-ink-dark/65">
           {String(text).length}
           {maxLength ? ` / ${maxLength}` : ''}
         </div>

@@ -41,7 +41,7 @@ export default function Demo({ dismissible = true }) {
           <li key={r.id} className="flex items-center gap-3 px-4 py-3">
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-semibold">{r.id}</span>
-              <span className="block truncate text-xs text-ink/55 dark:text-ink-dark/55">{r.sla}</span>
+              <span className="block truncate text-xs text-ink/65 dark:text-ink-dark/65">{r.sla}</span>
             </span>
             <span className="text-sm tabular-nums">{rupiah(r.amount)}</span>
           </li>

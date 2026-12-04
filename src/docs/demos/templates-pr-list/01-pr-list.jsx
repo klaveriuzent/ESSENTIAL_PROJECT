@@ -60,7 +60,7 @@ export default function Demo() {
           <Avatar size="small" variant="gradient">{initialsOf(name)}</Avatar>
           <span className="min-w-0">
             <span className="block truncate">{name}</span>
-            <span className="block text-xs text-ink/65 dark:text-ink-dark/60">{r.department}</span>
+            <span className="block text-xs text-ink/65 dark:text-ink-dark/65">{r.department}</span>
           </span>
         </span>
       ),
@@ -72,7 +72,7 @@ export default function Demo() {
       title: 'SLA',
       key: 'sla',
       width: 120,
-      render: (_, r) => (r.status === 'Diajukan' ? <SlaBadge variant="text" start={r.submitted} deadline={r.deadline} locale={SLA_ID} /> : <span className="text-ink/65 dark:text-ink-dark/60">-</span>),
+      render: (_, r) => (r.status === 'Diajukan' ? <SlaBadge variant="text" start={r.submitted} deadline={r.deadline} locale={SLA_ID} /> : <span className="text-ink/65 dark:text-ink-dark/65">-</span>),
     },
     {
       title: <span className="sr-only">Aksi</span>,
@@ -134,7 +134,7 @@ export default function Demo() {
         {selected.length > 0 && (
           <div className="mt-4 flex flex-wrap items-center gap-2 rounded-md border border-primary/30 bg-primary/[0.06] px-3 py-2 text-sm" role="region" aria-label="Aksi untuk PR terpilih">
             <span className="font-medium">{selected.length} PR dipilih</span>
-            {decidable.length < selected.length && <span className="text-ink/65 dark:text-ink-dark/60">({decidable.length} bisa diputuskan)</span>}
+            {decidable.length < selected.length && <span className="text-ink/65 dark:text-ink-dark/65">({decidable.length} bisa diputuskan)</span>}
             <span className="ml-auto flex flex-wrap gap-2">
               <Button size="small" type="primary" icon={<Check />} disabled={!decidable.length} onClick={() => decide('Disetujui', decidable)}>
                 Setujui

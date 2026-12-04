@@ -26,10 +26,10 @@ const DEFAULT_LOCALE = {
 
 // Full class strings so Tailwind finds them.
 const EVENT_COLORS = {
-  primary: { chip: 'bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-light', dot: 'bg-primary' },
-  success: { chip: 'bg-success/10 text-success dark:bg-success/20 dark:text-success-light', dot: 'bg-success' },
+  primary: { chip: 'bg-primary/10 text-primary-strong dark:bg-primary/20 dark:text-primary-light', dot: 'bg-primary' },
+  success: { chip: 'bg-success/10 text-success-strong dark:bg-success/20 dark:text-success-light', dot: 'bg-success' },
   warning: { chip: 'bg-warning/15 text-amber-700 dark:bg-warning/20 dark:text-warning', dot: 'bg-warning' },
-  danger: { chip: 'bg-danger/10 text-danger dark:bg-danger/20 dark:text-danger-light', dot: 'bg-danger' },
+  danger: { chip: 'bg-danger/10 text-danger-strong dark:bg-danger/20 dark:text-danger-light', dot: 'bg-danger' },
   info: { chip: 'bg-info/15 text-cyan-700 dark:bg-info/20 dark:text-info', dot: 'bg-info' },
   default: { chip: 'bg-black/[0.05] text-ink/80 dark:bg-white/10 dark:text-ink-dark/80', dot: 'bg-ink/40 dark:bg-ink-dark/40' },
 };
@@ -269,7 +269,7 @@ export default function Calendar({
                 !disabled && !selected && 'hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'
               )
             : cx('flex h-10 flex-col items-center justify-center', !disabled && !selected && '[&>span:first-child]:hover:bg-black/[0.06] dark:[&>span:first-child]:hover:bg-white/10'),
-          !inMonth && 'opacity-45',
+          !inMonth && 'opacity-70',
           disabled && 'opacity-40'
         )}
       >
@@ -291,7 +291,7 @@ export default function Calendar({
                 arrowClassName="border border-line bg-surface dark:border-line-dark dark:bg-surface-dark"
                 popup={
                   <div className="flex w-56 flex-col gap-1 p-2">
-                    <div className="px-1 pb-1 text-xs font-medium text-ink/60 dark:text-ink-dark/60">
+                    <div className="px-1 pb-1 text-xs font-medium text-ink/65 dark:text-ink-dark/65">
                       {d.getDate()} {locale.months[d.getMonth()]}
                     </div>
                     {list.map((ev, i) => (
@@ -302,7 +302,7 @@ export default function Calendar({
               >
                 <button
                   type="button"
-                  className="w-full cursor-pointer rounded px-1.5 py-0.5 text-left text-xs text-ink/60 hover:bg-black/[0.05] hover:text-ink dark:text-ink-dark/60 dark:hover:bg-white/10 dark:hover:text-ink-dark"
+                  className="w-full cursor-pointer rounded px-1.5 py-0.5 text-left text-xs text-ink/65 hover:bg-black/[0.05] hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark"
                 >
                   {locale.more(more)}
                 </button>
@@ -356,7 +356,7 @@ export default function Calendar({
         )}
       >
         <span className={cx('font-medium', isNow && !selected && 'text-primary dark:text-primary-light')}>{fullscreen ? locale.months[m] : locale.monthsShort[m]}</span>
-        {fullscreen && count > 0 && <span className="text-xs text-ink/55 dark:text-ink-dark/55">{locale.events(count)}</span>}
+        {fullscreen && count > 0 && <span className="text-xs text-ink/65 dark:text-ink-dark/65">{locale.events(count)}</span>}
         {extra}
       </div>
     );
@@ -385,7 +385,7 @@ export default function Calendar({
           <>
             <div role="row" className={cx('grid grid-cols-7', fullscreen ? 'gap-x-1.5 pb-1' : 'pb-1')}>
               {order.map((w) => (
-                <div key={w} role="columnheader" aria-label={locale.weekdays[w]} className={cx('text-xs font-medium text-ink/55 dark:text-ink-dark/55', fullscreen ? 'px-1.5 text-right' : 'text-center')}>
+                <div key={w} role="columnheader" aria-label={locale.weekdays[w]} className={cx('text-xs font-medium text-ink/65 dark:text-ink-dark/65', fullscreen ? 'px-1.5 text-right' : 'text-center')}>
                   {fullscreen ? locale.weekdays[w] : locale.weekdaysNarrow[w]}
                 </div>
               ))}

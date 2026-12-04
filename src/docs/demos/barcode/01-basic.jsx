@@ -12,16 +12,16 @@ export default function Demo({ showText = true }) {
     <div className="flex flex-col items-center gap-6">
       <figure className="flex flex-col items-center gap-1">
         <Barcode value="GR-2026-00157" showText={showText} />
-        <figcaption className="text-sm text-ink/65 dark:text-ink-dark/60">Nomor Good Receive</figcaption>
+        <figcaption className="text-sm text-ink/65 dark:text-ink-dark/65">Nomor Good Receive</figcaption>
       </figure>
       <div className="flex flex-wrap items-end justify-center gap-8">
         <figure className="flex flex-col items-center gap-1">
           <Barcode value="MAT-100231" height={44} barWidth={1.5} fontSize={12} showText={showText} />
-          <figcaption className="text-sm text-ink/65 dark:text-ink-dark/60">Kode material</figcaption>
+          <figcaption className="text-sm text-ink/65 dark:text-ink-dark/65">Kode material</figcaption>
         </figure>
         <figure className="flex flex-col items-center gap-1">
           <Barcode value="8991002101234" height={44} barWidth={1.5} fontSize={12} showText={showText} />
-          <figcaption className="text-sm text-ink/65 dark:text-ink-dark/60">Hanya angka (lebih padat)</figcaption>
+          <figcaption className="text-sm text-ink/65 dark:text-ink-dark/65">Hanya angka (lebih padat)</figcaption>
         </figure>
       </div>
     </div>

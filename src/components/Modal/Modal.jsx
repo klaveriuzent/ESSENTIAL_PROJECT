@@ -128,7 +128,7 @@ export default function Modal({
               aria-label={locale.close}
               onClick={onCancel}
               className={cx(
-                'absolute flex cursor-pointer items-center justify-center text-ink/45 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/45 dark:hover:bg-white/10 dark:hover:text-ink-dark',
+                'absolute flex cursor-pointer items-center justify-center text-ink/65 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark',
                 classic ? 'top-3.5 right-3.5 size-7 rounded' : 'top-3 right-3 size-8 rounded-md'
               )}
             >
@@ -185,9 +185,9 @@ const TYPE_ICONS = {
 const TYPE_TONES = {
   confirm: 'bg-warning/15 text-warning',
   warning: 'bg-warning/15 text-warning',
-  info: 'bg-primary/10 text-primary dark:text-primary-light',
-  success: 'bg-success/10 text-success dark:text-success-light',
-  error: 'bg-danger/10 text-danger dark:text-danger-light',
+  info: 'bg-primary/10 text-primary-strong dark:text-primary-light',
+  success: 'bg-success/10 text-success-strong dark:text-success-light',
+  error: 'bg-danger/10 text-danger-strong dark:text-danger-light',
 };
 const TYPE_TEXT = { confirm: 'text-warning', warning: 'text-warning', info: 'text-primary dark:text-primary-light', success: 'text-success dark:text-success-light', error: 'text-danger dark:text-danger-light' };
 

@@ -340,14 +340,14 @@ export default function Image({ src, alt = '', width, height, fallback, placehol
         {status === 'loading' &&
           placeholder !== false &&
           (placeholder === true ? (
-            <span aria-hidden="true" className="absolute inset-0 flex animate-pulse items-center justify-center bg-black/[0.06] text-ink/25 motion-reduce:animate-none dark:bg-white/10 dark:text-ink-dark/30">
+            <span aria-hidden="true" className="absolute inset-0 flex animate-pulse items-center justify-center bg-black/[0.06] text-ink/25 motion-reduce:animate-none dark:bg-white/10 dark:text-ink-dark/65">
               <ImageIcon className="size-1/4 max-h-8 max-w-8" />
             </span>
           ) : (
             <span className="absolute inset-0">{placeholder}</span>
           ))}
         {status === 'error' && (
-          <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-page p-2 text-center text-xs text-ink/45 dark:bg-page-dark dark:text-ink-dark/45">
+          <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-page p-2 text-center text-xs text-ink/65 dark:bg-page-dark dark:text-ink-dark/65">
             <ImageIcon className="size-6" />
             <span className="line-clamp-2">{locale.error}</span>
           </span>

@@ -115,7 +115,7 @@ export default function Alert({ locale: localeProp,
               onClick={close}
               className={cx(
                 'flex shrink-0 cursor-pointer items-center rounded transition-colors [&_svg]:size-4',
-                solid ? 'opacity-70 hover:opacity-100' : 'text-ink/45 hover:text-ink dark:text-ink-dark/45 dark:hover:text-ink-dark'
+                solid ? 'opacity-70 hover:opacity-100' : 'text-ink/65 hover:text-ink dark:text-ink-dark/65 dark:hover:text-ink-dark'
               )}
             >
               {closeIcon ?? <X />}

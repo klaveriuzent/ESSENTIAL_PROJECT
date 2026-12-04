@@ -40,7 +40,7 @@ export default function Demo() {
       <Button type="primary" htmlType="submit">
         Submit
       </Button>
-      {result && <pre className="mt-3 rounded bg-page p-2 text-xs">{JSON.stringify(result, null, 2)}</pre>}
+      {result && <pre className="mt-3 rounded bg-page dark:bg-page-dark p-2 text-xs">{JSON.stringify(result, null, 2)}</pre>}
     </Form>
   );
 }

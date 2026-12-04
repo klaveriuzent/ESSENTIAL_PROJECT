@@ -33,7 +33,7 @@ export default function Demo() {
       <div className="grid gap-3 p-4">
         {Array.from({ length: 12 }, (_, i) => (
           <div key={i} className="rounded-md border border-line bg-surface p-3 text-sm dark:border-line-dark dark:bg-surface-dark">
-            Baris {i + 1} · Sparepart excavator, qty {(i % 4) + 1}
+            Baris {i + 1} · Material A, qty {(i % 4) + 1}
           </div>
         ))}
       </div>

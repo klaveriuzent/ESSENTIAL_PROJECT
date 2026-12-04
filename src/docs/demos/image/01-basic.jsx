@@ -18,7 +18,7 @@ export default function Demo() {
     return () => clearTimeout(t);
   }, [round]);
 
-  const caption = 'mt-1.5 text-center text-xs text-ink/65 dark:text-ink-dark/60';
+  const caption = 'mt-1.5 text-center text-xs text-ink/65 dark:text-ink-dark/65';
   return (
     <div className="flex flex-col items-center gap-4">
       <div className="flex flex-wrap justify-center gap-5">

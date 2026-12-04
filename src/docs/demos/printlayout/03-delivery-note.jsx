@@ -8,9 +8,9 @@ import { PrintLayout } from '@/components';
 import { COMPANY, LOCALE, qty } from './_company.jsx';
 
 const LINES = [
-  { item: 'Filter oli mesin', code: 'MAT-500112', qty: 40, uom: 'pcs', note: '2 dus' },
-  { item: 'Filter solar', code: 'MAT-500118', qty: 40, uom: 'pcs', note: '2 dus' },
-  { item: 'Oli hidrolik 20 L', code: 'MAT-510020', qty: 10, uom: 'pail', note: 'Sisa 2 pail menyusul' },
+  { item: 'Material A', code: 'MAT-500112', qty: 40, uom: 'pcs', note: '2 dus' },
+  { item: 'Material B', code: 'MAT-500118', qty: 40, uom: 'pcs', note: '2 dus' },
+  { item: 'Material C', code: 'MAT-510020', qty: 10, uom: 'pail', note: 'Sisa 2 pail menyusul' },
 ].map((l, i) => ({ ...l, key: i, no: i + 1 }));
 
 const columns = [

@@ -19,15 +19,15 @@ export function sampleSheetRows() {
     ['Daftar vendor baru — dikirim tim pengadaan, Desember 2026'],
     [],
     ['Vendor Code', 'Nama Perusahaan', 'NPWP', 'Jenis', 'E-mail', 'Credit Limit (Rp)', 'Tanggal Daftar', 'Catatan'],
-    ['V-2101', 'PT Sinar Komputindo', '01.234.567.8-901.000', 'IT', 'sales@sinarkomputindo.co.id', 250000000, new Date(2025, 0, 4), ''],
-    ['V-2102', 'CV Aman Jaya Safety', '023456789012000', 'safety', 'order@amanjaya.id', '75.000.000', '04/02/2025', 'APD'],
-    ['V-2103', 'PT Mitra Stationery', '034567890123000', 'ATK', 'cs@mitrastationery', 50000000, new Date(2025, 2, 10), 'email salah'],
-    ['V-2101', 'PT Sinar Komputindo Cabang', '045678901234000', 'IT', 'cabang@sinarkomputindo.co.id', 100000000, new Date(2025, 3, 1), 'kode dobel'],
-    ['V-2105', 'PT Teknik Utama', '0567', 'Sparepart', 'info@teknikutama.co.id', 'seratus juta', '31/02/2025', 'npwp & tanggal salah'],
-    ['V2106', 'PT Global Supply', '067890123456000', 'Logistik', 'po@globalsupply.co.id', 300000000, new Date(2025, 5, 20), 'kode & kategori salah'],
+    ['V-2101', 'PT Alfa Komputer', '01.234.567.8-901.000', 'IT', 'sales@alfakomputer.example', 250000000, new Date(2025, 0, 4), ''],
+    ['V-2102', 'CV Foxtrot Safety', '023456789012000', 'safety', 'order@foxtrot.example', '75.000.000', '04/02/2025', 'APD'],
+    ['V-2103', 'PT Charlie Stationery', '034567890123000', 'ATK', 'cs@charliestationery', 50000000, new Date(2025, 2, 10), 'email salah'],
+    ['V-2101', 'PT Alfa Komputer Cabang', '045678901234000', 'IT', 'cabang@alfakomputer.example', 100000000, new Date(2025, 3, 1), 'kode dobel'],
+    ['V-2105', 'PT Bravo Teknik', '0567', 'Sparepart', 'info@bravoteknik.example', 'seratus juta', '31/02/2025', 'npwp & tanggal salah'],
+    ['V2106', 'PT Delta Supply', '067890123456000', 'Logistik', 'po@deltasupply.example', 300000000, new Date(2025, 5, 20), 'kode & kategori salah'],
     [],
-    ['V-2107', 'PT Nusa Indah Jasa', '078901234567000', 'Jasa', 'admin@nusaindah.co.id', 120000000, new Date(2025, 6, 7), ''],
-    ['V-2108', '', '089012345678000', 'IT', 'halo@tanpanama.id', 10000000, new Date(2025, 7, 1), 'nama kosong'],
+    ['V-2107', 'PT Kilo Jasa', '078901234567000', 'Jasa', 'admin@kiloindah.example', 120000000, new Date(2025, 6, 7), ''],
+    ['V-2108', '', '089012345678000', 'IT', 'halo@tanpanama.example', 10000000, new Date(2025, 7, 1), 'nama kosong'],
   ];
 }
 

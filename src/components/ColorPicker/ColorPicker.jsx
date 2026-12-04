@@ -236,7 +236,7 @@ function Panel({ color, setColor, done, format, setFormat, disabledAlpha, preset
 
       {presets?.map((group) => (
         <div key={group.label} className="flex flex-col gap-1.5 border-t border-line pt-2.5 dark:border-line-dark">
-          <span className="text-xs font-medium text-ink/60 dark:text-ink-dark/60">{group.label}</span>
+          <span className="text-xs font-medium text-ink/65 dark:text-ink-dark/65">{group.label}</span>
           <div className="flex flex-wrap gap-1.5">
             {group.colors.map((col) => {
               const parsed = parseColor(col);
@@ -267,7 +267,7 @@ function Panel({ color, setColor, done, format, setFormat, disabledAlpha, preset
 
       {allowClear && (
         <div className="flex justify-end border-t border-line pt-2 dark:border-line-dark">
-          <button type="button" onClick={onClear} className="cursor-pointer rounded px-2 py-1 text-xs text-ink/60 hover:bg-black/[0.05] hover:text-danger dark:text-ink-dark/60 dark:hover:bg-white/10">
+          <button type="button" onClick={onClear} className="cursor-pointer rounded px-2 py-1 text-xs text-ink/65 hover:bg-black/[0.05] hover:text-danger dark:text-ink-dark/65 dark:hover:bg-white/10">
             {locale.clear}
           </button>
         </div>
@@ -318,7 +318,7 @@ export default function ColorPicker({
   'aria-label': ariaLabel,
 }) {
   const locale = useComponentLocale('ColorPicker', DEFAULT_LOCALE, localeProp);
-  const { size, disabled, status, id } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp });
+  const { size, disabled, status, id, labelId } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp });
   const [value, setValue] = useControlled(valueProp, defaultValue);
   const [format, setFormatState] = useControlled(formatProp, defaultFormat);
   // keep the exact HSV while dragging: a grey has no hue, so the hue would jump without this
@@ -364,7 +364,7 @@ export default function ColorPicker({
       type="button"
       id={id}
       disabled={disabled}
-      aria-label={ariaLabel ?? locale.picker}
+      aria-label={ariaLabel ?? (labelId ? undefined : locale.picker)}
       aria-haspopup="dialog"
       className={cx(
         fieldBox({ status, disabled, rounded: 'rounded-md' }),

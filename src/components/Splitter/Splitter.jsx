@@ -209,7 +209,7 @@ export default function Splitter({ layout = 'horizontal', onResizeStart, onResiz
         onDoubleClick={(e) => e.stopPropagation()}
         onClick={() => toggleCollapse(i, neighbour)}
         className={cx(
-          'flex cursor-pointer items-center justify-center rounded-full border border-line bg-surface text-ink/60 shadow-sm transition-[opacity,color] hover:text-primary dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark/60',
+          'flex cursor-pointer items-center justify-center rounded-full border border-line bg-surface text-ink/65 shadow-sm transition-[opacity,color] hover:text-primary dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark/65',
           vertical ? 'h-4 w-6' : 'h-6 w-4',
           // hidden ones let the pointer through, so a drag can start anywhere on the divider
           isCollapsed

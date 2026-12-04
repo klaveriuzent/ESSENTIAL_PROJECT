@@ -83,7 +83,7 @@ function ClearButton({ onClick, className, label = 'Clear' }) {
       aria-label={label}
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
-      className={cx('shrink-0 cursor-pointer text-ink/40 hover:text-ink/70 dark:text-ink-dark/40 dark:hover:text-ink-dark/70 [&_svg]:size-4', className)}
+      className={cx('shrink-0 cursor-pointer text-ink/65 hover:text-ink/70 dark:text-ink-dark/65 dark:hover:text-ink-dark/70 [&_svg]:size-4', className)}
     >
       <CircleX />
     </button>
@@ -105,7 +105,7 @@ function NativePicker({ value, change, min, max, allowClear, clearLabel, placeho
         disabled={disabled}
         aria-invalid={status === 'error' || undefined}
         onChange={(e) => change(e.target.value)}
-        className={cx(innerInput, '[color-scheme:light] dark:[color-scheme:dark]', !value && 'text-ink/45 dark:text-ink-dark/45')}
+        className={cx(innerInput, '[color-scheme:light] dark:[color-scheme:dark]', !value && 'text-ink/65 dark:text-ink-dark/65')}
         {...rest}
       />
       {allowClear && value && !disabled && <ClearButton label={clearLabel} onClick={() => change('')} className="flex opacity-0 group-hover/field:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100" />}
@@ -245,7 +245,7 @@ function CalendarPicker({ value, change, min, max, allowClear, clearLabel: _clea
       type="button"
       aria-label={label}
       onClick={() => setView((v) => addMonths(v, delta))}
-      className="flex size-7 cursor-pointer items-center justify-center rounded text-ink/50 hover:bg-black/5 hover:text-ink dark:text-ink-dark/50 dark:hover:bg-white/10 dark:hover:text-ink-dark"
+      className="flex size-7 cursor-pointer items-center justify-center rounded text-ink/65 hover:bg-black/5 hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark"
     >
       <Icon className="size-4" />
     </button>
@@ -295,7 +295,7 @@ function CalendarPicker({ value, change, min, max, allowClear, clearLabel: _clea
           }}
           className={innerInput}
         />
-        <Calendar className={cx('size-4 shrink-0 text-ink/40 dark:text-ink-dark/40', clearable && 'group-hover/field:hidden')} />
+        <Calendar className={cx('size-4 shrink-0 text-ink/65 dark:text-ink-dark/65', clearable && 'group-hover/field:hidden')} />
         {clearable && (
           <ClearButton
             label={locale.clear}
@@ -331,7 +331,7 @@ function CalendarPicker({ value, change, min, max, allowClear, clearLabel: _clea
 
             <div role="grid" className="grid grid-cols-7 gap-y-1 p-2">
               {locale.weekdays.map((w) => (
-                <span key={w} role="columnheader" className="flex h-7 items-center justify-center text-xs text-ink/50 dark:text-ink-dark/50">
+                <span key={w} role="columnheader" className="flex h-7 items-center justify-center text-xs text-ink/65 dark:text-ink-dark/65">
                   {w}
                 </span>
               ))}
@@ -360,7 +360,7 @@ function CalendarPicker({ value, change, min, max, allowClear, clearLabel: _clea
                           ? 'cursor-pointer bg-primary font-medium text-white'
                           : cx(
                               'cursor-pointer',
-                              outside ? 'text-ink/35 dark:text-ink-dark/35' : iso === todayISO && 'font-semibold text-primary dark:text-primary-light',
+                              outside ? 'text-ink/65 dark:text-ink-dark/65' : iso === todayISO && 'font-semibold text-primary dark:text-primary-light',
                               iso === viewISO ? 'bg-black/5 dark:bg-white/10' : 'hover:bg-black/5 dark:hover:bg-white/10'
                             ),
                       iso === todayISO && 'after:absolute after:bottom-1 after:size-1 after:rounded-full',

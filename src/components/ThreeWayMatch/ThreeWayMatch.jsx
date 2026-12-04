@@ -36,10 +36,10 @@ const DEFAULT_LOCALE = {
 
 // tone + icon per status, so the status never relies on color alone
 const STATUS = {
-  match: { tone: 'text-success dark:text-success-light bg-success/10', icon: CircleCheck },
-  accepted: { tone: 'text-success dark:text-success-light bg-success/10', icon: Check },
-  tolerance: { tone: 'text-amber-700 dark:text-warning bg-warning/15', icon: CircleAlert },
-  mismatch: { tone: 'text-danger dark:text-danger-light bg-danger/10', icon: CircleX },
+  match: { tone: 'text-success-strong dark:text-success-light bg-success/10', icon: CircleCheck },
+  accepted: { tone: 'text-success-strong dark:text-success-light bg-success/10', icon: Check },
+  tolerance: { tone: 'text-amber-800 dark:text-warning bg-warning/15', icon: CircleAlert },
+  mismatch: { tone: 'text-danger-strong dark:text-danger-light bg-danger/10', icon: CircleX },
   'missing-gr': { tone: 'text-ink/70 dark:text-ink-dark/70 bg-black/[0.05] dark:bg-white/10', icon: Clock },
   'missing-invoice': { tone: 'text-ink/70 dark:text-ink-dark/70 bg-black/[0.05] dark:bg-white/10', icon: Clock },
 };
@@ -47,7 +47,7 @@ const STATUS = {
 // cell highlight for a checked value
 const MARK = {
   tolerance: 'bg-warning/15 font-medium text-amber-800 dark:text-warning',
-  mismatch: 'bg-danger/10 font-medium text-danger dark:text-danger-light',
+  mismatch: 'bg-danger/10 font-medium text-danger-strong dark:text-danger-light',
 };
 
 function StatusTag({ status, label, className }) {
@@ -63,7 +63,7 @@ function StatusTag({ status, label, className }) {
 
 const th = 'px-3 py-2 text-left font-medium whitespace-nowrap';
 const num = 'px-3 py-2 text-right tabular-nums whitespace-nowrap';
-const dash = <span className="text-ink/30 dark:text-ink-dark/30">—</span>;
+const dash = <span className="text-ink/65 dark:text-ink-dark/65">—</span>;
 
 /**
  * Checks a purchase order against its goods receipt and invoice, line by line: quantities received
@@ -106,9 +106,9 @@ export default function ThreeWayMatch({
     v === null ? (
       dash
     ) : v === 0 ? (
-      <span className="text-ink/45 dark:text-ink-dark/45">0</span>
+      <span className="text-ink/65 dark:text-ink-dark/65">0</span>
     ) : (
-      <span className={v > 0 ? 'text-danger dark:text-danger-light' : 'text-success dark:text-success-light'}>
+      <span className={v > 0 ? 'text-danger-strong dark:text-danger-light' : 'text-success-strong dark:text-success-light'}>
         {v > 0 ? '+' : '−'}
         {money(Math.abs(v))}
       </span>
@@ -131,7 +131,7 @@ export default function ThreeWayMatch({
     <th scope="row" className="min-w-44 px-3 py-2 text-left align-top font-normal">
       <div className="font-medium">{line.item}</div>
       {(line.code || line.uom || result.partial) && (
-        <div className="text-xs text-ink/50 dark:text-ink-dark/50">
+        <div className="text-xs text-ink/65 dark:text-ink-dark/65">
           {[line.code, line.uom].filter(Boolean).join(' · ')}
           {result.partial && <span className="ml-1 text-amber-700 dark:text-warning">({locale.partial})</span>}
         </div>
@@ -147,7 +147,7 @@ export default function ThreeWayMatch({
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-page px-4 py-3 dark:border-line-dark dark:bg-page-dark">
         {title && <div className="font-medium">{title}</div>}
         <StatusTag status={doc.status} label={locale.statuses[doc.status]} />
-        <span className="text-sm text-ink/60 dark:text-ink-dark/60">{locale.summary(counts, total)}</span>
+        <span className="text-sm text-ink/65 dark:text-ink-dark/65">{locale.summary(counts, total)}</span>
         <span className="ml-auto flex flex-wrap gap-1.5">
           {['mismatch', 'tolerance', 'missing-gr', 'missing-invoice', 'accepted'].map((s) =>
             counts[s] ? <StatusTag key={s} status={s} label={`${counts[s]} ${locale.statuses[s].toLowerCase()}`} className="font-normal" /> : null
@@ -268,7 +268,7 @@ export default function ThreeWayMatch({
                 </>
               )}
               <td className={cx(num, !compact && 'border-l border-line dark:border-line-dark')}>{variance(doc.totals.variance)}</td>
-              <td colSpan={hasActions ? 2 : 1} className="px-3 py-2 text-xs font-normal text-ink/50 dark:text-ink-dark/50">
+              <td colSpan={hasActions ? 2 : 1} className="px-3 py-2 text-xs font-normal text-ink/65 dark:text-ink-dark/65">
                 {locale.toleranceNote(tolerance)}
               </td>
             </tr>

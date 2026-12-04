@@ -206,7 +206,7 @@ export default function Tour({
             onClick={close}
             className={cx(
               'absolute top-2.5 right-2.5 flex size-7 cursor-pointer items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:outline-none [&_svg]:size-4',
-              step.cover ? 'bg-black/30 text-white hover:bg-black/50 focus-visible:ring-white' : primary ? 'text-white/80 hover:bg-white/15 hover:text-white focus-visible:ring-white' : 'text-ink/45 hover:bg-black/5 hover:text-ink focus-visible:ring-primary/40 dark:text-ink-dark/45 dark:hover:bg-white/10 dark:hover:text-ink-dark'
+              step.cover ? 'bg-black/30 text-white hover:bg-black/50 focus-visible:ring-white' : primary ? 'text-white/80 hover:bg-white/15 hover:text-white focus-visible:ring-white' : 'text-ink/65 hover:bg-black/5 hover:text-ink focus-visible:ring-primary/40 dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark'
             )}
           >
             <X />
@@ -241,7 +241,7 @@ export default function Tour({
                       />
                     ))}
                   </span>
-                  <span className={cx('text-xs tabular-nums', primary ? 'text-white/75' : 'text-ink/50 dark:text-ink-dark/50')}>{locale.counter(current + 1, count)}</span>
+                  <span className={cx('text-xs tabular-nums', primary ? 'text-white/75' : 'text-ink/65 dark:text-ink-dark/65')}>{locale.counter(current + 1, count)}</span>
                 </span>
               ))}
             <span className="ml-auto flex gap-2">

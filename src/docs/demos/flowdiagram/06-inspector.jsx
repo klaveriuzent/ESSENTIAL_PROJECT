@@ -35,7 +35,7 @@ const start = {
 function Field({ label, children }) {
   return (
     <label className="block space-y-1">
-      <span className="text-xs font-medium text-ink/65 dark:text-ink-dark/60">{label}</span>
+      <span className="text-xs font-medium text-ink/65 dark:text-ink-dark/65">{label}</span>
       {children}
     </label>
   );
@@ -85,7 +85,7 @@ export default function Demo() {
         height={400}
         aria-label="Approval route editor"
       />
-      <p className="text-sm text-ink/65 dark:text-ink-dark/60">{issues.length ? `Cannot save yet: ${issues.length} to fix.` : 'Ready to save.'}</p>
+      <p className="text-sm text-ink/65 dark:text-ink-dark/65">{issues.length ? `Cannot save yet: ${issues.length} to fix.` : 'Ready to save.'}</p>
     </div>
   );
 }

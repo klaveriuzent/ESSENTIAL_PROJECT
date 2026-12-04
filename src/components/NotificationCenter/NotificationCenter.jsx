@@ -27,10 +27,10 @@ const DEFAULT_LOCALE = {
 /** Icon tile per type: [icon, tint classes]. */
 const TYPES = {
   info: [Info, 'bg-info/10 text-cyan-700 dark:bg-info/15 dark:text-info'],
-  success: [CircleCheck, 'bg-success/10 text-success dark:bg-success/15 dark:text-success-light'],
+  success: [CircleCheck, 'bg-success/10 text-success-strong dark:bg-success/15 dark:text-success-light'],
   warning: [CircleAlert, 'bg-warning/15 text-amber-700 dark:text-warning'],
-  error: [CircleX, 'bg-danger/10 text-danger dark:bg-danger/15 dark:text-danger-light'],
-  default: [Bell, 'bg-primary/10 text-primary dark:bg-primary/15 dark:text-primary-light'],
+  error: [CircleX, 'bg-danger/10 text-danger-strong dark:bg-danger/15 dark:text-danger-light'],
+  default: [Bell, 'bg-primary/10 text-primary-strong dark:bg-primary/15 dark:text-primary-light'],
 };
 
 const triggerButton =
@@ -125,9 +125,9 @@ export default function NotificationCenter({
           )}
           <span className="min-w-0 flex-1">
             <span className={cx('block text-sm leading-5', read ? 'text-ink/80 dark:text-ink-dark/80' : 'font-semibold')}>{it.title}</span>
-            {it.description && <span className="mt-0.5 line-clamp-2 block text-xs leading-[1.125rem] text-ink/60 dark:text-ink-dark/60">{it.description}</span>}
+            {it.description && <span className="mt-0.5 line-clamp-2 block text-xs leading-[1.125rem] text-ink/65 dark:text-ink-dark/65">{it.description}</span>}
             {it.time && (
-              <span title={fullTime(it.time, locale.lang)} className="mt-1 block text-xs text-ink/45 dark:text-ink-dark/45">
+              <span title={fullTime(it.time, locale.lang)} className="mt-1 block text-xs text-ink/65 dark:text-ink-dark/65">
                 {relativeTime(it.time, now, locale.lang)}
               </span>
             )}
@@ -141,7 +141,7 @@ export default function NotificationCenter({
   const list = grouped
     ? groupByDay(shown, 'time', now).map((g) => (
         <li key={g.bucket}>
-          <div className="sticky top-0 z-[1] border-b border-line bg-surface/95 px-4 py-1.5 text-[11px] font-medium tracking-wide text-ink/45 uppercase backdrop-blur dark:border-line-dark dark:bg-surface-dark/95 dark:text-ink-dark/45">
+          <div className="sticky top-0 z-[1] border-b border-line bg-surface/95 px-4 py-1.5 text-[11px] font-medium tracking-wide text-ink/65 uppercase backdrop-blur dark:border-line-dark dark:bg-surface-dark/95 dark:text-ink-dark/65">
             {locale[g.bucket]}
           </div>
           <ul className="divide-y divide-line dark:divide-line-dark">{g.items.map(row)}</ul>
@@ -157,7 +157,7 @@ export default function NotificationCenter({
       onClick={() => setTab(key)}
       className={cx(
         'flex cursor-pointer items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium transition-colors',
-        tab === key ? 'bg-surface text-ink shadow-sm dark:bg-white/15 dark:text-ink-dark' : 'text-ink/60 hover:text-ink dark:text-ink-dark/60 dark:hover:text-ink-dark'
+        tab === key ? 'bg-surface text-ink shadow-sm dark:bg-white/15 dark:text-ink-dark' : 'text-ink/65 hover:text-ink dark:text-ink-dark/65 dark:hover:text-ink-dark'
       )}
     >
       {label}
@@ -168,7 +168,7 @@ export default function NotificationCenter({
     <div className={cx('flex w-[22rem] max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-lg bg-surface text-sm dark:bg-surface-dark', className)}>
       <div className="flex items-center gap-2 border-b border-line px-4 py-3 dark:border-line-dark">
         <span className="font-semibold">{title ?? locale.title}</span>
-        {unread.length > 0 && <span className="rounded-full bg-primary/10 px-1.5 text-xs font-medium text-primary dark:bg-primary/20 dark:text-primary-light">{locale.newCount(unread.length)}</span>}
+        {unread.length > 0 && <span className="rounded-full bg-primary/10 px-1.5 text-xs font-medium text-primary-strong dark:bg-primary/20 dark:text-primary-light">{locale.newCount(unread.length)}</span>}
         <button
           type="button"
           onClick={readAll}
@@ -187,7 +187,7 @@ export default function NotificationCenter({
               'unread',
               <>
                 {locale.unread}
-                {unread.length > 0 && <span className="text-ink/45 tabular-nums dark:text-ink-dark/45">{unread.length}</span>}
+                {unread.length > 0 && <span className="text-ink/65 tabular-nums dark:text-ink-dark/65">{unread.length}</span>}
               </>
             )}
           </div>
@@ -198,8 +198,8 @@ export default function NotificationCenter({
           {list}
         </ul>
       ) : (
-        <div className="flex flex-col items-center gap-2 px-4 py-10 text-center text-ink/55 dark:text-ink-dark/55">
-          <span className="flex size-11 items-center justify-center rounded-lg bg-black/5 text-ink/40 dark:bg-white/10 dark:text-ink-dark/40 [&_svg]:size-5">
+        <div className="flex flex-col items-center gap-2 px-4 py-10 text-center text-ink/65 dark:text-ink-dark/65">
+          <span className="flex size-11 items-center justify-center rounded-lg bg-black/5 text-ink/65 dark:bg-white/10 dark:text-ink-dark/65 [&_svg]:size-5">
             <Inbox />
           </span>
           {tab === 'unread' ? locale.emptyUnread : locale.empty}

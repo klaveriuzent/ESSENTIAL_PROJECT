@@ -40,7 +40,7 @@ export default function Demo() {
         <Col xs={24} sm={12} xl={6}>
           <Card className="h-full">
             <Statistic variant="tile" icon={<Wallet />} color="info" title="Nilai PO terbit" value={430} prefix="Rp" suffix="jt" trend={{ value: 8, good: 'down', label: 'vs bulan lalu' }} />
-            <p className="mt-4 text-xs text-ink/65 dark:text-ink-dark/60">Desember sampai tanggal 4</p>
+            <p className="mt-4 text-xs text-ink/65 dark:text-ink-dark/65">Desember sampai tanggal 4</p>
           </Card>
         </Col>
 
@@ -64,7 +64,7 @@ export default function Demo() {
                   <li key={b.department}>
                     <div className="mb-1 flex items-baseline gap-2 text-sm">
                       <span className="font-medium">{b.department}</span>
-                      <span className="ml-auto text-xs text-ink/65 tabular-nums dark:text-ink-dark/60">
+                      <span className="ml-auto text-xs text-ink/65 tabular-nums dark:text-ink-dark/65">
                         {shortRupiah(b.used)} / {shortRupiah(b.total)}
                       </span>
                     </div>

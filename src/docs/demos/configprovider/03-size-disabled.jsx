@@ -14,7 +14,7 @@ export default function Demo({ size = 'middle', variant = 'outlined', disabled =
     <ConfigProvider componentSize={size} variant={variant} componentDisabled={disabled}>
       <div className="mx-auto grid max-w-xl gap-3 sm:grid-cols-2">
         <Input placeholder="Nama barang" />
-        <Select placeholder="Satuan" options={['unit', 'pcs', 'box'].map((v) => ({ value: v, label: v }))} />
+        <Select placeholder="Satuan" aria-label="Satuan" options={['unit', 'pcs', 'box'].map((v) => ({ value: v, label: v }))} />
         <InputNumber placeholder="Qty" min={1} />
         <CurrencyInput placeholder="Harga satuan" />
         <DatePicker />

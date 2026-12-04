@@ -19,9 +19,9 @@ const start = [
   {
     key: 'c1',
     author: 'Rina Wati',
-    content: '@Andi Pratama the quotation from PT Sinar Jaya is 12% higher than last month. Can we ask for a second quote?',
+    content: '@Andi Pratama the quotation from PT Alfa Jaya is 12% higher than last month. Can we ask for a second quote?',
     time: now - 26 * h,
-    replies: [{ key: 'c1r1', author: 'Andi Pratama', content: 'Sure, I asked PT Global Supply as well. Attached both.', time: now - 25 * h, attachments: [{ name: 'quotation-global-supply.pdf', size: '182 KB' }] }],
+    replies: [{ key: 'c1r1', author: 'Andi Pratama', content: 'Sure, I asked PT Delta Supply as well. Attached both.', time: now - 25 * h, attachments: [{ name: 'quotation-global-supply.pdf', size: '182 KB' }] }],
   },
   { key: 'a3', type: 'activity', author: 'Rina Wati', content: 'sent it back for revision', time: now - 24 * h, icon: <Undo2 />, color: 'warning' },
   { key: 'a4', type: 'activity', author: 'Budi Santoso', content: 'approved step 1 (Department head)', time: now - 3 * h, icon: <Check />, color: 'success' },

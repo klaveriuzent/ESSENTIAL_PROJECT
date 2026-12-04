@@ -13,11 +13,11 @@ const at = (hours) => new Date(Date.now() + hours * H).toISOString();
 const rupiah = (v) => `Rp ${v.toLocaleString('id-ID')}`;
 
 const START = [
-  { key: '1', type: 'PR', number: 'PR-2026-0418', title: 'Sparepart excavator PC200', requester: 'Budi Santoso', amount: 64_750_000, submittedAt: at(-40), deadline: at(6) },
-  { key: '2', type: 'PO', number: 'PO-2026-000781', title: 'Filter & oli workshop Binjai', requester: 'Rina Wulandari', amount: 47_835_000, submittedAt: at(-20), deadline: at(52) },
-  { key: '3', type: 'PR', number: 'PR-2026-0422', title: 'Laptop kerja 14" (12 unit)', requester: 'Andi Pratama', amount: 146_400_000, submittedAt: at(-70), deadline: at(-3) },
-  { key: '4', type: 'Invoice', number: 'INV-SM-2026-1192', title: 'Jasa kalibrasi timbangan', requester: 'Dewi Lestari', amount: 18_200_000, submittedAt: at(-10), deadline: at(110), delegatedFrom: 'Hendra' },
-  { key: '5', type: 'PO', number: 'PO-2026-000790', title: 'APD helm & sarung tangan', requester: 'Siti Rahma', amount: 12_400_000, submittedAt: at(-4), deadline: at(140), urgent: true },
+  { key: '1', type: 'PR', number: 'PR-2026-0418', title: 'Material A', requester: 'Budi Santoso', amount: 64_750_000, submittedAt: at(-40), deadline: at(6) },
+  { key: '2', type: 'PO', number: 'PO-2026-000781', title: 'Material B untuk workshop Binjai', requester: 'Rina Wulandari', amount: 47_835_000, submittedAt: at(-20), deadline: at(52) },
+  { key: '3', type: 'PR', number: 'PR-2026-0422', title: 'Perangkat A (12 unit)', requester: 'Andi Pratama', amount: 146_400_000, submittedAt: at(-70), deadline: at(-3) },
+  { key: '4', type: 'Invoice', number: 'INV-SM-2026-1192', title: 'Jasa C', requester: 'Dewi Lestari', amount: 18_200_000, submittedAt: at(-10), deadline: at(110), delegatedFrom: 'Hendra' },
+  { key: '5', type: 'PO', number: 'PO-2026-000790', title: 'Barang APD D', requester: 'Siti Rahma', amount: 12_400_000, submittedAt: at(-4), deadline: at(140), urgent: true },
   { key: '6', type: 'PR', number: 'PR-2026-0425', title: 'ATK kantor Desember', requester: 'Yoga Saputra', amount: 4_500_000, submittedAt: at(-2), deadline: at(160), delegatedFrom: 'Hendra' },
 ];
 

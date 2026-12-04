@@ -9,6 +9,7 @@ import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const DEFAULT_LOCALE = {
   itemsPerPage: '/ page',
+  pageSize: 'Items per page',
   jumpTo: 'Go to',
   prevPage: 'Previous page',
   nextPage: 'Next page',
@@ -26,7 +27,7 @@ function JumpButton({ dir, onClick, label, className, disabled }) {
   return (
     <button type="button" title={label} aria-label={label} disabled={disabled} onClick={onClick} className={cx('group/jump', className)}>
       {/* the arrow also shows on keyboard focus, not only on hover */}
-      <span className="tracking-widest text-ink/35 group-hover/jump:hidden group-focus-visible/jump:hidden dark:text-ink-dark/35">•••</span>
+      <span className="tracking-widest text-ink/65 group-hover/jump:hidden group-focus-visible/jump:hidden dark:text-ink-dark/65">•••</span>
       <Icon className="hidden size-4 text-primary dark:text-primary-light group-hover/jump:block group-focus-visible/jump:block" />
     </button>
   );
@@ -180,7 +181,7 @@ export default function Pagination({
             aria-label="Page"
             className="w-12 text-center"
           />
-          <span className="text-ink/50 dark:text-ink-dark/50">/</span>
+          <span className="text-ink/65 dark:text-ink-dark/65">/</span>
           <span>{count}</span>
         </span>
       ) : (
@@ -225,6 +226,7 @@ export default function Pagination({
           disabled={disabled}
           value={pageSize}
           onChange={changeSize}
+          aria-label={locale.pageSize}
           options={sizes.map((s) => ({ label: `${s} ${locale.itemsPerPage}`, value: s }))}
           className="ml-1 w-32"
         />

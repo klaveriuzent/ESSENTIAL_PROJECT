@@ -93,7 +93,7 @@ export default function Gauge({
         <foreignObject x={cxp - r0} y={cyp - r0 * 0.62} width={r0 * 2} height={r0 * 1.25}>
           <div className="flex h-full flex-col items-center justify-center text-center">
             <div className={cx('leading-tight font-semibold tabular-nums', small ? 'text-lg' : 'text-3xl')}>{valueText}</div>
-            {title != null && <div className={cx('mt-0.5 leading-tight text-ink/60 dark:text-ink-dark/60', small ? 'text-[11px]' : 'text-sm')}>{title}</div>}
+            {title != null && <div className={cx('mt-0.5 leading-tight text-ink/65 dark:text-ink-dark/65', small ? 'text-[11px]' : 'text-sm')}>{title}</div>}
             {band?.label && (
               <div className={cx('mt-1 inline-flex items-center gap-1.5 font-medium', small ? 'text-[11px]' : 'text-xs')}>
                 <span aria-hidden="true" className="size-2 rounded-full" style={{ background: valueColor }} />
@@ -121,7 +121,7 @@ export default function Gauge({
         target != null && {
           position: 'bottom',
           node: (
-            <div className="mt-1 flex justify-center text-xs text-ink/60 dark:text-ink-dark/60">
+            <div className="mt-1 flex justify-center text-xs text-ink/65 dark:text-ink-dark/65">
               <span className="inline-flex items-center gap-1.5">
                 <span aria-hidden="true" className="h-3 w-0.5 rounded-full bg-ink dark:bg-ink-dark" />
                 {locale.target} {text(target)}

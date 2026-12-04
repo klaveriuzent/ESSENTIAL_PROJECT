@@ -44,7 +44,7 @@ describe('import: headers and mapping', () => {
 
 describe('import: rows', () => {
   const data = [
-    ['V-001', 'PT Sinar Komputindo', '012345678901234', 'it', '250.000.000', '04/01/2025'],
+    ['V-001', 'PT Alfa Komputer', '012345678901234', 'it', '250.000.000', '04/01/2025'],
     [null, null, null, null, null, null],
     ['v-001', 'PT Duplikat', '12', 'Logistik', 'banyak', new Date(2025, 5, 1)],
     ['V-003', '', '0987654321098765', 'Safety', 75000000, 45658],
@@ -54,7 +54,7 @@ describe('import: rows', () => {
   it('builds typed rows, dropping blank ones and keeping file row numbers', () => {
     const rows = buildRows(data, mapping, fields);
     assert.equal(rows.length, 3);
-    assert.deepEqual(rows[0], { __row: 2, code: 'V-001', name: 'PT Sinar Komputindo', npwp: '012345678901234', category: 'IT', limit: 250000000, since: '2025-01-04' });
+    assert.deepEqual(rows[0], { __row: 2, code: 'V-001', name: 'PT Alfa Komputer', npwp: '012345678901234', category: 'IT', limit: 250000000, since: '2025-01-04' });
     assert.equal(rows[1].__row, 4);
     assert.equal(rows[1].since, '2025-06-01');
     assert.equal(rows[2].limit, 75000000);

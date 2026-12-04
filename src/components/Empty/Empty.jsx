@@ -5,7 +5,7 @@ import { useComponentLocale } from '../ConfigProvider/context.js';
 /** Default picture: an empty tray in a soft grey square (the kit's icon-tile look). */
 function DefaultImage() {
   return (
-    <span aria-hidden="true" className="flex size-14 items-center justify-center rounded-2xl bg-black/5 text-ink/35 dark:bg-white/10 dark:text-ink-dark/40">
+    <span aria-hidden="true" className="flex size-14 items-center justify-center rounded-2xl bg-black/5 text-ink/65 dark:bg-white/10 dark:text-ink-dark/65">
       <Inbox className="size-7" strokeWidth={1.75} />
     </span>
   );
@@ -14,7 +14,7 @@ function DefaultImage() {
 /** Small picture for tight places (tables, selects, cards). */
 function SimpleImage() {
   return (
-    <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-xl bg-black/5 text-ink/35 dark:bg-white/10 dark:text-ink-dark/40">
+    <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-xl bg-black/5 text-ink/65 dark:bg-white/10 dark:text-ink-dark/65">
       <Inbox className="size-[18px]" />
     </span>
   );
@@ -44,7 +44,7 @@ export default function Empty({ locale: localeProp, image = PRESENTED_IMAGE_DEFA
           {typeof image === 'string' ? <img src={image} alt="" className={cx('w-auto', simple ? 'h-10' : 'h-24')} /> : image}
         </div>
       )}
-      {description !== false && <div className={cx('text-ink/55 dark:text-ink-dark/55', !simple && 'font-medium')}>{description}</div>}
+      {description !== false && <div className={cx('text-ink/65 dark:text-ink-dark/65', !simple && 'font-medium')}>{description}</div>}
       {children && <div className="mt-4">{children}</div>}
     </div>
   );

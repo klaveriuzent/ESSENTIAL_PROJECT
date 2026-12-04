@@ -112,7 +112,7 @@ export default function AppSidebar({
           <li key={item.key ?? `g-${idx}`}>
             <div
               className={cx(
-                'overflow-hidden px-4 pt-3 pb-1 text-xs font-medium tracking-wide whitespace-nowrap text-ink/55 uppercase dark:text-ink-dark/55',
+                'overflow-hidden px-4 pt-3 pb-1 text-xs font-medium tracking-wide whitespace-nowrap text-ink/65 uppercase dark:text-ink-dark/65',
                 mini && 'lg:invisible lg:h-3 lg:p-0'
               )}
             >

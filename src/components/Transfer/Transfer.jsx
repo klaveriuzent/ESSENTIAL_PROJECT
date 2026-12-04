@@ -128,7 +128,7 @@ export default function Transfer({
               size="small"
               allowClear
               disabled={disabled}
-              prefix={<Search className="size-3.5 text-ink/40 dark:text-ink-dark/40" />}
+              prefix={<Search className="size-3.5 text-ink/65 dark:text-ink-dark/65" />}
               placeholder={locale.searchPlaceholder}
               value={queries[side]}
               onChange={(e) => setQueries((q) => (side === 0 ? [e.target.value, q[1]] : [q[0], e.target.value]))}
@@ -138,7 +138,7 @@ export default function Transfer({
           </div>
         )}
         <ul aria-labelledby={titles[side] ? headId : undefined} className="overflow-auto p-1 [scrollbar-width:thin]" style={{ height: listHeight }}>
-          {shown.length === 0 && <li className="flex h-full items-center justify-center text-sm text-ink/40 dark:text-ink-dark/40">{locale.notFound}</li>}
+          {shown.length === 0 && <li className="flex h-full items-center justify-center text-sm text-ink/65 dark:text-ink-dark/65">{locale.notFound}</li>}
           {shown.map((item) => {
             const off = disabled || item.disabled;
             const ticked = sel.includes(item.key);
@@ -147,20 +147,20 @@ export default function Transfer({
             ) : (
               <span className="flex min-w-0 flex-col">
                 <span className="truncate">{item.title}</span>
-                {item.description && <span className="truncate text-xs text-ink/50 dark:text-ink-dark/50">{item.description}</span>}
+                {item.description && <span className="truncate text-xs text-ink/65 dark:text-ink-dark/65">{item.description}</span>}
               </span>
             );
             return (
               <li key={item.key}>
                 {removable ? (
-                  <div className={cx('flex min-h-9 items-center gap-2 rounded-md px-2 py-1 text-sm', off ? 'text-ink/40 dark:text-ink-dark/40' : 'hover:bg-black/[0.04] dark:hover:bg-white/[0.06]')}>
+                  <div className={cx('flex min-h-9 items-center gap-2 rounded-md px-2 py-1 text-sm', off ? 'text-ink/65 dark:text-ink-dark/65' : 'hover:bg-black/[0.04] dark:hover:bg-white/[0.06]')}>
                     <span className="min-w-0 flex-1">{content}</span>
                     {!off && (
                       <button
                         type="button"
                         aria-label={locale.remove(item.title)}
                         onClick={() => move('left', [item.key])}
-                        className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded text-ink/40 hover:bg-danger/10 hover:text-danger focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none dark:text-ink-dark/40"
+                        className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded text-ink/65 hover:bg-danger/10 hover:text-danger focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none dark:text-ink-dark/65"
                       >
                         <X className="size-3.5" />
                       </button>
@@ -172,7 +172,7 @@ export default function Transfer({
                     onDoubleClick={() => !off && move(side === 0 ? 'right' : 'left', [item.key])}
                     className={cx(
                       'flex min-h-9 items-center gap-2 rounded-md px-2 py-1 text-sm select-none',
-                      off ? 'cursor-not-allowed text-ink/40 dark:text-ink-dark/40' : 'cursor-pointer hover:bg-black/[0.04] dark:hover:bg-white/[0.06]',
+                      off ? 'cursor-not-allowed text-ink/65 dark:text-ink-dark/65' : 'cursor-pointer hover:bg-black/[0.04] dark:hover:bg-white/[0.06]',
                       ticked && !off && 'bg-primary/[0.07] dark:bg-primary/15'
                     )}
                   >

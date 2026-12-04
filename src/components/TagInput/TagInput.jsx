@@ -134,6 +134,7 @@ export default function TagInput({
   return (
     <div className={cx(fullWidthUnless(className), className)}>
       <div
+        aria-disabled={disabled || undefined}
         onClick={() => inputRef.current?.focus()}
         className={cx(
           'flex w-full cursor-text flex-wrap items-center gap-1 py-0.5 pr-1 pl-1',
@@ -143,7 +144,7 @@ export default function TagInput({
           disabled && 'cursor-not-allowed'
         )}
       >
-        {prefix && <span className="flex shrink-0 items-center pl-1 text-ink/45 dark:text-ink-dark/45 [&_svg]:size-4">{prefix}</span>}
+        {prefix && <span className="flex shrink-0 items-center pl-1 text-ink/65 dark:text-ink-dark/65 [&_svg]:size-4">{prefix}</span>}
         {tags.map((tag, i) => {
           const extra = tagProps?.(tag, i) ?? {};
           return (
@@ -161,7 +162,7 @@ export default function TagInput({
                     e.stopPropagation();
                     remove(i);
                   }}
-                  className="flex h-full cursor-pointer items-center rounded px-1 text-ink/45 hover:bg-black/10 hover:text-ink dark:text-ink-dark/45 dark:hover:bg-white/15 dark:hover:text-ink-dark"
+                  className="flex h-full cursor-pointer items-center rounded px-1 text-ink/65 hover:bg-black/10 hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/15 dark:hover:text-ink-dark"
                 >
                   <X className="size-3" />
                 </button>
@@ -184,7 +185,7 @@ export default function TagInput({
           onPaste={onPaste}
           onBlur={() => addOnBlur && text.trim() && setText(add(splitTokens(text, tokenSeparators)))}
           className={cx(
-            'h-6 min-w-[6ch] flex-1 bg-transparent px-1 outline-none placeholder:text-ink/40 disabled:cursor-not-allowed dark:placeholder:text-ink-dark/40',
+            'h-6 min-w-[6ch] flex-1 bg-transparent px-1 outline-none placeholder:text-ink/65 disabled:cursor-not-allowed dark:placeholder:text-ink-dark/65',
             error && 'text-danger'
           )}
         />

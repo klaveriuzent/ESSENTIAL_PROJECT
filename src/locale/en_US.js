@@ -4,7 +4,7 @@
  * hand. Use it as the list of keys a locale can set:
  *   <ConfigProvider locale={enUS}>  or  <ConfigProvider locale={{ ...enUS, Table: { emptyText: 'Nothing here' } }}>
  *
- * Components: AdminLayout, AISuggestion, AISummary, Alert, AppHeader, ApprovalFlow, ApprovalInbox, AppSidebar, AutoComplete, Barcode, BottomSheet, Breadcrumb, BudgetMeter, Calendar, Card, Carousel, Cascader, ColorPicker, CommentThread, DatePicker, DiffViewer, DocumentHeader, Drawer, EditableGrid, Empty, ExtractReview, FilterBar, FloatButton, FlowDiagram, Form, Funnel, Gantt, Gauge, Heatmap, Image, ImportWizard, Input, InputNumber, InputOTP, KanbanBoard, LineItems, Modal, Notification, NotificationCenter, Pagination, Popconfirm, PrintLayout, PullToRefresh, QRCode, RangePicker, ReasonModal, Select, Signature, SlaBadge, SmartFilter, Spin, Splitter, SwipeAction, Switch, Table, Tabs, Tag, TagInput, ThreeWayMatch, Tour, Transfer, Tree, TreeSelect, Upload, VendorScorecard, Waterfall.
+ * Components: AdminLayout, AISuggestion, AISummary, Alert, AppHeader, ApprovalFlow, ApprovalInbox, AppSidebar, AutoComplete, Barcode, BottomSheet, Breadcrumb, BudgetMeter, Calendar, Card, Carousel, Cascader, ColorPicker, CommentThread, DatePicker, DiffViewer, DocumentHeader, Drawer, Dropdown, EditableGrid, Empty, ExtractReview, FilterBar, FloatButton, FlowDiagram, Form, Funnel, Gantt, Gauge, Heatmap, Image, ImportWizard, Input, InputNumber, InputOTP, KanbanBoard, LineItems, Modal, Notification, NotificationCenter, Pagination, Popconfirm, PrintLayout, PullToRefresh, QRCode, RangePicker, ReasonModal, Select, Signature, SlaBadge, SmartFilter, Spin, Splitter, SwipeAction, Switch, Table, Tabs, Tag, TagInput, ThreeWayMatch, Tour, Transfer, Tree, TreeSelect, Upload, VendorScorecard, Waterfall.
  *
  * global: number and money format shared by all components. English texts do not change the money
  * format: amounts stay in rupiah (Rp, 1.250.000) unless global sets currencySymbol / separators.
@@ -176,6 +176,7 @@ export const enUS = {
     actions: 'Actions',
   },
   Drawer: { close: 'Close' },
+  Dropdown: { more: 'More actions' },
   EditableGrid: {
     addRow: 'Add row',
     deleteRow: 'Delete row',
@@ -444,6 +445,7 @@ export const enUS = {
   },
   Pagination: {
     itemsPerPage: '/ page',
+    pageSize: 'Items per page',
     jumpTo: 'Go to',
     prevPage: 'Previous page',
     nextPage: 'Next page',
@@ -566,6 +568,7 @@ export const enUS = {
     emptyText: 'No data',
     filterTitle: 'Filter',
     filterConfirm: 'OK',
+    filterOperator: 'Operator',
     filterReset: 'Reset',
     selectAll: 'Select all rows on this page',
     selectRow: 'Select row',

@@ -110,7 +110,7 @@ export default function BudgetMeter({
           <span className={cx('tabular-nums', b.state === 'over' ? 'font-medium text-danger dark:text-danger-light' : 'text-ink/70 dark:text-ink-dark/70')}>
             {format(b.used)} / {format(b.budget)}
           </span>
-          <span className={cx('tabular-nums', b.state === 'over' ? 'text-danger dark:text-danger-light' : b.state === 'warning' ? 'text-amber-700 dark:text-warning' : 'text-ink/50 dark:text-ink-dark/50')}>
+          <span className={cx('tabular-nums', b.state === 'over' ? 'text-danger dark:text-danger-light' : b.state === 'warning' ? 'text-amber-700 dark:text-warning' : 'text-ink/65 dark:text-ink-dark/65')}>
             {pct}
           </span>
         </div>
@@ -135,10 +135,10 @@ export default function BudgetMeter({
                 {title}
               </div>
             )}
-            {description && <div className="text-sm text-ink/60 dark:text-ink-dark/60">{description}</div>}
+            {description && <div className="text-sm text-ink/65 dark:text-ink-dark/65">{description}</div>}
           </div>
           <div className="text-right">
-            <div className="text-xs text-ink/55 dark:text-ink-dark/55">{locale.budget}</div>
+            <div className="text-xs text-ink/65 dark:text-ink-dark/65">{locale.budget}</div>
             <div className="font-semibold tabular-nums">{format(b.budget)}</div>
           </div>
         </div>
@@ -159,18 +159,18 @@ export default function BudgetMeter({
         <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">
           {legend.map(([key, value]) => (
             <div key={key} className="min-w-0">
-              <dt className="flex items-center gap-1.5 text-xs text-ink/60 dark:text-ink-dark/60">
+              <dt className="flex items-center gap-1.5 text-xs text-ink/65 dark:text-ink-dark/65">
                 <span className={cx('size-2.5 shrink-0 rounded-sm', SEGMENTS[key].swatch)} style={SEGMENTS[key].striped ? STRIPES : undefined} aria-hidden="true" />
                 {locale[key]}
               </dt>
               <dd className="tabular-nums">
                 {format(value)}
-                {b.budget > 0 && <span className="ml-1 text-xs text-ink/45 dark:text-ink-dark/45">{formatPercent(value / b.budget, numberLocale)}</span>}
+                {b.budget > 0 && <span className="ml-1 text-xs text-ink/65 dark:text-ink-dark/65">{formatPercent(value / b.budget, numberLocale)}</span>}
               </dd>
             </div>
           ))}
           <div className="min-w-0">
-            <dt className="flex items-center gap-1.5 text-xs text-ink/60 dark:text-ink-dark/60">
+            <dt className="flex items-center gap-1.5 text-xs text-ink/65 dark:text-ink-dark/65">
               {b.state === 'over' ? (
                 <span className="size-2.5 shrink-0 rounded-sm bg-danger/80" style={STRIPES} aria-hidden="true" />
               ) : (

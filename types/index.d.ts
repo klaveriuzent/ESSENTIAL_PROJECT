@@ -30,6 +30,10 @@ export interface ThemeConfig {
   successLight?: string;
   infoLight?: string;
   dangerLight?: string;
+  primaryStrong?: string;
+  secondaryStrong?: string;
+  successStrong?: string;
+  dangerStrong?: string;
   page?: string;
   pageDark?: string;
   surface?: string;
@@ -298,6 +302,9 @@ export interface Locale {
   };
   Drawer?: {
     close?: string;
+  };
+  Dropdown?: {
+    more?: string;
   };
   EditableGrid?: {
     addRow?: string;
@@ -607,6 +614,7 @@ export interface Locale {
   };
   Pagination?: {
     itemsPerPage?: string;
+    pageSize?: string;
     jumpTo?: string;
     prevPage?: string;
     nextPage?: string;
@@ -750,6 +758,7 @@ export interface Locale {
     emptyText?: string;
     filterTitle?: string;
     filterConfirm?: string;
+    filterOperator?: string;
     filterReset?: string;
     selectAll?: string;
     selectRow?: string;
@@ -901,7 +910,7 @@ export interface ConfigProviderProps {
    * @default 'outlined'
    */
   variant?: 'outlined' | 'filled' | 'underlined' | 'borderless';
-  /** Theme colors as CSS values: primary, success, warning, danger, info, secondary, *Light shades for dark mode (worked out when left out), page, surface, line, ink (+ *Dark), fontFamily. Popups opened from inside follow them too */
+  /** Theme colors as CSS values: primary, success, warning, danger, info, secondary, *Light shades for dark mode and *Strong shades for text on a tint of the same color (worked out when left out), page, surface, line, ink (+ *Dark), fontFamily. Popups opened from inside follow them too */
   theme?: ThemeConfig;
   /** Content */
   children?: React.ReactNode;
@@ -2872,6 +2881,8 @@ export interface SelectProps {
   disabled?: any;
   /** This component's texts; can also be set for all of them through ConfigProvider */
   locale?: { notFound: any; clear: any; remove: any };
+  /** Name for screen readers when there is no label (inside a Form.Item its label is used) */
+  'aria-label'?: string;
   [key: string]: any;
 }
 
@@ -3031,6 +3042,8 @@ export interface SwitchProps {
   disabled?: boolean;
   /** This component's texts; can also be set for all of them through ConfigProvider */
   locale?: { on: any; off: any };
+  /** Name for screen readers when there is no label (inside a Form.Item its label is used) */
+  'aria-label'?: string;
   [key: string]: any;
 }
 

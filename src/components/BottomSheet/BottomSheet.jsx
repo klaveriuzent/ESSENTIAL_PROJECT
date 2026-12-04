@@ -217,7 +217,7 @@ export default function BottomSheet({
                   type="button"
                   aria-label={locale.close}
                   onClick={close}
-                  className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink/50 transition-colors hover:bg-black/5 hover:text-ink focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none dark:text-ink-dark/50 dark:hover:bg-white/10 dark:hover:text-ink-dark"
+                  className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink/65 transition-colors hover:bg-black/5 hover:text-ink focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark"
                 >
                   <X className="size-4" />
                 </button>

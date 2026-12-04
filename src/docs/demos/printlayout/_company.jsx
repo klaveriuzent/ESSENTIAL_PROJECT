@@ -1,8 +1,8 @@
 // Letterhead, texts and money format shared by the PrintLayout demos.
 export const COMPANY = {
-  name: 'PT Nusantara Agro Lestari',
+  name: 'PT Quebec Agro Lestari',
   address: 'Jl. Gatot Subroto No. 88, Medan 20122\nSumatera Utara, Indonesia',
-  contact: 'Telp. (061) 455 1200 · purchasing@nusantara-agro.co.id',
+  contact: 'Telp. (061) 455 1200 · purchasing@quebec-agro.example',
   logo: (
     <svg viewBox="0 0 48 48" className="size-12 shrink-0" aria-hidden="true">
       <rect width="48" height="48" rx="10" fill="#14532d" />

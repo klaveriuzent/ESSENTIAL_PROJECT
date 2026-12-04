@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { acceptAbove, boxStyle, confidenceLevel, countDecisions, parseEdited, pendingAbove, resultValues } from '../src/components/ExtractReview/extractReviewUtils.js';
 
 const FIELDS = [
-  { key: 'vendor', value: 'PT Sinar', confidence: 0.97 },
+  { key: 'vendor', value: 'PT Alfa', confidence: 0.97 },
   { key: 'total', value: 166000000, confidence: 0.9 },
   { key: 'date', value: '2026-12-01', confidence: 0.7 },
   { key: 'npwp', value: '01.234', confidence: 0.4 },
@@ -27,7 +27,7 @@ describe('extract review', () => {
   it('counts decisions and builds the result values', () => {
     const d = { vendor: { status: 'accepted' }, date: { status: 'edited', value: '2026-12-02' }, npwp: { status: 'rejected' } };
     assert.deepEqual(countDecisions(FIELDS, d), { total: 4, pending: 1, accepted: 1, edited: 1, rejected: 1, reviewed: 3 });
-    assert.deepEqual(resultValues(FIELDS, d), { vendor: 'PT Sinar', date: '2026-12-02' });
+    assert.deepEqual(resultValues(FIELDS, d), { vendor: 'PT Alfa', date: '2026-12-02' });
   });
 
   it('positions boxes in percent, clamped to the page', () => {

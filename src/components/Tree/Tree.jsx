@@ -227,7 +227,7 @@ export default function Tree({
       className={cx('group/tree overflow-auto rounded-md text-sm text-ink outline-none [scrollbar-width:thin] dark:text-ink-dark', className)}
       style={{ maxHeight: height, ...style }}
     >
-      {rows.length === 0 && <div className="px-3 py-4 text-center text-ink/45 dark:text-ink-dark/45">{locale.empty}</div>}
+      {rows.length === 0 && <div className="px-3 py-4 text-center text-ink/65 dark:text-ink-dark/65">{locale.empty}</div>}
       {rows.map((row) => {
         const { node, key } = row;
         const off = nodeDisabled(node);
@@ -251,8 +251,8 @@ export default function Tree({
             onClick={() => !off && onRowClick(row)}
             className={cx(
               'group/row relative flex min-h-8 items-stretch rounded-md pr-2 select-none',
-              off ? 'cursor-not-allowed text-ink/35 dark:text-ink-dark/35' : 'cursor-pointer hover:bg-black/[0.04] dark:hover:bg-white/[0.06]',
-              isSelected && !off && 'bg-primary/10 text-primary hover:bg-primary/15 dark:bg-primary/20 dark:text-primary-light',
+              off ? 'cursor-not-allowed text-ink/65 dark:text-ink-dark/65' : 'cursor-pointer hover:bg-black/[0.04] dark:hover:bg-white/[0.06]',
+              isSelected && !off && 'bg-primary/10 text-primary-strong hover:bg-primary/15 dark:bg-primary/20 dark:text-primary-light',
               isActive && ringOn && 'ring-2 ring-primary/40 ring-inset'
             )}
           >
@@ -279,7 +279,7 @@ export default function Tree({
                 </>
               )}
               {row.hasChildren ? (
-                <ChevronRight className={cx('relative size-4 text-ink/50 transition-transform dark:text-ink-dark/50', row.expanded && 'rotate-90')} />
+                <ChevronRight className={cx('relative size-4 text-ink/65 transition-transform dark:text-ink-dark/65', row.expanded && 'rotate-90')} />
               ) : (
                 showLine && row.depth === 0 && <span className="size-1 rounded-full bg-ink/25 dark:bg-ink-dark/25" />
               )}
@@ -299,7 +299,7 @@ export default function Tree({
               </span>
             )}
             <span className="flex min-w-0 flex-1 items-center gap-2 py-1">
-              {ic && <span className="flex shrink-0 text-ink/55 dark:text-ink-dark/55 [&_svg]:size-4">{ic}</span>}
+              {ic && <span className="flex shrink-0 text-ink/65 dark:text-ink-dark/65 [&_svg]:size-4">{ic}</span>}
               <span className={cx('min-w-0 truncate', found?.matched.has(key) && 'font-medium')}>
                 {titleRender ? titleRender(node) : <Highlight title={node.title} search={search} />}
               </span>

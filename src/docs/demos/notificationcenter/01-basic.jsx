@@ -15,7 +15,7 @@ const items = [
   { key: 2, avatar: { name: 'Rina Wati' }, title: 'Rina Wati mentioned you', description: '"@Admin Demo please check the budget code before the final approval."', time: now - 40 * m },
   { key: 3, type: 'success', title: 'PO-2026-0057 approved', description: 'Purchase order for steel pipe was approved by Budi Santoso.', time: now - 3 * h },
   { key: 4, type: 'error', title: 'PR-0129 rejected', description: 'Office chairs: over the quarterly budget.', time: now - 26 * h, read: true },
-  { key: 5, type: 'info', title: 'New vendor quotation', description: 'PT Global Supply sent a quotation for RFQ-25.', time: now - 30 * h },
+  { key: 5, type: 'info', title: 'New vendor quotation', description: 'PT Delta Supply sent a quotation for RFQ-25.', time: now - 30 * h },
   { key: 6, avatar: { name: 'Andi Pratama' }, title: 'Andi Pratama replied to your comment', time: now - 3 * 864e5, read: true },
   { key: 7, title: 'Monthly purchasing report is ready', description: 'November 2026, 142 orders.', time: now - 9 * 864e5, read: true },
 ];

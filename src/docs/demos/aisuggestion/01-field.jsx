@@ -25,10 +25,10 @@ export default function Demo() {
         <Input id="pr-vendor" value={vendor} onChange={(e) => setVendor(e.target.value)} placeholder="Ketik atau tekan Tab" />
         <AISuggestion
           for="pr-vendor"
-          value="PT Sinar Komputindo"
+          value="PT Alfa Komputer"
           confidence={0.92}
-          reason="Vendor ini memasok 9 dari 12 PO laptop terakhir dengan harga terendah dan pengiriman tepat waktu."
-          source="12 PO laptop, Jan–Nov 2026"
+          reason="Vendor ini memasok 9 dari 12 PO Perangkat A terakhir dengan harga terendah dan pengiriman tepat waktu."
+          source="12 PO Perangkat A, Jan–Nov 2026"
           onAccept={setVendor}
           locale={TEXTS}
         />
@@ -37,7 +37,7 @@ export default function Demo() {
       <div>
         <span className="mb-1 block text-sm font-medium">Kategori material</span>
         <Select options={CATEGORIES} value={category} onChange={setCategory} placeholder="Pilih kategori" aria-label="Kategori material" />
-        {!category && <AISuggestion value="Perangkat IT" confidence={0.87} reason='Nama barang "Laptop kerja 14 inci" cocok dengan kategori Perangkat IT.' onAccept={setCategory} locale={TEXTS} />}
+        {!category && <AISuggestion value="Perangkat IT" confidence={0.87} reason='Nama barang "Perangkat A" cocok dengan kategori Perangkat IT.' onAccept={setCategory} locale={TEXTS} />}
       </div>
 
       <div>

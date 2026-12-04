@@ -89,7 +89,7 @@ export default function Demo() {
           <Form.Item name="files" label="Lampiran" valuePropName="fileList" getValueFromEvent={(e) => e.fileList} extra="Penawaran vendor, foto barang, atau spesifikasi. PDF, gambar, atau Excel, maks. 5 file.">
             <Upload.Dragger beforeUpload={() => false} multiple maxCount={5} accept=".pdf,.xlsx,.xls,image/*">
               <p className="text-sm font-medium">Tarik file ke sini atau klik untuk memilih</p>
-              <p className="mt-1 text-xs text-ink/65 dark:text-ink-dark/60">File disimpan bersama PR saat diajukan</p>
+              <p className="mt-1 text-xs text-ink/65 dark:text-ink-dark/65">File disimpan bersama PR saat diajukan</p>
             </Upload.Dragger>
           </Form.Item>
           <Form.Item name="note" label="Catatan untuk approver">
@@ -99,7 +99,7 @@ export default function Demo() {
 
         {/* action bar stuck to the bottom of the window while the form scrolls */}
         <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-3 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur dark:border-line-dark dark:bg-surface-dark/95">
-          <span className="text-sm text-ink/65 dark:text-ink-dark/60">
+          <span className="text-sm text-ink/65 dark:text-ink-dark/65">
             Total PR <strong className="ml-1 text-base text-ink tabular-nums dark:text-ink-dark">{rupiah(total)}</strong>
           </span>
           <span className="ml-auto flex flex-wrap gap-2">

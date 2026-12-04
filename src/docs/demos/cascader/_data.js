@@ -2,7 +2,7 @@
 export const LOCATIONS = [
   {
     value: 'SIM',
-    label: 'PT Sinar Inti Mandiri',
+    label: 'PT Alfa Inti Mandiri',
     children: [
       {
         value: 'MDN1',
@@ -26,7 +26,7 @@ export const LOCATIONS = [
   },
   {
     value: 'AAP',
-    label: 'PT Agro Asri Perkasa',
+    label: 'PT Tango Agro',
     children: [
       {
         value: 'PLB1',
@@ -39,7 +39,7 @@ export const LOCATIONS = [
       { value: 'PTK1', label: 'Plant Pontianak', children: [{ value: 'WH-PTK-01', label: 'Gudang Umum' }] },
     ],
   },
-  { value: 'MSR', label: 'PT Mitra Sawit Raya', disabled: true, children: [] },
+  { value: 'MSR', label: 'PT Romeo Sawit', disabled: true, children: [] },
 ];
 
 /** Cost center tree: any level can be charged (changeOnSelect). */

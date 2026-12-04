@@ -7,7 +7,7 @@
 import { Splitter } from '@/components';
 
 const box = 'flex h-full flex-col p-4 text-sm';
-const label = 'text-xs font-medium tracking-wide text-ink/65 uppercase dark:text-ink-dark/60';
+const label = 'text-xs font-medium tracking-wide text-ink/65 uppercase dark:text-ink-dark/65';
 
 export default function Demo() {
   return (
@@ -17,7 +17,7 @@ export default function Demo() {
           <span className={label}>Purchase Order</span>
           <ul className="mt-2 grid gap-1.5">
             {['PO-2026-1187', 'PO-2026-1188', 'PO-2026-1189', 'PO-2026-1190'].map((no, i) => (
-              <li key={no} className={`rounded-md px-2.5 py-1.5 ${i === 0 ? 'bg-primary/10 font-medium text-primary dark:text-primary-light' : ''}`}>
+              <li key={no} className={`rounded-md px-2.5 py-1.5 ${i === 0 ? 'bg-primary/10 font-medium text-primary-strong dark:text-primary-light' : ''}`}>
                 {no}
               </li>
             ))}
@@ -29,7 +29,7 @@ export default function Demo() {
           <Splitter.Panel min={120}>
             <div className={box}>
               <span className={label}>Detail</span>
-              <p className="mt-2 font-semibold">PO-2026-1187 · PT Sinar Komputindo</p>
+              <p className="mt-2 font-semibold">PO-2026-1187 · PT Alfa Komputer</p>
               <p className="mt-1 text-ink/70 dark:text-ink-dark/70">12 unit laptop kerja 14", total Rp 146.400.000. Kirim ke gudang Bekasi paling lambat 22 Januari 2027.</p>
             </div>
           </Splitter.Panel>

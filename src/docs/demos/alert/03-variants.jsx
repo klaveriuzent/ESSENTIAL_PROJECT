@@ -20,7 +20,7 @@ export default function Demo({ variant = 'accent', banner = false }) {
         type="error"
         showIcon
         message="The vendor email could not be sent"
-        description="PT Sinar Jaya's mail server rejected the message. Check the address and try again."
+        description="PT Alfa Jaya's mail server rejected the message. Check the address and try again."
       />
     </div>
   );

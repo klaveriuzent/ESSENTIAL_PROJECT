@@ -10,9 +10,9 @@ import { RefreshCw } from 'lucide-react';
 import { Button, LoadingBar, Skeleton, Table, Tag } from '@/components';
 
 const rows = [
-  { key: 1, poNumber: 'PO-2026-0012', vendor: 'PT Sinar Jaya', status: 'Approved' },
-  { key: 2, poNumber: 'PO-2026-0013', vendor: 'CV Maju Bersama', status: 'Pending' },
-  { key: 3, poNumber: 'PO-2026-0014', vendor: 'PT Teknik Utama', status: 'Pending' },
+  { key: 1, poNumber: 'PO-2026-0012', vendor: 'PT Alfa Jaya', status: 'Approved' },
+  { key: 2, poNumber: 'PO-2026-0013', vendor: 'CV Echo Bersama', status: 'Pending' },
+  { key: 3, poNumber: 'PO-2026-0014', vendor: 'PT Bravo Teknik', status: 'Pending' },
 ];
 const STATUS_COLORS = { Approved: 'success', Pending: 'warning' };
 

@@ -16,7 +16,7 @@ export default function Demo() {
       >
         Success
       </Button>
-      <Button onClick={() => notification.info({ message: 'New quotation', description: 'PT Sinar Jaya replied to RFQ-2026-0040.' })}>
+      <Button onClick={() => notification.info({ message: 'New quotation', description: 'PT Alfa Jaya replied to RFQ-2026-0040.' })}>
         Info
       </Button>
       <Button

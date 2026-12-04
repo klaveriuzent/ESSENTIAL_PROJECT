@@ -8,7 +8,7 @@ import { AISummary, Descriptions, Tag } from '@/components';
 import { fakeStream } from './_fake.js';
 
 const THREAD = `Diskusi 14 komentar disimpulkan:
-- Vendor setuju menurunkan harga laptop menjadi **Rp 12.200.000**.
+- Vendor setuju menurunkan harga Perangkat A menjadi **Rp 12.200.000**.
 - Gudang meminta pengiriman ke **Bekasi**, bukan Jakarta.
 - Masih menunggu konfirmasi budget dari Finance.`;
 
@@ -21,7 +21,7 @@ export default function Demo() {
         column={1}
         size="small"
         items={[
-          { key: 'v', label: 'Vendor', children: 'PT Sinar Komputindo' },
+          { key: 'v', label: 'Vendor', children: 'PT Alfa Komputer' },
           { key: 't', label: 'Total', children: 'Rp 166.000.000' },
           { key: 's', label: 'Status', children: <Tag color="warning">Menunggu approval</Tag> },
           { key: 'd', label: 'Kirim', children: '15 Januari 2027' },

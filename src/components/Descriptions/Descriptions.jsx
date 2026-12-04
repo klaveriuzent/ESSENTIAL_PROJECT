@@ -72,9 +72,9 @@ export default function Descriptions({
   const columns = useColumns(column);
   const rows = toRows(items, columns);
   const vertical = (layoutProp ?? (bordered ? 'horizontal' : 'vertical')) === 'vertical';
-  const labelText = 'text-ink/55 dark:text-ink-dark/55';
+  const labelText = 'text-ink/65 dark:text-ink-dark/65';
   // small caps label: the kit's look for field names (also used by the clean Table header)
-  const capsLabel = 'text-xs font-medium tracking-wide uppercase text-ink/50 dark:text-ink-dark/50';
+  const capsLabel = 'text-xs font-medium tracking-wide uppercase text-ink/65 dark:text-ink-dark/65';
 
   const header = (title || extra) && (
     <div className="mb-4 flex items-center justify-between gap-3">

@@ -142,7 +142,7 @@ export default function PullToRefresh({
   const animate = !pulling;
 
   const defaultIndicator = (
-    <div className="flex items-center gap-2 text-xs font-medium text-ink/60 dark:text-ink-dark/60">
+    <div className="flex items-center gap-2 text-xs font-medium text-ink/65 dark:text-ink-dark/65">
       <span
         className={cx(
           'flex size-7 items-center justify-center rounded-full bg-surface shadow-sm ring-1 ring-line dark:bg-surface-dark dark:ring-line-dark',

@@ -21,7 +21,7 @@ export default function Demo({ size = 'small' }) {
       </Space>
 
       <Space direction="vertical" className="w-full">
-        <Card size="small" title="Vendor">PT Sinar Jaya</Card>
+        <Card size="small" title="Vendor">PT Alfa Jaya</Card>
         <Card size="small" title="Delivery">Plant A, 12 Feb 2026</Card>
       </Space>
 

@@ -7,7 +7,7 @@
 import { useState } from 'react';
 import { Button, Checkbox, DatePicker, Form, Input, InputNumber, Radio, Select, Switch } from '@/components';
 
-const vendors = ['PT Sinar Jaya', 'CV Maju Bersama', 'PT Teknik Utama', 'PT Global Supply'].map((v) => ({ label: v, value: v }));
+const vendors = ['PT Alfa Jaya', 'CV Echo Bersama', 'PT Bravo Teknik', 'PT Delta Supply'].map((v) => ({ label: v, value: v }));
 
 export default function Demo() {
   const [form] = Form.useForm();
@@ -67,7 +67,7 @@ export default function Demo() {
           </div>
         </Form.Item>
       </Form>
-      <pre className="h-fit overflow-auto rounded-md bg-page p-3 text-xs">{result ? JSON.stringify(result, null, 2) : 'Submit the form to see the values here.'}</pre>
+      <pre className="h-fit overflow-auto rounded-md bg-page dark:bg-page-dark p-3 text-xs">{result ? JSON.stringify(result, null, 2) : 'Submit the form to see the values here.'}</pre>
     </div>
   );
 }

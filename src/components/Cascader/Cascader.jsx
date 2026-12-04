@@ -3,7 +3,7 @@ import { createPortal } from '../ConfigProvider/portal.jsx';
 import { ChevronDown, ChevronRight, CircleX, Loader2, Search } from '../../lib/icons.jsx';
 import { HEIGHT, ROUNDED, cx, unless } from '../../lib/cx.js';
 import { useEscapeLayer } from '../../lib/overlay.js';
-import { FIELD_SIZES, fieldBox, fullWidthUnless, useControlled, useFieldProps } from '../Form/context.js';
+import { FIELD_SIZES, fieldBox, fullWidthUnless, nameProps, useControlled, useFieldProps } from '../Form/context.js';
 import { textOf } from '../Select/textOf.js';
 import { Highlight } from '../AutoComplete/AutoComplete.jsx';
 import { nextEnabled } from '../AutoComplete/autoCompleteUtils.js';
@@ -57,9 +57,10 @@ export default function Cascader({
   variant: variantProp,
   className,
   'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledby,
 }) {
   const locale = useComponentLocale('Cascader', DEFAULT_LOCALE, localeProp);
-  const { size, disabled, status, id, variant } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
+  const { size, disabled, status, id, variant, labelId } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
   const [rawValue, setValue] = useControlled(valueProp, defaultValue);
   const value = Array.isArray(rawValue) ? rawValue : EMPTY;
   const selected = useMemo(() => findPath(options, value), [options, value]);
@@ -280,7 +281,7 @@ export default function Cascader({
     'aria-haspopup': 'listbox',
     'aria-controls': open ? `${baseId}-popup` : undefined,
     'aria-activedescendant': activeId,
-    'aria-label': ariaLabel,
+    ...nameProps(ariaLabel, ariaLabelledby, labelId),
     'aria-invalid': status === 'error' || undefined,
   };
 
@@ -317,7 +318,7 @@ export default function Cascader({
         {showSearch ? (
           <span className="relative flex min-w-0 flex-1 items-center">
             {!search && (
-              <span className={cx('pointer-events-none absolute inset-0 truncate', !hasValue && 'text-ink/40 dark:text-ink-dark/40', open && hasValue && 'opacity-50')}>
+              <span className={cx('pointer-events-none absolute inset-0 truncate', !hasValue && 'text-ink/65 dark:text-ink-dark/65', open && hasValue && 'opacity-50')}>
                 {hasValue ? shownText : placeholder}
               </span>
             )}
@@ -339,10 +340,10 @@ export default function Cascader({
             />
           </span>
         ) : (
-          <span className={cx('flex-1 truncate', !hasValue && 'text-ink/40 dark:text-ink-dark/40')}>{hasValue ? shownText : placeholder}</span>
+          <span className={cx('flex-1 truncate', !hasValue && 'text-ink/65 dark:text-ink-dark/65')}>{hasValue ? shownText : placeholder}</span>
         )}
 
-        <span className="pointer-events-none absolute top-1/2 right-2.5 flex -translate-y-1/2 text-ink/40 dark:text-ink-dark/40 [&_svg]:size-4">
+        <span className="pointer-events-none absolute top-1/2 right-2.5 flex -translate-y-1/2 text-ink/65 dark:text-ink-dark/65 [&_svg]:size-4">
           {open && showSearch ? <Search /> : <ChevronDown />}
         </span>
         {allowClear && hasValue && !disabled && (
@@ -350,7 +351,7 @@ export default function Cascader({
             type="button"
             aria-label={locale.clear}
             onClick={clear}
-            className="absolute top-1/2 right-2.5 flex -translate-y-1/2 cursor-pointer bg-surface text-ink/40 opacity-0 group-hover/field:opacity-100 hover:text-ink/70 focus-visible:opacity-100 dark:bg-surface-dark dark:text-ink-dark/40 dark:hover:text-ink-dark/70 [@media(hover:none)]:opacity-100 [&_svg]:size-4"
+            className="absolute top-1/2 right-2.5 flex -translate-y-1/2 cursor-pointer bg-surface text-ink/65 opacity-0 group-hover/field:opacity-100 hover:text-ink/70 focus-visible:opacity-100 dark:bg-surface-dark dark:text-ink-dark/65 dark:hover:text-ink-dark/70 [@media(hover:none)]:opacity-100 [&_svg]:size-4"
           >
             <CircleX />
           </button>
@@ -370,7 +371,7 @@ export default function Cascader({
             {searching ? (
               <ul role="listbox" aria-label={ariaLabel} style={{ maxHeight: pos.maxHeight }} className="w-full overflow-auto p-1 [scrollbar-width:thin]">
                 {results.length === 0 ? (
-                  <li className="px-3 py-3 text-center text-ink/45 dark:text-ink-dark/45">{notFoundContent ?? locale.notFound}</li>
+                  <li className="px-3 py-3 text-center text-ink/65 dark:text-ink-dark/65">{notFoundContent ?? locale.notFound}</li>
                 ) : (
                   results.map((r, i) => (
                     <li
@@ -422,9 +423,9 @@ export default function Cascader({
                       >
                         <span className="min-w-0 flex-1 truncate">{o.label ?? o.value}</span>
                         {loadingValue === o.value && !o.children?.length ? (
-                          <Loader2 className="size-3.5 shrink-0 animate-spin text-ink/45 dark:text-ink-dark/45" />
+                          <Loader2 className="size-3.5 shrink-0 animate-spin text-ink/65 dark:text-ink-dark/65" />
                         ) : (
-                          kids && <ChevronRight className="size-3.5 shrink-0 text-ink/40 dark:text-ink-dark/40" />
+                          kids && <ChevronRight className="size-3.5 shrink-0 text-ink/65 dark:text-ink-dark/65" />
                         )}
                       </li>
                     );

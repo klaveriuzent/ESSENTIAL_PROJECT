@@ -9,7 +9,7 @@ export const CRITERIA = [
 export const VENDORS = [
   {
     key: 'stm',
-    name: 'PT Sarana Teknik Mandiri',
+    name: 'PT Lima Teknik Mandiri',
     description: 'Sparepart alat berat · 38 PO tahun ini',
     scores: { quality: 4.6, delivery: 4.1, price: 3.6, service: 4.4 },
     history: [
@@ -21,7 +21,7 @@ export const VENDORS = [
   },
   {
     key: 'sk',
-    name: 'PT Sinar Komputindo',
+    name: 'PT Alfa Komputer',
     description: 'Perangkat IT · 12 PO tahun ini',
     scores: { quality: 4.2, delivery: 4.8, price: 3.9, service: 4.0 },
     history: [
@@ -33,7 +33,7 @@ export const VENDORS = [
   },
   {
     key: 'ajs',
-    name: 'CV Aman Jaya Safety',
+    name: 'CV Foxtrot Safety',
     description: 'APD · 21 PO tahun ini',
     scores: { quality: 3.4, delivery: 2.9, price: 4.7, service: 3.2 },
     history: [
@@ -45,7 +45,7 @@ export const VENDORS = [
   },
   {
     key: 'ms',
-    name: 'PT Mitra Stationery',
+    name: 'PT Charlie Stationery',
     description: 'ATK · 9 PO tahun ini',
     scores: { quality: 3.8, delivery: 3.5, price: 4.4, service: 3.9 },
     history: [

@@ -38,14 +38,14 @@ export default function Demo({ type = 'primary', mask = true }) {
         >
           Lihat panduan
         </Button>
-        <span className="text-sm text-ink/65 dark:text-ink-dark/60">
+        <span className="text-sm text-ink/65 dark:text-ink-dark/65">
           langkah {step + 1} / {steps.length}
         </span>
       </div>
       <div className="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface p-4 dark:border-line-dark dark:bg-surface-dark">
         <div className="mr-auto">
           <p className="font-semibold">PR-2026-0311 · Laptop kerja 14"</p>
-          <p className="text-sm text-ink/65 dark:text-ink-dark/60">Diajukan Rina Wulandari · Rp 124.500.000</p>
+          <p className="text-sm text-ink/65 dark:text-ink-dark/65">Diajukan Rina Wulandari · Rp 124.500.000</p>
         </div>
         <span ref={sla} className="rounded-full bg-warning/15 px-2.5 py-1 text-xs font-medium text-amber-700 dark:text-warning">
           SLA 5 jam lagi

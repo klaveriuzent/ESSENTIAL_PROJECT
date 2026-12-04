@@ -37,7 +37,7 @@ export default function Demo({ format = 'hex' }) {
           <span className="inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium" style={{ background: hexes[s.key], color: textOn(hexes[s.key]?.slice(0, 7)) }}>
             {s.label}
           </span>
-          <span className="ml-auto truncate font-mono text-xs text-ink/65 dark:text-ink-dark/60">{colors[s.key]}</span>
+          <span className="ml-auto truncate font-mono text-xs text-ink/65 dark:text-ink-dark/65">{colors[s.key]}</span>
           <ColorPicker
             key={format}
             size="small"

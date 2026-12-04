@@ -491,7 +491,7 @@ export default function EditableGrid({
                               rowH,
                               size === 'small' && 'leading-7',
                               alignOf(c) === 'right' && 'text-right tabular-nums',
-                              problem && 'text-danger dark:text-danger-light'
+                              problem && 'text-danger-strong dark:text-danger-light'
                             )}
                           >
                             {c.render ? c.render(v, row, r) : display(c, v)}

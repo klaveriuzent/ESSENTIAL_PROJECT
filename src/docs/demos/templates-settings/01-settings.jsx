@@ -61,7 +61,7 @@ function ToggleLine({ title, description, checked, onChange }) {
     <label htmlFor={id} className="flex cursor-pointer items-center gap-4 border-b border-line py-3 last:border-b-0 hover:bg-black/[0.02] dark:border-line-dark dark:hover:bg-white/[0.03]">
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-medium">{title}</span>
-        <span className="block text-xs text-ink/65 dark:text-ink-dark/60">{description}</span>
+        <span className="block text-xs text-ink/65 dark:text-ink-dark/65">{description}</span>
       </span>
       <Switch id={id} checked={checked} onChange={onChange} />
     </label>
@@ -87,7 +87,7 @@ export default function Demo() {
             </Avatar>
             <div>
               <p className="font-medium">Rina Kartika</p>
-              <p className="text-sm text-ink/65 dark:text-ink-dark/60">Foto profil mengikuti akun perusahaan</p>
+              <p className="text-sm text-ink/65 dark:text-ink-dark/65">Foto profil mengikuti akun perusahaan</p>
             </div>
           </div>
           <Row gutter={16}>

@@ -246,7 +246,7 @@ export default function ImportWizard({
               over ? 'border-primary bg-primary/[0.06]' : 'border-line hover:border-primary/60 hover:bg-black/[0.02] dark:border-line-dark dark:hover:bg-white/[0.03]'
             )}
           >
-            <span className="flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary dark:text-primary-light">
+            <span className="flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary-strong dark:text-primary-light">
               <Download className="size-5 rotate-180" />
             </span>
             <span className="font-medium">{reading ? locale.reading : over ? locale.dragging : locale.drop}</span>
@@ -296,7 +296,7 @@ export default function ImportWizard({
                       <td className="px-3 py-2 align-middle">
                         <span className="flex items-center gap-2">
                           {unmapped ? (
-                            <CircleAlert className={cx('size-4 shrink-0', f.required ? 'text-danger' : 'text-ink/30 dark:text-ink-dark/30')} aria-hidden="true" />
+                            <CircleAlert className={cx('size-4 shrink-0', f.required ? 'text-danger' : 'text-ink/65 dark:text-ink-dark/65')} aria-hidden="true" />
                           ) : (
                             <CircleCheck className="size-4 shrink-0 text-success dark:text-success-light" aria-hidden="true" />
                           )}
@@ -419,8 +419,8 @@ function Stat({ label, value, tone = 'neutral' }) {
     <span
       className={cx(
         'inline-flex items-baseline gap-1.5 rounded-md px-2.5 py-1 text-sm',
-        tone === 'danger' && 'bg-danger/10 text-danger dark:text-danger-light',
-        tone === 'success' && 'bg-success/10 text-success dark:text-success-light',
+        tone === 'danger' && 'bg-danger/10 text-danger-strong dark:text-danger-light',
+        tone === 'success' && 'bg-success/10 text-success-strong dark:text-success-light',
         tone === 'neutral' && 'bg-black/[0.05] dark:bg-white/10'
       )}
     >

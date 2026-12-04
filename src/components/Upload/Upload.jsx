@@ -45,7 +45,7 @@ function ProgressBar({ percent }) {
 }
 
 const iconButton =
-  'flex size-6 shrink-0 cursor-pointer items-center justify-center rounded text-ink/45 dark:text-ink-dark/45 transition-colors hover:bg-black/5 hover:text-ink dark:hover:text-ink-dark dark:hover:bg-white/10 [&_svg]:size-4';
+  'flex size-6 shrink-0 cursor-pointer items-center justify-center rounded text-ink/65 dark:text-ink-dark/65 transition-colors hover:bg-black/5 hover:text-ink dark:hover:text-ink-dark dark:hover:bg-white/10 [&_svg]:size-4';
 
 function ListItem({ file, listType, onRemove, onPreview, disabled, locale }) {
   const error = file.status === 'error';
@@ -63,7 +63,7 @@ function ListItem({ file, listType, onRemove, onPreview, disabled, locale }) {
     return (
       <li className={cx('group relative size-26 overflow-hidden rounded-md border p-1.5', error ? 'border-danger' : 'border-line dark:border-line-dark')}>
         {uploading ? (
-          <div className="flex size-full flex-col items-center justify-center gap-1 text-xs text-ink/55 dark:text-ink-dark/55">
+          <div className="flex size-full flex-col items-center justify-center gap-1 text-xs text-ink/65 dark:text-ink-dark/65">
             Uploading
             <span className="w-4/5">
               <ProgressBar percent={file.percent} />
@@ -72,7 +72,7 @@ function ListItem({ file, listType, onRemove, onPreview, disabled, locale }) {
         ) : thumb && isImage(file) ? (
           <img src={thumb} alt={file.name} className="size-full rounded object-cover" />
         ) : (
-          <div className={cx('flex size-full flex-col items-center justify-center gap-1 px-1 text-center text-xs', error ? 'text-danger dark:text-danger-light' : 'text-ink/60 dark:text-ink-dark/60')}>
+          <div className={cx('flex size-full flex-col items-center justify-center gap-1 px-1 text-center text-xs', error ? 'text-danger dark:text-danger-light' : 'text-ink/65 dark:text-ink-dark/65')}>
             <FileText className="size-6" />
             <span className="line-clamp-2 break-all">{file.name}</span>
           </div>
@@ -112,13 +112,13 @@ function ListItem({ file, listType, onRemove, onPreview, disabled, locale }) {
           ) : thumb && isImage(file) ? (
             <img src={thumb} alt="" className="size-full object-cover" />
           ) : (
-            <ImageIcon className={cx('size-5', error ? 'text-danger dark:text-danger-light' : 'text-ink/40 dark:text-ink-dark/40')} />
+            <ImageIcon className={cx('size-5', error ? 'text-danger dark:text-danger-light' : 'text-ink/65 dark:text-ink-dark/65')} />
           )}
         </span>
       ) : (
         <span
           aria-hidden="true"
-          className={cx('flex size-8 shrink-0 items-center justify-center rounded-md [&_svg]:size-4', error ? 'bg-danger/10 text-danger dark:text-danger-light' : 'bg-primary/10 text-primary dark:text-primary-light')}
+          className={cx('flex size-8 shrink-0 items-center justify-center rounded-md [&_svg]:size-4', error ? 'bg-danger/10 text-danger-strong dark:text-danger-light' : 'bg-primary/10 text-primary-strong dark:text-primary-light')}
         >
           {uploading ? <Loader2 className="animate-spin" /> : <FileText />}
         </span>

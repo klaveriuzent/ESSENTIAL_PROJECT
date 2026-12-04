@@ -34,7 +34,7 @@ export default function Demo() {
   const doc = queue[0];
 
   return (
-    <Phone title="Tinjau PO" action={<span className="text-xs text-white/80">{history.length} / {history.length + queue.length}</span>}>
+    <Phone title="Tinjau PO" action={<span className="text-xs text-white">{history.length} / {history.length + queue.length}</span>}>
       <div className="flex h-full flex-col gap-4 p-4">
         <div className="relative min-h-0 flex-1">
           {/* the next cards peek out behind */}
@@ -57,30 +57,30 @@ export default function Demo() {
               <article className="flex h-full min-h-[360px] flex-col gap-3 rounded-2xl border border-line p-5 dark:border-line-dark">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="text-xs text-ink/50 dark:text-ink-dark/50">{doc.plant}</p>
+                    <p className="text-xs text-ink/65 dark:text-ink-dark/65">{doc.plant}</p>
                     <h4 className="text-lg font-semibold">{doc.id}</h4>
                   </div>
                   {doc.urgent ? <Tag color="error">Mendesak</Tag> : <Tag color="processing">Menunggu</Tag>}
                 </div>
                 <p className="text-2xl font-semibold text-primary tabular-nums dark:text-primary-light">{rupiah(doc.amount)}</p>
                 <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
-                  <dt className="text-ink/55 dark:text-ink-dark/55">Barang</dt>
+                  <dt className="text-ink/65 dark:text-ink-dark/65">Barang</dt>
                   <dd>{doc.item}</dd>
-                  <dt className="text-ink/55 dark:text-ink-dark/55">Vendor</dt>
+                  <dt className="text-ink/65 dark:text-ink-dark/65">Vendor</dt>
                   <dd>{doc.vendor}</dd>
-                  <dt className="text-ink/55 dark:text-ink-dark/55">Pemohon</dt>
+                  <dt className="text-ink/65 dark:text-ink-dark/65">Pemohon</dt>
                   <dd>{doc.requester}</dd>
-                  <dt className="text-ink/55 dark:text-ink-dark/55">Batas SLA</dt>
+                  <dt className="text-ink/65 dark:text-ink-dark/65">Batas SLA</dt>
                   <dd className={doc.urgent ? 'text-danger dark:text-danger-light' : ''}>{doc.sla}</dd>
                 </dl>
-                <p className="mt-auto text-center text-xs text-ink/45 dark:text-ink-dark/45">← tolak · geser · setujui →</p>
+                <p className="mt-auto text-center text-xs text-ink/65 dark:text-ink-dark/65">← tolak · geser · setujui →</p>
               </article>
             </SwipeAction>
           ) : (
             <div className="flex h-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-line text-center dark:border-line-dark">
               <CheckIcon className="size-10 text-success dark:text-success-light" />
               <p className="font-semibold">Semua PO sudah ditinjau</p>
-              <p className="text-sm text-ink/55 dark:text-ink-dark/55">
+              <p className="text-sm text-ink/65 dark:text-ink-dark/65">
                 {approved} disetujui, {history.length - approved} ditolak
               </p>
             </div>

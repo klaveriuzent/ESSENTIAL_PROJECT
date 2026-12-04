@@ -42,7 +42,7 @@ const items = [
     key: 'RFQ-25',
     column: 'compare',
     title: 'Steel pipe 3/4", 60 m',
-    description: '3 quotations in, cheapest is PT Global Supply.',
+    description: '3 quotations in, cheapest is PT Delta Supply.',
     tags: ['Project X'],
     assignees: ['Andi Pratama', 'Rina Wati', 'Budi Santoso', 'Sari Dewi'],
     progress: 80,

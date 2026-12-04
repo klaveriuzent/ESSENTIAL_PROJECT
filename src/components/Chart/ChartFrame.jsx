@@ -56,7 +56,7 @@ export function Legend({ items, shape = 'rect', hidden, onToggle, className }) {
             >
               <Swatch shape={shape} color={item.color} />
               <span className={cx(off && 'line-through')}>{item.label ?? item.name}</span>
-              {item.extra != null && <span className="text-ink/45 tabular-nums dark:text-ink-dark/45">{item.extra}</span>}
+              {item.extra != null && <span className="text-ink/65 tabular-nums dark:text-ink-dark/65">{item.extra}</span>}
             </button>
           </li>
         );
@@ -78,13 +78,13 @@ export function ChartTooltip({ x, y, width, height, title, rows }) {
       className="pointer-events-none absolute z-10 min-w-32 rounded-md border border-line bg-surface px-3 py-2 text-xs whitespace-nowrap shadow-lg dark:border-line-dark dark:bg-surface-dark"
       style={{ left: x, top, transform: `translate(${flip ? 'calc(-100% - 12px)' : '12px'}, -50%)` }}
     >
-      {title != null && <div className="mb-1 text-ink/60 dark:text-ink-dark/60">{title}</div>}
+      {title != null && <div className="mb-1 text-ink/65 dark:text-ink-dark/65">{title}</div>}
       <ul className="space-y-0.5">
         {rows.map((row) => (
           <li key={row.name} className="flex items-center gap-2">
             <span aria-hidden="true" className="h-0.5 w-3 shrink-0 rounded-full" style={{ background: row.color }} />
             <span className="font-semibold text-ink tabular-nums dark:text-ink-dark">{row.value}</span>
-            <span className="text-ink/60 dark:text-ink-dark/60">{row.name}</span>
+            <span className="text-ink/65 dark:text-ink-dark/65">{row.name}</span>
           </li>
         ))}
       </ul>

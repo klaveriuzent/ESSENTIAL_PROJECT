@@ -23,7 +23,7 @@ export default function Demo({ precision = '0', variant = 'outlined' }) {
         Budget (max Rp 50.000.000)
         <CurrencyInput value={budget} onChange={setBudget} max={50000000} placeholder="0" precision={Number(precision)} variant={variant} />
       </label>
-      <p className="text-sm text-ink/65 dark:text-ink-dark/60">
+      <p className="text-sm text-ink/65 dark:text-ink-dark/65">
         value: {JSON.stringify(price)} · {JSON.stringify(budget)}
       </p>
     </div>

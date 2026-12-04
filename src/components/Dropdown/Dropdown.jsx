@@ -5,6 +5,9 @@ import { cx } from '../../lib/cx.js';
 import { arrowStyle, computePosition } from '../../lib/floating.js';
 import { inNestedPopup, useEscapeLayer } from '../../lib/overlay.js';
 import Button from '../Button/Button.jsx';
+import { useComponentLocale } from '../ConfigProvider/context.js';
+
+const DEFAULT_LOCALE = { more: 'More actions' };
 
 /*
  * Dropdown:
@@ -19,7 +22,7 @@ const itemClass = (danger, active, disabled) =>
       ? 'cursor-not-allowed opacity-40'
       : danger
         ? 'cursor-pointer text-danger dark:text-danger-light hover:bg-danger/10 focus-visible:bg-danger/10'
-        : cx('cursor-pointer hover:bg-black/5 focus-visible:bg-black/5 dark:hover:bg-white/10 dark:focus-visible:bg-white/10', active && 'bg-primary/10 font-medium text-primary dark:text-primary-light')
+        : cx('cursor-pointer hover:bg-black/5 focus-visible:bg-black/5 dark:hover:bg-white/10 dark:focus-visible:bg-white/10', active && 'bg-primary/10 font-medium text-primary-strong dark:text-primary-light')
   );
 
 // Items of this menu level, including those inside a type: 'group', but not those of a submenu.
@@ -80,7 +83,7 @@ function MenuList({ items, menu, selectedKeys, onPick, parentKeys = [], nested =
         if (item.type === 'group') {
           return (
             <li key={item.key ?? `g-${i}`} role="presentation">
-              <div className="px-3 pt-2 pb-1 text-xs text-ink/50 dark:text-ink-dark/50">{item.label}</div>
+              <div className="px-3 pt-2 pb-1 text-xs text-ink/65 dark:text-ink-dark/65">{item.label}</div>
               <ul role="group">
                 {item.children?.map((child) => (
                   <MenuEntry key={child.key} item={child} menu={menu} selectedKeys={selectedKeys} onPick={onPick} parentKeys={parentKeys} openSub={openSub} setOpenSub={setOpenSub} />
@@ -135,8 +138,8 @@ function MenuEntry({ item, menu, selectedKeys, onPick, parentKeys, openSub, setO
       >
         {item.icon}
         <span className="flex-1">{item.label}</span>
-        {item.extra && <span className="ml-4 text-xs text-ink/45 dark:text-ink-dark/45">{item.extra}</span>}
-        {hasChildren && <ChevronRight className="!size-3.5 text-ink/45 dark:text-ink-dark/45" />}
+        {item.extra && <span className="ml-4 text-xs text-ink/65 dark:text-ink-dark/65">{item.extra}</span>}
+        {hasChildren && <ChevronRight className="!size-3.5 text-ink/65 dark:text-ink-dark/65" />}
       </button>
       {hasChildren && open && (
         <div
@@ -319,14 +322,15 @@ export default function Dropdown({
  * Button with an attached dropdown arrow (Dropdown.Button).
  * onClick fires for the main button; the arrow opens the menu.
  */
-function DropdownButton({ children, onClick, menu, type = 'default', danger, size, disabled, loading, icon = <ChevronDown />, trigger = ['click'], placement = 'bottomRight', ...rest }) {
+function DropdownButton({ children, onClick, menu, type = 'default', danger, size, disabled, loading, icon = <ChevronDown />, trigger = ['click'], placement = 'bottomRight', locale: localeProp, ...rest }) {
+  const locale = useComponentLocale('Dropdown', DEFAULT_LOCALE, localeProp);
   return (
     <span className="inline-flex [&>*:first-child]:rounded-r-none [&>*:last-child_button]:-ml-px [&>*:last-child_button]:rounded-l-none">
       <Button type={type} danger={danger} size={size} disabled={disabled} loading={loading} onClick={onClick}>
         {children}
       </Button>
       <Dropdown menu={menu} trigger={trigger} placement={placement} disabled={disabled} {...rest}>
-        <Button type={type} danger={danger} size={size} disabled={disabled} icon={icon} />
+        <Button type={type} danger={danger} size={size} disabled={disabled} icon={icon} aria-label={locale.more} />
       </Dropdown>
     </span>
   );

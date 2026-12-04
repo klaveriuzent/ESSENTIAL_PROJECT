@@ -11,12 +11,12 @@ import { message, ThreeWayMatch } from '@/components';
 const rupiah = (v) => `Rp ${Math.round(v).toLocaleString('id-ID')}`;
 
 const LINES = [
-  { key: '10', item: 'Filter oli mesin', code: 'MAT-500112', uom: 'pcs', po: { qty: 40, price: 185_000 }, gr: { qty: 40 }, invoice: { qty: 40, price: 185_000 } },
-  { key: '20', item: 'Filter solar', code: 'MAT-500118', uom: 'pcs', po: { qty: 40, price: 210_000 }, gr: { qty: 40 }, invoice: { qty: 40, price: 213_000 } },
-  { key: '30', item: 'Oli hidrolik 20 L', code: 'MAT-510020', uom: 'pail', po: { qty: 12, price: 1_450_000 }, gr: { qty: 10 }, invoice: { qty: 12, price: 1_450_000 } },
-  { key: '40', item: 'Seal kit silinder boom', code: 'MAT-520331', uom: 'set', po: { qty: 2, price: 3_800_000 }, gr: { qty: 2 }, invoice: { qty: 2, price: 4_250_000 } },
-  { key: '50', item: 'Grease EP2 16 kg', code: 'MAT-510044', uom: 'pail', po: { qty: 6, price: 980_000 }, gr: { qty: 4 }, invoice: { qty: 4, price: 980_000 } },
-  { key: '60', item: 'Lampu kerja LED', code: 'MAT-530210', uom: 'pcs', po: { qty: 8, price: 640_000 }, gr: { qty: 8 }, invoice: null },
+  { key: '10', item: 'Material A', code: 'MAT-500112', uom: 'pcs', po: { qty: 40, price: 185_000 }, gr: { qty: 40 }, invoice: { qty: 40, price: 185_000 } },
+  { key: '20', item: 'Material B', code: 'MAT-500118', uom: 'pcs', po: { qty: 40, price: 210_000 }, gr: { qty: 40 }, invoice: { qty: 40, price: 213_000 } },
+  { key: '30', item: 'Material C', code: 'MAT-510020', uom: 'pail', po: { qty: 12, price: 1_450_000 }, gr: { qty: 10 }, invoice: { qty: 12, price: 1_450_000 } },
+  { key: '40', item: 'Material D', code: 'MAT-520331', uom: 'set', po: { qty: 2, price: 3_800_000 }, gr: { qty: 2 }, invoice: { qty: 2, price: 4_250_000 } },
+  { key: '50', item: 'Material E', code: 'MAT-510044', uom: 'pail', po: { qty: 6, price: 980_000 }, gr: { qty: 4 }, invoice: { qty: 4, price: 980_000 } },
+  { key: '60', item: 'Material F', code: 'MAT-530210', uom: 'pcs', po: { qty: 8, price: 640_000 }, gr: { qty: 8 }, invoice: null },
 ];
 
 const LOCALE = {
@@ -51,7 +51,7 @@ export default function Demo({ view = 'expanded' }) {
   const [accepted, setAccepted] = useState([]);
   return (
     <ThreeWayMatch
-      title="PO-2026-000781 · PT Sarana Teknik Mandiri"
+      title="PO-2026-000781 · PT Lima Teknik Mandiri"
       lines={LINES}
       tolerance={{ qtyPercent: 0, pricePercent: 2 }}
       view={view}

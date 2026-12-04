@@ -5,7 +5,7 @@ import { ConfigContext } from '../ConfigProvider/context.js';
 /** Form-wide settings (Form size / disabled / variant are inherited by every field). */
 export const FormConfigContext = createContext({});
 
-/** Per Form.Item: validation status and the id that links the label to the control. */
+/** Per Form.Item: validation status, the id that links the label to the control, and the label's own id. */
 export const FormItemContext = createContext({});
 
 /** Merges a field's own props with what Form / Form.Item and ConfigProvider provide. */
@@ -19,8 +19,18 @@ export function useFieldProps({ size, disabled, status, id, variant }) {
     variant: variant ?? form.variant ?? config.variant ?? 'outlined',
     status: status ?? item.status,
     id: id ?? item.id,
+    labelId: item.labelId,
   };
 }
+
+/**
+ * Accessible name props for a control that is not a native input (a div with role combobox / slider /
+ * group), which <label for> cannot name: its own aria-label / aria-labelledby, else the Form.Item label.
+ */
+export const nameProps = (ariaLabel, ariaLabelledby, labelId) => ({
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledby ?? (ariaLabel ? undefined : labelId),
+});
 
 /** Controlled when `value` is not undefined (null counts as controlled and empty), otherwise internal state. */
 export function useControlled(value, defaultValue) {
@@ -116,7 +126,7 @@ export const fullWidthUnless = (className) => (/(^|\s)w-/.test(className ?? '') 
 
 /** The bare <input> inside a field box. */
 export const innerInput =
-  'h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink/40 disabled:cursor-not-allowed dark:placeholder:text-ink-dark/40';
+  'h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink/65 disabled:cursor-not-allowed dark:placeholder:text-ink-dark/65';
 
 /** Grey addon box used by Input / InputNumber addonBefore & addonAfter. */
 export const addonClass =

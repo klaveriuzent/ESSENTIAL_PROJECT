@@ -256,7 +256,8 @@ function Item({
     });
   }
 
-  const content = <FormItemContext.Provider value={{ status, id }}>{control}</FormItemContext.Provider>;
+  const labelId = label !== undefined && !noStyle ? `${id}-label` : undefined;
+  const content = <FormItemContext.Provider value={{ status, id, labelId }}>{control}</FormItemContext.Provider>;
   if (noStyle) return content;
 
   const layout = ctx?.layout ?? 'vertical';
@@ -279,7 +280,7 @@ function Item({
             layout === 'inline' && 'pr-2'
           )}
         >
-          <label htmlFor={id} className="text-sm font-medium text-ink/85 dark:text-ink-dark/85">
+          <label id={labelId} htmlFor={id} className="text-sm font-medium text-ink/85 dark:text-ink-dark/85">
             {label}
             {horizontal && ctx?.colon === true && typeof label === 'string' && ':'}
             {isRequired && ctx?.requiredMark !== false && (
@@ -295,13 +296,13 @@ function Item({
       <div style={horizontal ? spanStyle(wrapperCol) : undefined} className={cx(horizontal && cx('w-full min-w-0 flex-1 sm:w-auto', spanClass(wrapperCol)))}>
         <div className="flex min-h-8 items-center">{content}</div>
         {messages.length > 0 && (
-          <div role="alert" className={cx('mt-1 text-sm', status === 'error' ? 'text-danger dark:text-danger-light' : status === 'warning' ? 'text-amber-600' : 'text-ink/60 dark:text-ink-dark/60')}>
+          <div role="alert" className={cx('mt-1 text-sm', status === 'error' ? 'text-danger dark:text-danger-light' : status === 'warning' ? 'text-amber-600' : 'text-ink/65 dark:text-ink-dark/65')}>
             {messages.map((m, i) => (
               <div key={i}>{m}</div>
             ))}
           </div>
         )}
-        {extra && <div className="mt-1 text-sm text-ink/55 dark:text-ink-dark/55">{extra}</div>}
+        {extra && <div className="mt-1 text-sm text-ink/65 dark:text-ink-dark/65">{extra}</div>}
       </div>
     </div>
   );

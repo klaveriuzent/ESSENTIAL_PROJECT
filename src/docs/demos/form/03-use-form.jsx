@@ -31,7 +31,7 @@ export default function Demo() {
           Submit
         </Button>
       </div>
-      <p className="mt-3 font-mono text-xs text-ink/70">{log || '…'}</p>
+      <p className="mt-3 font-mono text-xs text-ink/70 dark:text-ink-dark/70">{log || '…'}</p>
     </div>
   );
 }

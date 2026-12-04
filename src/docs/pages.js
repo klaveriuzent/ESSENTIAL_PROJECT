@@ -384,6 +384,7 @@ const entries = [
           ['popupWidth', { id: 'Lebar daftar dalam px', en: 'List width in px' }, 'number', { id: 'lebar field; dengan columns: jumlah lebar kolom', en: "the field's width; with columns: the columns' widths" }],
           ['size / status / disabled', { id: 'Sama seperti Input', en: 'Same as Input' }, '-', '-'],
           ['locale', { id: 'Teks komponen ini; bisa juga diatur untuk semua lewat ConfigProvider', en: "This component's texts; can also be set for all of them through ConfigProvider" }, '{ notFound, clear, remove }', '-'],
+          ['aria-label', { id: 'Nama untuk pembaca layar bila tidak ada label (di dalam Form.Item label dipakai otomatis)', en: 'Name for screen readers when there is no label (inside a Form.Item its label is used)' }, 'string', '-'],
         ],
       },
     ],
@@ -479,6 +480,7 @@ const entries = [
           ],
           ['disabled', { id: 'Nonaktif', en: 'Disabled' }, 'boolean', 'false'],
           ['locale', { id: 'Teks komponen ini; bisa juga diatur untuk semua lewat ConfigProvider', en: "This component's texts; can also be set for all of them through ConfigProvider" }, '{ on, off }', '-'],
+          ['aria-label', { id: 'Nama untuk pembaca layar bila tidak ada label (di dalam Form.Item label dipakai otomatis)', en: 'Name for screen readers when there is no label (inside a Form.Item its label is used)' }, 'string', '-'],
         ],
       },
     ],
@@ -3460,8 +3462,8 @@ const entries = [
           [
             'theme',
             {
-              id: 'Warna tema sebagai nilai CSS: primary, success, warning, danger, info, secondary, versi *Light untuk mode gelap (dihitung otomatis bila kosong), page, surface, line, ink (+ *Dark), fontFamily. Berlaku juga di popup yang dibuka dari dalam',
-              en: 'Theme colors as CSS values: primary, success, warning, danger, info, secondary, *Light shades for dark mode (worked out when left out), page, surface, line, ink (+ *Dark), fontFamily. Popups opened from inside follow them too',
+              id: 'Warna tema sebagai nilai CSS: primary, success, warning, danger, info, secondary, versi *Light untuk mode gelap dan *Strong untuk teks di atas latar warnanya sendiri (dihitung otomatis bila kosong), page, surface, line, ink (+ *Dark), fontFamily. Berlaku juga di popup yang dibuka dari dalam',
+              en: 'Theme colors as CSS values: primary, success, warning, danger, info, secondary, *Light shades for dark mode and *Strong shades for text on a tint of the same color (worked out when left out), page, surface, line, ink (+ *Dark), fontFamily. Popups opened from inside follow them too',
             },
             'ThemeConfig',
             '-',

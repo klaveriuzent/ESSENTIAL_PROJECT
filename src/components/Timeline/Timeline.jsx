@@ -70,7 +70,7 @@ export default function Timeline({ items = [], variant: variantProp, mode, orien
 
   const colorOf = (item) => COLORS[item.color ?? 'blue'] ?? item.color;
   const done = (item) => DONE.has(item.color);
-  const muted = 'text-ink/55 dark:text-ink-dark/55';
+  const muted = 'text-ink/65 dark:text-ink-dark/65';
 
   const dotOf = (item) => {
     const color = colorOf(item);

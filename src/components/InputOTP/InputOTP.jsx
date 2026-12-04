@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef } from 'react';
 import { cx } from '../../lib/cx.js';
-import { fieldBox, useControlled, useFieldProps } from '../Form/context.js';
+import { fieldBox, nameProps, useControlled, useFieldProps } from '../Form/context.js';
 import { cleanChars, fillFrom, toCells, toValue } from './otpUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 
@@ -53,9 +53,10 @@ export default function InputOTP({
   className,
   style,
   'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledby,
 }) {
   const locale = useComponentLocale('InputOTP', DEFAULT_LOCALE, localeProp);
-  const { size, disabled, status, id, variant } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
+  const { size, disabled, status, id, variant, labelId } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
   const [raw, setRaw] = useControlled(valueProp, defaultValue);
   const rendered = toCells(raw ?? '', length);
   // the boxes as last written: focus moves before React re-renders, so handlers read this, not `rendered`
@@ -132,7 +133,7 @@ export default function InputOTP({
   const shownChar = (c) => (c && mask ? (mask === true ? '•' : mask) : c);
 
   return (
-    <div role="group" aria-label={ariaLabel} className={cx('inline-flex items-center gap-2', className)} style={style}>
+    <div role="group" {...nameProps(ariaLabel, ariaLabelledby, labelId)} className={cx('inline-flex items-center gap-2', className)} style={style}>
       {rendered.map((c, i) => (
         <Fragment key={i}>
           <input
@@ -170,7 +171,7 @@ export default function InputOTP({
             )}
           />
           {i < length - 1 && separator?.(i) != null && (
-            <span aria-hidden="true" className="text-ink/40 select-none dark:text-ink-dark/40">
+            <span aria-hidden="true" className="text-ink/65 select-none dark:text-ink-dark/65">
               {separator(i)}
             </span>
           )}

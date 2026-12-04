@@ -13,7 +13,7 @@ describe('textOf', () => {
 
   it('reads the text inside elements and arrays', () => {
     assert.equal(textOf(el(el(), ' Jakarta')), ' Jakarta');
-    assert.equal(textOf(el('PT ', el('Teknik'), ' Utama')), 'PT Teknik Utama');
+    assert.equal(textOf(el('PT ', el('Bravo'), ' Teknik')), 'PT Bravo Teknik');
   });
 
   it('empty values give an empty string', () => {

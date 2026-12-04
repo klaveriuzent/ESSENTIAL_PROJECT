@@ -34,6 +34,14 @@ export function lighten(hex, amount) {
   return `#${[mix(c.r), mix(c.g), mix(c.b)].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
 }
 
+/** Mixes a hex color with black by `amount` (0..1 of black). */
+export function darken(hex, amount) {
+  const c = hexToRgb(hex);
+  if (!c) return hex;
+  const mix = (v) => Math.round(v * (1 - amount));
+  return `#${[mix(c.r), mix(c.g), mix(c.b)].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+}
+
 // theme key -> CSS variable (same names as src/theme.css)
 export const VARS = {
   primary: '--color-primary',
@@ -47,6 +55,10 @@ export const VARS = {
   successLight: '--color-success-light',
   infoLight: '--color-info-light',
   dangerLight: '--color-danger-light',
+  primaryStrong: '--color-primary-strong',
+  secondaryStrong: '--color-secondary-strong',
+  successStrong: '--color-success-strong',
+  dangerStrong: '--color-danger-strong',
   fontFamily: '--font-sans',
 };
 
@@ -59,12 +71,15 @@ export const DEFAULT_THEME = {
   danger: '#dc3545',
 };
 
+// darker shades for text on a tint of the same color (tags, badges) in light mode
+const STRONG_OF = { primary: 'primaryStrong', secondary: 'secondaryStrong', success: 'successStrong', danger: 'dangerStrong' };
 const LIGHT_OF = { primary: 'primaryLight', secondary: 'secondaryLight', success: 'successLight', info: 'infoLight', danger: 'dangerLight' };
 
-/** The theme plus the lighter text shades used in dark mode (computed when not given). */
+/** The theme plus the lighter text shades used in dark mode and the darker ones for text on tints (computed when not given). */
 export function withLightShades(theme) {
   const out = { ...theme };
   for (const [base, light] of Object.entries(LIGHT_OF)) if (out[base] && !out[light]) out[light] = lighten(out[base], 0.45);
+  for (const [base, strong] of Object.entries(STRONG_OF)) if (out[base] && !out[strong]) out[strong] = darken(out[base], 0.22);
   return out;
 }
 

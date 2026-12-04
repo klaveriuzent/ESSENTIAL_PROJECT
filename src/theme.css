@@ -27,6 +27,11 @@
   --color-success-light: #75b798;
   --color-info-light: #6edff6;
   --color-danger-light: #ea868f;
+  /* darker shades for text on a tinted background of the same color (tags, badges, highlights) in light mode */
+  --color-primary-strong: #0a58ca;
+  --color-secondary-strong: #565e64;
+  --color-success-strong: #146c43;
+  --color-danger-strong: #b02a37;
 
   /* page background */
   --color-page: #f8f9fa;

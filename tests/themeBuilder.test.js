@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { themeVars } from '../src/components/ConfigProvider/theme.js';
-import { changedKeys, contrast, contrastChecks, hexToRgb, lighten, providerCode, themeCss, withLightShades } from '../src/docs/guides/themeBuilderUtils.js';
+import { changedKeys, contrast, contrastChecks, darken, hexToRgb, lighten, providerCode, themeCss, withLightShades } from '../src/docs/guides/themeBuilderUtils.js';
 
 describe('theme builder', () => {
   it('reads hex colors', () => {
@@ -42,11 +42,22 @@ describe('theme builder', () => {
     assert.match(providerCode({ primary: '#7c3aed' }), /theme=\{\{ primary: '#7c3aed' \}\}/);
   });
 
+  it('derives strong text shades that stay readable on their own tint', () => {
+    for (const base of ['#0d6efd', '#198754', '#dc3545', '#6c757d', '#7c3aed']) {
+      const strong = withLightShades({ primary: base }).primaryStrong;
+      assert.equal(strong, darken(base, 0.22));
+      assert.ok(contrast(strong, lighten(base, 0.85)) >= 4.5, `${base} -> ${strong}`);
+    }
+    assert.match(themeCss({ primary: '#7c3aed' }), /--color-primary-strong: #/);
+  });
+
   it('ConfigProvider turns a theme into CSS variables with dark-mode shades', () => {
     const vars = themeVars({ primary: '#7c3aed', fontFamily: 'Georgia, serif', unknown: 'x' });
     assert.equal(vars['--color-primary'], '#7c3aed');
     assert.equal(vars['--fg-primary'], '#7c3aed');
     assert.match(vars['--color-primary-light'], /color-mix/);
+    assert.equal(vars['--color-primary-strong'], 'color-mix(in oklab, #7c3aed 78%, black)');
+    assert.equal(themeVars({ primary: '#7c3aed', primaryStrong: '#4c1d95' })['--color-primary-strong'], '#4c1d95');
     assert.equal(vars['--font-sans'], 'Georgia, serif');
     assert.equal(Object.keys(vars).some((k) => k.includes('unknown')), false);
   });

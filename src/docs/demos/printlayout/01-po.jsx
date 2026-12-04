@@ -8,11 +8,11 @@ import { PrintLayout } from '@/components';
 import { COMPANY, LOCALE, qty, rupiah } from './_company.jsx';
 
 const LINES = [
-  { item: 'Filter oli mesin', code: 'MAT-500112', qty: 40, uom: 'pcs', price: 185_000 },
-  { item: 'Filter solar', code: 'MAT-500118', qty: 40, uom: 'pcs', price: 210_000 },
-  { item: 'Oli hidrolik 20 L', code: 'MAT-510020', qty: 12, uom: 'pail', price: 1_450_000 },
-  { item: 'Seal kit silinder boom', code: 'MAT-520331', qty: 2, uom: 'set', price: 3_800_000 },
-  { item: 'Grease EP2 16 kg', code: 'MAT-510044', qty: 6, uom: 'pail', price: 980_000 },
+  { item: 'Material A', code: 'MAT-500112', qty: 40, uom: 'pcs', price: 185_000 },
+  { item: 'Material B', code: 'MAT-500118', qty: 40, uom: 'pcs', price: 210_000 },
+  { item: 'Material C', code: 'MAT-510020', qty: 12, uom: 'pail', price: 1_450_000 },
+  { item: 'Material D', code: 'MAT-520331', qty: 2, uom: 'set', price: 3_800_000 },
+  { item: 'Material E', code: 'MAT-510044', qty: 6, uom: 'pail', price: 980_000 },
 ].map((l, i) => ({ ...l, key: i, no: i + 1, amount: l.qty * l.price }));
 
 const subtotal = LINES.reduce((s, l) => s + l.amount, 0);
@@ -41,7 +41,7 @@ export default function Demo() {
       signatures={[
         { role: 'Dibuat oleh', name: 'Rina Wulandari', title: 'Purchasing Staff', date: '02/12/2026' },
         { role: 'Disetujui oleh', name: 'Hendra Wijaya', title: 'Purchasing Manager', date: '03/12/2026' },
-        { role: 'Diterima vendor', title: 'PT Sarana Teknik Mandiri' },
+        { role: 'Diterima vendor', title: 'PT Lima Teknik Mandiri' },
       ]}
       footer="PO ini sah tanpa tanda tangan basah bila dikirim melalui sistem. Mohon cantumkan nomor PO pada surat jalan dan invoice."
       locale={LOCALE}
@@ -49,7 +49,7 @@ export default function Demo() {
       <div className="mb-4 grid grid-cols-2 gap-6">
         <div>
           <div className="text-[10px] font-semibold tracking-wide text-neutral-500 uppercase">Kepada</div>
-          <div className="font-semibold">PT Sarana Teknik Mandiri</div>
+          <div className="font-semibold">PT Lima Teknik Mandiri</div>
           <div className="text-neutral-600">Jl. Sisingamangaraja Km 7, Medan</div>
           <div className="text-neutral-600">UP: Bpk. Joko Susilo · 0812 6600 1122</div>
         </div>

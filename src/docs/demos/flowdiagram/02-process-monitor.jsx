@@ -12,9 +12,9 @@ const nodes = [
   { key: 'schedule', title: 'Every morning', description: '07:00', icon: <CalendarClock />, status: 'done', info: 'Started 07:00:02, took 0.2 s' },
   { key: 'fetch', title: 'Open requests', description: '12 found', icon: <Database />, color: 'info', status: 'done', info: '12 approved requests without a PO' },
   { key: 'split', title: 'Per vendor', description: '5 vendors', icon: <Split />, color: 'secondary', status: 'done', info: 'Grouped into 5 vendors' },
-  { key: 'rfq', title: 'Send RFQ', description: '4 of 5 sent', icon: <Mail />, status: 'running', info: 'Mailing vendor 5 of 5 (PT Nusa Indah)' },
+  { key: 'rfq', title: 'Send RFQ', description: '4 of 5 sent', icon: <Mail />, status: 'running', info: 'Mailing vendor 5 of 5 (PT Kilo Indah)' },
   { key: 'wait', title: 'Wait replies', description: 'up to 2 days', icon: <Timer />, color: 'warning', status: 'waiting', info: 'Starts after the last email' },
-  { key: 'alert', title: 'Bounce alert', description: '1 address failed', icon: <TriangleAlert />, color: 'danger', status: 'error', info: 'cs@karya-mandiri.co.id rejected the email' },
+  { key: 'alert', title: 'Bounce alert', description: '1 address failed', icon: <TriangleAlert />, color: 'danger', status: 'error', info: 'cs@mike-mandiri.example rejected the email' },
 ];
 
 const edges = [

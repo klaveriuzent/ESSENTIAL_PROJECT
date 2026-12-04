@@ -8,9 +8,9 @@ import { PrintLayout, Tag } from '@/components';
 import { COMPANY, LOCALE, qty, rupiah } from './_company.jsx';
 
 const LINES = [
-  { item: 'Laptop kerja 14", RAM 32 GB', note: 'Pengganti unit rusak', qty: 12, uom: 'unit', est: 12_200_000 },
-  { item: 'Docking station USB-C', note: '', qty: 12, uom: 'unit', est: 1_850_000 },
-  { item: 'Monitor 24" IPS', note: 'Untuk tim engineering', qty: 6, uom: 'unit', est: 2_300_000 },
+  { item: 'Perangkat A', note: 'Pengganti unit rusak', qty: 12, uom: 'unit', est: 12_200_000 },
+  { item: 'Perangkat B', note: '', qty: 12, uom: 'unit', est: 1_850_000 },
+  { item: 'Perangkat C', note: 'Untuk tim engineering', qty: 6, uom: 'unit', est: 2_300_000 },
 ].map((l, i) => ({ ...l, key: i, no: i + 1, amount: l.qty * l.est }));
 
 const total = LINES.reduce((s, l) => s + l.amount, 0);
@@ -28,7 +28,7 @@ const info = [
   ['Departemen', 'IT'],
   ['Cost center', 'CC-100-10'],
   ['Dibutuhkan', '20 Desember 2026'],
-  ['Alasan', 'Penggantian laptop tim yang melewati 5 tahun pemakaian'],
+  ['Alasan', 'Penggantian perangkat tim yang melewati 5 tahun pemakaian'],
 ];
 
 export default function Demo() {

@@ -50,7 +50,7 @@ function Signatures({ items = [], locale }) {
         <div key={s.key ?? i} className="flex flex-col items-center">
           <div className="font-medium">{s.role}</div>
           <div className="flex h-20 items-center justify-center">{s.signature ?? null}</div>
-          <div className="w-full border-t border-neutral-500 pt-1 font-semibold">{s.name ?? <span className="text-neutral-400">{locale.signedBy}</span>}</div>
+          <div className="w-full border-t border-neutral-500 pt-1 font-semibold">{s.name ?? <span className="text-neutral-500">{locale.signedBy}</span>}</div>
           {s.title && <div className="text-neutral-600">{s.title}</div>}
           <div className="text-neutral-500">
             {locale.date}: {s.date ?? '__________'}
@@ -118,7 +118,7 @@ export default function PrintLayout({
             {locale.print}
           </Button>
           {toolbarExtra}
-          <span className="text-sm text-ink/55 dark:text-ink-dark/55">{locale.hint}</span>
+          <span className="text-sm text-ink/65 dark:text-ink-dark/65">{locale.hint}</span>
         </div>
       )}
       <div className="overflow-x-auto pb-2">

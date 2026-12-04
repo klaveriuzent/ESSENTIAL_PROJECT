@@ -48,7 +48,7 @@ import { formatDate, formatRupiah, orders } from '../table/_data.js';
 
 const STATUS_COLORS = { Approved: 'success', Pending: 'warning', Rejected: 'error', Draft: 'default' };
 const statusTag = (status) => <Tag color={STATUS_COLORS[status]}>{status}</Tag>;
-const VENDORS = ['PT Sinar Jaya', 'CV Maju Bersama', 'PT Teknik Utama', 'PT Global Supply', 'CV Karya Mandiri', 'PT Nusa Indah'];
+const VENDORS = ['PT Alfa Jaya', 'CV Echo Bersama', 'PT Bravo Teknik', 'PT Delta Supply', 'CV Mike Mandiri', 'PT Kilo Indah'];
 
 /** Dashboard: Statistic tiles, charts, and the latest orders. */
 function Dashboard() {
@@ -379,7 +379,7 @@ function PurchaseOrder() {
             title: 'Approval SLA',
             key: 'sla',
             render: (_, r) =>
-              r.status === 'Pending' ? <SlaBadge variant="text" start={now - 24 * 36e5} deadline={now + (((r.key * 7) % 30) - 6) * 36e5} /> : <span className="text-ink/65 dark:text-ink-dark/60">-</span>,
+              r.status === 'Pending' ? <SlaBadge variant="text" start={now - 24 * 36e5} deadline={now + (((r.key * 7) % 30) - 6) * 36e5} /> : <span className="text-ink/65 dark:text-ink-dark/65">-</span>,
           },
           {
             title: 'Received',
@@ -535,7 +535,7 @@ function Settings() {
             label: 'Approval route',
             children: (
               <div className="mt-4 space-y-3">
-                <p className="text-sm text-ink/65 dark:text-ink-dark/60">
+                <p className="text-sm text-ink/65 dark:text-ink-dark/65">
                   Requests above Rp 10.000.000 go to the manager and the director; smaller ones only to the supervisor. Drag from a dot to link steps, + adds a step, Delete removes the selection.
                 </p>
                 <FlowDiagram

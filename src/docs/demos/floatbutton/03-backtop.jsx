@@ -9,7 +9,7 @@ import { FloatButton } from '@/components';
 
 const ROWS = Array.from({ length: 40 }, (_, i) => ({
   no: `PO-2026-${String(1101 + i).padStart(4, '0')}`,
-  vendor: ['PT Sinar Komputindo', 'CV Aman Jaya Safety', 'PT Mitra Stationery', 'PT Cahaya Teknik'][i % 4],
+  vendor: ['PT Alfa Komputer', 'CV Foxtrot Safety', 'PT Charlie Stationery', 'PT Xray Teknik'][i % 4],
   total: (i * 7919) % 90 + 10,
 }));
 

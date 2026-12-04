@@ -15,7 +15,7 @@ export default function Demo() {
           { children: 'PR created by Admin Demo · 10 Nov 2026', color: 'gray' },
           { children: 'Approved by head of department · 11 Nov 2026', color: 'green' },
           { children: 'Approved by purchasing manager · 12 Nov 2026', color: 'green' },
-          { children: 'PO sent to PT Sinar Jaya · 12 Nov 2026' },
+          { children: 'PO sent to PT Alfa Jaya · 12 Nov 2026' },
         ]}
         pending="Waiting for delivery..."
       />
@@ -26,7 +26,7 @@ export default function Demo() {
             children: (
               <>
                 <div className="font-medium">Budget check failed</div>
-                <div className="text-ink/65">Amount exceeds the remaining budget by Rp 4.200.000.</div>
+                <div className="text-ink/65 dark:text-ink-dark/65">Amount exceeds the remaining budget by Rp 4.200.000.</div>
               </>
             ),
             dot: <CircleX />,

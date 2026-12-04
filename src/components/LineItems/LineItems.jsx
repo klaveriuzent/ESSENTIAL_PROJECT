@@ -8,6 +8,7 @@ import { useFormatLocale } from '../ConfigProvider/context.js';
 import Input from '../Input/Input.jsx';
 import InputNumber from '../InputNumber/InputNumber.jsx';
 import Select from '../Select/Select.jsx';
+import { FormItemContext } from '../Form/context.js';
 import Table from '../Table/Table.jsx';
 import { amountOf, newLineKey, totals } from './lineItems.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
@@ -49,6 +50,8 @@ const withKeys = (rows) => (rows ?? []).map((r) => (r.key == null ? { ...r, key:
  * @param {(totals) => void} onTotalsChange  { subtotal, discount, tax, total } whenever they change
  * @param {object} locale                    override texts
  */
+const NO_ITEM = {};
+
 export default function LineItems({
   value,
   defaultValue,
@@ -90,7 +93,7 @@ export default function LineItems({
   const unitOptions = units?.map((u) => (typeof u === 'object' ? u : { label: u, value: u }));
 
   const columns = [
-    { title: locale.no, key: 'no', width: 48, align: 'center', render: (_, __, i) => <span className="text-ink/55 dark:text-ink-dark/55">{i + 1}</span> },
+    { title: locale.no, key: 'no', width: 48, align: 'center', render: (_, __, i) => <span className="text-ink/65 dark:text-ink-dark/65">{i + 1}</span> },
     {
       title: locale.item,
       dataIndex: 'item',
@@ -163,32 +166,35 @@ export default function LineItems({
     </Table.Summary.Row>
   );
 
+  // the cells are fields of their own: they must not take the Form.Item id / label meant for the whole list
   return (
-    <div className={className}>
-      <Table
-        size="small"
-        rowKey="key"
-        dataSource={rows}
-        columns={columns}
-        pagination={false}
-        // a fixed minimum instead of 'max-content': inputs have a wide natural width that would push the
-        // table past its container; below 760px the table scrolls sideways instead
-        scroll={{ x: 760 }}
-        locale={{ emptyText: locale.empty }}
-        summary={() => (
-          <>
-            {summaryRow(locale.subtotal, money(sum.subtotal))}
-            {discount > 0 && summaryRow(`${locale.discount}${discountType === 'percent' ? ` ${Math.round(discount * 1000) / 10}%` : ''}`, `- ${money(sum.discount)}`)}
-            {taxRate > 0 && summaryRow(taxLabel ?? `${locale.tax} ${Math.round(taxRate * 1000) / 10}%`, money(sum.tax))}
-            {summaryRow(locale.total, money(sum.total), true)}
-          </>
+    <FormItemContext.Provider value={NO_ITEM}>
+      <div className={className}>
+        <Table
+          size="small"
+          rowKey="key"
+          dataSource={rows}
+          columns={columns}
+          pagination={false}
+          // a fixed minimum instead of 'max-content': inputs have a wide natural width that would push the
+          // table past its container; below 760px the table scrolls sideways instead
+          scroll={{ x: 760 }}
+          locale={{ emptyText: locale.empty }}
+          summary={() => (
+            <>
+              {summaryRow(locale.subtotal, money(sum.subtotal))}
+              {discount > 0 && summaryRow(`${locale.discount}${discountType === 'percent' ? ` ${Math.round(discount * 1000) / 10}%` : ''}`, `- ${money(sum.discount)}`)}
+              {taxRate > 0 && summaryRow(taxLabel ?? `${locale.tax} ${Math.round(taxRate * 1000) / 10}%`, money(sum.tax))}
+              {summaryRow(locale.total, money(sum.total), true)}
+            </>
+          )}
+        />
+        {editable && (
+          <Button type="dashed" block icon={<Plus />} onClick={add} disabled={disabled} className="mt-2">
+            {locale.add}
+          </Button>
         )}
-      />
-      {editable && (
-        <Button type="dashed" block icon={<Plus />} onClick={add} disabled={disabled} className="mt-2">
-          {locale.add}
-        </Button>
-      )}
-    </div>
+      </div>
+    </FormItemContext.Provider>
   );
 }

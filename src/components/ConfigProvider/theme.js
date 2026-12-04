@@ -13,6 +13,10 @@ export const THEME_VARS = {
   successLight: '--color-success-light',
   infoLight: '--color-info-light',
   dangerLight: '--color-danger-light',
+  primaryStrong: '--color-primary-strong',
+  secondaryStrong: '--color-secondary-strong',
+  successStrong: '--color-success-strong',
+  dangerStrong: '--color-danger-strong',
   page: '--color-page',
   pageDark: '--color-page-dark',
   surface: '--color-surface',
@@ -27,6 +31,8 @@ export const THEME_VARS = {
 };
 
 // a brand color given without its dark-mode text shade gets a lighter mix of itself
+// and a darker one for text on its own tint
+const STRONG_OF = { primary: 'primaryStrong', secondary: 'secondaryStrong', success: 'successStrong', danger: 'dangerStrong' };
 const LIGHT_OF = { primary: 'primaryLight', secondary: 'secondaryLight', success: 'successLight', info: 'infoLight', danger: 'dangerLight' };
 
 /** CSS variables for a theme object ({ primary: '#7c3aed', ... }). */
@@ -38,6 +44,9 @@ export function themeVars(theme) {
   }
   for (const [base, light] of Object.entries(LIGHT_OF)) {
     if (theme[base] && !theme[light]) vars[THEME_VARS[light]] = `color-mix(in oklab, ${theme[base]} 55%, white)`;
+  }
+  for (const [base, strong] of Object.entries(STRONG_OF)) {
+    if (theme[base] && !theme[strong]) vars[THEME_VARS[strong]] = `color-mix(in oklab, ${theme[base]} 78%, black)`;
   }
   // inline text colors (--fg-*) resolve at :root, so follow the overrides here too
   if (vars['--color-primary']) vars['--fg-primary'] = vars['--color-primary'];

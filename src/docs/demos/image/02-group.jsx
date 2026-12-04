@@ -12,7 +12,7 @@ export default function Demo() {
     <div className="mx-auto max-w-xl rounded-lg border border-line p-4 dark:border-line-dark">
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="font-semibold">Good Receive GR-2026-0412</h3>
-        <span className="text-xs text-ink/65 dark:text-ink-dark/60">PO-2026-1187 · PT Sinar Komputindo</span>
+        <span className="text-xs text-ink/65 dark:text-ink-dark/65">PO-2026-1187 · PT Alfa Komputer</span>
       </div>
       <p className="mt-1 text-sm text-ink/70 dark:text-ink-dark/70">Lampiran foto ({RECEIPT_PHOTOS.length})</p>
       <Image.PreviewGroup preview={{ loop: true, download: true }} locale={{ counter: (i, n) => `${i} dari ${n}` }}>

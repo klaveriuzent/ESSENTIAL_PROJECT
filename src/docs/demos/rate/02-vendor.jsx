@@ -25,8 +25,8 @@ export default function Demo() {
     <div className="mx-auto max-w-md overflow-hidden rounded-lg border border-line dark:border-line-dark">
       <div className="flex items-center justify-between border-b border-line bg-page px-4 py-3 dark:border-line-dark dark:bg-page-dark">
         <div>
-          <p className="font-medium">PT Sinar Komputindo</p>
-          <p className="text-xs text-ink/65 dark:text-ink-dark/60">Evaluasi vendor · Semester 2</p>
+          <p className="font-medium">PT Alfa Komputer</p>
+          <p className="text-xs text-ink/65 dark:text-ink-dark/65">Evaluasi vendor · Semester 2</p>
         </div>
         <div className="text-right">
           <p className="text-2xl font-semibold tabular-nums">{avg.toFixed(1)}</p>

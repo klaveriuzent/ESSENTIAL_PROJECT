@@ -46,6 +46,7 @@ const DEFAULT_LOCALE = {
   emptyText: 'No data',
   filterTitle: 'Filter',
   filterConfirm: 'OK',
+  filterOperator: 'Operator',
   filterReset: 'Reset',
   selectAll: 'Select all rows on this page',
   selectRow: 'Select row',
@@ -112,12 +113,13 @@ const MENU_OPERATORS = {
  * The value control of a filter cell, using the kit's own fields (Select / InputNumber / DatePicker / Input).
  * Values are kept as strings ('' = empty) so matchesRowFilter treats every type the same way.
  */
-function FilterValueInput({ type, value, onChange, locale, disabled, placeholder }) {
+function FilterValueInput({ type, value, onChange, locale, disabled, placeholder, label }) {
   if (type === 'boolean') {
     return (
       <Select
         value={value}
         disabled={disabled}
+        aria-label={label}
         onChange={(v) => onChange(v)}
         options={[
           { value: '', label: locale.all },
@@ -134,14 +136,15 @@ function FilterValueInput({ type, value, onChange, locale, disabled, placeholder
         value={value === '' ? null : Number(value)}
         disabled={disabled}
         placeholder={placeholder}
+        aria-label={label}
         onChange={(n) => onChange(n === null ? '' : String(n))}
       />
     );
   }
   if (type === 'date') {
-    return <DatePicker value={value || null} disabled={disabled} placeholder={placeholder} onChange={(v) => onChange(v ?? '')} />;
+    return <DatePicker value={value || null} disabled={disabled} placeholder={placeholder} aria-label={label} onChange={(v) => onChange(v ?? '')} />;
   }
-  return <Input allowClear value={value} disabled={disabled} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />;
+  return <Input allowClear value={value} disabled={disabled} placeholder={placeholder} aria-label={label} onChange={(e) => onChange(e.target.value)} />;
 }
 
 /** Row / header selection box, same look as Checkbox and Radio. */
@@ -243,7 +246,7 @@ function FilterDropdown({ column, value, onConfirm, locale }) {
         onClick={toggle}
         className={cx(
           'ml-1 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded transition-colors hover:bg-black/5 dark:hover:bg-white/10',
-          active ? 'text-primary dark:text-primary-light' : 'text-ink/40 dark:text-ink-dark/40'
+          active ? 'text-primary dark:text-primary-light' : 'text-ink/65 dark:text-ink-dark/65'
         )}
       >
         <Filter className={cx('size-3.5', active && 'fill-current')} />
@@ -294,21 +297,21 @@ function FilterDropdown({ column, value, onConfirm, locale }) {
 }
 
 /** Filter row input, chosen by column.filterType. */
-function FilterRowCell({ type, filter, onChange, locale }) {
+function FilterRowCell({ type, filter, onChange, locale, label }) {
   const set = (patch) => onChange({ operator: filter?.operator ?? defaultOperator(type), value: filter?.value ?? '', ...patch });
-  const input = <FilterValueInput type={type} value={filter?.value ?? ''} onChange={(value) => set({ value })} locale={locale} />;
+  const input = <FilterValueInput type={type} value={filter?.value ?? ''} onChange={(value) => set({ value })} locale={locale} label={label} />;
 
   if (type !== 'number' && type !== 'date') return input;
   return (
     <div className="flex gap-1">
-      <Select className="w-16 shrink-0" value={filter?.operator ?? 'eq'} onChange={(operator) => set({ operator })} options={OPERATOR_OPTIONS} />
+      <Select className="w-16 shrink-0" value={filter?.operator ?? 'eq'} onChange={(operator) => set({ operator })} options={OPERATOR_OPTIONS} aria-label={`${label}: ${locale.filterOperator}`} />
       <div className="min-w-0 flex-1">{input}</div>
     </div>
   );
 }
 
 /** filterRow="menu" cell: value input + filter button that opens an operator menu. */
-function FilterMenuCell({ type, filter, onChange, locale }) {
+function FilterMenuCell({ type, filter, onChange, locale, label }) {
   const operator = filter?.operator ?? defaultOperator(type);
   const value = filter?.value ?? '';
   const valueless = VALUELESS.includes(operator);
@@ -336,6 +339,7 @@ function FilterMenuCell({ type, filter, onChange, locale }) {
           value={value}
           onChange={setValue}
           locale={locale}
+          label={label}
           disabled={valueless}
           placeholder={valueless ? locale.filterOperators[operator] : undefined}
         />
@@ -350,7 +354,7 @@ function FilterMenuCell({ type, filter, onChange, locale }) {
         className={cx(
           'inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md border transition-colors',
           active
-            ? 'border-primary bg-primary/10 text-primary dark:text-primary-light'
+            ? 'border-primary bg-primary/10 text-primary-strong dark:text-primary-light'
             : 'border-line bg-page text-ink/70 hover:bg-black/5 dark:border-line-dark dark:bg-page-dark dark:text-ink-dark/70 dark:hover:bg-white/10'
         )}
       >
@@ -1108,9 +1112,9 @@ export default function Table({
               onClick={() => toggleGroup(item.key)}
               className="inline-flex cursor-pointer items-center gap-2 font-semibold outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
             >
-              <ChevronDown className={cx('size-4 text-ink/50 transition-transform dark:text-ink-dark/50', collapsed && '-rotate-90')} />
+              <ChevronDown className={cx('size-4 text-ink/65 transition-transform dark:text-ink-dark/65', collapsed && '-rotate-90')} />
               {groupRender ? groupRender(item.key, rows) : String(item.key ?? '-')}
-              <span className="rounded-full bg-black/5 px-2 text-xs font-medium text-ink/60 dark:bg-white/10 dark:text-ink-dark/60">{rows.length}</span>
+              <span className="rounded-full bg-black/5 px-2 text-xs font-medium text-ink/65 dark:bg-white/10 dark:text-ink-dark/75">{rows.length}</span>
             </button>
           </td>
         </tr>
@@ -1299,7 +1303,7 @@ export default function Table({
                         pad,
                         align,
                         'font-semibold whitespace-nowrap',
-                        'text-xs tracking-wide text-ink/60 uppercase shadow-[inset_0_-1px_0_rgb(0_0_0/0.12)] dark:text-ink-dark/60 dark:shadow-[inset_0_-1px_0_rgb(255_255_255/0.15)]',
+                        'text-xs tracking-wide text-ink/65 uppercase shadow-[inset_0_-1px_0_rgb(0_0_0/0.12)] dark:text-ink-dark/65 dark:shadow-[inset_0_-1px_0_rgb(255_255_255/0.15)]',
                         detachedWidth && 'overflow-hidden',
                         // the resize handle is positioned against the cell; a fixed cell is already sticky
                         fx.className ?? (canResize(c) && 'relative')
@@ -1314,7 +1318,7 @@ export default function Table({
                             className="inline-flex cursor-pointer items-center gap-1.5 [text-transform:inherit] hover:text-primary dark:hover:text-primary-light"
                           >
                             {c.title}
-                            <span className="flex flex-col text-ink/30 dark:text-ink-dark/30" aria-hidden="true">
+                            <span className="flex flex-col text-ink/65 dark:text-ink-dark/65" aria-hidden="true">
                               <ChevronUp className={cx('-mb-1 size-3', order === 'ascend' && 'text-primary dark:text-primary-light')} strokeWidth={3} />
                               <ChevronDown className={cx('size-3', order === 'descend' && 'text-primary dark:text-primary-light')} strokeWidth={3} />
                             </span>
@@ -1367,6 +1371,7 @@ export default function Table({
                     >
                       {c.dataIndex !== undefined && c.filterType !== false && (
                         <FilterCell
+                          label={titleText(c) || c._key}
                           type={c.filterType ?? 'text'}
                           filter={rowFilters[c._key]}
                           onChange={(v) => changeRowFilter(c, v)}

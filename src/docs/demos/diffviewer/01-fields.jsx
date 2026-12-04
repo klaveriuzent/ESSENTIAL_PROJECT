@@ -10,7 +10,7 @@ import { DiffViewer } from '@/components';
 const rupiah = (v) => `Rp ${v.toLocaleString('id-ID')}`;
 
 const revision1 = {
-  vendor: 'PT Sinar Komputindo',
+  vendor: 'PT Alfa Komputer',
   item: 'Laptop kerja 14", RAM 16 GB',
   qty: 10,
   price: 12_450_000,

@@ -16,7 +16,7 @@ export default function Demo({ variant = 'filled', status = 'none' }) {
         <Input placeholder="e.g. Safety equipment" status={st} />
       </Form.Item>
       <Form.Item label="Vendor">
-        <Select placeholder="Choose a vendor" status={st} options={['PT Sinar Jaya', 'CV Maju Bersama'].map((v) => ({ label: v, value: v }))} />
+        <Select placeholder="Choose a vendor" status={st} options={['PT Alfa Jaya', 'CV Echo Bersama'].map((v) => ({ label: v, value: v }))} />
       </Form.Item>
       <Form.Item label="Quantity">
         <InputNumber min={1} defaultValue={10} status={st} />

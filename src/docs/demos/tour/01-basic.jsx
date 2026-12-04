@@ -52,8 +52,8 @@ export default function Demo() {
           ].map(([no, item, status]) => (
             <li key={no} className="flex items-center gap-3 px-3 py-2">
               <span className="font-medium">{no}</span>
-              <span className="text-ink/65 dark:text-ink-dark/60">{item}</span>
-              <span className="ml-auto text-xs text-ink/65 dark:text-ink-dark/60">{status}</span>
+              <span className="text-ink/65 dark:text-ink-dark/65">{item}</span>
+              <span className="ml-auto text-xs text-ink/65 dark:text-ink-dark/65">{status}</span>
             </li>
           ))}
         </ul>

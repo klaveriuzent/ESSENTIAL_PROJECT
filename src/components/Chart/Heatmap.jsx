@@ -242,7 +242,7 @@ export default function Heatmap({
   };
 
   const legendNode = legend && !empty && (
-    <div className="mt-2 flex items-center justify-end gap-1.5 text-xs text-ink/60 dark:text-ink-dark/60">
+    <div className="mt-2 flex items-center justify-end gap-1.5 text-xs text-ink/65 dark:text-ink-dark/65">
       <span className="tabular-nums">{fmt(lo)}</span>
       <span>{locale.less}</span>
       {SEQUENTIAL_BG.map((c) => (

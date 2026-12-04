@@ -43,7 +43,7 @@ export default function Demo({ oneWay = false }) {
           remove: (name) => `Keluarkan ${name}`,
         }}
       />
-      <p className="text-sm text-ink/65 dark:text-ink-dark/60">targetKeys: {JSON.stringify(members)}</p>
+      <p className="text-sm text-ink/65 dark:text-ink-dark/65">targetKeys: {JSON.stringify(members)}</p>
     </div>
   );
 }

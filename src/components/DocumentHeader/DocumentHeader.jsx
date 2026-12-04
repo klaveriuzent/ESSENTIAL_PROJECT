@@ -125,13 +125,13 @@ export default function DocumentHeader({
               type="button"
               onClick={onBack}
               aria-label={locale.back}
-              className="-ml-1 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-ink/60 transition-colors hover:bg-black/5 hover:text-ink focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none dark:text-ink-dark/60 dark:hover:bg-white/10 dark:hover:text-ink-dark"
+              className="-ml-1 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-ink/65 transition-colors hover:bg-black/5 hover:text-ink focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark"
             >
               <ChevronLeft className="size-5" />
             </button>
           )}
           <div className="min-w-0 flex-1">
-            {type && <div className="text-xs font-medium tracking-wide text-ink/55 uppercase dark:text-ink-dark/55">{type}</div>}
+            {type && <div className="text-xs font-medium tracking-wide text-ink/65 uppercase dark:text-ink-dark/65">{type}</div>}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <h1 className="truncate text-xl font-semibold">{number}</h1>
               {tag}
@@ -173,7 +173,7 @@ export default function DocumentHeader({
           <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:flex sm:flex-wrap">
             {meta.map((m, i) => (
               <div key={m.key ?? i} className="min-w-0">
-                <dt className="text-xs text-ink/55 dark:text-ink-dark/55">{m.label}</dt>
+                <dt className="text-xs text-ink/65 dark:text-ink-dark/65">{m.label}</dt>
                 <dd className="truncate font-medium">{m.value}</dd>
               </div>
             ))}

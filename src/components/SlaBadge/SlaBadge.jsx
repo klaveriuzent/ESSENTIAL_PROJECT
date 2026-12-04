@@ -85,7 +85,7 @@ export default function SlaBadge({ deadline, start, warnAt, warnBefore, doneAt, 
             {icon}
             {text}
           </span>
-          <span className="text-ink/50 tabular-nums dark:text-ink-dark/50">{fullTime(deadline, locale.lang)}</span>
+          <span className="text-ink/65 tabular-nums dark:text-ink-dark/65">{fullTime(deadline, locale.lang)}</span>
         </div>
         <div className="h-1.5 overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/10" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(used * 100)} aria-label={typeof text === 'string' ? text : undefined}>
           <div className={cx('h-full rounded-full transition-[width] duration-500', BAR[tone])} style={{ width: `${used * 100}%` }} />

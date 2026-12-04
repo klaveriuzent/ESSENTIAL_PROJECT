@@ -33,7 +33,7 @@ export default function Demo() {
           </Col>
         ))}
       </Row>
-      <p className="text-sm text-ink/65 dark:text-ink-dark/60">Grid.useBreakpoint(): {active.join(', ')}</p>
+      <p className="text-sm text-ink/65 dark:text-ink-dark/65">Grid.useBreakpoint(): {active.join(', ')}</p>
 
       <Row gutter={16}>
         <Col span={8}><Box>col-8</Box></Col>

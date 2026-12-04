@@ -18,7 +18,7 @@ export default function Demo() {
       <Switch variant="segmented" size="small" defaultChecked />
       <Switch variant="segmented" loading defaultChecked />
       <Switch variant="segmented" disabled />
-      <span className="text-sm text-ink/65 dark:text-ink-dark/60">language: {english ? 'EN' : 'ID'}</span>
+      <span className="text-sm text-ink/65 dark:text-ink-dark/65">language: {english ? 'EN' : 'ID'}</span>
     </div>
   );
 }

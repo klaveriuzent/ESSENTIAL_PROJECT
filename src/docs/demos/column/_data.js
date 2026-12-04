@@ -38,16 +38,16 @@ export const rupiah = (v) => (Math.abs(v) >= 1e9 ? `Rp ${id(v / 1e9)} M` : v ===
 
 /** Spend per vendor this year, largest first (a ranking). */
 export const spendByVendor = [
-  { vendor: 'PT Sinar Jaya', spend: 1240e6 },
-  { vendor: 'PT Teknik Utama', spend: 965e6 },
-  { vendor: 'CV Maju Bersama', spend: 710e6 },
-  { vendor: 'PT Global Supply Indonesia', spend: 528e6 },
-  { vendor: 'CV Karya Mandiri', spend: 316e6 },
-  { vendor: 'PT Nusa Indah', spend: 184e6 },
+  { vendor: 'PT Alfa Jaya', spend: 1240e6 },
+  { vendor: 'PT Bravo Teknik', spend: 965e6 },
+  { vendor: 'CV Echo Bersama', spend: 710e6 },
+  { vendor: 'PT Delta Supply Indonesia', spend: 528e6 },
+  { vendor: 'CV Mike Mandiri', spend: 316e6 },
+  { vendor: 'PT Kilo Indah', spend: 184e6 },
 ];
 
 /** Orders per vendor split by status (several series on a Bar). */
-export const ordersByVendor = ['PT Sinar Jaya', 'PT Teknik Utama', 'CV Maju Bersama', 'PT Global Supply'].flatMap((vendor, i) => [
+export const ordersByVendor = ['PT Alfa Jaya', 'PT Bravo Teknik', 'CV Echo Bersama', 'PT Delta Supply'].flatMap((vendor, i) => [
   { vendor, status: 'On time', orders: [42, 35, 28, 19][i] },
   { vendor, status: 'Late', orders: [6, 9, 4, 7][i] },
 ]);

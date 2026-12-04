@@ -23,7 +23,7 @@ export default function Demo() {
         trigger={['contextMenu']}
         menu={{ items: [{ key: 'open', label: 'Open' }, { key: 'copy', label: 'Copy link' }, { type: 'divider' }, { key: 'archive', label: 'Archive', danger: true }] }}
       >
-        <div className="flex h-24 w-64 items-center justify-center rounded-md border border-dashed border-line text-sm text-ink/65 select-none">
+        <div className="flex h-24 w-64 items-center justify-center rounded-md border border-dashed border-line text-sm text-ink/65 dark:text-ink-dark/65 select-none">
           Right-click here
         </div>
       </Dropdown>

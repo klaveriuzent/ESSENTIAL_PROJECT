@@ -7,20 +7,21 @@
 import { Select } from '@/components';
 
 const vendors = [
-  'PT Sinar Jaya', 'CV Maju Bersama', 'PT Teknik Utama', 'PT Global Supply', 'CV Karya Mandiri', 'PT Nusa Indah',
-  'PT Abadi Sentosa', 'CV Berkah Jaya', 'PT Cahaya Logistik', 'PT Delta Mekanik',
+  'PT Alfa Jaya', 'CV Echo Bersama', 'PT Bravo Teknik', 'PT Delta Supply', 'CV Mike Mandiri', 'PT Kilo Indah',
+  'PT Uniform Sentosa', 'CV Zulu Jaya', 'PT Xray Logistik', 'PT Golf Mekanik',
 ].map((v) => ({ label: v, value: v }));
 
 export default function Demo() {
   return (
     <div className="grid max-w-md gap-3">
-      <Select options={vendors} showSearch allowClear placeholder="Search a vendor" />
+      <Select options={vendors} showSearch allowClear placeholder="Search a vendor" aria-label="Vendor" />
       <Select
         mode="multiple"
         options={vendors}
         allowClear
         placeholder="Choose vendors"
-        defaultValue={['PT Sinar Jaya', 'PT Teknik Utama']}
+        aria-label="Vendors"
+        defaultValue={['PT Alfa Jaya', 'PT Bravo Teknik']}
       />
     </div>
   );

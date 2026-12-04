@@ -173,6 +173,8 @@ function domChecks() {
     if (s.clip === 'rect(0px, 0px, 0px, 0px)' || (parseFloat(s.width) <= 1 && parseFloat(s.height) <= 1)) continue;
     if (el.closest('[disabled], [aria-disabled="true"], [aria-hidden="true"], [inert], del, svg, option')) continue;
     if (el.closest('input:disabled, button:disabled')) continue;
+    // the text of a label whose control is disabled (checkbox / radio), and content under a loading overlay
+    if (el.closest('label')?.querySelector('input:disabled') || el.closest('[aria-busy="true"]')) continue;
     const bg = backgroundOf(el);
     if (!bg) {
       unmeasured++;
@@ -180,6 +182,7 @@ function domChecks() {
     }
     const fgRaw = rgba(s.color);
     const op = opacityOf(el);
+    if (op < 0.05) continue; // fully transparent: shown only on hover / when expanded
     const fg = over([fgRaw[0], fgRaw[1], fgRaw[2], fgRaw[3] * op], bg);
     const size = parseFloat(s.fontSize);
     const bold = Number(s.fontWeight) >= 700;

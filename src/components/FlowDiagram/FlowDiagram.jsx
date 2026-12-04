@@ -137,7 +137,7 @@ const groupInput =
   'w-full rounded border border-line bg-surface px-1.5 py-0.5 outline-none select-text focus:border-primary dark:border-line-dark dark:bg-surface-dark';
 
 const toolButton =
-  'flex size-8 cursor-pointer items-center justify-center text-ink/60 transition-colors hover:bg-black/5 hover:text-ink disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent dark:text-ink-dark/60 dark:hover:bg-white/10 dark:hover:text-ink-dark [&_svg]:size-4';
+  'flex size-8 cursor-pointer items-center justify-center text-ink/65 transition-colors hover:bg-black/5 hover:text-ink disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark [&_svg]:size-4';
 
 /**
  * Diagram of steps joined by curved arrows, e.g. an approval route that branches on the amount, or
@@ -1159,7 +1159,7 @@ export default function FlowDiagram({
                   <div className="truncate text-[15px] leading-6 font-semibold" style={{ color: fgVar(color) }}>
                     {g.title}
                   </div>
-                  {g.description && <div className="truncate text-xs text-ink/60 dark:text-ink-dark/60">{g.description}</div>}
+                  {g.description && <div className="truncate text-xs text-ink/65 dark:text-ink-dark/65">{g.description}</div>}
                 </div>
               )}
             </div>
@@ -1275,7 +1275,7 @@ export default function FlowDiagram({
               key={`count-${i}`}
               className={cx(
                 'pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full border bg-surface px-1.5 text-[10px] leading-4 font-medium whitespace-nowrap tabular-nums shadow-sm dark:bg-surface-dark',
-                !color && 'border-line text-ink/60 dark:border-line-dark dark:text-ink-dark/60',
+                !color && 'border-line text-ink/65 dark:border-line-dark dark:text-ink-dark/65',
                 faded && 'opacity-40'
               )}
               style={{ left: x, top: y, ...(color ? { color: fgVar(color), borderColor: `color-mix(in srgb, ${colorVar(color)} 40%, transparent)` } : {}) }}
@@ -1412,7 +1412,7 @@ export default function FlowDiagram({
                     )}
                     style={{ top: `${((i + 1) / (outs.length + 1)) * 100}%` }}
                   >
-                    {name && <span className="pointer-events-none absolute bottom-full left-3 text-[10px] leading-none whitespace-nowrap text-ink/55 dark:text-ink-dark/55">{name}</span>}
+                    {name && <span className="pointer-events-none absolute bottom-full left-3 text-[10px] leading-none whitespace-nowrap text-ink/65 dark:text-ink-dark/65">{name}</span>}
                   </span>
                 ))}
               </div>
@@ -1432,7 +1432,7 @@ export default function FlowDiagram({
                           type="button"
                           aria-label={`${locale.addAfter} ${n.title}${name ? ` (${name})` : ''}`}
                           title={locale.addStep}
-                          className="flex size-5 cursor-pointer items-center justify-center rounded-md border border-line bg-surface text-ink/50 transition-colors hover:border-primary hover:text-primary dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark/50 dark:hover:text-primary-light [&_svg]:size-3"
+                          className="flex size-5 cursor-pointer items-center justify-center rounded-md border border-line bg-surface text-ink/65 transition-colors hover:border-primary hover:text-primary dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark/65 dark:hover:text-primary-light [&_svg]:size-3"
                         >
                           <Plus strokeWidth={2.5} />
                         </button>
@@ -1442,7 +1442,7 @@ export default function FlowDiagram({
                 )}
               <div className="mt-2 px-1 text-center leading-tight">
                 <div className="truncate text-[13px] font-semibold">{n.title}</div>
-                {n.description && <div className="truncate text-[11px] text-ink/55 dark:text-ink-dark/55">{n.description}</div>}
+                {n.description && <div className="truncate text-[11px] text-ink/65 dark:text-ink-dark/65">{n.description}</div>}
               </div>
             </div>
           );
@@ -1551,7 +1551,7 @@ export default function FlowDiagram({
             </span>
             <div className="min-w-0 flex-1">
               <div className="truncate text-sm font-semibold">{inspected.title}</div>
-              {inspected.description && <div className="truncate text-xs text-ink/55 dark:text-ink-dark/55">{inspected.description}</div>}
+              {inspected.description && <div className="truncate text-xs text-ink/65 dark:text-ink-dark/65">{inspected.description}</div>}
             </div>
             <button type="button" title={locale.close} aria-label={locale.close} onClick={() => setSel(null)} className={cx(toolButton, 'rounded-md')}>
               <X />

@@ -30,7 +30,7 @@ export default function Demo() {
           Reject
         </Button>
       </div>
-      <p className="mt-3 text-sm text-ink/65 dark:text-ink-dark/60">last: {last}</p>
+      <p className="mt-3 text-sm text-ink/65 dark:text-ink-dark/65">last: {last}</p>
 
       <ReasonModal
         open={mode === 'reject'}

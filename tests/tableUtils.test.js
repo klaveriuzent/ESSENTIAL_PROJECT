@@ -3,10 +3,10 @@ import { describe, it } from 'node:test';
 import { columnKey, defaultCompare, defaultOperator, getValue, matchesRowFilter } from '../src/components/Table/tableUtils.js';
 
 describe('getValue', () => {
-  const record = { po: 'PO-1', vendor: { name: 'PT Sinar Jaya' } };
+  const record = { po: 'PO-1', vendor: { name: 'PT Alfa Jaya' } };
   it('reads a field or a nested path', () => {
     assert.equal(getValue(record, 'po'), 'PO-1');
-    assert.equal(getValue(record, ['vendor', 'name']), 'PT Sinar Jaya');
+    assert.equal(getValue(record, ['vendor', 'name']), 'PT Alfa Jaya');
   });
   it('returns undefined for missing paths and no dataIndex', () => {
     assert.equal(getValue(record, ['buyer', 'name']), undefined);
@@ -39,13 +39,13 @@ describe('matchesRowFilter', () => {
   });
 
   it('text operators are case-insensitive', () => {
-    const v = 'PT Sinar Jaya';
-    assert.equal(matchesRowFilter(v, { value: 'sinar' }, 'text'), true); // default: contains
-    assert.equal(matchesRowFilter(v, { operator: 'doesnotcontain', value: 'sinar' }, 'text'), false);
+    const v = 'PT Alfa Jaya';
+    assert.equal(matchesRowFilter(v, { value: 'alfa' }, 'text'), true); // default: contains
+    assert.equal(matchesRowFilter(v, { operator: 'doesnotcontain', value: 'alfa' }, 'text'), false);
     assert.equal(matchesRowFilter(v, { operator: 'startswith', value: 'pt' }, 'text'), true);
     assert.equal(matchesRowFilter(v, { operator: 'endswith', value: 'jaya' }, 'text'), true);
-    assert.equal(matchesRowFilter(v, { operator: 'eq', value: 'pt sinar jaya' }, 'text'), true);
-    assert.equal(matchesRowFilter(v, { operator: 'neq', value: 'pt sinar jaya' }, 'text'), false);
+    assert.equal(matchesRowFilter(v, { operator: 'eq', value: 'pt alfa jaya' }, 'text'), true);
+    assert.equal(matchesRowFilter(v, { operator: 'neq', value: 'pt alfa jaya' }, 'text'), false);
   });
 
   it('isempty / isnotempty ignore the value', () => {

@@ -20,7 +20,7 @@ const columns = [
   { title: 'Tanggal', dataIndex: 'date', render: formatDate, width: 120 },
 ];
 
-const EXAMPLES = ['PO di atas 50 juta bulan ini status menunggu', 'ditolak atau draft antara 10 dan 30 jt', 'vendor sinar bulan lalu', 'approved orders over 80m this year'];
+const EXAMPLES = ['PO di atas 50 juta bulan ini status menunggu', 'ditolak atau draft antara 10 dan 30 jt', 'vendor alfa bulan lalu', 'approved orders over 80m this year'];
 
 export default function Demo() {
   const [filters, setFilters] = useState([]);

@@ -20,9 +20,9 @@ export default function Demo() {
       ]}
     >
       <ul className="list-inside list-disc">
-        <li>PT Sinar Jaya</li>
-        <li>CV Maju Bersama</li>
-        <li>PT Teknik Utama</li>
+        <li>PT Alfa Jaya</li>
+        <li>CV Echo Bersama</li>
+        <li>PT Bravo Teknik</li>
       </ul>
     </Card>
   );

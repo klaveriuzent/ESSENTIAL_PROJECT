@@ -50,7 +50,7 @@ export default function Demo() {
         height={360}
         aria-label="Purchasing route"
       />
-      <p className="text-sm text-ink/65 dark:text-ink-dark/60">
+      <p className="text-sm text-ink/65 dark:text-ink-dark/65">
         Groups: {route.groups.map((g) => `${g.title} (${g.nodes.length})`).join(', ') || '-'} · last change: {last}
       </p>
     </div>

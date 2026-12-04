@@ -70,7 +70,7 @@ function UserMenu({ user, menu }) {
             {avatar('size-10 text-sm')}
             <div className="min-w-0">
               <p className="truncate font-semibold">{user.name}</p>
-              {user.description && <p className="truncate text-sm text-ink/60 dark:text-ink-dark/60">{user.description}</p>}
+              {user.description && <p className="truncate text-sm text-ink/65 dark:text-ink-dark/65">{user.description}</p>}
             </div>
           </div>
           {menuNode && (

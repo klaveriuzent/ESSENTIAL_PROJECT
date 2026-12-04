@@ -65,7 +65,7 @@ function Statistic({
   const body = (
     <>
       {/* small caps title: the kit's label look (same as Descriptions and the clean Table header) */}
-      {title && <div className="mb-1.5 text-xs font-medium tracking-wide text-ink/50 uppercase dark:text-ink-dark/50">{title}</div>}
+      {title && <div className="mb-1.5 text-xs font-medium tracking-wide text-ink/65 uppercase dark:text-ink-dark/65">{title}</div>}
       {loading ? (
         <div className="h-8 w-32 animate-pulse rounded bg-black/10 dark:bg-white/10" aria-busy="true" />
       ) : (
@@ -111,7 +111,7 @@ function Statistic({
 /** ▲ 12% vs last month: green when the change goes the good way, red when not, grey when flat. */
 function Trend({ value, suffix = '%', label, good = 'up' }) {
   const n = Number(value) || 0;
-  const tone = n === 0 ? 'text-ink/50 dark:text-ink-dark/50' : (n > 0) === (good === 'up') ? 'text-success dark:text-success-light' : 'text-danger dark:text-danger-light';
+  const tone = n === 0 ? 'text-ink/65 dark:text-ink-dark/65' : (n > 0) === (good === 'up') ? 'text-success dark:text-success-light' : 'text-danger dark:text-danger-light';
   const Icon = n > 0 ? ArrowUpRight : n < 0 ? ArrowDownRight : Minus;
   return (
     <div className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs">
@@ -121,7 +121,7 @@ function Trend({ value, suffix = '%', label, good = 'up' }) {
         {n}
         {suffix}
       </span>
-      {label && <span className="text-ink/50 dark:text-ink-dark/50">{label}</span>}
+      {label && <span className="text-ink/65 dark:text-ink-dark/65">{label}</span>}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 // Sample purchase order data shared by the Table demos (57 rows, always the same).
-const vendors = ['PT Sinar Jaya', 'CV Maju Bersama', 'PT Teknik Utama', 'PT Global Supply', 'CV Karya Mandiri', 'PT Nusa Indah'];
+const vendors = ['PT Alfa Jaya', 'CV Echo Bersama', 'PT Bravo Teknik', 'PT Delta Supply', 'CV Mike Mandiri', 'PT Kilo Indah'];
 const items = ['Office Paper A4', 'Safety Helmet', 'Hydraulic Oil', 'Laptop', 'Printer Toner', 'Steel Pipe', 'Work Gloves', 'Cable Tray'];
 const statuses = ['Approved', 'Pending', 'Rejected', 'Draft'];
 

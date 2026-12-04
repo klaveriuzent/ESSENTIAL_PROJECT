@@ -86,7 +86,7 @@ export default function CurrencyInput({
       {...rest}
       ref={ref}
       inputMode={precision > 0 ? 'decimal' : 'numeric'}
-      prefix={prefix === null ? undefined : <span className="text-sm text-ink/55 dark:text-ink-dark/55">{prefix}</span>}
+      prefix={prefix === null ? undefined : <span className="text-sm text-ink/65 dark:text-ink-dark/65">{prefix}</span>}
       value={text}
       onChange={change}
       onBlur={blur}

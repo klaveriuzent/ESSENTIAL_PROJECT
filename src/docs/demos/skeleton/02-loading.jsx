@@ -15,8 +15,8 @@ export default function Demo({ loading = true }) {
           <div className="flex gap-4">
             <Avatar size="large">PS</Avatar>
             <div>
-              <div className="font-semibold">PT Sinar Jaya</div>
-              <p className="mt-1 text-sm text-ink/70">Office supplies and safety equipment. Partner since 2019, 128 purchase orders, average delivery 4 days.</p>
+              <div className="font-semibold">PT Alfa Jaya</div>
+              <p className="mt-1 text-sm text-ink/70 dark:text-ink-dark/70">Office supplies and safety equipment. Partner since 2019, 128 purchase orders, average delivery 4 days.</p>
             </div>
           </div>
         </Skeleton>

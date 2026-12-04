@@ -9,7 +9,7 @@ import { FileText, History, Paperclip } from 'lucide-react';
 import { Tabs } from '@/components';
 
 const items = [
-  { key: 'detail', label: 'Detail', icon: <FileText />, children: 'PO-2026-0012 · PT Sinar Jaya · Rp 57.800.000' },
+  { key: 'detail', label: 'Detail', icon: <FileText />, children: 'PO-2026-0012 · PT Alfa Jaya · Rp 57.800.000' },
   { key: 'attachments', label: 'Attachments', icon: <Paperclip />, children: 'quotation.pdf, spec-sheet.xlsx' },
   { key: 'history', label: 'History', icon: <History />, children: 'Created 12 Nov · Approved 14 Nov' },
   { key: 'audit', label: 'Audit (disabled)', disabled: true, children: '-' },
@@ -21,7 +21,7 @@ export default function Demo() {
   return (
     <>
       <Tabs items={items} activeKey={active} onChange={setActive} />
-      <p className="mt-4 text-sm text-ink/65">activeKey: {active}</p>
+      <p className="mt-4 text-sm text-ink/65 dark:text-ink-dark/65">activeKey: {active}</p>
     </>
   );
 }

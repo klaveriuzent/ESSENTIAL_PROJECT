@@ -16,7 +16,7 @@ export default function Demo() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-2">
-        <Tag closable>PT Sinar Jaya</Tag>
+        <Tag closable>PT Alfa Jaya</Tag>
         <Tag closable color="blue">
           Plant A
         </Tag>
@@ -32,7 +32,7 @@ export default function Demo() {
         </Tag>
       </div>
       <div className="flex flex-wrap items-center gap-1">
-        <span className="me-2 text-sm text-ink/65 dark:text-ink-dark/60">Category:</span>
+        <span className="me-2 text-sm text-ink/65 dark:text-ink-dark/65">Category:</span>
         {categories.map((cat) => (
           <Tag.CheckableTag key={cat} checked={selected.includes(cat)} onChange={(checked) => toggle(cat, checked)}>
             {cat}

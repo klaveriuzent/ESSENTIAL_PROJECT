@@ -97,12 +97,12 @@ export default function ApprovalFlow({ items = [], orientation = 'vertical', loc
               />
             )}
             <div className="flex justify-center">{avatarOf(item)}</div>
-            <div className="mt-2 text-xs font-medium tracking-wide text-ink/50 uppercase dark:text-ink-dark/50">{item.title}</div>
+            <div className="mt-2 text-xs font-medium tracking-wide text-ink/65 uppercase dark:text-ink-dark/65">{item.title}</div>
             <div className="truncate font-medium">{item.approver?.name}</div>
             <div className="mt-0.5">{statusTag(item)}</div>
-            {item.time && <div className="text-xs text-ink/50 tabular-nums dark:text-ink-dark/50">{item.time}</div>}
+            {item.time && <div className="text-xs text-ink/65 tabular-nums dark:text-ink-dark/65">{item.time}</div>}
             {item.comment && (
-              <div className="mx-auto mt-1 line-clamp-2 max-w-48 text-xs text-ink/60 italic dark:text-ink-dark/60" title={typeof item.comment === 'string' ? item.comment : undefined}>
+              <div className="mx-auto mt-1 line-clamp-2 max-w-48 text-xs text-ink/65 italic dark:text-ink-dark/65" title={typeof item.comment === 'string' ? item.comment : undefined}>
                 “{item.comment}”
               </div>
             )}
@@ -127,12 +127,12 @@ export default function ApprovalFlow({ items = [], orientation = 'vertical', loc
             {avatarOf(item)}
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                <span className="text-xs font-medium tracking-wide text-ink/50 uppercase dark:text-ink-dark/50">{item.title}</span>
-                {item.time && <span className="text-xs text-ink/50 tabular-nums dark:text-ink-dark/50">{item.time}</span>}
+                <span className="text-xs font-medium tracking-wide text-ink/65 uppercase dark:text-ink-dark/65">{item.title}</span>
+                {item.time && <span className="text-xs text-ink/65 tabular-nums dark:text-ink-dark/65">{item.time}</span>}
               </div>
               <div className="flex flex-wrap items-center gap-x-2">
                 <span className="font-medium">{item.approver?.name}</span>
-                {item.approver?.description && <span className="text-ink/50 dark:text-ink-dark/50">· {item.approver.description}</span>}
+                {item.approver?.description && <span className="text-ink/65 dark:text-ink-dark/65">· {item.approver.description}</span>}
                 {statusTag(item)}
               </div>
               {item.comment && (

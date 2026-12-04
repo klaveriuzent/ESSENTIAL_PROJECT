@@ -366,7 +366,7 @@ export function parseQuery(text, fields = [], { now = new Date(), lang, stopWord
       }
       if (opt && field === context) break;
     }
-    // a distinctive word of an option label right after its field name: "vendor sinar"
+    // a distinctive word of an option label right after its field name: "vendor alfa"
     if (!opt && context && typeOf(context) === 'select' && t.word.length >= 3 && !stops.has(t.word)) {
       const found = context.options.filter((o) => norm(o.label).split(/\s+/).includes(t.word));
       if (found.length === 1) opt = { len: 1, field: context, option: found[0] };

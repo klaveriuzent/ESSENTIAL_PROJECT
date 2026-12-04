@@ -40,7 +40,7 @@ export default function Radio({ value, checked: checkedProp, defaultChecked = fa
             ? solid
               ? 'bg-primary font-medium text-white shadow-sm'
               : 'bg-surface font-medium text-ink shadow-sm ring-1 ring-black/5 dark:bg-surface-dark dark:text-ink-dark dark:ring-white/10'
-            : 'text-ink/60 hover:text-ink dark:text-ink-dark/60 dark:hover:text-ink-dark',
+            : 'text-ink/65 hover:text-ink dark:text-ink-dark/65 dark:hover:text-ink-dark',
           'has-focus-visible:ring-2 has-focus-visible:ring-primary/30',
           className
         )}

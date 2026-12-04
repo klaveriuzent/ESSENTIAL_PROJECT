@@ -31,7 +31,7 @@ export default function Demo() {
                   className={`block w-full cursor-pointer px-4 py-3 text-left transition-colors ${pr.no === active.no ? 'bg-primary/10' : 'hover:bg-black/[0.03] dark:hover:bg-white/5'}`}
                 >
                   <span className="block text-sm font-medium">{pr.no}</span>
-                  <span className="block truncate text-xs text-ink/65 dark:text-ink-dark/60">{pr.item}</span>
+                  <span className="block truncate text-xs text-ink/65 dark:text-ink-dark/65">{pr.item}</span>
                 </button>
               </li>
             ))}
@@ -44,19 +44,19 @@ export default function Demo() {
               <Tag color={active.color}>{active.status}</Tag>
             </div>
             <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
-              <dt className="text-ink/65 dark:text-ink-dark/60">Barang</dt>
+              <dt className="text-ink/65 dark:text-ink-dark/65">Barang</dt>
               <dd>{active.item}</dd>
-              <dt className="text-ink/65 dark:text-ink-dark/60">Qty</dt>
+              <dt className="text-ink/65 dark:text-ink-dark/65">Qty</dt>
               <dd>{active.qty} unit</dd>
-              <dt className="text-ink/65 dark:text-ink-dark/60">Pemohon</dt>
+              <dt className="text-ink/65 dark:text-ink-dark/65">Pemohon</dt>
               <dd>Rina Wulandari · Divisi IT</dd>
-              <dt className="text-ink/65 dark:text-ink-dark/60">Dibutuhkan</dt>
+              <dt className="text-ink/65 dark:text-ink-dark/65">Dibutuhkan</dt>
               <dd>15 Januari 2027</dd>
             </dl>
           </div>
         </Splitter.Panel>
       </Splitter>
-      <p className="text-xs text-ink/65 dark:text-ink-dark/60">{sizes ? `Ukuran panel: ${sizes.map((s) => `${Math.round(s)}px`).join(' · ')}` : 'Seret pembatas untuk melihat ukurannya.'}</p>
+      <p className="text-xs text-ink/65 dark:text-ink-dark/65">{sizes ? `Ukuran panel: ${sizes.map((s) => `${Math.round(s)}px`).join(' · ')}` : 'Seret pembatas untuk melihat ukurannya.'}</p>
     </div>
   );
 }

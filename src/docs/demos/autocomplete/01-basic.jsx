@@ -9,12 +9,12 @@ import { useState } from 'react';
 import { AutoComplete } from '@/components';
 
 const VENDORS = [
-  { value: 'PT Sinar Komputindo', description: 'IT & elektronik · Medan' },
-  { value: 'PT Mitra Stationery', description: 'ATK · Jakarta' },
-  { value: 'CV Aman Jaya Safety', description: 'APD · Pekanbaru' },
-  { value: 'PT Sumber Baja Prima', description: 'Material konstruksi · Palembang' },
-  { value: 'PT Sinar Logistik Nusantara', description: 'Jasa angkut · Jakarta' },
-  { value: 'CV Karya Mandiri Teknik', description: 'Sparepart mesin · Medan', disabled: true },
+  { value: 'PT Alfa Komputer', description: 'IT & elektronik · Medan' },
+  { value: 'PT Charlie Stationery', description: 'ATK · Jakarta' },
+  { value: 'CV Foxtrot Safety', description: 'APD · Pekanbaru' },
+  { value: 'PT Oscar Baja Prima', description: 'Material konstruksi · Palembang' },
+  { value: 'PT Alfa Logistik Nusantara', description: 'Jasa angkut · Jakarta' },
+  { value: 'CV Mike Teknik', description: 'Sparepart mesin · Medan', disabled: true },
 ];
 
 export default function Demo({ backfill = false }) {
@@ -31,11 +31,11 @@ export default function Demo({ backfill = false }) {
         onSelect={(v) => setPicked(v)}
         backfill={backfill}
         allowClear
-        placeholder="Ketik nama vendor, mis. sinar"
+        placeholder="Ketik nama vendor, mis. alfa"
         locale={{ notFound: 'Vendor baru, belum terdaftar' }}
         aria-label="Nama vendor"
       />
-      <p className="text-sm text-ink/65 dark:text-ink-dark/60">
+      <p className="text-sm text-ink/65 dark:text-ink-dark/65">
         value: {JSON.stringify(vendor)} · onSelect: {JSON.stringify(picked)}
       </p>
     </div>

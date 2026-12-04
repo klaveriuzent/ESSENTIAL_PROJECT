@@ -23,10 +23,11 @@ export default function Demo({ brand = 'violet' }) {
           <Button>Revisi</Button>
           <Button type="link">Lihat PO</Button>
           <Tag color="processing">Diproses</Tag>
-          <Switch defaultChecked />
+          <Switch defaultChecked aria-label="Notifikasi" />
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <Select
+            aria-label="Cost center"
             defaultValue="cc-101"
             options={[
               { value: 'cc-101', label: 'CC-101 · Keuangan' },
@@ -34,9 +35,9 @@ export default function Demo({ brand = 'violet' }) {
               { value: 'cc-201', label: 'CC-201 · Maintenance' },
             ]}
           />
-          <DatePicker defaultValue="2026-12-18" />
+          <DatePicker defaultValue="2026-12-18" aria-label="Tanggal kirim" />
         </div>
-        <Slider defaultValue={60} />
+        <Slider defaultValue={60} aria-label="Progres" />
         <Progress percent={68} />
       </div>
     </ConfigProvider>

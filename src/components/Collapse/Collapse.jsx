@@ -105,12 +105,12 @@ export default function Collapse({
         const panelId = `${baseId}-p-${key}`;
         const arrow =
           item.showArrow === false ? null : (
-            <span className="flex shrink-0 items-center text-ink/55 dark:text-ink-dark/55">
+            <span className="flex shrink-0 items-center text-ink/65 dark:text-ink-dark/65">
               {expandIcon ? expandIcon({ isActive: isOpen }) : <ChevronRight className={cx('size-4 transition-transform duration-200', isOpen && 'rotate-90')} />}
             </span>
           );
         const toggleProps = disabled
-          ? {}
+          ? { 'aria-disabled': true }
           : {
               role: 'button',
               tabIndex: 0,

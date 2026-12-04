@@ -171,7 +171,7 @@ describe('stacking and horizontal bars', () => {
   });
 
   it('truncate cuts long labels with an ellipsis', () => {
-    assert.equal(truncate('PT Sinar', 100), 'PT Sinar');
-    assert.equal(truncate('PT Global Supply Indonesia', 60), 'PT Globa…');
+    assert.equal(truncate('PT Alfa', 100), 'PT Alfa');
+    assert.equal(truncate('PT Delta Supply Indonesia', 60), 'PT Delta…');
   });
 });

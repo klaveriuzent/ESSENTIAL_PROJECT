@@ -14,7 +14,7 @@ export default function Demo() {
   return (
     <div className="space-y-3">
       <ExtractReview
-        document={{ src: QUOTATION_SRC, alt: 'Surat penawaran PT Sinar Komputindo' }}
+        document={{ src: QUOTATION_SRC, alt: 'Surat penawaran PT Alfa Komputer' }}
         fields={EXTRACTED}
         threshold={0.85}
         previewHeight={560}

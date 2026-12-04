@@ -12,10 +12,10 @@ import { APPROVALS, Phone, rupiah } from '../swipeaction/_phone.jsx';
 const SNAPS = { '45% + 92%': [0.45, 0.92], '30% + 60% + 100%': [0.3, 0.6, 1] };
 
 const LINES = [
-  ['Laptop kerja 14", RAM 16 GB', 10, 12_450_000],
-  ['Tas laptop', 10, 350_000],
-  ['Docking station USB-C', 4, 1_850_000],
-  ['Monitor 24" IPS', 4, 2_300_000],
+  ['Perangkat A', 10, 12_450_000],
+  ['Perangkat D', 10, 350_000],
+  ['Perangkat B', 4, 1_850_000],
+  ['Perangkat C', 4, 2_300_000],
 ];
 
 export default function Demo({ snap = '45% + 92%' }) {
@@ -29,7 +29,7 @@ export default function Demo({ snap = '45% + 92%' }) {
             <button type="button" onClick={() => setDoc(r)} className="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-black/[0.03] dark:hover:bg-white/5">
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold">{r.id}</span>
-                <span className="block truncate text-xs text-ink/55 dark:text-ink-dark/55">{r.vendor}</span>
+                <span className="block truncate text-xs text-ink/65 dark:text-ink-dark/65">{r.vendor}</span>
               </span>
               <span className="text-sm font-medium tabular-nums">{rupiah(r.amount)}</span>
             </button>
@@ -62,11 +62,11 @@ export default function Demo({ snap = '45% + 92%' }) {
               {doc.urgent ? <Tag color="error">SLA {doc.sla}</Tag> : <Tag color="processing">SLA {doc.sla}</Tag>}
             </div>
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
-              <dt className="text-ink/55 dark:text-ink-dark/55">Vendor</dt>
+              <dt className="text-ink/65 dark:text-ink-dark/65">Vendor</dt>
               <dd>{doc.vendor}</dd>
-              <dt className="text-ink/55 dark:text-ink-dark/55">Pemohon</dt>
+              <dt className="text-ink/65 dark:text-ink-dark/65">Pemohon</dt>
               <dd>{doc.requester}</dd>
-              <dt className="text-ink/55 dark:text-ink-dark/55">Plant</dt>
+              <dt className="text-ink/65 dark:text-ink-dark/65">Plant</dt>
               <dd>{doc.plant}</dd>
             </dl>
             <div>
@@ -76,7 +76,7 @@ export default function Demo({ snap = '45% + 92%' }) {
                   <li key={name} className="flex gap-3 px-3 py-2">
                     <span className="min-w-0 flex-1">
                       {name}
-                      <span className="block text-xs text-ink/50 dark:text-ink-dark/50">
+                      <span className="block text-xs text-ink/65 dark:text-ink-dark/65">
                         {qty} × {rupiah(price)}
                       </span>
                     </span>
@@ -88,7 +88,7 @@ export default function Demo({ snap = '45% + 92%' }) {
             <div>
               <h4 className="mb-2 font-semibold">Catatan pemohon</h4>
               <p className="text-ink/70 dark:text-ink-dark/70">
-                Pengganti laptop tim lapangan yang sudah lebih dari 5 tahun. Mohon dikirim ke gudang Jakarta lantai 2 sebelum akhir bulan, konfirmasi ke bagian umum H-1.
+                Pengganti perangkat tim lapangan yang sudah lebih dari 5 tahun. Mohon dikirim ke gudang Jakarta lantai 2 sebelum akhir bulan, konfirmasi ke bagian umum H-1.
               </p>
             </div>
             <div>

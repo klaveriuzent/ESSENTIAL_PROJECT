@@ -17,12 +17,12 @@ export default function Demo() {
       <Upload
         customRequest={fakeRequest}
         multiple
-        defaultFileList={[{ uid: 'q1', name: 'quotation-PT-Sinar-Jaya.pdf', status: 'done', url: '#' }]}
+        defaultFileList={[{ uid: 'q1', name: 'quotation-PT-Alfa-Jaya.pdf', status: 'done', url: '#' }]}
         onChange={({ file }) => setLast(`${file.name}: ${file.status}${file.status === 'uploading' ? ` ${Math.round(file.percent)}%` : ''}`)}
       >
         <Button icon={<UploadIcon />}>Upload files</Button>
       </Upload>
-      <p className="mt-3 text-sm text-ink/65">last change: {last}</p>
+      <p className="mt-3 text-sm text-ink/65 dark:text-ink-dark/65">last change: {last}</p>
     </div>
   );
 }

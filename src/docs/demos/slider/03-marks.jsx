@@ -6,7 +6,7 @@
  */
 import { Slider } from '@/components';
 
-const discount = { 0: '0%', 10: '10%', 25: '25%', 50: { label: <strong>50%</strong>, style: { color: 'var(--color-danger)' } } };
+const discount = { 0: '0%', 10: '10%', 25: '25%', 50: { label: <strong>50%</strong>, style: { color: 'var(--fg-danger)' } } };
 const priority = { 1: 'Rendah', 2: 'Normal', 3: 'Tinggi', 4: 'Mendesak' };
 
 export default function Demo() {

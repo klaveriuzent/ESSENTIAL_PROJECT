@@ -16,7 +16,7 @@ export default function Demo() {
         Open Modal
       </Button>
       <Modal title="Purchase Order PO-2026-0012" open={open} okText="Approve" onOk={() => setOpen(false)} onCancel={() => setOpen(false)}>
-        <p>Vendor: PT Sinar Jaya</p>
+        <p>Vendor: PT Alfa Jaya</p>
         <p>Amount: Rp 57.800.000</p>
         <p>Approve this purchase order?</p>
       </Modal>

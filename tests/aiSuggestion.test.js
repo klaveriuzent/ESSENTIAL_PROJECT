@@ -11,18 +11,18 @@ describe('AI suggestion helpers', () => {
   });
 
   it('takes the suggestion on plain Tab when the field is empty or a prefix', () => {
-    assert.equal(acceptsOnTab(tab(), '', 'PT Sinar'), true);
-    assert.equal(acceptsOnTab(tab(), 'pt si', 'PT Sinar'), true);
-    assert.equal(acceptsOnTab(tab(), 'CV Aman', 'PT Sinar'), false);
-    assert.equal(acceptsOnTab(tab(), 'PT Sinar', 'PT Sinar'), false);
-    assert.equal(acceptsOnTab(tab({ shiftKey: true }), '', 'PT Sinar'), false);
-    assert.equal(acceptsOnTab({ key: 'Enter' }, '', 'PT Sinar'), false);
+    assert.equal(acceptsOnTab(tab(), '', 'PT Alfa'), true);
+    assert.equal(acceptsOnTab(tab(), 'pt al', 'PT Alfa'), true);
+    assert.equal(acceptsOnTab(tab(), 'CV Foxtrot', 'PT Alfa'), false);
+    assert.equal(acceptsOnTab(tab(), 'PT Alfa', 'PT Alfa'), false);
+    assert.equal(acceptsOnTab(tab({ shiftKey: true }), '', 'PT Alfa'), false);
+    assert.equal(acceptsOnTab({ key: 'Enter' }, '', 'PT Alfa'), false);
   });
 
   it('completes the typed start', () => {
-    assert.equal(completionOf('PT Si', 'PT Sinar'), 'nar');
-    assert.equal(completionOf('', 'PT Sinar'), '');
-    assert.equal(completionOf('CV', 'PT Sinar'), '');
+    assert.equal(completionOf('PT Al', 'PT Alfa'), 'fa');
+    assert.equal(completionOf('', 'PT Alfa'), '');
+    assert.equal(completionOf('CV', 'PT Alfa'), '');
   });
 
   it('lists the undecided items', () => {

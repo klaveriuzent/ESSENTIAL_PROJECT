@@ -25,12 +25,12 @@ const DEFAULT_LOCALE = {
 
 /** Activity dot colors: [background, icon color]. */
 const DOT = {
-  primary: 'bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-light',
-  success: 'bg-success/10 text-success dark:bg-success/20 dark:text-success-light',
+  primary: 'bg-primary/10 text-primary-strong dark:bg-primary/20 dark:text-primary-light',
+  success: 'bg-success/10 text-success-strong dark:bg-success/20 dark:text-success-light',
   warning: 'bg-warning/15 text-amber-700 dark:text-warning',
-  danger: 'bg-danger/10 text-danger dark:bg-danger/20 dark:text-danger-light',
+  danger: 'bg-danger/10 text-danger-strong dark:bg-danger/20 dark:text-danger-light',
   info: 'bg-info/10 text-cyan-700 dark:bg-info/20 dark:text-info',
-  default: 'bg-black/5 text-ink/55 dark:bg-white/10 dark:text-ink-dark/60',
+  default: 'bg-black/5 text-ink/65 dark:bg-white/10 dark:text-ink-dark/65',
 };
 
 const nameOf = (person) => (typeof person === 'string' ? person : (person?.name ?? ''));
@@ -50,7 +50,7 @@ function Content({ content, names }) {
   if (typeof content !== 'string') return content;
   return parseMentions(content, names).map((seg, i) =>
     seg.mention ? (
-      <span key={i} className="rounded bg-primary/10 px-0.5 font-medium text-primary dark:bg-primary/20 dark:text-primary-light">
+      <span key={i} className="rounded bg-primary/10 px-0.5 font-medium text-primary-strong dark:bg-primary/20 dark:text-primary-light">
         @{seg.mention}
       </span>
     ) : (
@@ -158,10 +158,10 @@ function Composer({ user, names, placeholder, initial = '', autoFocus, onSubmit,
             onClick={(e) => track(e.target.value, e.target.selectionStart)}
             onKeyDown={onKeyDown}
             onBlur={() => setTimeout(() => setQuery(null), 120)}
-            className="block w-full resize-none bg-transparent px-3 pt-2 text-sm leading-5 outline-none placeholder:text-ink/40 dark:placeholder:text-ink-dark/40"
+            className="block w-full resize-none bg-transparent px-3 pt-2 text-sm leading-5 outline-none placeholder:text-ink/65 dark:placeholder:text-ink-dark/65"
           />
           <div className="flex items-center justify-end gap-2 px-2 pb-2">
-            <span className="mr-auto hidden pl-1 text-xs text-ink/40 sm:inline dark:text-ink-dark/40">{locale.hint}</span>
+            <span className="mr-auto hidden pl-1 text-xs text-ink/65 sm:inline dark:text-ink-dark/65">{locale.hint}</span>
             {onCancel && (
               <Button size="small" type="text" onClick={onCancel}>
                 {locale.cancel}
@@ -235,7 +235,7 @@ export default function CommentThread({ items = [], onSubmit, users = [], curren
 
   const time = (t) =>
     t && (
-      <time title={fullTime(t, locale.lang)} className="text-xs text-ink/45 dark:text-ink-dark/45">
+      <time title={fullTime(t, locale.lang)} className="text-xs text-ink/65 dark:text-ink-dark/65">
         {relativeTime(t, now, locale.lang)}
       </time>
     );
@@ -249,7 +249,7 @@ export default function CommentThread({ items = [], onSubmit, users = [], curren
       </span>
       <p className="min-w-0 text-sm text-ink/65 dark:text-ink-dark/65">
         {it.author && <span className="font-medium text-ink dark:text-ink-dark">{nameOf(it.author)} </span>}
-        <Content content={it.content} names={names} /> <span className="text-ink/30 dark:text-ink-dark/30">·</span> {time(it.time)}
+        <Content content={it.content} names={names} /> <span className="text-ink/65 dark:text-ink-dark/65">·</span> {time(it.time)}
       </p>
     </li>
   );
@@ -270,9 +270,9 @@ export default function CommentThread({ items = [], onSubmit, users = [], curren
             {it.attachments.map((f) => {
               const body = (
                 <>
-                  <Paperclip className="size-3.5 shrink-0 text-ink/45 dark:text-ink-dark/45" />
+                  <Paperclip className="size-3.5 shrink-0 text-ink/65 dark:text-ink-dark/65" />
                   <span className="truncate">{f.name}</span>
-                  {f.size && <span className="shrink-0 text-ink/45 dark:text-ink-dark/45">{f.size}</span>}
+                  {f.size && <span className="shrink-0 text-ink/65 dark:text-ink-dark/65">{f.size}</span>}
                 </>
               );
               const cls = 'flex max-w-60 items-center gap-1.5 rounded-md border border-line bg-page px-2 py-1 text-xs dark:border-line-dark dark:bg-page-dark';
@@ -292,11 +292,11 @@ export default function CommentThread({ items = [], onSubmit, users = [], curren
           <button
             type="button"
             onClick={() => setReplyTo(replyTo === it.key ? null : it.key)}
-            className="-ml-1.5 mt-1 inline-flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-xs font-medium text-ink/50 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/50 dark:hover:bg-white/10 dark:hover:text-ink-dark [&_svg]:size-3.5"
+            className="-ml-1.5 mt-1 inline-flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-xs font-medium text-ink/65 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark [&_svg]:size-3.5"
           >
             <Reply />
             {locale.reply}
-            {it.replies?.length > 0 && <span className="font-normal text-ink/40 dark:text-ink-dark/40">· {locale.replies(it.replies.length)}</span>}
+            {it.replies?.length > 0 && <span className="font-normal text-ink/65 dark:text-ink-dark/65">· {locale.replies(it.replies.length)}</span>}
           </button>
         )}
         {(it.replies?.length > 0 || replyTo === it.key) && (
@@ -341,7 +341,7 @@ export default function CommentThread({ items = [], onSubmit, users = [], curren
       onClick={() => setFilter(key)}
       className={cx(
         'cursor-pointer rounded px-2.5 py-1 text-xs font-medium transition-colors',
-        filter === key ? 'bg-surface text-ink shadow-sm dark:bg-white/15 dark:text-ink-dark' : 'text-ink/60 hover:text-ink dark:text-ink-dark/60 dark:hover:text-ink-dark'
+        filter === key ? 'bg-surface text-ink shadow-sm dark:bg-white/15 dark:text-ink-dark' : 'text-ink/65 hover:text-ink dark:text-ink-dark/65 dark:hover:text-ink-dark'
       )}
     >
       {locale[key]}
@@ -362,7 +362,7 @@ export default function CommentThread({ items = [], onSubmit, users = [], curren
           {shown.map((it) => (isActivity(it) ? activity(it) : comment(it)))}
         </ul>
       ) : (
-        <div className="flex items-center gap-2 py-4 text-sm text-ink/50 dark:text-ink-dark/50 [&_svg]:size-4">
+        <div className="flex items-center gap-2 py-4 text-sm text-ink/65 dark:text-ink-dark/65 [&_svg]:size-4">
           <MessageSquare />
           {locale.empty}
         </div>

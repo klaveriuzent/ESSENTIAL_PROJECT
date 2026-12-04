@@ -12,12 +12,12 @@ export default function Demo() {
 
   return (
     <div className="flex flex-wrap items-center gap-4">
-      <Switch checked={on} onChange={setOn} />
-      <Switch checkedChildren="ON" unCheckedChildren="OFF" defaultChecked />
-      <Switch size="small" defaultChecked />
-      <Switch loading defaultChecked />
-      <Switch disabled />
-      <span className="text-sm text-ink/65">checked: {String(on)}</span>
+      <Switch checked={on} onChange={setOn} aria-label="Email notifications" />
+      <Switch checkedChildren="ON" unCheckedChildren="OFF" defaultChecked aria-label="Auto approve" />
+      <Switch size="small" defaultChecked aria-label="Compact view" />
+      <Switch loading defaultChecked aria-label="Sync with ERP" />
+      <Switch disabled aria-label="Archive (disabled)" />
+      <span className="text-sm text-ink/65 dark:text-ink-dark/65">checked: {String(on)}</span>
     </div>
   );
 }

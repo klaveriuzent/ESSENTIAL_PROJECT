@@ -58,7 +58,7 @@ export default function Avatar({ src, alt = '', icon, size = 'default', shape = 
   const look = pair ? { backgroundImage: `linear-gradient(135deg, ${pair[0]}, ${pair[1]})` } : null;
   const sized = typeof size === 'number' ? { width: size, height: size, fontSize: size / 2.4, ...look, ...style } : { ...look, ...style };
   const classes = cx(
-    'inline-flex shrink-0 items-center justify-center overflow-hidden bg-secondary/70 font-semibold text-white select-none',
+    'inline-flex shrink-0 items-center justify-center overflow-hidden bg-secondary font-semibold text-white select-none',
     typeof size === 'number' ? '[&_svg]:size-1/2' : (SIZES[size] ?? SIZES.default),
     shape === 'square' ? 'rounded-md' : 'rounded-full',
     className

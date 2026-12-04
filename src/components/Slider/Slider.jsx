@@ -42,6 +42,7 @@ export default function Slider({
   className,
   style,
   'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledby,
 }) {
   const field = useFieldProps({ disabled: disabledProp, id: idProp });
   const disabled = field.disabled;
@@ -182,6 +183,7 @@ export default function Slider({
               id={i === 0 ? field.id : undefined}
               tabIndex={disabled ? -1 : 0}
               aria-label={labels[i]}
+              aria-labelledby={labels[i] ? undefined : (ariaLabelledby ?? field.labelId)}
               aria-valuemin={range && i === 1 ? values[0] : min}
               aria-valuemax={range && i === 0 ? values[1] : max}
               aria-valuenow={v}
@@ -221,7 +223,7 @@ export default function Slider({
                 key={m}
                 className={cx(
                   'absolute top-0 -translate-x-1/2 text-xs whitespace-nowrap',
-                  inTrack(m) || (!included && values.includes(m)) ? 'text-ink/85 dark:text-ink-dark/85' : 'text-ink/50 dark:text-ink-dark/50'
+                  inTrack(m) || (!included && values.includes(m)) ? 'text-ink/85 dark:text-ink-dark/85' : 'text-ink/65 dark:text-ink-dark/65'
                 )}
                 style={{ left: `${percentOf(m, min, max)}%`, ...(mark && typeof mark === 'object' && 'label' in mark ? mark.style : null) }}
               >

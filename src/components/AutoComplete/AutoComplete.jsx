@@ -13,7 +13,7 @@ const DEFAULT_LOCALE = {
   clear: 'Clear',
 };
 
-const iconSlot = 'flex shrink-0 items-center text-ink/45 dark:text-ink-dark/45 [&_svg]:size-4';
+const iconSlot = 'flex shrink-0 items-center text-ink/65 dark:text-ink-dark/65 [&_svg]:size-4';
 
 /** Label with the typed text in bold; non-text labels are shown as they are. */
 export function Highlight({ text, query }) {
@@ -277,7 +277,7 @@ export default function AutoComplete({
           >
             <ul id={listId} role="listbox" aria-label={ariaLabel} style={{ maxHeight: pos.maxHeight - 2 }} className="overflow-auto p-1 [scrollbar-width:thin]">
               {shown.length === 0 ? (
-                <li className="flex items-center justify-center gap-2 px-3 py-3 text-ink/45 dark:text-ink-dark/45">
+                <li className="flex items-center justify-center gap-2 px-3 py-3 text-ink/65 dark:text-ink-dark/65">
                   {loading ? (
                     <>
                       <Loader2 className="size-4 animate-spin" />
@@ -308,7 +308,7 @@ export default function AutoComplete({
                     <span className="truncate">
                       <Highlight text={o.label} query={query} />
                     </span>
-                    {o.description && <span className="truncate text-xs text-ink/50 dark:text-ink-dark/50">{o.description}</span>}
+                    {o.description && <span className="truncate text-xs text-ink/65 dark:text-ink-dark/65">{o.description}</span>}
                   </li>
                 ))
               )}

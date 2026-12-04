@@ -19,10 +19,10 @@ const content = (
 export default function Demo() {
   return (
     <div className="flex flex-wrap gap-2">
-      <Popover title="PT Sinar Jaya" content={content}>
+      <Popover title="PT Alfa Jaya" content={content}>
         <Button>Hover</Button>
       </Popover>
-      <Popover title="PT Sinar Jaya" content={content} trigger="click" placement="bottomLeft">
+      <Popover title="PT Alfa Jaya" content={content} trigger="click" placement="bottomLeft">
         <Button type="primary">Click</Button>
       </Popover>
     </div>

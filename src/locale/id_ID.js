@@ -185,6 +185,7 @@ export const idID = {
   },
   DocumentHeader: { back: 'Kembali', more: 'Lainnya', actions: 'Aksi' },
   Drawer: { close: 'Tutup' },
+  Dropdown: { more: 'Aksi lainnya' },
   EditableGrid: {
     addRow: 'Tambah baris',
     deleteRow: 'Hapus baris',
@@ -427,6 +428,7 @@ export const idID = {
   },
   Pagination: {
     itemsPerPage: '/ halaman',
+    pageSize: 'Jumlah per halaman',
     jumpTo: 'Ke halaman',
     prevPage: 'Halaman sebelumnya',
     nextPage: 'Halaman berikutnya',
@@ -520,6 +522,7 @@ export const idID = {
     emptyText: 'Tidak ada data',
     filterTitle: 'Filter',
     filterConfirm: 'OK',
+    filterOperator: 'Operator',
     filterReset: 'Atur ulang',
     selectAll: 'Pilih semua baris di halaman ini',
     selectRow: 'Pilih baris',

@@ -25,7 +25,7 @@ export default function Demo() {
         {signed ? (
           <Signature value={signed} readOnly height={120} />
         ) : (
-          <p className="text-sm text-ink/65 dark:text-ink-dark/60">Approve the request to see the saved image here.</p>
+          <p className="text-sm text-ink/65 dark:text-ink-dark/65">Approve the request to see the saved image here.</p>
         )}
       </div>
     </div>

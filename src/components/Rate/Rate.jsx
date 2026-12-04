@@ -50,6 +50,7 @@ export default function Rate({
   style,
   autoFocus,
   'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledby,
 }) {
   const field = useFieldProps({ disabled: disabledProp, id: idProp });
   const disabled = field.disabled;
@@ -98,6 +99,7 @@ export default function Rate({
       tabIndex={disabled ? -1 : 0}
       autoFocus={autoFocus}
       aria-label={ariaLabel}
+      aria-labelledby={ariaLabel ? undefined : (ariaLabelledby ?? field.labelId)}
       aria-valuemin={0}
       aria-valuemax={count}
       aria-valuenow={value}
@@ -143,7 +145,9 @@ export default function Rate({
             )}
           >
             {/* empty symbol underneath, the filled part on top clipped to 0 / 50 / 100% */}
-            <span className="text-black/[0.1] dark:text-white/15">{symbol}</span>
+            <span aria-hidden="true" className="text-black/[0.1] dark:text-white/15">
+              {symbol}
+            </span>
             <span
               className={cx('absolute inset-y-0 left-0 overflow-hidden', !color && 'text-amber-400')}
               style={{ width: `${fill * 100}%`, ...filledStyle }}

@@ -3,7 +3,7 @@ import { createPortal } from '../ConfigProvider/portal.jsx';
 import { ChevronDown, CircleX, Search, X } from '../../lib/icons.jsx';
 import { HEIGHT, ROUNDED, cx, unless } from '../../lib/cx.js';
 import { useEscapeLayer } from '../../lib/overlay.js';
-import { FIELD_SIZES, fieldBox, fullWidthUnless, useControlled, useFieldProps } from '../Form/context.js';
+import { FIELD_SIZES, fieldBox, fullWidthUnless, nameProps, useControlled, useFieldProps } from '../Form/context.js';
 import Tree from '../Tree/Tree.jsx';
 import { conductCheck, indexTree, parentKeys, summarizeChecked, textOfTitle, toggleCheck } from '../Tree/treeUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
@@ -57,11 +57,12 @@ export default function TreeSelect({
   variant: variantProp,
   className,
   'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledby,
 }) {
   const locale = useComponentLocale('TreeSelect', DEFAULT_LOCALE, localeProp);
   const multiple = multipleProp || treeCheckable;
   const searchable = showSearch || multiple;
-  const { size, disabled, status, id, variant } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
+  const { size, disabled, status, id, variant, labelId } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
   const [value, setValue] = useControlled(valueProp, defaultValue ?? (multiple ? [] : undefined));
   const chosen = useMemo(() => (multiple ? (value ?? []) : value === undefined || value === null ? [] : [value]), [multiple, value]);
 
@@ -200,19 +201,14 @@ export default function TreeSelect({
   const hiddenCount = chosen.length - shownTags.length;
   const matcher = filterTreeNode ? (node) => filterTreeNode(search, node) : (node) => textOfTitle(node.title).toLowerCase().includes(search.trim().toLowerCase());
 
+  // the combobox role and its state sit on the div, or on the search input when there is one
+  const combo = { role: 'combobox', 'aria-expanded': open, 'aria-controls': treeId, 'aria-haspopup': 'tree', 'aria-invalid': status === 'error' || undefined };
+
   return (
     <>
       <div
         ref={triggerRef}
-        id={searchable ? undefined : id}
-        role="combobox"
-        tabIndex={disabled || searchable ? -1 : 0}
-        aria-label={searchable ? undefined : ariaLabel}
-        aria-expanded={open}
-        aria-controls={treeId}
-        aria-haspopup="tree"
-        aria-invalid={status === 'error' || undefined}
-        aria-disabled={disabled || undefined}
+        {...(searchable ? {} : { id, tabIndex: disabled ? -1 : 0, ...combo, ...nameProps(ariaLabel, ariaLabelledby, labelId), 'aria-disabled': disabled || undefined })}
         onClick={() => (open && !searchable ? close() : (openList(), inputRef.current?.focus()))}
         onKeyDown={onKeyDown}
         className={cx(
@@ -234,27 +230,28 @@ export default function TreeSelect({
                   type="button"
                   aria-label={locale.remove(textOfTitle(labelOf(k)))}
                   onClick={(e) => remove(k, e)}
-                  className="cursor-pointer text-ink/45 hover:text-ink dark:text-ink-dark/45 dark:hover:text-ink-dark"
+                  className="cursor-pointer text-ink/65 hover:text-ink dark:text-ink-dark/65 dark:hover:text-ink-dark"
                 >
                   <X className="size-3" />
                 </button>
               )}
             </span>
           ))}
-        {multiple && hiddenCount > 0 && <span className="flex h-6 items-center rounded bg-black/5 px-2 text-sm text-ink/60 dark:bg-white/10 dark:text-ink-dark/60">{locale.more(hiddenCount)}</span>}
+        {multiple && hiddenCount > 0 && <span className="flex h-6 items-center rounded bg-black/5 px-2 text-sm text-ink/65 dark:bg-white/10 dark:text-ink-dark/65">{locale.more(hiddenCount)}</span>}
 
         {searchable ? (
           <span className={cx('relative flex min-w-[4ch] flex-1 items-center', multiple && 'pl-1')}>
             {!multiple && !search && hasValue && <span className="pointer-events-none absolute inset-0 truncate">{labelOf(chosen[0])}</span>}
-            {!search && !hasValue && placeholder && <span className="pointer-events-none absolute inset-0 truncate text-ink/40 dark:text-ink-dark/40">{placeholder}</span>}
+            {!search && !hasValue && placeholder && <span className="pointer-events-none absolute inset-0 truncate text-ink/65 dark:text-ink-dark/65">{placeholder}</span>}
             <input
               ref={inputRef}
               id={id}
               value={search}
               disabled={disabled}
               autoComplete="off"
+              {...combo}
               aria-label={ariaLabel}
-              aria-controls={treeId}
+              aria-labelledby={ariaLabelledby}
               onChange={(e) => {
                 setSearch(e.target.value);
                 if (!open) openList();
@@ -264,10 +261,10 @@ export default function TreeSelect({
             />
           </span>
         ) : (
-          <span className={cx('flex-1 truncate', !hasValue && 'text-ink/40 dark:text-ink-dark/40')}>{hasValue ? labelOf(chosen[0]) : placeholder}</span>
+          <span className={cx('flex-1 truncate', !hasValue && 'text-ink/65 dark:text-ink-dark/65')}>{hasValue ? labelOf(chosen[0]) : placeholder}</span>
         )}
 
-        <span className="pointer-events-none absolute top-1/2 right-2.5 flex -translate-y-1/2 text-ink/40 dark:text-ink-dark/40 [&_svg]:size-4">
+        <span className="pointer-events-none absolute top-1/2 right-2.5 flex -translate-y-1/2 text-ink/65 dark:text-ink-dark/65 [&_svg]:size-4">
           {open && searchable ? <Search /> : <ChevronDown className={cx('transition-transform', open && 'rotate-180')} />}
         </span>
         {allowClear && hasValue && !disabled && (
@@ -275,7 +272,7 @@ export default function TreeSelect({
             type="button"
             aria-label={locale.clear}
             onClick={clear}
-            className="absolute top-1/2 right-2.5 flex -translate-y-1/2 cursor-pointer bg-surface text-ink/40 opacity-0 group-hover/field:opacity-100 hover:text-ink/70 focus-visible:opacity-100 dark:bg-surface-dark dark:text-ink-dark/40 dark:hover:text-ink-dark/70 [@media(hover:none)]:opacity-100 [&_svg]:size-4"
+            className="absolute top-1/2 right-2.5 flex -translate-y-1/2 cursor-pointer bg-surface text-ink/65 opacity-0 group-hover/field:opacity-100 hover:text-ink/70 focus-visible:opacity-100 dark:bg-surface-dark dark:text-ink-dark/65 dark:hover:text-ink-dark/70 [@media(hover:none)]:opacity-100 [&_svg]:size-4"
           >
             <CircleX />
           </button>

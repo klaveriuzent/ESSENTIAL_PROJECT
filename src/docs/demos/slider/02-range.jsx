@@ -27,10 +27,10 @@ export default function Demo() {
         tooltip={{ formatter: rupiah }}
         aria-label={['Nilai PO minimum', 'Nilai PO maksimum']}
       />
-      <p className="text-sm text-ink/65 dark:text-ink-dark/60">
+      <p className="text-sm text-ink/65 dark:text-ink-dark/65">
         {rupiah(price[0])} – {rupiah(price[1])}
       </p>
-      <p className="text-sm text-ink/65 dark:text-ink-dark/60">filter dipakai: {JSON.stringify(applied)}</p>
+      <p className="text-sm text-ink/65 dark:text-ink-dark/65">filter dipakai: {JSON.stringify(applied)}</p>
     </div>
   );
 }

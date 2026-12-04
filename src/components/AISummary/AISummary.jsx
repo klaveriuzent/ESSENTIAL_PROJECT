@@ -77,7 +77,7 @@ function Blocks({ text, caret }) {
 }
 
 const iconButton =
-  'flex size-7 cursor-pointer items-center justify-center rounded-md text-ink/55 transition-colors hover:bg-black/5 hover:text-ink focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:text-ink-dark/55 dark:hover:bg-white/10 dark:hover:text-ink-dark';
+  'flex size-7 cursor-pointer items-center justify-center rounded-md text-ink/65 transition-colors hover:bg-black/5 hover:text-ink focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark';
 
 /**
  * A summary panel for a document (a PO, a quotation, a long comment thread). The text comes from
@@ -169,12 +169,12 @@ export default function AISummary({ onGenerate, autoGenerate = false, defaultTex
       {/* a thin brand line on top marks AI content at a glance */}
       <span className="absolute inset-x-0 top-0 h-0.5 bg-linear-to-r from-primary via-sky-400 to-violet-500" aria-hidden="true" />
       <header className="flex items-center gap-2 px-4 pt-3.5 pb-2">
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-light">
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary-strong dark:bg-primary/20 dark:text-primary-light">
           <WandSparkles className="size-4" />
         </span>
         <h3 className="font-semibold">{title ?? locale.title}</h3>
         {(finished || busy) && (
-          <span className="rounded-full bg-primary/10 px-2 py-px text-[11px] font-medium text-primary dark:bg-primary/20 dark:text-primary-light">{locale.aiGenerated}</span>
+          <span className="rounded-full bg-primary/10 px-2 py-px text-[11px] font-medium text-primary-strong dark:bg-primary/20 dark:text-primary-light">{locale.aiGenerated}</span>
         )}
         <div className="ml-auto flex items-center gap-0.5">
           {busy && (
@@ -212,9 +212,9 @@ export default function AISummary({ onGenerate, autoGenerate = false, defaultTex
           </div>
         )}
         {(state === 'streaming' || finished) && <Blocks text={text} caret={state === 'streaming'} />}
-        {state === 'stopped' && <p className="mt-2 text-xs text-ink/50 italic dark:text-ink-dark/50">{locale.stopped}</p>}
+        {state === 'stopped' && <p className="mt-2 text-xs text-ink/65 italic dark:text-ink-dark/65">{locale.stopped}</p>}
         {state === 'error' && (
-          <div className="flex flex-wrap items-center gap-3 rounded-md bg-danger/[0.07] px-3 py-2 text-danger dark:text-danger-light">
+          <div className="flex flex-wrap items-center gap-3 rounded-md bg-danger/[0.07] px-3 py-2 text-danger-strong dark:text-danger-light">
             <CircleAlert className="size-4 shrink-0" />
             <span className="min-w-0 flex-1">{locale.error}</span>
             <Button size="small" onClick={generate}>
@@ -225,7 +225,7 @@ export default function AISummary({ onGenerate, autoGenerate = false, defaultTex
       </div>
 
       {finished && (onFeedback || disclaimer) && (
-        <footer className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line px-4 py-2 text-xs text-ink/50 dark:border-line-dark dark:text-ink-dark/50">
+        <footer className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line px-4 py-2 text-xs text-ink/65 dark:border-line-dark dark:text-ink-dark/65">
           {disclaimer && <span className="min-w-0 flex-1">{disclaimer === true ? locale.disclaimer : disclaimer}</span>}
           {onFeedback &&
             (feedback ? (

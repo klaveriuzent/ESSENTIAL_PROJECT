@@ -9,8 +9,8 @@ import { AISuggestion } from '@/components';
 
 const ITEMS = [
   { key: 'cc', title: 'Cost center', current: 'CC-100-00', value: 'CC-101-20', label: 'CC-101-20 · Maintenance', confidence: 0.94, reason: 'Pemohon terdaftar di unit Maintenance; CC-100-00 adalah cost center umum.' },
-  { key: 'cat', title: 'Baris 2 · Kategori', value: 'APD', confidence: 0.9, reason: 'Helm safety kelas E termasuk alat pelindung diri.', source: 'Katalog material' },
-  { key: 'price', title: 'Baris 1 · Harga satuan', current: 'Rp 12.900.000', value: 12200000, label: 'Rp 12.200.000', confidence: 0.81, reason: 'Harga kontrak 2026 dengan PT Sinar Komputindo.', source: 'Kontrak K-2026-014' },
+  { key: 'cat', title: 'Baris 2 · Kategori', value: 'APD', confidence: 0.9, reason: 'Barang D termasuk alat pelindung diri.', source: 'Katalog material' },
+  { key: 'price', title: 'Baris 1 · Harga satuan', current: 'Rp 12.900.000', value: 12200000, label: 'Rp 12.200.000', confidence: 0.81, reason: 'Harga kontrak 2026 dengan PT Alfa Komputer.', source: 'Kontrak K-2026-014' },
   { key: 'date', title: 'Tanggal dibutuhkan', current: '25 Des 2026', value: '2027-01-05', label: '5 Jan 2027', confidence: 0.66, reason: 'Gudang tutup 24 Des–2 Jan; pengiriman di masa itu akan tertahan.' },
 ];
 

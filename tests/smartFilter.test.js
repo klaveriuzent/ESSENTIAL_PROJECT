@@ -6,7 +6,7 @@ const NOW = new Date(2026, 11, 4); // Friday 4 December 2026
 const opt = (label, value = label) => ({ label, value });
 const FIELDS = [
   { key: 'poNumber', label: 'Nomor PO', type: 'text', synonyms: ['no po'] },
-  { key: 'vendor', label: 'Vendor', type: 'select', options: [opt('PT Sinar Komputindo'), opt('CV Aman Jaya Safety'), opt('PT Mitra Stationery')] },
+  { key: 'vendor', label: 'Vendor', type: 'select', options: [opt('PT Alfa Komputer'), opt('CV Foxtrot Safety'), opt('PT Charlie Stationery')] },
   { key: 'status', label: 'Status', type: 'select', options: [opt('Draft'), opt('Pending'), opt('Approved'), opt('Rejected')] },
   { key: 'amount', label: 'Nilai', type: 'number' },
   { key: 'date', label: 'Tanggal', type: 'date' },
@@ -70,9 +70,9 @@ describe('smart filter parsing', () => {
 
   it('negates options and matches vendor names by a distinctive word', () => {
     assert.deepEqual(parse('bukan draft').filters, [{ field: 'status', op: 'notIn', value: ['Draft'] }]);
-    assert.deepEqual(parse('vendor sinar').filters, [{ field: 'vendor', op: 'in', value: ['PT Sinar Komputindo'] }]);
-    assert.deepEqual(parse('pt mitra stationery ditolak').filters, [
-      { field: 'vendor', op: 'in', value: ['PT Mitra Stationery'] },
+    assert.deepEqual(parse('vendor alfa').filters, [{ field: 'vendor', op: 'in', value: ['PT Alfa Komputer'] }]);
+    assert.deepEqual(parse('pt charlie stationery ditolak').filters, [
+      { field: 'vendor', op: 'in', value: ['PT Charlie Stationery'] },
       { field: 'status', op: 'in', value: ['Rejected'] },
     ]);
   });

@@ -111,7 +111,7 @@ export default function InputNumber({ locale: localeProp,
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => stepBy(dir)}
         className={cx(
-          'flex h-full shrink-0 cursor-pointer items-center justify-center border-line text-ink/55 transition-colors hover:bg-black/5 hover:text-primary dark:hover:text-primary-light disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent dark:border-line-dark dark:text-ink-dark/55 dark:hover:bg-white/10',
+          'flex h-full shrink-0 cursor-pointer items-center justify-center border-line text-ink/65 transition-colors hover:bg-black/5 hover:text-primary dark:hover:text-primary-light disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent dark:border-line-dark dark:text-ink-dark/65 dark:hover:bg-white/10',
           { small: 'w-6', middle: 'w-8', large: 'w-10' }[size] ?? 'w-8',
           dir > 0 ? 'border-l' : 'border-r'
         )}
@@ -125,7 +125,7 @@ export default function InputNumber({ locale: localeProp,
       className={cx('group/field relative flex w-full items-center gap-2 overflow-hidden', s.h, sides ? null : stacked ? s.pl : s.px, s.text, fieldBox({ status, disabled, variant, rounded: radius }))}
     >
       {sides && sideButton(-1)}
-      {prefix && <span className="flex shrink-0 items-center text-ink/45 dark:text-ink-dark/45 [&_svg]:size-4">{prefix}</span>}
+      {prefix && <span className="flex shrink-0 items-center text-ink/65 dark:text-ink-dark/65 [&_svg]:size-4">{prefix}</span>}
       <input
         id={id}
         inputMode="decimal"
@@ -177,7 +177,7 @@ export default function InputNumber({ locale: localeProp,
               aria-label={label}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => stepBy(dir)}
-              className="flex flex-1 cursor-pointer items-center justify-center text-ink/45 dark:text-ink-dark/45 first:border-b first:border-line hover:bg-black/5 hover:text-primary dark:hover:bg-white/10 dark:hover:text-primary-light dark:first:border-line-dark"
+              className="flex flex-1 cursor-pointer items-center justify-center text-ink/65 dark:text-ink-dark/65 first:border-b first:border-line hover:bg-black/5 hover:text-primary dark:hover:bg-white/10 dark:hover:text-primary-light dark:first:border-line-dark"
             >
               <Icon className="size-3" />
             </button>

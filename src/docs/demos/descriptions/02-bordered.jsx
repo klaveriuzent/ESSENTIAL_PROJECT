@@ -10,7 +10,7 @@ const items = [
   { label: 'Item', children: 'Safety Helmet' },
   { label: 'Qty', children: '10 pcs' },
   { label: 'Unit price', children: 'Rp 185.000' },
-  { label: 'Vendor', children: 'PT Teknik Utama' },
+  { label: 'Vendor', children: 'PT Bravo Teknik' },
   { label: 'Requester', children: 'Admin Demo' },
   { label: 'Department', children: 'Maintenance' },
   { label: 'Notes', children: 'Color: white, with chin strap. Deliver to warehouse B.', span: 'filled' },

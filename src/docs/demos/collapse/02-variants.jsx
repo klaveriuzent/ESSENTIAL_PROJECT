@@ -10,7 +10,7 @@ import { Badge, Button, Collapse } from '@/components';
 
 const items = [
   { key: 'items', label: 'Items (3)', children: 'Office Paper A4 × 20, Printer Toner × 2, Safety Helmet × 10' },
-  { key: 'vendor', label: 'Vendor', extra: <Badge count="Verified" color="success" />, children: 'PT Sinar Jaya · Jl. Industri No. 12, Bekasi' },
+  { key: 'vendor', label: 'Vendor', extra: <Badge count="Verified" color="success" />, children: 'PT Alfa Jaya · Jl. Industri No. 12, Bekasi' },
   { key: 'notes', label: 'Notes', children: 'Deliver before the end of the month.' },
   { key: 'audit', label: 'Audit log (locked)', collapsible: 'disabled', children: '-' },
 ];
@@ -27,7 +27,7 @@ export default function Demo() {
         activeKey={open}
         onChange={setOpen}
       />
-      <p className="text-sm text-ink/65">activeKey: {JSON.stringify(open)}</p>
+      <p className="text-sm text-ink/65 dark:text-ink-dark/65">activeKey: {JSON.stringify(open)}</p>
       <div className="grid gap-6 md:grid-cols-2">
         <Collapse items={items.slice(0, 3)} expandIconPosition="end" size="small" defaultActiveKey={['items']} />
         <Collapse items={items.slice(0, 3)} ghost defaultActiveKey={['vendor']} />

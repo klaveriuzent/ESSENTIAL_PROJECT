@@ -21,7 +21,7 @@ export default function Demo() {
           user={{ name: 'Admin Demo' }}
         >
           <label className="hidden items-center gap-2 rounded-md border border-line px-2 sm:flex">
-            <Search className="size-4 text-ink/65" />
+            <Search className="size-4 text-ink/65 dark:text-ink-dark/65" />
             <input type="search" placeholder="Search..." aria-label="Search" className="h-8 w-40 bg-transparent text-sm outline-none" />
           </label>
         </AppHeader>

@@ -12,8 +12,8 @@ describe('autocomplete helpers', () => {
   });
 
   it('filters by label, ignoring case', () => {
-    const opts = normalizeOptions(['PT Sinar Komputindo', 'CV Aman Jaya', 'PT Mitra Stationery']);
-    assert.deepEqual(filterOptions(opts, 'pt', true).map((o) => o.value), ['PT Sinar Komputindo', 'PT Mitra Stationery']);
+    const opts = normalizeOptions(['PT Alfa Komputer', 'CV Foxtrot', 'PT Charlie Stationery']);
+    assert.deepEqual(filterOptions(opts, 'pt', true).map((o) => o.value), ['PT Alfa Komputer', 'PT Charlie Stationery']);
     assert.equal(filterOptions(opts, 'xyz', false).length, 3);
     assert.equal(filterOptions(opts, 'aman', (input, o) => o.value.startsWith('CV')).length, 1);
     assert.equal(defaultFilter('', opts[0]), true);

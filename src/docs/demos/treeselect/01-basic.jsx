@@ -28,7 +28,7 @@ export default function Demo({ size = 'middle' }) {
           placeholder="Pilih cost center"
           aria-label="Cost center"
         />
-        <span className="text-xs text-ink/65 dark:text-ink-dark/60">value: {JSON.stringify(costCenter)}</span>
+        <span className="text-xs text-ink/65 dark:text-ink-dark/65">value: {JSON.stringify(costCenter)}</span>
       </div>
 
       <Form layout="vertical" size={size} onFinish={setResult}>

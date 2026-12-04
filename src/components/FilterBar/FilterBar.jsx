@@ -105,7 +105,7 @@ function Editor({ field, initial, onApply, onRemove, onBack, locale, opLabel }) 
       op === 'between' ? (
         <div className="flex items-center gap-2">
           <InputNumber size="small" controls={false} placeholder={locale.from} value={value[0]} onChange={(v) => setValue([v, value[1]])} onKeyDown={onEnter} autoFocus />
-          <span className="text-ink/40 dark:text-ink-dark/40">–</span>
+          <span className="text-ink/65 dark:text-ink-dark/65">–</span>
           <InputNumber size="small" controls={false} placeholder={locale.to} value={value[1]} onChange={(v) => setValue([value[0], v])} onKeyDown={onEnter} />
         </div>
       ) : (
@@ -126,7 +126,7 @@ function Editor({ field, initial, onApply, onRemove, onBack, locale, opLabel }) 
     <div className="w-72 max-w-[calc(100vw-1rem)] text-sm">
       <div className="flex items-center gap-1 border-b border-line px-2 py-2 dark:border-line-dark">
         {onBack && (
-          <button type="button" aria-label={locale.back} onClick={onBack} className="flex size-6 cursor-pointer items-center justify-center rounded text-ink/50 hover:bg-black/5 hover:text-ink dark:text-ink-dark/50 dark:hover:bg-white/10 dark:hover:text-ink-dark [&_svg]:size-4">
+          <button type="button" aria-label={locale.back} onClick={onBack} className="flex size-6 cursor-pointer items-center justify-center rounded text-ink/65 hover:bg-black/5 hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark [&_svg]:size-4">
             <ChevronLeft />
           </button>
         )}
@@ -184,16 +184,16 @@ function Chip({ filter, field, onChange, onRemove, locale, opLabel }) {
         }
       >
         <button type="button" aria-expanded={open} className="flex max-w-80 cursor-pointer items-center gap-1 pr-1 pl-2.5 transition-colors hover:bg-primary/10 dark:hover:bg-primary/20">
-          <span className="text-ink/60 dark:text-ink-dark/60">{field.label}</span>
-          <span className="text-ink/45 dark:text-ink-dark/45">{opLabel(field, filter.op)}</span>
-          <span className="truncate font-medium text-primary dark:text-primary-light">{describeValue(filter, field)}</span>
+          <span className="text-ink/65 dark:text-ink-dark/65">{field.label}</span>
+          <span className="text-ink/65 dark:text-ink-dark/65">{opLabel(field, filter.op)}</span>
+          <span className="truncate font-medium text-primary-strong dark:text-primary-light">{describeValue(filter, field)}</span>
         </button>
       </Pop>
       <button
         type="button"
         aria-label={`${locale.remove} ${field.label}`}
         onClick={onRemove}
-        className="flex w-7 cursor-pointer items-center justify-center text-ink/45 transition-colors hover:bg-primary/10 hover:text-ink dark:text-ink-dark/45 dark:hover:bg-primary/20 dark:hover:text-ink-dark [&_svg]:size-3.5"
+        className="flex w-7 cursor-pointer items-center justify-center text-ink/65 transition-colors hover:bg-primary/10 hover:text-ink dark:text-ink-dark/65 dark:hover:bg-primary/20 dark:hover:text-ink-dark [&_svg]:size-3.5"
       >
         <X />
       </button>
@@ -259,7 +259,7 @@ function SavedFilters({ saved, current, onApply, onSave, onDelete, locale }) {
   };
   const panel = (
     <div className="w-72 max-w-[calc(100vw-1rem)] text-sm">
-      <div className="border-b border-line px-3 py-2 text-xs font-medium tracking-wide text-ink/50 uppercase dark:border-line-dark dark:text-ink-dark/50">{locale.saved}</div>
+      <div className="border-b border-line px-3 py-2 text-xs font-medium tracking-wide text-ink/65 uppercase dark:border-line-dark dark:text-ink-dark/65">{locale.saved}</div>
       {saved.length ? (
         <ul className="max-h-60 overflow-y-auto py-1 [scrollbar-width:thin]">
           {saved.map((s) => {
@@ -274,16 +274,16 @@ function SavedFilters({ saved, current, onApply, onSave, onDelete, locale }) {
                   }}
                   className={cx('flex min-w-0 flex-1 cursor-pointer items-center gap-2 px-3 py-2 text-left transition-colors hover:bg-black/5 dark:hover:bg-white/10', on && 'font-medium text-primary dark:text-primary-light')}
                 >
-                  <Bookmark className={cx('size-3.5 shrink-0', on ? 'fill-current' : 'text-ink/40 dark:text-ink-dark/40')} />
+                  <Bookmark className={cx('size-3.5 shrink-0', on ? 'fill-current' : 'text-ink/65 dark:text-ink-dark/65')} />
                   <span className="truncate">{s.label}</span>
-                  <span className="ml-auto shrink-0 text-xs font-normal text-ink/40 dark:text-ink-dark/40">{s.value.length}</span>
+                  <span className="ml-auto shrink-0 text-xs font-normal text-ink/65 dark:text-ink-dark/65">{s.value.length}</span>
                 </button>
                 {onDelete && (
                   <button
                     type="button"
                     aria-label={`${locale.remove} ${s.label}`}
                     onClick={() => onDelete(s.key)}
-                    className="flex w-9 shrink-0 cursor-pointer items-center justify-center text-ink/35 opacity-0 transition hover:bg-danger/10 hover:text-danger group-hover/saved:opacity-100 focus-visible:opacity-100 dark:text-ink-dark/35 dark:hover:text-danger-light [@media(hover:none)]:opacity-100 [&_svg]:size-3.5"
+                    className="flex w-9 shrink-0 cursor-pointer items-center justify-center text-ink/65 opacity-0 transition hover:bg-danger/10 hover:text-danger group-hover/saved:opacity-100 focus-visible:opacity-100 dark:text-ink-dark/65 dark:hover:text-danger-light [@media(hover:none)]:opacity-100 [&_svg]:size-3.5"
                   >
                     <Trash2 />
                   </button>
@@ -293,11 +293,11 @@ function SavedFilters({ saved, current, onApply, onSave, onDelete, locale }) {
           })}
         </ul>
       ) : (
-        <p className="px-3 py-3 text-ink/50 dark:text-ink-dark/50">{locale.noSaved}</p>
+        <p className="px-3 py-3 text-ink/65 dark:text-ink-dark/65">{locale.noSaved}</p>
       )}
       {onSave && (
         <div className="border-t border-line p-3 dark:border-line-dark">
-          <div className="mb-1.5 text-xs font-medium text-ink/60 dark:text-ink-dark/60">{locale.saveCurrent}</div>
+          <div className="mb-1.5 text-xs font-medium text-ink/65 dark:text-ink-dark/65">{locale.saveCurrent}</div>
           <div className="flex gap-2">
             <Input size="small" value={name} disabled={!current.length} placeholder={locale.savePlaceholder} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && save()} />
             <Button size="small" disabled={!name.trim() || !current.length} onClick={save}>
@@ -374,7 +374,7 @@ export default function FilterBar({
       {search && (
         <Input
           allowClear
-          prefix={<Search className="size-4 text-ink/40 dark:text-ink-dark/40" />}
+          prefix={<Search className="size-4 text-ink/65 dark:text-ink-dark/65" />}
           placeholder={searchOpts.placeholder ?? locale.search}
           value={text ?? ''}
           onChange={(e) => {
@@ -399,13 +399,13 @@ export default function FilterBar({
       )}
       <AddFilter fields={fields} locale={locale} opLabel={opLabel} onAdd={(f) => change([...list, f])} />
       {list.length > 0 && (
-        <button type="button" onClick={() => change([])} className="h-8 cursor-pointer rounded-md px-2 text-sm text-ink/55 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/55 dark:hover:bg-white/10 dark:hover:text-ink-dark">
+        <button type="button" onClick={() => change([])} className="h-8 cursor-pointer rounded-md px-2 text-sm text-ink/65 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark">
           {locale.clearAll}
         </button>
       )}
       {(savedFilters || extra) && (
         <div className="ml-auto flex items-center gap-2">
-          {extra && <span className="text-sm text-ink/55 dark:text-ink-dark/55">{extra}</span>}
+          {extra && <span className="text-sm text-ink/65 dark:text-ink-dark/65">{extra}</span>}
           {savedFilters && <SavedFilters saved={savedFilters} current={list} onApply={change} onSave={onSaveFilter} onDelete={onDeleteSavedFilter} locale={locale} />}
         </div>
       )}

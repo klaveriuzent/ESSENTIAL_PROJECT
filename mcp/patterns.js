@@ -7,7 +7,7 @@ import { buildPage } from './scaffold.js';
 
 const PR_FIELDS = [
   { name: 'title', label: 'Title', type: 'text', required: true },
-  { name: 'vendor', label: 'Vendor', type: 'select', options: ['PT Sinar Komputindo', 'CV Aman Jaya Safety', 'PT Mitra Stationery'], required: true },
+  { name: 'vendor', label: 'Vendor', type: 'select', options: ['PT Alfa Komputer', 'CV Foxtrot Safety', 'PT Charlie Stationery'], required: true },
   { name: 'status', label: 'Status', type: 'select', options: ['Draft', 'Pending', 'Approved', 'Rejected'] },
   { name: 'amount', label: 'Amount', type: 'money', required: true },
   { name: 'neededBy', label: 'Needed by', type: 'date' },
@@ -21,7 +21,7 @@ import { FilterBar, SmartFilter, Table, applyFilters } from '${from}';
 
 // fields shared by SmartFilter and FilterBar; synonyms help the sentence reader
 const fields = [
-  { key: 'vendor', label: 'Vendor', type: 'select', options: [{ label: 'PT Sinar Komputindo', value: 'PT Sinar Komputindo' }] },
+  { key: 'vendor', label: 'Vendor', type: 'select', options: [{ label: 'PT Alfa Komputer', value: 'PT Alfa Komputer' }] },
   { key: 'status', label: 'Status', type: 'select', options: ['Draft', 'Pending', 'Approved', 'Rejected'].map((v) => ({ label: v, value: v })) },
   { key: 'amount', label: 'Amount', type: 'number', synonyms: ['nilai', 'total'] },
   { key: 'date', label: 'Date', type: 'date' },

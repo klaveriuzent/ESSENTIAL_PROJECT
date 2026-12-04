@@ -19,7 +19,7 @@ export function acceptsOnTab(event, fieldValue, suggestion) {
   return typed === '' || target.startsWith(typed);
 }
 
-/** The part of the suggestion still to type after what is in the field ("PT Si" -> "nar Komputindo"). */
+/** The part of the suggestion still to type after what is in the field ("PT Al" -> "fa Komputer"). */
 export function completionOf(fieldValue, suggestion) {
   const typed = text(fieldValue);
   const target = text(suggestion);

@@ -13,7 +13,7 @@ const items = [
   { label: '10 Nov', children: 'Request created' },
   { label: '11 Nov', children: 'Approved by department head', color: 'green' },
   { label: '12 Nov', children: 'Approved by purchasing', color: 'green' },
-  { label: '13 Nov', children: 'PO sent to PT Sinar Jaya' },
+  { label: '13 Nov', children: 'PO sent to PT Alfa Jaya' },
   { label: '18 Nov', children: 'Partial delivery (60%)', color: 'orange' },
 ];
 
