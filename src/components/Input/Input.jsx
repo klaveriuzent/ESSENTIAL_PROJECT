@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { CircleX, Eye, EyeOff, Loader2, Search as SearchIcon } from '../../lib/icons.jsx';
 import { HEIGHT, ROUNDED, cx, unless } from '../../lib/cx.js';
 import { FIELD_SIZES, addonClass, fakeEvent, fieldBox, fullWidthUnless, innerInput, useControlled, useFieldProps } from '../Form/context.js';
+import InputOTP from '../InputOTP/InputOTP.jsx';
 
 const iconSlot = 'flex shrink-0 items-center text-ink/45 dark:text-ink-dark/45 [&_svg]:size-4';
 
@@ -281,3 +282,4 @@ function Search({ onSearch, enterButton = false, loading = false, size: sizeProp
 Input.Password = Password;
 Input.TextArea = TextArea;
 Input.Search = Search;
+Input.OTP = InputOTP;

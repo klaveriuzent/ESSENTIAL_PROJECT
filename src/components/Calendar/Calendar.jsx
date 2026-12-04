@@ -1,0 +1,402 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight } from '../../lib/icons.jsx';
+import { cx } from '../../lib/cx.js';
+import Button from '../Button/Button.jsx';
+import { useControlled } from '../Form/context.js';
+import { FloatingTrigger } from '../Popover/Popover.jsx';
+import Radio from '../Radio/Radio.jsx';
+import { addMonths, clampDate, inRange, monthKey, monthMatrix, moveDate, moveMonth, parseISO, splitItems, toISO, weekdayOrder } from './calendarUtils.js';
+
+const DEFAULT_LOCALE = {
+  today: 'Today',
+  month: 'Month',
+  year: 'Year',
+  prevMonth: 'Previous month',
+  nextMonth: 'Next month',
+  prevYear: 'Previous year',
+  nextYear: 'Next year',
+  months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  monthsShort: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+  weekdaysNarrow: ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
+  more: (n) => `+${n} more`,
+  events: (n) => `${n} ${n === 1 ? 'event' : 'events'}`,
+};
+
+// Full class strings so Tailwind finds them.
+const EVENT_COLORS = {
+  primary: { chip: 'bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-light', dot: 'bg-primary' },
+  success: { chip: 'bg-success/10 text-success dark:bg-success/20 dark:text-success-light', dot: 'bg-success' },
+  warning: { chip: 'bg-warning/15 text-amber-700 dark:bg-warning/20 dark:text-warning', dot: 'bg-warning' },
+  danger: { chip: 'bg-danger/10 text-danger dark:bg-danger/20 dark:text-danger-light', dot: 'bg-danger' },
+  info: { chip: 'bg-info/15 text-cyan-700 dark:bg-info/20 dark:text-info', dot: 'bg-info' },
+  default: { chip: 'bg-black/[0.05] text-ink/80 dark:bg-white/10 dark:text-ink-dark/80', dot: 'bg-ink/40 dark:bg-ink-dark/40' },
+};
+
+const todayISO = () => toISO(new Date());
+
+/** One event line: a colored chip with the title (or a dot in the small calendar). */
+function EventChip({ event, onClick }) {
+  const color = EVENT_COLORS[event.color] ?? EVENT_COLORS.primary;
+  const custom = event.color && !EVENT_COLORS[event.color] ? { background: event.color, color: '#fff' } : undefined;
+  const Tag = onClick ? 'button' : 'div';
+  return (
+    <Tag
+      type={onClick ? 'button' : undefined}
+      onClick={
+        onClick &&
+        ((e) => {
+          e.stopPropagation();
+          onClick(event);
+        })
+      }
+      title={event.title}
+      className={cx('flex w-full min-w-0 items-center gap-1.5 rounded px-1.5 py-0.5 text-left text-xs leading-4', !custom && color.chip, onClick && 'cursor-pointer hover:brightness-95 dark:hover:brightness-125')}
+      style={custom}
+    >
+      <span className="truncate">{event.title}</span>
+    </Tag>
+  );
+}
+
+/**
+ * A month (or year) calendar for schedules: delivery dates, invoice due dates, approver leave.
+ * Values are 'YYYY-MM-DD' strings, like DatePicker's.
+ *
+ * @param {string} value / defaultValue      selected date
+ * @param {(date: string) => void} onChange   selected date changed
+ * @param {(date: string, info: { source: 'date'|'month' }) => void} onSelect   any pick, also the same date
+ * @param {(date: string, mode) => void} onPanelChange   shown month / mode changed
+ * @param {'month'|'year'} mode / defaultMode   days of a month, or the 12 months of a year
+ * @param {boolean} fullscreen     big cells with room for events (default) or a small card
+ * @param {{ date, title, color?, key? }[]} events   shown in their day's cell; color: theme name or CSS color
+ * @param {number} maxEvents       lines per cell before "+n more" (default 3)
+ * @param {(event) => void} onEventClick
+ * @param {(date: string, info) => ReactNode} cellRender   extra content in a cell; info.type 'date' | 'month'
+ * @param {(date: string) => boolean} disabledDate
+ * @param {[string, string]} validRange   earliest and latest selectable date
+ * @param {number} firstDayOfWeek   0 = Sunday (default), 1 = Monday
+ * @param {object} locale
+ */
+export default function Calendar({
+  value: valueProp,
+  defaultValue,
+  onChange,
+  onSelect,
+  onPanelChange,
+  mode: modeProp,
+  defaultMode = 'month',
+  fullscreen = true,
+  events,
+  maxEvents = 3,
+  onEventClick,
+  cellRender,
+  disabledDate,
+  validRange,
+  firstDayOfWeek = 0,
+  locale: localeProp,
+  className,
+  style,
+  'aria-label': ariaLabel,
+}) {
+  const locale = { ...DEFAULT_LOCALE, ...localeProp };
+  const [value, setValue] = useControlled(valueProp, defaultValue ?? null);
+  const [mode, setMode] = useControlled(modeProp, defaultMode);
+  // the highlighted (keyboard) date; the panel shows its month / year
+  const [focus, setFocus] = useState(() => clampDate(parseISO(value) ?? parseISO(todayISO()), validRange));
+  const [keyboard, setKeyboard] = useState(false);
+  const gridRef = useRef(null);
+
+  // a new value from outside shows its month
+  useEffect(() => {
+    const d = parseISO(value);
+    if (d) setFocus(d);
+  }, [value]);
+
+  // keyboard moves: focus the new cell once it is rendered
+  useEffect(() => {
+    if (!keyboard) return;
+    const key = mode === 'year' ? monthKey(focus) : toISO(focus);
+    gridRef.current?.querySelector(`[data-cell="${key}"]`)?.focus({ preventScroll: false });
+  }, [focus, mode, keyboard]);
+
+  const eventsByDay = useMemo(() => {
+    const map = new Map();
+    for (const e of events ?? []) {
+      const k = String(e.date).slice(0, 10);
+      if (!map.has(k)) map.set(k, []);
+      map.get(k).push(e);
+    }
+    return map;
+  }, [events]);
+
+  const today = todayISO();
+  const isDisabled = (iso) => !inRange(iso, validRange) || !!disabledDate?.(iso, parseISO(iso));
+
+  const showPanel = (d, nextMode = mode) => {
+    const next = clampDate(d, validRange);
+    const changed = monthKey(next) !== monthKey(focus) || nextMode !== mode;
+    setFocus(next);
+    if (changed) onPanelChange?.(toISO(next), nextMode);
+  };
+
+  const pick = (iso, source = 'date') => {
+    if (source === 'date' && isDisabled(iso)) return;
+    if (source === 'month') {
+      // a month in the year view: open that month
+      const d = new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, 1);
+      setMode('month');
+      showPanel(d, 'month');
+      onSelect?.(toISO(d), { source });
+      return;
+    }
+    setFocus(parseISO(iso));
+    if (iso !== value) {
+      setValue(iso);
+      onChange?.(iso);
+    }
+    if (monthKey(parseISO(iso)) !== monthKey(focus)) onPanelChange?.(iso, mode);
+    onSelect?.(iso, { source });
+  };
+
+  const step = (n) => showPanel(mode === 'year' ? addMonths(focus, n * 12) : addMonths(focus, n));
+  const canStep = (n) => {
+    if (!validRange) return true;
+    const target = mode === 'year' ? String(focus.getFullYear() + n) : monthKey(addMonths(focus, n));
+    return inRange(target.length === 4 ? `${target}-${n < 0 ? '12' : '01'}` : target, validRange);
+  };
+
+  const onGridKey = (e) => {
+    const next = mode === 'year' ? moveMonth(focus, e.key) : moveDate(focus, e.key, { firstDay: firstDayOfWeek, shift: e.shiftKey });
+    if (next) {
+      e.preventDefault();
+      setKeyboard(true);
+      showPanel(next);
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      pick(mode === 'year' ? monthKey(focus) : toISO(focus), mode === 'year' ? 'month' : 'date');
+    }
+  };
+
+  const title = mode === 'year' ? String(focus.getFullYear()) : `${locale.months[focus.getMonth()]} ${focus.getFullYear()}`;
+  const iconBtn = 'size-8 justify-center p-0';
+
+  const header = (
+    <div className={cx('flex flex-wrap items-center gap-2', fullscreen ? 'mb-3' : 'mb-2 px-1')}>
+      <h3 className={cx('mr-auto font-semibold', fullscreen ? 'text-lg' : 'text-sm')} aria-live="polite">
+        {title}
+      </h3>
+      <div className="flex items-center gap-1">
+        <Button type="text" size="small" className={iconBtn} icon={<ChevronLeft />} disabled={!canStep(-1)} onClick={() => step(-1)} aria-label={mode === 'year' ? locale.prevYear : locale.prevMonth} />
+        {fullscreen && (
+          <Button size="small" onClick={() => pick(today)} disabled={isDisabled(today)}>
+            {locale.today}
+          </Button>
+        )}
+        <Button type="text" size="small" className={iconBtn} icon={<ChevronRight />} disabled={!canStep(1)} onClick={() => step(1)} aria-label={mode === 'year' ? locale.nextYear : locale.nextMonth} />
+      </div>
+      <Radio.Group
+        optionType="button"
+        size="small"
+        value={mode}
+        onChange={(e) => {
+          setMode(e.target.value);
+          onPanelChange?.(toISO(focus), e.target.value);
+        }}
+        options={[
+          { label: locale.month, value: 'month' },
+          { label: locale.year, value: 'year' },
+        ]}
+      />
+    </div>
+  );
+
+  const days = monthMatrix(focus, firstDayOfWeek);
+  const shownMonth = focus.getMonth();
+  // drop trailing weeks that hold only next month's days
+  const weeks = [];
+  for (let w = 0; w < 6; w++) {
+    const week = days.slice(w * 7, w * 7 + 7);
+    if (w < 4 || week.some((d) => d.getMonth() === shownMonth)) weeks.push(week);
+  }
+
+  const dayCell = (d) => {
+    const iso = toISO(d);
+    const inMonth = d.getMonth() === shownMonth;
+    const selected = iso === value;
+    const isToday = iso === today;
+    const disabled = isDisabled(iso);
+    const focused = iso === toISO(focus);
+    const list = eventsByDay.get(iso) ?? [];
+    const { shown, more } = splitItems(list, maxEvents);
+    const extra = cellRender?.(iso, { type: 'date', date: d, today: isToday, inView: inMonth, selected });
+
+    const number = (
+      <span
+        className={cx(
+          'inline-flex items-center justify-center rounded-full tabular-nums',
+          fullscreen ? 'size-7 self-end text-sm' : 'size-8 text-sm',
+          isToday && !selected && 'font-semibold text-primary ring-1 ring-primary dark:text-primary-light dark:ring-primary-light',
+          selected && 'bg-primary font-semibold text-white'
+        )}
+      >
+        {d.getDate()}
+      </span>
+    );
+
+    return (
+      <div
+        key={iso}
+        role="gridcell"
+        data-cell={iso}
+        tabIndex={focused ? 0 : -1}
+        aria-selected={selected}
+        aria-disabled={disabled || undefined}
+        aria-current={isToday ? 'date' : undefined}
+        aria-label={`${d.getDate()} ${locale.months[d.getMonth()]} ${d.getFullYear()}${list.length ? `, ${locale.events(list.length)}` : ''}`}
+        onClick={() => {
+          setKeyboard(false);
+          pick(iso);
+        }}
+        className={cx(
+          'group/cell relative outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-inset',
+          disabled ? 'cursor-not-allowed bg-black/[0.03] dark:bg-white/[0.03]' : 'cursor-pointer',
+          fullscreen
+            ? cx(
+                'flex min-h-28 min-w-0 flex-col gap-1 border-t-2 p-1.5 transition-colors',
+                selected ? 'border-primary bg-primary/[0.06] dark:bg-primary/15' : 'border-line dark:border-line-dark',
+                !disabled && !selected && 'hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'
+              )
+            : cx('flex h-10 flex-col items-center justify-center', !disabled && !selected && '[&>span:first-child]:hover:bg-black/[0.06] dark:[&>span:first-child]:hover:bg-white/10'),
+          !inMonth && 'opacity-45',
+          disabled && 'opacity-40'
+        )}
+      >
+        {number}
+        {fullscreen ? (
+          <div className="flex min-w-0 flex-col gap-0.5">
+            {shown.map((ev, i) => (
+              <EventChip key={ev.key ?? i} event={ev} onClick={onEventClick} />
+            ))}
+            {more > 0 && (
+              // clicks and keys inside the "+n more" popup (rendered in a portal) must not select the day
+              <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+              <FloatingTrigger
+                trigger="click"
+                placement="bottom"
+                role="dialog"
+                zIndex={1030}
+                panelClassName="rounded-lg border border-line bg-surface text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark"
+                arrowClassName="border border-line bg-surface dark:border-line-dark dark:bg-surface-dark"
+                popup={
+                  <div className="flex w-56 flex-col gap-1 p-2">
+                    <div className="px-1 pb-1 text-xs font-medium text-ink/60 dark:text-ink-dark/60">
+                      {d.getDate()} {locale.months[d.getMonth()]}
+                    </div>
+                    {list.map((ev, i) => (
+                      <EventChip key={ev.key ?? i} event={ev} onClick={onEventClick} />
+                    ))}
+                  </div>
+                }
+              >
+                <button
+                  type="button"
+                  className="w-full cursor-pointer rounded px-1.5 py-0.5 text-left text-xs text-ink/60 hover:bg-black/[0.05] hover:text-ink dark:text-ink-dark/60 dark:hover:bg-white/10 dark:hover:text-ink-dark"
+                >
+                  {locale.more(more)}
+                </button>
+              </FloatingTrigger>
+              </div>
+            )}
+            {extra}
+          </div>
+        ) : (
+          (list.length > 0 || extra) && (
+            <span className="flex h-1.5 items-center gap-0.5" aria-hidden="true">
+              {list.slice(0, 3).map((ev, i) => (
+                // small calendar: up to three colored dots instead of titles
+                <span key={i} className={cx('size-1 rounded-full', (EVENT_COLORS[ev.color] ?? EVENT_COLORS.primary).dot)} />
+              ))}
+              {extra}
+            </span>
+          )
+        )}
+      </div>
+    );
+  };
+
+  const monthCell = (m) => {
+    const d = new Date(focus.getFullYear(), m, 1);
+    const key = monthKey(d);
+    const selected = value?.slice(0, 7) === key;
+    const isNow = today.slice(0, 7) === key;
+    const disabled = !inRange(key, validRange);
+    const count = [...eventsByDay.entries()].reduce((n, [k, l]) => (k.startsWith(key) ? n + l.length : n), 0);
+    const extra = cellRender?.(key, { type: 'month', date: d, today: isNow, inView: true, selected });
+    return (
+      <div
+        key={key}
+        role="gridcell"
+        data-cell={key}
+        tabIndex={key === monthKey(focus) ? 0 : -1}
+        aria-selected={selected}
+        aria-disabled={disabled || undefined}
+        aria-current={isNow ? 'date' : undefined}
+        onClick={() => {
+          setKeyboard(false);
+          if (!disabled) pick(key, 'month');
+        }}
+        className={cx(
+          'relative flex flex-col gap-1 outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-inset',
+          fullscreen ? 'min-h-24 border-t-2 p-2 transition-colors' : 'h-14 items-center justify-center rounded-md text-sm',
+          fullscreen && (selected ? 'border-primary bg-primary/[0.06] dark:bg-primary/15' : 'border-line dark:border-line-dark'),
+          !fullscreen && selected && 'bg-primary text-white',
+          disabled ? 'cursor-not-allowed opacity-40' : cx('cursor-pointer', !selected && 'hover:bg-black/[0.03] dark:hover:bg-white/[0.05]')
+        )}
+      >
+        <span className={cx('font-medium', isNow && !selected && 'text-primary dark:text-primary-light')}>{fullscreen ? locale.months[m] : locale.monthsShort[m]}</span>
+        {fullscreen && count > 0 && <span className="text-xs text-ink/55 dark:text-ink-dark/55">{locale.events(count)}</span>}
+        {extra}
+      </div>
+    );
+  };
+
+  const order = weekdayOrder(firstDayOfWeek);
+
+  return (
+    <div
+      className={cx(
+        'text-ink dark:text-ink-dark',
+        !fullscreen && 'w-80 rounded-lg border border-line bg-surface p-3 dark:border-line-dark dark:bg-surface-dark',
+        className
+      )}
+      style={style}
+    >
+      {header}
+      <div ref={gridRef} role="grid" aria-label={ariaLabel ?? title} onKeyDown={onGridKey} onBlur={() => setKeyboard(false)}>
+        {mode === 'year' ? (
+          [0, 3, 6, 9].map((start) => (
+            <div key={start} role="row" className={cx('grid grid-cols-3', fullscreen ? 'gap-x-2' : 'gap-1 py-0.5')}>
+              {[0, 1, 2].map((i) => monthCell(start + i))}
+            </div>
+          ))
+        ) : (
+          <>
+            <div role="row" className={cx('grid grid-cols-7', fullscreen ? 'gap-x-1.5 pb-1' : 'pb-1')}>
+              {order.map((w) => (
+                <div key={w} role="columnheader" aria-label={locale.weekdays[w]} className={cx('text-xs font-medium text-ink/55 dark:text-ink-dark/55', fullscreen ? 'px-1.5 text-right' : 'text-center')}>
+                  {fullscreen ? locale.weekdays[w] : locale.weekdaysNarrow[w]}
+                </div>
+              ))}
+            </div>
+            {weeks.map((week, w) => (
+              <div key={w} role="row" className={cx('grid grid-cols-7', fullscreen && 'gap-x-1.5')}>
+                {week.map(dayCell)}
+              </div>
+            ))}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

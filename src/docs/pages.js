@@ -23,6 +23,17 @@ export const groups = {
 
 const THEME_COLORS = "'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info'";
 
+/** The variant row shared by text-like fields. */
+const FIELD_VARIANT = [
+  'variant',
+  {
+    id: 'Tampilan: outlined, filled (latar abu, jadi putih saat fokus), underlined (garis bawah saja), borderless. Bisa diatur sekali di Form',
+    en: 'Look: outlined, filled (grey background, white when focused), underlined (bottom line only), borderless. Can be set once on Form',
+  },
+  "'outlined' | 'filled' | 'underlined' | 'borderless'",
+  "'outlined'",
+];
+
 /** Props shared by Column, Line and Pie. */
 const CHART_COMMON = [
   ['height', { id: 'Tinggi grafik (px); lebarnya mengikuti wadah', en: 'Chart height (px); the width follows the container' }, 'number', '300'],
@@ -278,6 +289,48 @@ const entries = [
           ['prefix', { id: 'Teks/ikon di dalam kotak', en: 'Text/icon inside the box' }, 'ReactNode', '-'],
           ['addonBefore / addonAfter', { id: 'Kotak abu-abu di luar', en: 'Grey boxes outside' }, 'ReactNode', '-'],
           ['size / status / disabled', { id: 'Sama seperti Input', en: 'Same as Input' }, '-', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'slider',
+    group: 'dataEntry',
+    title: 'Slider',
+    description: {
+      id: 'Pilih angka atau rentang angka dengan menggeser kenop di sepanjang jalur, mis. rentang harga atau persentase.',
+      en: 'Pick a number or a range of numbers by dragging a handle along a rail, e.g. a price range or a percentage.',
+    },
+    api: [
+      {
+        name: 'Slider',
+        props: [
+          ['value / defaultValue', { id: 'Nilai (controlled / awal); [awal, akhir] bila range', en: 'Value (controlled / initial); [start, end] with range' }, 'number | [number, number]', { id: 'min / [min, min]', en: 'min / [min, min]' }],
+          ['onChange', { id: 'Dipanggil setiap kali nilai bergeser', en: 'Called on every move' }, '(value) => void', '-'],
+          ['onChangeComplete', { id: 'Dipanggil sekali saat selesai menggeser atau setelah tombol keyboard; cocok untuk memuat ulang data', en: 'Called once when the drag ends or after a key press; good for reloading data' }, '(value) => void', '-'],
+          ['range', { id: 'Dua kenop untuk rentang awal–akhir', en: 'Two handles for a start–end range' }, 'boolean', 'false'],
+          ['min / max', { id: 'Batas nilai', en: 'Value limits' }, 'number', '0 / 100'],
+          ['step', { id: 'Kenaikan nilai; null = hanya titik marks yang bisa dipilih', en: 'Value increment; null = only the marks can be picked' }, 'number | null', '1'],
+          [
+            'marks',
+            { id: 'Label di bawah jalur pada nilai tertentu; nilainya juga jadi titik tujuan geser', en: 'Labels under the rail at given values; the drag also snaps to them' },
+            '{ [value]: ReactNode | { label, style } }',
+            '-',
+          ],
+          ['included', { id: 'Isi warna jalur sampai nilai; false = hanya kenop', en: 'Fill the rail up to the value; false = the handle only' }, 'boolean', 'true'],
+          [
+            'tooltip',
+            {
+              id: 'Gelembung nilai di atas kenop saat disorot, difokus, atau digeser. formatter mengatur teksnya (null = tanpa gelembung), open: true = selalu tampil. false = tanpa gelembung',
+              en: 'Value bubble above the handle while hovered, focused or dragged. formatter sets its text (null = no bubble), open: true = always shown. false = no bubble',
+            },
+            '{ formatter?: (value) => ReactNode | null, open?: boolean } | false',
+            '-',
+          ],
+          ['size', { id: 'Ukuran', en: 'Size' }, "'default' | 'small'", "'default'"],
+          ['disabled', { id: 'Nonaktif; bisa diatur sekali di Form', en: 'Disabled; can be set once on Form' }, 'boolean', 'false'],
+          ['aria-label', { id: 'Nama untuk pembaca layar; range: satu teks atau [awal, akhir]', en: 'Name for screen readers; range: one text or [start, end]' }, 'string | [string, string]', '-'],
+          ['className / style', { id: 'Class / style tambahan; lebarnya penuh kecuali diberi class w-*', en: 'Extra class / style; full width unless given a w-* class' }, 'string / object', '-'],
         ],
       },
     ],
@@ -879,6 +932,51 @@ const entries = [
           ['min / max', { id: 'Batas nilai, diterapkan saat isian ditinggalkan', en: 'Value limits, applied when the field loses focus' }, 'number', '-'],
           ['allowNegative', { id: 'Boleh bernilai minus', en: 'Allow negative values' }, 'boolean', 'false'],
           ['size / status / variant / disabled / placeholder', { id: 'Sama seperti Input', en: 'Same as Input' }, '-', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'diffviewer',
+    group: 'dataDisplay',
+    title: 'DiffViewer',
+    description: {
+      id: 'Menunjukkan apa yang berubah antara dua versi: dua record per field (mis. PO dan revisinya) atau dua teks per baris dengan kata yang berubah disorot.',
+      en: 'Shows what changed between two versions: two records field by field (e.g. a PO and its revision) or two texts line by line with the changed words marked.',
+    },
+    api: [
+      {
+        name: 'DiffViewer',
+        props: [
+          [
+            'oldValue / newValue',
+            { id: 'Versi lama dan baru. Teks = dibandingkan per baris; objek = dibandingkan per field', en: 'Old and new version. Text = compared line by line; object = compared field by field' },
+            'string | object',
+            '-',
+          ],
+          [
+            'fields',
+            {
+              id: 'Mode record: field yang dibandingkan, berurutan. render memformat nilai (mis. Rupiah), isEqual untuk cara banding sendiri. Tanpa ini semua key dipakai',
+              en: 'Record mode: the fields to compare, in order. render formats a value (e.g. currency), isEqual compares your own way. Without it every key is used',
+            },
+            '{ key, label?, render?, isEqual? }[]',
+            '-',
+          ],
+          ['hideUnchanged', { id: 'Mode record: tampilkan hanya field yang berubah', en: 'Record mode: list only the changed fields' }, 'boolean', 'false'],
+          ['splitView', { id: 'Mode teks: lama dan baru berdampingan; false = satu kolom', en: 'Text mode: old and new side by side; false = one column' }, 'boolean', 'true'],
+          [
+            'context',
+            { id: 'Mode teks: jumlah baris sama yang tetap tampil di sekitar perubahan; sisanya dilipat dan bisa dibuka. Infinity = tampil semua', en: 'Text mode: unchanged lines kept around each change; the rest fold away and can be opened. Infinity = show all' },
+            'number',
+            '3',
+          ],
+          ['ignoreWhitespace', { id: 'Abaikan beda spasi', en: 'Ignore whitespace differences' }, 'boolean', 'false'],
+          ['wordDiff', { id: 'Sorot kata yang berubah di dalam baris / field', en: 'Mark the changed words inside a line / field' }, 'boolean', 'true'],
+          ['showLineNumbers', { id: 'Nomor baris', en: 'Line numbers' }, 'boolean', 'true'],
+          ['oldTitle / newTitle', { id: 'Judul kolom lama / baru', en: 'Old / new column heading' }, 'ReactNode', "'Before' / 'After'"],
+          ['locale', { id: 'Teks: before, after, field, noChanges, unchanged(n), unchangedFields(n), added, removed, changed', en: 'Texts: before, after, field, noChanges, unchanged(n), unchangedFields(n), added, removed, changed' }, 'object', '-'],
+          ['aria-label / className / style', { id: 'Nama tabel untuk pembaca layar, class / style tambahan', en: 'Table name for screen readers, extra class / style' }, 'string / string / object', '-'],
         ],
       },
     ],
@@ -2001,6 +2099,46 @@ const entries = [
     ],
   },
   {
+    id: 'carousel',
+    group: 'dataDisplay',
+    title: 'Carousel',
+    description: {
+      id: 'Menampilkan beberapa slide satu per satu, mis. pengumuman, foto barang, atau item unggulan; bisa digeser, berpindah sendiri, atau memudar.',
+      en: 'Shows several slides one at a time, e.g. announcements, item photos, or featured items; they can be swiped, move on by themselves, or fade.',
+    },
+    api: [
+      {
+        name: 'Carousel',
+        props: [
+          ['children', { id: 'Setiap anak adalah satu slide', en: 'Each child is one slide' }, 'ReactNode', '-'],
+          [
+            'autoplay',
+            {
+              id: 'Berpindah sendiri. dotDuration: titik aktif terisi seiring waktu. Berhenti sementara saat disorot, difokus dengan keyboard, digeser, tab di latar belakang, atau bila pengguna memilih kurangi gerakan',
+              en: 'Move on by itself. dotDuration: the active dot fills as the time runs. Pauses while hovered, keyboard-focused, dragged, in a background tab, or when the user prefers reduced motion',
+            },
+            'boolean | { dotDuration?: boolean }',
+            'false',
+          ],
+          ['autoplaySpeed', { id: 'Lama tiap slide dengan autoplay (ms)', en: 'Time per slide with autoplay (ms)' }, 'number', '3000'],
+          ['speed', { id: 'Lama animasi geser / pudar (ms)', en: 'Slide / fade animation time (ms)' }, 'number', '500'],
+          ['effect', { id: 'Geser ke samping atau memudar', en: 'Slide sideways or fade' }, "'scrollx' | 'fade'", "'scrollx'"],
+          ['dots', { id: 'Titik untuk melompat ke slide', en: 'Dots to jump to a slide' }, 'boolean', 'true'],
+          ['dotPlacement', { id: 'Posisi titik', en: 'Dot position' }, "'bottom' | 'top'", "'bottom'"],
+          ['arrows', { id: 'Tombol sebelumnya / berikutnya di kedua sisi', en: 'Previous / next buttons on both sides' }, 'boolean', 'false'],
+          ['infinite', { id: 'Setelah slide terakhir kembali ke yang pertama', en: 'After the last slide comes the first' }, 'boolean', 'true'],
+          ['initialSlide', { id: 'Slide pertama yang tampil', en: 'Slide shown first' }, 'number', '0'],
+          ['draggable', { id: 'Bisa digeser dengan mouse juga (swipe di layar sentuh selalu aktif)', en: 'Drag with the mouse too (touch swipe always works)' }, 'boolean', 'false'],
+          ['beforeChange', { id: 'Sebelum berpindah', en: 'Before moving' }, '(from, to) => void', '-'],
+          ['afterChange', { id: 'Setelah animasi selesai', en: 'After the animation has finished' }, '(current) => void', '-'],
+          ['ref', { id: 'Kendali dari luar', en: 'Control from outside' }, '{ goTo(index, dontAnimate?), next(), prev() }', '-'],
+          ['aria-label', { id: 'Nama untuk pembaca layar', en: 'Name for screen readers' }, 'string', "'Carousel'"],
+          ['className / style', { id: 'Class / style tambahan, mis. rounded-lg', en: 'Extra class / style, e.g. rounded-lg' }, 'string / object', '-'],
+        ],
+      },
+    ],
+  },
+  {
     id: 'collapse',
     group: 'dataDisplay',
     title: { id: 'Collapse (Accordion)', en: 'Collapse (Accordion)' },
@@ -2680,6 +2818,596 @@ const entries = [
       },
     ],
   },
+  {
+    id: 'calendar',
+    group: 'dataDisplay',
+    title: 'Calendar',
+    description: {
+      id: 'Kalender satu bulan (atau satu tahun) untuk jadwal: tanggal kirim, jatuh tempo invoice, cuti approver. Jadwal tampil di sel tanggalnya, bisa dipilih dengan klik atau keyboard.',
+      en: 'A month (or year) calendar for schedules: delivery dates, invoice due dates, approver leave. Events show in their day cell; dates are picked by click or keyboard.',
+    },
+    api: [
+      {
+        name: 'Calendar',
+        props: [
+          ['value / defaultValue', { id: "Tanggal terpilih, 'YYYY-MM-DD'", en: "Selected date, 'YYYY-MM-DD'" }, 'string | null', '-'],
+          ['onChange', { id: 'Tanggal terpilih berubah', en: 'Selected date changed' }, '(date: string) => void', '-'],
+          ['onSelect', { id: 'Setiap kali tanggal / bulan dipilih, termasuk tanggal yang sama', en: 'Every pick of a date / month, also the same date' }, "(date: string, info: { source: 'date' | 'month' }) => void", '-'],
+          ['onPanelChange', { id: 'Bulan atau mode yang tampil berubah', en: 'Shown month or mode changed' }, "(date: string, mode: 'month' | 'year') => void", '-'],
+          ['mode / defaultMode', { id: 'Tampilan hari dalam sebulan, atau 12 bulan dalam setahun', en: 'Days of a month, or the 12 months of a year' }, "'month' | 'year'", "'month'"],
+          ['fullscreen', { id: 'Sel besar dengan ruang untuk jadwal; false = kalender kecil (jadwal jadi titik)', en: 'Big cells with room for events; false = a small calendar (events become dots)' }, 'boolean', 'true'],
+          [
+            'events',
+            { id: 'Jadwal per tanggal. color: primary, success, warning, danger, info, default, atau warna CSS', en: 'Events per date. color: primary, success, warning, danger, info, default, or a CSS color' },
+            '{ date, title, color?, key? }[]',
+            '-',
+          ],
+          ['maxEvents', { id: 'Baris jadwal per sel sebelum "+n lainnya" (membuka daftar lengkap)', en: 'Event lines per cell before "+n more" (opens the full list)' }, 'number', '3'],
+          ['onEventClick', { id: 'Jadwal diklik', en: 'An event was clicked' }, '(event) => void', '-'],
+          ['cellRender', { id: "Isi tambahan di sel; info.type 'date' atau 'month'", en: "Extra content in a cell; info.type 'date' or 'month'" }, '(date: string, info: { type, date, today, inView, selected }) => ReactNode', '-'],
+          ['disabledDate', { id: 'Tanggal yang tidak bisa dipilih', en: 'Dates that cannot be picked' }, '(date: string, d: Date) => boolean', '-'],
+          ['validRange', { id: 'Tanggal paling awal dan paling akhir yang bisa dipilih; navigasi juga dibatasi', en: 'Earliest and latest selectable date; navigation is limited too' }, '[string, string]', '-'],
+          ['firstDayOfWeek', { id: 'Hari pertama minggu: 0 = Minggu, 1 = Senin', en: 'First day of the week: 0 = Sunday, 1 = Monday' }, 'number', '0'],
+          [
+            'locale',
+            { id: 'Teks: today, month, year, months, monthsShort, weekdays, weekdaysNarrow, more(n), events(n), prev/next', en: 'Texts: today, month, year, months, monthsShort, weekdays, weekdaysNarrow, more(n), events(n), prev/next' },
+            'object',
+            '-',
+          ],
+          ['aria-label / className / style', { id: 'Nama grid untuk pembaca layar, class / style tambahan', en: 'Grid name for screen readers, extra class / style' }, 'string / string / object', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'inputotp',
+    group: 'dataEntry',
+    title: 'InputOTP',
+    description: {
+      id: 'Isian kode sekali pakai, satu kotak per karakter: mis. kode verifikasi 6 digit sebelum menyetujui nilai besar. Menempel kode mengisi semua kotak. Juga tersedia sebagai Input.OTP.',
+      en: 'A one-time code field with one box per character, e.g. a 6-digit verification code before approving a large amount. Pasting a code fills every box. Also available as Input.OTP.',
+    },
+    api: [
+      {
+        name: 'InputOTP',
+        props: [
+          ['length', { id: 'Jumlah kotak', en: 'Number of boxes' }, 'number', '6'],
+          ['value / defaultValue', { id: 'Kode (controlled / awal)', en: 'Code (controlled / initial)' }, 'string', "''"],
+          ['onChange', { id: 'Menerima kode sebagai string', en: 'Receives the code as a string' }, '(value: string) => void', '-'],
+          ['onComplete', { id: 'Dipanggil sekali saat semua kotak terisi', en: 'Called once every box is filled' }, '(value: string) => void', '-'],
+          ['type', { id: 'Karakter yang diterima; numeric memunculkan keyboard angka di HP', en: 'Accepted characters; numeric brings up the number keyboard on phones' }, "'numeric' | 'alphanumeric' | 'alphabetic'", "'numeric'"],
+          ['formatter', { id: 'Mengubah tiap karakter, mis. jadi huruf besar', en: 'Changes each character, e.g. to upper case' }, '(char: string) => string', '-'],
+          ['mask', { id: "Sembunyikan karakter (true = '•', atau karakter sendiri)", en: "Hide the characters (true = '•', or your own character)" }, 'boolean | string', 'false'],
+          ['separator', { id: 'Pemisah setelah kotak ke-index (0-based); null = tanpa pemisah', en: 'Divider after box `index` (0-based); null = none' }, '(index: number) => ReactNode', '-'],
+          ['autoFocus', { id: 'Fokus ke kotak pertama saat muncul', en: 'Focus the first box on mount' }, 'boolean', 'false'],
+          ['size / status / variant / disabled', { id: 'Sama seperti Input; bisa diatur sekali di Form', en: 'Same as Input; can be set once on Form' }, '-', '-'],
+          ['locale', { id: 'Teks: digit(i, n) untuk nama tiap kotak', en: 'Texts: digit(i, n), the name of each box' }, 'object', '-'],
+          ['aria-label', { id: 'Nama kelompok kotak', en: 'Name of the group of boxes' }, 'string', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'rate',
+    group: 'dataEntry',
+    title: 'Rate',
+    description: {
+      id: 'Penilaian dengan bintang, mis. evaluasi vendor per kriteria: kualitas, ketepatan kirim, harga.',
+      en: "Star rating, e.g. scoring a vendor per criterion: quality, delivery, price.",
+    },
+    api: [
+      {
+        name: 'Rate',
+        props: [
+          ['count', { id: 'Jumlah bintang', en: 'Number of stars' }, 'number', '5'],
+          ['value / defaultValue', { id: 'Nilai (controlled / awal)', en: 'Value (controlled / initial)' }, 'number', '0'],
+          ['onChange', { id: 'Menerima angka bintang', en: 'Receives the number of stars' }, '(value: number) => void', '-'],
+          ['onHoverChange', { id: 'Nilai di bawah kursor', en: 'Value under the pointer' }, '(value: number | undefined) => void', '-'],
+          ['allowHalf', { id: 'Setengah bintang (klik separuh kiri)', en: 'Half stars (click the left half)' }, 'boolean', 'false'],
+          ['allowClear', { id: 'Klik nilai yang sama untuk mengosongkan', en: 'Click the same value again to clear it' }, 'boolean', 'true'],
+          ['character', { id: 'Simbol pengganti bintang', en: 'Symbol instead of the star' }, 'ReactNode | ({ index, value }) => ReactNode', '-'],
+          ['tooltips', { id: 'Keterangan per bintang', en: 'Hint per star' }, 'string[]', '-'],
+          ['readOnly', { id: 'Hanya menampilkan nilai', en: 'Only shows the value' }, 'boolean', 'false'],
+          ['disabled', { id: 'Nonaktif; bisa diatur sekali di Form', en: 'Disabled; can be set once on Form' }, 'boolean', 'false'],
+          ['size', { id: 'Ukuran', en: 'Size' }, "'small' | 'middle' | 'large'", "'middle'"],
+          ['color', { id: 'Warna terisi (warna CSS); bawaan kuning', en: 'Filled color (a CSS color); default amber' }, 'string', '-'],
+          ['aria-label', { id: 'Nama untuk pembaca layar', en: 'Name for screen readers' }, 'string', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'colorpicker',
+    group: 'dataEntry',
+    title: 'ColorPicker',
+    description: {
+      id: 'Memilih warna: area saturasi/kecerahan, jalur hue dan opacity, isian HEX/RGB/HSB, dan warna preset. Mis. warna label status atau warna tema perusahaan.',
+      en: "Picking a color: a saturation / brightness area, hue and opacity tracks, HEX / RGB / HSB inputs, and preset colors. E.g. status label colors or a company's theme color.",
+    },
+    api: [
+      {
+        name: 'ColorPicker',
+        props: [
+          ['value / defaultValue', { id: "Warna yang bisa dibaca: '#0d6efd', 'rgb(...)', 'hsb(...)'", en: "Any readable color: '#0d6efd', 'rgb(...)', 'hsb(...)'" }, 'string | null', 'null'],
+          ['onChange', { id: 'Warna dalam format terpilih, dan hex-nya', en: 'The color in the chosen format, and its hex' }, '(color: string | null, hex: string | null) => void', '-'],
+          ['onChangeComplete', { id: 'Sekali saat geser / isian selesai', en: 'Once a drag / edit ends' }, '(color: string | null, hex: string | null) => void', '-'],
+          ['format / defaultFormat', { id: 'Format teks onChange dan isian panel', en: 'Text format of onChange and the panel inputs' }, "'hex' | 'rgb' | 'hsb'", "'hex'"],
+          ['onFormatChange', { id: 'Format diganti di panel', en: 'Format switched in the panel' }, '(format) => void', '-'],
+          ['presets', { id: 'Kelompok warna siap pilih', en: 'Groups of ready colors' }, '{ label, colors: string[] }[]', '-'],
+          ['allowClear', { id: 'Tombol Hapus; nilai jadi null', en: 'A Clear button; the value becomes null' }, 'boolean', 'false'],
+          ['disabledAlpha', { id: 'Tanpa opacity', en: 'No opacity' }, 'boolean', 'false'],
+          ['showText', { id: 'Teks warna di samping kotak', en: 'Color text next to the swatch' }, 'boolean | (color) => ReactNode', 'false'],
+          ['open / onOpenChange', { id: 'Panel terbuka (controlled)', en: 'Panel open (controlled)' }, 'boolean / (open) => void', '-'],
+          ['placement', { id: 'Posisi panel', en: 'Panel position' }, 'string', "'bottomLeft'"],
+          ['size / status / disabled', { id: 'Sama seperti Input; bisa diatur sekali di Form', en: 'Same as Input; can be set once on Form' }, '-', '-'],
+          ['children', { id: 'Pemicu sendiri sebagai ganti kotak warna', en: 'Your own trigger instead of the swatch' }, 'ReactNode', '-'],
+          ['locale', { id: 'Teks: picker, area, hue, alpha, clear, empty, hex, rgb, hsb, ...', en: 'Texts: picker, area, hue, alpha, clear, empty, hex, rgb, hsb, ...' }, 'object', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'cascader',
+    group: 'dataEntry',
+    title: 'Cascader',
+    description: {
+      id: 'Pilih satu item dari data bertingkat, satu kolom per tingkat, mis. perusahaan → plant → gudang atau provinsi → kota; bisa dicari di seluruh path dan dimuat bertahap.',
+      en: 'Pick one item from nested data, one column per level, e.g. company → plant → warehouse or province → city; it can search every full path and load levels lazily.',
+    },
+    api: [
+      {
+        name: 'Cascader',
+        props: [
+          FIELD_VARIANT,
+          ['options', { id: 'Pohon pilihan; isLeaf: false = anaknya dimuat lewat loadData', en: 'The option tree; isLeaf: false = its children load through loadData' }, '{ value, label, children?, disabled?, isLeaf? }[]', '[]'],
+          ['value / defaultValue', { id: 'Path nilai yang dipilih, mis. [perusahaan, plant, gudang]', en: 'The chosen value path, e.g. [company, plant, warehouse]' }, 'any[]', '[]'],
+          ['onChange', { id: 'Menerima path dan opsi-opsi di sepanjang path', en: 'Receives the path and the options along it' }, '(path, selectedOptions) => void', '-'],
+          ['expandTrigger', { id: 'Buka kolom berikutnya saat diklik atau saat kursor lewat', en: 'Open the next column on click or on hover' }, "'click' | 'hover'", "'click'"],
+          ['changeOnSelect', { id: 'Tingkat mana pun boleh dipilih, tidak hanya yang terakhir', en: 'Any level can be picked, not only the last one' }, 'boolean', 'false'],
+          [
+            'showSearch',
+            { id: 'Ketik untuk mencari di seluruh path ("A / B / C"); bagian yang cocok ditebalkan. filter untuk cara cari sendiri, limit untuk jumlah hasil', en: 'Type to search every full path ("A / B / C"); the matching part is bold. filter for your own matching, limit for the number of results' },
+            'boolean | { filter?: (input, path) => boolean, limit?: number }',
+            'false',
+          ],
+          ['displayRender', { id: 'Isi field untuk pilihan saat ini', en: 'What the field shows for the current choice' }, '(labels, selectedOptions) => ReactNode', "labels.join(' / ')"],
+          ['loadData', { id: 'Dipanggil untuk opsi isLeaf: false tanpa children; tambahkan anaknya ke options. Selama menunggu ada ikon putar', en: 'Called for an isLeaf: false option without children; add its children to options. A spinner shows meanwhile' }, '(selectedOptions) => void', '-'],
+          ['separator', { id: 'Pemisah label di field dan hasil cari', en: 'Label separator in the field and search results' }, 'string', "' / '"],
+          ['allowClear', { id: 'Tombol hapus pilihan', en: 'Clear button' }, 'boolean', 'false'],
+          ['placeholder / notFoundContent', { id: 'Teks saat kosong / saat pencarian tanpa hasil', en: 'Text when empty / when a search finds nothing' }, 'ReactNode', '-'],
+          ['listHeight', { id: 'Tinggi maksimal tiap kolom (px)', en: 'Max height of each column (px)' }, 'number', '256'],
+          ['locale', { id: 'Teks: notFound, clear, level(n)', en: 'Texts: notFound, clear, level(n)' }, 'object', '-'],
+          ['size / status / disabled', { id: 'Sama seperti Select; bisa diatur sekali di Form', en: 'Same as Select; can be set once on Form' }, '-', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'taginput',
+    group: 'dataEntry',
+    title: 'TagInput',
+    description: {
+      id: 'Isian yang mengubah teks menjadi chip: ketik lalu Enter atau koma, atau tempel beberapa sekaligus; mis. CC email atau kata kunci material.',
+      en: 'A field that turns text into chips: type then Enter or a comma, or paste several at once; e.g. CC emails or material keywords.',
+    },
+    api: [
+      {
+        name: 'TagInput',
+        props: [
+          FIELD_VARIANT,
+          ['value / defaultValue', { id: 'Daftar tag', en: 'The tags' }, 'string[]', '[]'],
+          ['onChange', { id: 'Menerima array string', en: 'Receives the array of strings' }, '(tags) => void', '-'],
+          ['tokenSeparators', { id: 'Karakter yang mengakhiri tag; Enter dan baris baru selalu berlaku. Teks tempelan dipotong di karakter ini', en: 'Characters that end a tag; Enter and new lines always do. Pasted text is cut at them' }, 'string[]', "[',']"],
+          [
+            'validate',
+            { id: 'Mengembalikan true, false, atau pesan. Isian yang ditolak tetap di field untuk diperbaiki dan pesannya tampil di bawah', en: 'Returns true, false or a message. A rejected entry stays in the field to fix and its message shows below' },
+            '(tag) => boolean | string',
+            '-',
+          ],
+          ['maxCount', { id: 'Jumlah tag maksimal', en: 'Most tags allowed' }, 'number', '-'],
+          ['caseSensitive', { id: "'A' dan 'a' dianggap berbeda", en: "'A' and 'a' count as different" }, 'boolean', 'false'],
+          ['addOnBlur', { id: 'Teks sisa jadi tag saat keluar dari field', en: 'Leftover text becomes a tag when leaving the field' }, 'boolean', 'true'],
+          ['tagProps', { id: 'className / title per chip, mis. warna untuk alamat di luar perusahaan', en: 'className / title per chip, e.g. a color for outside addresses' }, '(tag, index) => { className?, title? }', '-'],
+          ['onReject', { id: 'Isian yang ditolak beserta alasannya', en: 'Rejected entries with their reason' }, "(rejected: { value, reason: 'invalid' | 'duplicate' | 'max', message? }[]) => void", '-'],
+          ['prefix / placeholder', { id: 'Ikon di awal / teks saat kosong', en: 'Icon at the start / text when empty' }, 'ReactNode', '-'],
+          ['locale', { id: 'Teks: remove(tag), duplicate(tag), invalid(tag), max(n)', en: 'Texts: remove(tag), duplicate(tag), invalid(tag), max(n)' }, 'object', '-'],
+          ['size / status / disabled', { id: 'Sama seperti Input; bisa diatur sekali di Form', en: 'Same as Input; can be set once on Form' }, '-', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'autocomplete',
+    group: 'dataEntry',
+    title: 'AutoComplete',
+    description: {
+      id: 'Isian teks bebas dengan saran di bawahnya, dari daftar sendiri atau dicari ke server; mis. nama vendor atau material.',
+      en: 'A free text field with suggestions below it, from a local list or searched on a server; e.g. a vendor or material name.',
+    },
+    api: [
+      {
+        name: 'AutoComplete',
+        props: [
+          FIELD_VARIANT,
+          ['options', { id: 'Saran; description tampil kecil di bawah label', en: 'Suggestions; description shows small under the label' }, '(string | { value, label?, description?, disabled? })[]', '[]'],
+          ['value / defaultValue', { id: 'Teks di field (bebas, tidak harus dari options)', en: 'The text in the field (free, need not come from options)' }, 'string', "''"],
+          ['onChange', { id: 'Menerima teks', en: 'Receives the text' }, '(text) => void', '-'],
+          ['onSelect', { id: 'Saat saran dipilih', en: 'When a suggestion is picked' }, '(value, option) => void', '-'],
+          ['onSearch', { id: 'Dipanggil setiap teks berubah, mis. untuk mencari ke server', en: 'Called whenever the text changes, e.g. to search a server' }, '(text) => void', '-'],
+          ['filterOption', { id: 'true: label berisi teks; false: tampilkan options apa adanya (hasil server)', en: 'true: label contains the text; false: show options as given (server results)' }, 'boolean | (input, option) => boolean', 'true'],
+          ['loading', { id: 'Ikon putar selama menunggu hasil', en: 'Spinner while results are on the way' }, 'boolean', 'false'],
+          ['backfill', { id: 'Panah atas/bawah mengisi field dengan saran yang disorot; Esc mengembalikan teks ketikan', en: 'Up / down fill the field with the highlighted suggestion; Esc brings back the typed text' }, 'boolean', 'false'],
+          ['highlight', { id: 'Tebalkan teks yang cocok di label string', en: 'Bold the matching text in string labels' }, 'boolean', 'true'],
+          ['defaultActiveFirstOption', { id: 'Enter langsung memilih saran pertama', en: 'Enter picks the first suggestion right away' }, 'boolean', 'true'],
+          ['allowClear / prefix / placeholder', { id: 'Tombol hapus / ikon di awal / teks saat kosong', en: 'Clear button / icon at the start / text when empty' }, 'boolean / ReactNode / string', '-'],
+          ['notFoundContent', { id: 'Isi daftar saat tidak ada saran; null = daftar tidak dibuka', en: 'List content when nothing matches; null = the list stays closed' }, 'ReactNode', '-'],
+          ['listHeight', { id: 'Tinggi maksimal daftar (px)', en: 'Max list height (px)' }, 'number', '256'],
+          ['locale', { id: 'Teks: notFound, loading, clear', en: 'Texts: notFound, loading, clear' }, 'object', '-'],
+          ['size / status / disabled', { id: 'Sama seperti Input; bisa diatur sekali di Form', en: 'Same as Input; can be set once on Form' }, '-', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'tree',
+    group: 'dataDisplay',
+    title: 'Tree',
+    description: {
+      id: 'Data bertingkat yang bisa dibuka-tutup: struktur organisasi, cost center, kategori material. Bisa dipilih, dicentang bertingkat, dan dicari.',
+      en: 'Nested data that opens and closes: organization structure, cost centers, material categories. Rows can be selected, checked with cascading, and searched.',
+    },
+    api: [
+      {
+        name: 'Tree',
+        props: [
+          ['treeData', { id: 'Node bersarang', en: 'Nested nodes' }, '{ key, title, children?, icon?, disabled?, disableCheckbox?, selectable?, isLeaf? }[]', '[]'],
+          ['selectable', { id: 'Klik baris untuk memilih', en: 'Click a row to select it' }, 'boolean', 'true'],
+          ['multiple', { id: 'Pilih beberapa baris', en: 'Select several rows' }, 'boolean', 'false'],
+          ['selectedKeys / defaultSelectedKeys', { id: 'Key yang dipilih', en: 'Selected keys' }, 'string[]', '[]'],
+          ['onSelect', { id: 'Saat pilihan berubah', en: 'When the selection changes' }, '(selectedKeys, { selected, node }) => void', '-'],
+          ['checkable', { id: 'Kotak centang per node; mencentang induk ikut mencentang anaknya, induk setengah tercentang bila sebagian anaknya dipilih', en: 'A checkbox per node; checking a parent checks its children, a parent is partly checked when some children are' }, 'boolean', 'false'],
+          ['checkStrictly', { id: 'Induk dan anak dicentang sendiri-sendiri', en: 'Parents and children are checked independently' }, 'boolean', 'false'],
+          ['checkedKeys / defaultCheckedKeys', { id: 'Key yang tercentang', en: 'Checked keys' }, 'string[]', '[]'],
+          ['onCheck', { id: 'Menerima semua key tercentang', en: 'Receives every checked key' }, '(checkedKeys, { checked, node, halfCheckedKeys }) => void', '-'],
+          ['expandedKeys / defaultExpandedKeys', { id: 'Node yang terbuka', en: 'Open nodes' }, 'string[]', '[]'],
+          ['defaultExpandAll', { id: 'Buka semua cabang di awal', en: 'Open every branch at the start' }, 'boolean', 'false'],
+          ['onExpand', { id: 'Saat node dibuka / ditutup', en: 'When a node opens / closes' }, '(expandedKeys, { expanded, node }) => void', '-'],
+          ['showLine', { id: 'Garis penghubung antar level', en: 'Guide lines between levels' }, 'boolean', 'false'],
+          ['icon', { id: 'Ikon sebelum judul; icon milik node lebih diutamakan', en: "Icon before every title; a node's own icon wins" }, 'ReactNode | (node) => ReactNode', '-'],
+          ['searchValue', { id: 'Tampilkan hanya cabang yang cocok, buka jalurnya, dan tandai teksnya', en: 'Show only matching branches, open the path to them, and mark the text' }, 'string', "''"],
+          ['filterTreeNode', { id: 'Cara cocok sendiri untuk searchValue', en: 'Custom match for searchValue' }, '(node) => boolean', '-'],
+          ['titleRender', { id: 'Isi judul sendiri', en: 'Custom title content' }, '(node) => ReactNode', '-'],
+          ['height', { id: 'Tinggi maksimal (px); sisanya digulir', en: 'Max height (px); the rest scrolls' }, 'number', '-'],
+          ['disabled', { id: 'Nonaktifkan semua node', en: 'Disable every node' }, 'boolean', 'false'],
+          ['locale', { id: 'Teks: empty', en: 'Texts: empty' }, '{ empty }', '-'],
+          ['aria-label', { id: 'Nama pohon untuk pembaca layar', en: 'Tree name for screen readers' }, 'string', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'treeselect',
+    group: 'dataEntry',
+    title: 'TreeSelect',
+    description: {
+      id: 'Field dengan pohon di dalam dropdown-nya, untuk memilih cost center, unit organisasi, atau kategori material; satu, banyak, atau dengan centang bertingkat.',
+      en: 'A field with a tree in its dropdown, for picking a cost center, an organization unit or a material category; one, several, or with cascading checkboxes.',
+    },
+    api: [
+      {
+        name: 'TreeSelect',
+        props: [
+          ['treeData', { id: 'Node bersarang, sama seperti Tree', en: 'Nested nodes, same as Tree' }, 'object[]', '[]'],
+          ['value / defaultValue', { id: 'Key node terpilih; array bila multiple / treeCheckable', en: "The chosen node's key; an array with multiple / treeCheckable" }, 'string | string[]', '-'],
+          ['onChange', { id: 'Menerima nilai dan judulnya', en: 'Receives the value and its titles' }, '(value, labels) => void', '-'],
+          ['multiple', { id: 'Pilih beberapa node, tampil sebagai tag', en: 'Pick several nodes, shown as tags' }, 'boolean', 'false'],
+          ['treeCheckable', { id: 'Kotak centang bertingkat', en: 'Cascading checkboxes' }, 'boolean', 'false'],
+          [
+            'showCheckedStrategy',
+            { id: "Isi nilai saat treeCheckable: 'child' hanya daun, 'parent' induk yang tercentang penuh menggantikan anaknya, 'all' semuanya", en: "What the value holds with treeCheckable: 'child' only leaves, 'parent' a fully checked parent replaces its children, 'all' everything" },
+            "'child' | 'parent' | 'all'",
+            "'child'",
+          ],
+          ['showSearch', { id: 'Ketik untuk menyaring pohon (selalu aktif untuk multiple)', en: 'Type to filter the tree (always on with multiple)' }, 'boolean', 'false'],
+          ['filterTreeNode', { id: 'Cara cocok sendiri', en: 'Custom match' }, '(search, node) => boolean', '-'],
+          ['treeDefaultExpandAll / treeDefaultExpandedKeys', { id: 'Cabang yang terbuka di awal', en: 'Branches open at the start' }, 'boolean / string[]', '-'],
+          ['treeLine / treeIcon', { id: 'Garis penghubung / ikon di pohon', en: 'Guide lines / icons in the tree' }, 'boolean / ReactNode | (node) => ReactNode', '-'],
+          ['maxTagCount', { id: 'Jumlah tag yang tampil; sisanya jadi +n', en: 'Tags shown; the rest fold into +n' }, 'number', '-'],
+          ['allowClear', { id: 'Tombol hapus nilai', en: 'Clear button' }, 'boolean', 'false'],
+          ['placeholder', { id: 'Teks saat kosong', en: 'Text when empty' }, 'ReactNode', '-'],
+          ['listHeight / popupWidth', { id: 'Tinggi maksimal / lebar dropdown (px)', en: 'Dropdown max height / width (px)' }, 'number', '300 / -'],
+          ['size / status / variant / disabled', { id: 'Sama seperti Select; bisa diatur sekali di Form', en: 'Same as Select; can be set once on Form' }, '-', '-'],
+          ['locale', { id: 'Teks: empty, clear, remove(label), more(n)', en: 'Texts: empty, clear, remove(label), more(n)' }, 'object', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'transfer',
+    group: 'dataEntry',
+    title: 'Transfer',
+    description: {
+      id: 'Dua daftar berdampingan untuk memindahkan item kiri ⇄ kanan, mis. user yang masuk grup approver atau material yang masuk kontrak.',
+      en: 'Two lists side by side for moving items left ⇄ right, e.g. which users join an approver group or which materials a contract covers.',
+    },
+    api: [
+      {
+        name: 'Transfer',
+        props: [
+          ['dataSource', { id: 'Semua item', en: 'Every item' }, '{ key, title, description?, disabled? }[]', '[]'],
+          ['targetKeys / defaultTargetKeys', { id: 'Key di daftar kanan (nilainya)', en: 'Keys in the right list (the value)' }, 'string[]', '[]'],
+          ['onChange', { id: 'Setelah item dipindah', en: 'After items move' }, "(targetKeys, direction: 'left' | 'right', moveKeys) => void", '-'],
+          ['selectedKeys / defaultSelectedKeys', { id: 'Key yang dicentang di kedua sisi', en: 'Ticked keys on both sides' }, 'string[]', '[]'],
+          ['onSelectChange', { id: 'Saat centang berubah', en: 'When the ticks change' }, '(sourceSelectedKeys, targetSelectedKeys) => void', '-'],
+          ['titles', { id: 'Judul kedua daftar', en: 'Titles of both lists' }, '[ReactNode, ReactNode]', '-'],
+          ['render', { id: 'Isi baris sendiri (bawaan: judul + deskripsi)', en: 'Custom row content (default: title + description)' }, '(item) => ReactNode', '-'],
+          ['showSearch', { id: 'Kotak cari per daftar (judul atau deskripsi)', en: 'A search box per list (title or description)' }, 'boolean', 'false'],
+          ['filterOption', { id: 'Cara cocok sendiri', en: 'Custom match' }, '(query, item) => boolean', '-'],
+          ['oneWay', { id: 'Hanya pindah ke kanan; baris kanan punya tombol hapus', en: 'Only move right; right rows get a remove button' }, 'boolean', 'false'],
+          ['listHeight', { id: 'Tinggi tiap daftar (px)', en: 'Height of each list (px)' }, 'number', '240'],
+          ['disabled / status', { id: 'Nonaktif / status validasi; bisa diatur dari Form', en: 'Disabled / validation status; can come from Form' }, 'boolean / string', '-'],
+          ['locale', { id: 'Teks: items(n), selected(n, total), searchPlaceholder, notFound, selectAll, moveRight, moveLeft, remove(title)', en: 'Texts: items(n), selected(n, total), searchPlaceholder, notFound, selectAll, moveRight, moveLeft, remove(title)' }, 'object', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'watermark',
+    group: 'dataDisplay',
+    title: 'Watermark',
+    description: {
+      id: 'Teks atau gambar tipis yang miring dan berulang di atas isi, mis. "RAHASIA" atau nama pembaca dan tanggal di dokumen PO, agar tangkapan layar bisa dilacak.',
+      en: 'A faint, tilted text or image repeated over content, e.g. "CONFIDENTIAL" or the reader\'s name and date on a PO document, so screenshots can be traced.',
+    },
+    api: [
+      {
+        name: 'Watermark',
+        props: [
+          ['content', { id: 'Teks tanda; array = satu baris per item', en: 'Mark text; an array gives one line per item' }, 'string | string[]', '-'],
+          ['image', { id: 'URL gambar sebagai pengganti teks (PNG / SVG transparan)', en: 'Image URL instead of text (transparent PNG / SVG)' }, 'string', '-'],
+          ['width / height', { id: 'Ukuran satu tanda (px)', en: 'Size of one mark (px)' }, 'number', { id: 'ukuran teks; gambar 120 × 64', en: 'the text size; image 120 × 64' }],
+          ['rotate', { id: 'Kemiringan dalam derajat', en: 'Tilt in degrees' }, 'number', '-22'],
+          ['gap', { id: 'Jarak antar tanda [x, y] (px)', en: 'Space between marks [x, y] (px)' }, '[number, number]', '[100, 100]'],
+          ['offset', { id: 'Geser pola dari kiri atas [x, y] (px)', en: 'Shift of the pattern from the top left [x, y] (px)' }, '[number, number]', '[0, 0]'],
+          [
+            'font',
+            { id: 'Gaya teks. Warna bawaan: hitam tipis, atau putih tipis di mode gelap', en: 'Text style. Default color: faint black, or faint white in dark mode' },
+            '{ color?, fontSize?, fontWeight?, fontStyle?, fontFamily? }',
+            "{ fontSize: 16 }",
+          ],
+          ['zIndex', { id: 'Lapisan tanda di atas isi', en: 'Layer of the marks above the content' }, 'number', '9'],
+          ['children', { id: 'Isi yang diberi tanda; lapisan tidak menghalangi klik', en: 'Content to mark; the layer does not block clicks' }, 'ReactNode', '-'],
+          ['className / style', { id: 'Class / style wadah', en: 'Container class / style' }, 'string / object', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'qrcode',
+    group: 'dataDisplay',
+    title: 'QRCode',
+    description: {
+      id: 'Kode QR berbentuk SVG untuk nomor dokumen, link ke detail PO, atau label aset; bisa diberi logo di tengah dan status kedaluwarsa.',
+      en: 'A QR code drawn as SVG for document numbers, links to a PO, or asset labels; it can carry a logo in the middle and an expired state.',
+    },
+    api: [
+      {
+        name: 'QRCode',
+        props: [
+          ['value', { id: 'Teks atau link yang dikodekan (UTF-8)', en: 'Text or link to encode (UTF-8)' }, 'string', '-'],
+          ['size', { id: 'Ukuran (px)', en: 'Size (px)' }, 'number', '160'],
+          [
+            'errorLevel',
+            { id: 'Ketahanan terhadap kerusakan: L 7%, M 15%, Q 25%, H 30%. Naik ke H otomatis bila ada icon', en: 'How much damage it survives: L 7%, M 15%, Q 25%, H 30%. Goes up to H by itself with an icon' },
+            "'L' | 'M' | 'Q' | 'H'",
+            "'M'",
+          ],
+          ['color / bgColor', { id: 'Warna kotak gelap / latar; tetap gelap di atas terang agar mudah dipindai', en: 'Dark module / background color; keep dark on light for scanners' }, 'string', "'#000000' / '#ffffff'"],
+          ['bordered', { id: 'Bingkai putih bergaris', en: 'White framed box' }, 'boolean', 'true'],
+          ['icon / iconSize', { id: 'URL gambar di tengah dan ukurannya (px)', en: 'Image URL in the middle and its size (px)' }, 'string / number', '- / 40'],
+          ['margin', { id: 'Ruang kosong di tepi, dalam jumlah kotak', en: 'Blank margin around the code, in modules' }, 'number', { id: '1 dengan bingkai, 4 tanpa', en: '1 with a frame, 4 without' }],
+          ['status', { id: 'Lapisan di atas kode', en: 'Layer over the code' }, "'active' | 'loading' | 'expired' | 'scanned'", "'active'"],
+          ['onRefresh', { id: 'Tombol Refresh saat status expired', en: 'Refresh button when the status is expired' }, '() => void', '-'],
+          ['locale', { id: 'Teks: label, expired, refresh, scanned, loading, tooLong', en: 'Texts: label, expired, refresh, scanned, loading, tooLong' }, 'object', '-'],
+          ['aria-label / className / style', { id: 'Nama untuk pembaca layar (bawaan: "QR code: <value>"), class / style tambahan', en: 'Name for screen readers (default "QR code: <value>"), extra class / style' }, 'string / string / object', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'barcode',
+    group: 'dataDisplay',
+    title: 'Barcode',
+    description: {
+      id: 'Barcode Code 128 berbentuk SVG untuk nomor Good Receive, kode material, atau nomor aset; deretan angka otomatis dipadatkan.',
+      en: 'A Code 128 barcode drawn as SVG for goods receipt numbers, material codes, or asset numbers; runs of digits are packed automatically.',
+    },
+    api: [
+      {
+        name: 'Barcode',
+        props: [
+          ['value', { id: 'Teks ASCII: huruf, angka, spasi, tanda baca biasa', en: 'ASCII text: letters, digits, spaces, common punctuation' }, 'string', '-'],
+          ['height', { id: 'Tinggi garis (px)', en: 'Bar height (px)' }, 'number', '60'],
+          ['barWidth', { id: 'Lebar garis tersempit (px)', en: 'Width of the narrowest bar (px)' }, 'number', '2'],
+          ['margin', { id: 'Ruang kosong kiri / kanan, dalam lebar garis tersempit', en: 'Blank space left / right, in narrowest-bar widths' }, 'number', '10'],
+          ['color / bgColor', { id: 'Warna garis dan teks / latar', en: 'Bar and text color / background' }, 'string', "'#000000' / '#ffffff'"],
+          ['showText / fontSize', { id: 'Teks nilai di bawah garis dan ukurannya (px)', en: 'The value as text under the bars and its size (px)' }, 'boolean / number', 'true / 14'],
+          ['locale', { id: 'Teks: label, invalid', en: 'Texts: label, invalid' }, 'object', '-'],
+          ['aria-label / className / style', { id: 'Nama untuk pembaca layar (bawaan: "Barcode: <value>"), class / style tambahan', en: 'Name for screen readers (default "Barcode: <value>"), extra class / style' }, 'string / string / object', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'splitter',
+    group: 'layout',
+    title: 'Splitter',
+    description: {
+      id: 'Membagi area menjadi beberapa panel dengan pembatas yang bisa diseret, mis. daftar PR di kiri dan detailnya di kanan.',
+      en: 'Divides an area into panels with dividers you can drag, e.g. a request list on the left and its details on the right.',
+    },
+    api: [
+      {
+        name: 'Splitter',
+        props: [
+          ['layout', { id: 'horizontal: panel berdampingan; vertical: panel bertumpuk', en: 'horizontal: panels side by side; vertical: stacked' }, "'horizontal' | 'vertical'", "'horizontal'"],
+          ['onResizeStart / onResize / onResizeEnd', { id: 'Saat mulai, selama, dan selesai mengubah ukuran; ukuran tiap panel dalam px', en: 'When resizing starts, while it runs, and when it ends; each panel size in px' }, '(sizes: number[]) => void', '-'],
+          ['onCollapse', { id: 'Saat panel dilipat / dibuka', en: 'When a panel is collapsed / expanded' }, '(collapsed: boolean[], sizes: number[]) => void', '-'],
+          ['locale', { id: 'Teks: resize, collapse, expand', en: 'Texts: resize, collapse, expand' }, 'object', '-'],
+          ['className / style', { id: 'Class / style tambahan; beri tinggi (mis. h-80) untuk layout horizontal', en: 'Extra class / style; give it a height (e.g. h-80) for the horizontal layout' }, 'string / object', '-'],
+        ],
+      },
+      {
+        name: 'Splitter.Panel',
+        props: [
+          ['defaultSize', { id: 'Ukuran awal: px (240) atau persen (\'30%\'); tanpa ini panel berbagi sisa ruang', en: "Starting size: px (240) or percent ('30%'); without it panels share the space left" }, 'number | string', '-'],
+          ['size', { id: 'Ukuran terkendali; perbarui dari onResize', en: 'Controlled size; update it from onResize' }, 'number | string', '-'],
+          ['min / max', { id: 'Batas ukuran, px atau persen', en: 'Size limits, px or percent' }, 'number | string', '-'],
+          ['collapsible', { id: 'Tombol di pembatas untuk melipat dan membuka panel (Enter pada pembatas juga)', en: 'A button on the divider folds the panel away and back (Enter on the divider too)' }, 'boolean', 'false'],
+          ['resizable', { id: 'false = pembatas di sebelahnya tidak bisa digeser', en: 'false = the dividers next to it cannot be moved' }, 'boolean', 'true'],
+          ['className / style', { id: 'Class / style panel', en: 'Panel class / style' }, 'string / object', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'image',
+    group: 'dataDisplay',
+    title: 'Image',
+    description: {
+      id: 'Gambar dengan placeholder saat dimuat, fallback saat gagal, dan pratinjau layar penuh yang bisa diperbesar, digeser, diputar, dan dibalik.',
+      en: 'An image with a placeholder while loading, a fallback when it fails, and a full-screen preview you can zoom, pan, rotate, and flip.',
+    },
+    api: [
+      {
+        name: 'Image',
+        props: [
+          ['src / alt', { id: 'Alamat gambar dan teks alternatif', en: 'Image address and alternative text' }, 'string', '-'],
+          ['width / height', { id: 'Ukuran kotak gambar', en: 'Size of the image box' }, 'number | string', '-'],
+          ['fallback', { id: 'Gambar pengganti bila src gagal dimuat', en: 'Image shown when src fails to load' }, 'string', '-'],
+          ['placeholder', { id: 'true: kotak abu berdenyut selama dimuat; node: placeholder sendiri; false: tanpa', en: 'true: a pulsing grey box while loading; a node: your own; false: none' }, 'boolean | ReactNode', 'true'],
+          [
+            'preview',
+            {
+              id: 'false mematikan pratinjau. src: gambar lain (mis. resolusi tinggi) untuk pratinjau; open / onOpenChange: terkendali; download: tombol unduh',
+              en: 'false turns the preview off. src: another image (e.g. high resolution) for the preview; open / onOpenChange: controlled; download: a download button',
+            },
+            'boolean | { src?, open?, onOpenChange?, download? }',
+            'true',
+          ],
+          ['rootClassName / rootStyle', { id: 'Class / style kotak luar (mis. rounded-lg, aspect-square)', en: 'Outer box class / style (e.g. rounded-lg, aspect-square)' }, 'string / object', '-'],
+          ['className / style', { id: 'Class / style elemen <img>', en: 'Class / style of the <img>' }, 'string / object', '-'],
+          [
+            'locale',
+            { id: 'Teks: preview, dialog, close, previous, next, zoomIn, zoomOut, rotateLeft, rotateRight, flipHorizontal, flipVertical, reset, download, error, counter(i, n)', en: 'Texts: preview, dialog, close, previous, next, zoomIn, zoomOut, rotateLeft, rotateRight, flipHorizontal, flipVertical, reset, download, error, counter(i, n)' },
+            'object',
+            '-',
+          ],
+        ],
+      },
+      {
+        name: 'Image.PreviewGroup',
+        props: [
+          ['children', { id: 'Image di dalamnya berbagi satu pratinjau dengan penghitung dan tombol sebelumnya / berikutnya (juga panah kiri/kanan)', en: 'Images inside share one preview with a counter and previous / next (left / right arrows too)' }, 'ReactNode', '-'],
+          ['items', { id: 'Daftar gambar untuk pratinjau, sebagai ganti (atau tanpa) Image anak', en: 'Images to preview instead of (or without) child Images' }, '{ src, alt? }[]', '-'],
+          ['preview', { id: 'open / onOpenChange, current / onChange (indeks), loop (kembali ke awal), download', en: 'open / onOpenChange, current / onChange (index), loop (wrap around), download' }, '{ open?, onOpenChange?, current?, onChange?, loop?, download? }', '-'],
+          ['locale', { id: 'Teks, sama seperti Image', en: 'Texts, same as Image' }, 'object', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'floatbutton',
+    group: 'navigation',
+    title: 'FloatButton',
+    description: {
+      id: 'Tombol yang melayang di pojok layar untuk aksi yang selalu dibutuhkan, bisa dikelompokkan, dan tombol kembali ke atas.',
+      en: 'A button floating in a corner of the screen for an always-needed action, groups of them, and a back-to-top button.',
+    },
+    api: [
+      {
+        name: 'FloatButton',
+        props: [
+          ['icon', { id: 'Ikon', en: 'Icon' }, 'ReactNode', { id: 'ikon dokumen', en: 'a document icon' }],
+          ['description', { id: 'Teks kecil di bawah ikon (paling pas dengan shape="square")', en: 'Small text under the icon (best with shape="square")' }, 'ReactNode', '-'],
+          ['tooltip', { id: 'Keterangan saat disorot', en: 'Hint on hover' }, 'ReactNode', '-'],
+          ['type', { id: 'Tampilan', en: 'Look' }, "'default' | 'primary'", "'default'"],
+          ['shape', { id: 'Bentuk', en: 'Shape' }, "'circle' | 'square'", "'circle'"],
+          ['badge', { id: 'Angka atau titik di pojok (props Badge)', en: 'Number or dot on the corner (Badge props)' }, '{ count?, dot?, color?, overflowCount?, showZero? }', '-'],
+          ['href / target', { id: 'Jadikan tautan', en: 'Render as a link' }, 'string', '-'],
+          ['onClick', { id: 'Saat diklik', en: 'On click' }, '(e) => void', '-'],
+          [
+            'position',
+            { id: 'fixed: menempel di jendela; absolute: di dalam induk yang relative. Atur letak lewat style (right / bottom / left / top)', en: 'fixed: pinned to the window; absolute: inside a relative parent. Place it with style (right / bottom / left / top)' },
+            "'fixed' | 'absolute'",
+            "'fixed' (right 24, bottom 48)",
+          ],
+        ],
+      },
+      {
+        name: 'FloatButton.Group',
+        props: [
+          ['trigger', { id: 'Buka daftar dengan klik atau hover; tanpa trigger tombol selalu tampil', en: 'Open the list on click or hover; without it the buttons are always shown' }, "'click' | 'hover'", '-'],
+          ['open / onOpenChange', { id: 'Terkendali', en: 'Controlled' }, 'boolean / (open) => void', '-'],
+          ['placement', { id: 'Arah daftar terbuka', en: 'Direction the list opens' }, "'top' | 'bottom' | 'left' | 'right'", "'top'"],
+          ['icon / closeIcon', { id: 'Ikon tombol utama saat tertutup / terbuka', en: 'Main button icon when closed / open' }, 'ReactNode', '+ / ×'],
+          ['shape', { id: 'Bentuk tombol; square tanpa trigger menyatukannya dalam satu panel', en: 'Button shape; square without a trigger joins them in one panel' }, "'circle' | 'square'", "'circle'"],
+          ['type / tooltip / description / badge', { id: 'Untuk tombol utama', en: 'For the main button' }, '-', '-'],
+          ['position / style / className', { id: 'Sama seperti FloatButton', en: 'Same as FloatButton' }, '-', '-'],
+          ['locale', { id: 'Teks: open, close', en: 'Texts: open, close' }, 'object', '-'],
+        ],
+      },
+      {
+        name: 'FloatButton.BackTop',
+        props: [
+          ['visibilityHeight', { id: 'Jarak gulir (px) sebelum tombol muncul', en: 'Scroll distance (px) before it shows' }, 'number', '400'],
+          ['target', { id: 'Elemen yang digulir; tanpa ini jendela', en: 'The scrolling element; without it the window' }, '() => HTMLElement', '-'],
+          ['duration', { id: 'Lama gulir halus (ms); langsung bila pengguna memilih kurangi gerakan', en: 'Smooth scroll time (ms); instant when the user prefers reduced motion' }, 'number', '450'],
+          ['onClick / icon / tooltip / position / style', { id: 'Sama seperti FloatButton', en: 'Same as FloatButton' }, '-', '-'],
+          ['locale', { id: 'Teks: backTop', en: 'Texts: backTop' }, 'object', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'tour',
+    group: 'feedback',
+    title: 'Tour',
+    description: {
+      id: 'Panduan langkah demi langkah yang menyorot bagian halaman satu per satu, mis. untuk pengguna baru.',
+      en: 'A step-by-step guide that highlights parts of the page one at a time, e.g. for new users.',
+    },
+    api: [
+      {
+        name: 'Tour',
+        props: [
+          ['open', { id: 'Tampilkan tur', en: 'Show the tour' }, 'boolean', 'false'],
+          ['onClose', { id: 'Tombol ×, Esc, dan setelah Selesai', en: 'The × button, Esc, and after Finish' }, '(current) => void', '-'],
+          [
+            'steps',
+            {
+              id: 'Langkah-langkah. target: elemen, ref, atau fungsi; tanpa target langkah tampil di tengah. cover: gambar di atas panel. Bisa juga placement, mask, type, arrow per langkah',
+              en: 'The steps. target: element, ref or function; without one the step shows centered. cover: a picture on top. placement, mask, type, arrow can be set per step',
+            },
+            '{ target?, title, description?, cover?, placement?, mask?, type?, arrow?, nextButtonProps?, prevButtonProps? }[]',
+            '[]',
+          ],
+          ['current / defaultCurrent', { id: 'Langkah aktif (terkendali / awal)', en: 'Active step (controlled / starting)' }, 'number', '0'],
+          ['onChange', { id: 'Saat langkah berganti', en: 'When the step changes' }, '(current) => void', '-'],
+          ['onFinish', { id: 'Tombol di langkah terakhir', en: "The last step's button" }, '() => void', '-'],
+          ['mask', { id: 'Redupkan halaman di sekitar sorotan', en: 'Dim the page around the highlight' }, 'boolean', 'true'],
+          ['arrow', { id: 'Panah ke arah target', en: 'Arrow pointing at the target' }, 'boolean', 'true'],
+          ['placement', { id: 'Sisi panel; pindah sendiri bila tidak muat', en: 'Panel side; switches when it does not fit' }, "'top' | 'bottom' | 'left' | 'right' (+ Left / Right / Top / Bottom)", "'bottom'"],
+          ['gap', { id: 'Jarak di sekitar target dan sudut sorotan', en: 'Space around the target and the highlight corner radius' }, '{ offset?: number, radius?: number }', '{ offset: 6, radius: 8 }'],
+          ['type', { id: 'primary: panel berwarna tema', en: 'primary: a panel in the theme color' }, "'default' | 'primary'", "'default'"],
+          ['indicatorsRender', { id: 'Ganti penanda langkah', en: 'Replace the step indicator' }, '(current, total) => ReactNode', '-'],
+          ['scrollIntoViewOptions', { id: 'Gulir target ke layar bila belum terlihat', en: 'Scroll the target into view when it is not visible' }, 'boolean | ScrollIntoViewOptions', 'true'],
+          ['zIndex', { id: 'Lapisan', en: 'Layer' }, 'number', '1001'],
+          ['locale', { id: 'Teks: next, previous, finish, close, counter(i, n)', en: 'Texts: next, previous, finish, close, counter(i, n)' }, 'object', '-'],
+        ],
+      },
+    ],
+  },
 ];
 
 /*
@@ -2715,10 +3443,10 @@ export const pages = [
     'layout',
     { id: 'Grid & Spasi', en: 'Grid & Space' },
     {
-      id: 'Menyusun isi halaman: Row dan Col untuk grid 24 kolom yang responsif, Space untuk jarak antar elemen.',
-      en: 'Arranging page content: Row and Col for a responsive 24-column grid, Space for gaps between elements.',
+      id: 'Menyusun isi halaman: Row dan Col untuk grid 24 kolom yang responsif, Space untuk jarak antar elemen, Splitter untuk panel yang batasnya bisa diseret.',
+      en: 'Arranging page content: Row and Col for a responsive 24-column grid, Space for gaps between elements, Splitter for panels with draggable dividers.',
     },
-    ['grid', 'space']
+    ['grid', 'space', 'splitter']
   ),
 
   page(
@@ -2747,8 +3475,11 @@ export const pages = [
     'button',
     'dataEntry',
     { id: 'Tombol', en: 'Button' },
-    byId.button.description,
-    ['button']
+    {
+      id: 'Tombol untuk aksi, dan FloatButton untuk aksi yang selalu tersedia di pojok layar (termasuk kembali ke atas).',
+      en: 'Buttons for actions, and FloatButton for actions always at hand in a corner of the screen (including back to top).',
+    },
+    ['button', 'floatbutton']
   ),
   page(
     'form',
@@ -2765,20 +3496,30 @@ export const pages = [
     'dataEntry',
     { id: 'Isian', en: 'Fields' },
     {
-      id: 'Kotak isian untuk teks, angka, uang, dan tanggal: Input (termasuk Password, TextArea, Search), InputNumber, CurrencyInput, dan DatePicker (termasuk RangePicker dengan preset).',
-      en: 'Fields for text, numbers, money, and dates: Input (including Password, TextArea, Search), InputNumber, CurrencyInput, and DatePicker (including RangePicker with presets).',
+      id: 'Kotak isian untuk teks, angka, uang, kode, dan tanggal: Input (termasuk Password, TextArea, Search), InputNumber, Slider untuk angka atau rentang yang digeser, AutoComplete untuk teks bebas dengan saran, TagInput untuk daftar isian berbentuk chip, InputOTP untuk kode verifikasi, CurrencyInput, dan DatePicker (termasuk RangePicker dengan preset).',
+      en: 'Fields for text, numbers, money, codes, and dates: Input (including Password, TextArea, Search), InputNumber, Slider for a number or range you drag, AutoComplete for free text with suggestions, TagInput for a list of entries as chips, InputOTP for verification codes, CurrencyInput, and DatePicker (including RangePicker with presets).',
     },
-    ['input', 'inputnumber', 'currencyinput', 'datepicker']
+    ['input', 'inputnumber', 'slider', 'autocomplete', 'taginput', 'inputotp', 'currencyinput', 'datepicker']
   ),
   page(
     'selection',
     'dataEntry',
     { id: 'Pilihan', en: 'Choices' },
     {
-      id: 'Komponen untuk memilih dari beberapa opsi: Select (dropdown), Checkbox, Radio, dan Switch.',
-      en: 'Components for choosing between options: Select (dropdown), Checkbox, Radio, and Switch.',
+      id: 'Komponen untuk memilih dari beberapa opsi: Select (dropdown), Checkbox, Radio, Switch, dan Rate untuk penilaian bintang.',
+      en: 'Components for choosing between options: Select (dropdown), Checkbox, Radio, Switch, and Rate for star ratings.',
     },
-    ['select', 'checkbox', 'radio', 'switch']
+    ['select', 'checkbox', 'radio', 'switch', 'rate']
+  ),
+  page(
+    'advanced-selection',
+    'dataEntry',
+    { id: 'Pilihan Lanjutan', en: 'Advanced Choices' },
+    {
+      id: 'Memilih dari data bertingkat atau daftar panjang: TreeSelect (dropdown berisi pohon), Cascader (pilihan berjenjang, mis. Company → Plant → Gudang), Transfer untuk memindah item antar dua daftar, dan ColorPicker untuk memilih warna.',
+      en: 'Choosing from nested data or long lists: TreeSelect (a dropdown holding a tree), Cascader (step-by-step choices, e.g. Company → Plant → Warehouse), Transfer for moving items between two lists, and ColorPicker for picking a color.',
+    },
+    ['treeselect', 'cascader', 'transfer', 'colorpicker']
   ),
 
   page(
@@ -2786,20 +3527,20 @@ export const pages = [
     'dataDisplay',
     { id: 'Tabel & Papan', en: 'Table & Board' },
     {
-      id: 'Table untuk data berbaris: urut, filter, paging, grup dengan subtotal, pilihan kolom, ekspor CSV, dan cetak. FilterBar untuk pencarian dan chip filter di atas daftar. KanbanBoard untuk memantau status dengan kartu yang bisa diseret antar kolom.',
-      en: 'Table for row data: sorting, filters, paging, groups with subtotals, a column chooser, CSV export, and print. FilterBar for search and filter chips above a list. KanbanBoard for following statuses with cards dragged between columns.',
+      id: 'Table untuk data berbaris: urut, filter, paging, grup dengan subtotal, pilihan kolom, ekspor CSV, dan cetak. FilterBar untuk pencarian dan chip filter di atas daftar. KanbanBoard untuk memantau status dengan kartu yang bisa diseret antar kolom. Tree untuk data bertingkat yang bisa dibuka-tutup, mis. struktur organisasi atau kategori material.',
+      en: 'Table for row data: sorting, filters, paging, groups with subtotals, a column chooser, CSV export, and print. FilterBar for search and filter chips above a list. KanbanBoard for following statuses with cards dragged between columns. Tree for nested data that opens and closes, e.g. an organization chart or material categories.',
     },
-    ['table', 'filterbar', 'kanbanboard']
+    ['table', 'filterbar', 'kanbanboard', 'tree']
   ),
   page(
     'card-statistic',
     'dataDisplay',
     { id: 'Kartu', en: 'Cards' },
     {
-      id: 'Wadah konten: Card untuk kotak berjudul, Statistic untuk angka penting (taruh di dalam Card untuk kotak dashboard), dan Collapse/accordion untuk panel yang bisa dibuka-tutup.',
-      en: 'Content containers: Card for titled boxes, Statistic for key numbers (put it in a Card for dashboard tiles), and Collapse/accordion for panels that open and close.',
+      id: 'Wadah konten: Card untuk kotak berjudul, Statistic untuk angka penting (taruh di dalam Card untuk kotak dashboard), Collapse/accordion untuk panel yang bisa dibuka-tutup, Carousel untuk slide yang tampil satu per satu, dan Image untuk gambar dengan pratinjau layar penuh.',
+      en: 'Content containers: Card for titled boxes, Statistic for key numbers (put it in a Card for dashboard tiles), Collapse/accordion for panels that open and close, Carousel for slides shown one at a time, and Image for pictures with a full-screen preview.',
     },
-    ['card', 'statistic', 'collapse']
+    ['card', 'statistic', 'collapse', 'carousel', 'image']
   ),
   page(
     'chart',
@@ -2816,10 +3557,27 @@ export const pages = [
     'dataDisplay',
     { id: 'Detail', en: 'Details' },
     {
-      id: 'Untuk halaman detail data: Descriptions menampilkan rincian satu data, Timeline menampilkan riwayatnya, ApprovalFlow menampilkan rantai approver-nya, CommentThread untuk diskusi dan riwayat aktivitasnya, dan FlowDiagram menampilkan alur yang bercabang.',
-      en: 'For record detail pages: Descriptions shows the details of one record, Timeline shows its history, ApprovalFlow shows its chain of approvers, CommentThread holds its discussion and activity log, and FlowDiagram shows a route that branches.',
+      id: 'Untuk halaman detail data: Descriptions menampilkan rincian satu data, Timeline menampilkan riwayatnya, ApprovalFlow menampilkan rantai approver-nya, CommentThread untuk diskusi dan riwayat aktivitasnya, DiffViewer menunjukkan apa yang berubah antar revisinya, dan FlowDiagram menampilkan alur yang bercabang.',
+      en: 'For record detail pages: Descriptions shows the details of one record, Timeline shows its history, ApprovalFlow shows its chain of approvers, CommentThread holds its discussion and activity log, DiffViewer shows what changed between its revisions, and FlowDiagram shows a route that branches.',
     },
-    ['descriptions', 'timeline', 'approvalflow', 'commentthread', 'flowdiagram']
+    ['descriptions', 'timeline', 'approvalflow', 'commentthread', 'diffviewer', 'flowdiagram']
+  ),
+  page(
+    'calendar',
+    'dataDisplay',
+    { id: 'Kalender', en: 'Calendar' },
+    byId.calendar.description,
+    ['calendar']
+  ),
+  page(
+    'documents-labels',
+    'dataDisplay',
+    { id: 'Dokumen & Label', en: 'Documents & Labels' },
+    {
+      id: 'Untuk dokumen dan label fisik: Watermark memberi tanda tipis berulang di atas dokumen rahasia, QRCode dan Barcode membuat kode yang bisa dipindai untuk nomor dokumen, link, dan label aset.',
+      en: 'For documents and physical labels: Watermark puts a faint repeated mark over confidential documents, QRCode and Barcode make scannable codes for document numbers, links, and asset labels.',
+    },
+    ['watermark', 'qrcode', 'barcode']
   ),
   page(
     'avatar-badge',
@@ -2875,10 +3633,10 @@ export const pages = [
     'feedback',
     { id: 'Dialog', en: 'Dialogs' },
     {
-      id: 'Jendela di atas halaman: Modal untuk dialog dan konfirmasi di tengah layar, ReasonModal untuk konfirmasi yang meminta alasan (tolak/revisi), Drawer untuk panel yang muncul dari tepi layar.',
-      en: 'Windows above the page: Modal for dialogs and confirmations in the middle of the screen, ReasonModal for confirmations that ask why (reject / revise), Drawer for panels that slide in from an edge.',
+      id: 'Jendela di atas halaman: Modal untuk dialog dan konfirmasi di tengah layar, ReasonModal untuk konfirmasi yang meminta alasan (tolak/revisi), Drawer untuk panel yang muncul dari tepi layar, Tour untuk panduan langkah demi langkah bagi pengguna baru.',
+      en: 'Windows above the page: Modal for dialogs and confirmations in the middle of the screen, ReasonModal for confirmations that ask why (reject / revise), Drawer for panels that slide in from an edge, Tour for a step-by-step guide for new users.',
     },
-    ['modal', 'reasonmodal', 'drawer']
+    ['modal', 'reasonmodal', 'drawer', 'tour']
   ),
 ];
 

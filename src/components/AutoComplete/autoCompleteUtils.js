@@ -1,0 +1,57 @@
+/*
+ * Option and text-match helpers for AutoComplete (also used by Cascader search), free of React so
+ * tests/autocomplete.test.js can run them.
+ */
+import { textOf } from '../Select/textOf.js';
+
+/** Options as { value, label }: plain strings become { value: s, label: s }. */
+export function normalizeOptions(options = []) {
+  return options.map((o) => (o !== null && typeof o === 'object' ? { ...o, label: o.label ?? o.value } : { value: o, label: o }));
+}
+
+/** Default filter: the option's label (or value) contains the typed text, ignoring case. */
+export function defaultFilter(input, option) {
+  const q = String(input ?? '').trim().toLowerCase();
+  if (!q) return true;
+  return (textOf(option.label) || String(option.value ?? '')).toLowerCase().includes(q);
+}
+
+/** The options to show for the typed text. filterOption: true (default filter), false (all) or a function. */
+export function filterOptions(options, input, filterOption = true) {
+  if (filterOption === false) return options;
+  const fn = typeof filterOption === 'function' ? filterOption : defaultFilter;
+  return options.filter((o) => fn(input, o));
+}
+
+/**
+ * Text split around every case-insensitive occurrence of `query`:
+ * splitMatch('Baja ringan', 'ja') -> [{ text: 'Ba', match: false }, { text: 'ja', match: true }, { text: ' ringan', match: false }].
+ */
+export function splitMatch(text, query) {
+  const s = String(text ?? '');
+  const q = String(query ?? '').trim();
+  if (!q) return [{ text: s, match: false }];
+  const parts = [];
+  const lower = s.toLowerCase();
+  const needle = q.toLowerCase();
+  let at = 0;
+  for (let i = lower.indexOf(needle); i !== -1; i = lower.indexOf(needle, at)) {
+    if (i > at) parts.push({ text: s.slice(at, i), match: false });
+    parts.push({ text: s.slice(i, i + q.length), match: true });
+    at = i + q.length;
+  }
+  if (at < s.length) parts.push({ text: s.slice(at), match: false });
+  return parts.length ? parts : [{ text: s, match: false }];
+}
+
+/** Next enabled index from `from` in direction `dir` (wraps); -1 when every option is disabled. */
+export function nextEnabled(list, from, dir) {
+  const n = list.length;
+  if (!n) return -1;
+  let i = from;
+  for (let k = 0; k < n; k++) {
+    i = (((i + dir) % n) + n) % n;
+    if (!list[i]?.disabled) return i;
+  }
+  return -1;
+}

@@ -1,0 +1,439 @@
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ChevronDown, ChevronRight, CircleX, Loader2, Search } from '../../lib/icons.jsx';
+import { HEIGHT, ROUNDED, cx, unless } from '../../lib/cx.js';
+import { useEscapeLayer } from '../../lib/overlay.js';
+import { FIELD_SIZES, fieldBox, fullWidthUnless, useControlled, useFieldProps } from '../Form/context.js';
+import { textOf } from '../Select/textOf.js';
+import { Highlight } from '../AutoComplete/AutoComplete.jsx';
+import { nextEnabled } from '../AutoComplete/autoCompleteUtils.js';
+import { columnsOf, findPath, hasChildren, searchPaths } from './cascaderUtils.js';
+
+const EMPTY = [];
+
+const DEFAULT_LOCALE = {
+  notFound: 'No matches',
+  clear: 'Clear',
+  level: (n) => `Level ${n}`,
+};
+
+/**
+ * Pick one item from a tree of options, one column per level (e.g. company → plant → warehouse).
+ * The value is the path of values; onChange receives (path, selectedOptions).
+ *
+ * @param {{value, label, children?, disabled?, isLeaf?}[]} options
+ * @param {any[]} value / defaultValue
+ * @param {(path: any[], selectedOptions: object[]) => void} onChange
+ * @param {'click'|'hover'} expandTrigger   open the next column on click (default) or on hover
+ * @param {boolean} changeOnSelect   any level can be the answer, not only the last one
+ * @param {boolean|{filter?, limit?}} showSearch   type to search every full path ("A / B / C")
+ * @param {(labels: ReactNode[], selectedOptions) => ReactNode} displayRender   what the field shows
+ * @param {(selectedOptions) => void} loadData   lazy levels: called for an option with isLeaf: false
+ *                                   and no children yet; add its children to `options` to show them
+ * @param {boolean} allowClear
+ * @param {string} separator          between labels, in the field and in search results (default ' / ')
+ */
+export default function Cascader({
+  options = [],
+  value: valueProp,
+  defaultValue = [],
+  onChange,
+  expandTrigger = 'click',
+  changeOnSelect = false,
+  showSearch = false,
+  displayRender,
+  loadData,
+  allowClear = false,
+  separator = ' / ',
+  placeholder,
+  notFoundContent,
+  listHeight = 256,
+  locale: localeProp,
+  size: sizeProp,
+  status: statusProp,
+  disabled: disabledProp,
+  id: idProp,
+  variant: variantProp,
+  className,
+  'aria-label': ariaLabel,
+}) {
+  const locale = { ...DEFAULT_LOCALE, ...localeProp };
+  const { size, disabled, status, id, variant } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
+  const [rawValue, setValue] = useControlled(valueProp, defaultValue);
+  const value = Array.isArray(rawValue) ? rawValue : EMPTY;
+  const selected = useMemo(() => findPath(options, value), [options, value]);
+  const s = FIELD_SIZES[size];
+
+  const [open, setOpen] = useState(false);
+  const [activePath, setActivePath] = useState([]);
+  const [focusCol, setFocusCol] = useState(0);
+  const [search, setSearch] = useState('');
+  const [searchActive, setSearchActive] = useState(0);
+  const [loadingValue, setLoadingValue] = useState(null);
+  const [pos, setPos] = useState(null);
+  useEscapeLayer(open);
+
+  const triggerRef = useRef(null);
+  const inputRef = useRef(null);
+  const popupRef = useRef(null);
+  const baseId = useId();
+  const optId = (col, i) => `${baseId}-c${col}-${i}`;
+
+  const searching = !!showSearch && search.trim() !== '';
+  const searchOpts = typeof showSearch === 'object' ? showSearch : {};
+  const results = useMemo(
+    () => (searching ? searchPaths(options, search, { changeOnSelect, separator, limit: searchOpts.limit ?? 50, filter: searchOpts.filter }) : []),
+    [searching, options, search, changeOnSelect, separator, searchOpts.limit, searchOpts.filter]
+  );
+  const columns = columnsOf(options, activePath);
+
+  // a lazily loaded option shows its spinner until its children arrive
+  const loadingOption = loadingValue && findPath(options, activePath).find((o) => o.value === loadingValue);
+  useEffect(() => {
+    if (loadingValue && loadingOption?.children?.length) setLoadingValue(null);
+  }, [loadingValue, loadingOption]);
+
+  const place = useCallback(() => {
+    const r = triggerRef.current?.getBoundingClientRect();
+    if (!r) return;
+    const below = window.innerHeight - r.bottom;
+    const up = below < Math.min(listHeight, 200) + 8 && r.top > below;
+    const room = (up ? r.top : below) - 12;
+    const w = popupRef.current?.offsetWidth ?? 0;
+    setPos({
+      left: Math.max(8, Math.min(r.left, window.innerWidth - w - 8)),
+      minWidth: r.width,
+      top: up ? undefined : r.bottom + 4,
+      bottom: up ? window.innerHeight - r.top + 4 : undefined,
+      maxHeight: Math.max(120, Math.min(listHeight, room)),
+    });
+  }, [listHeight]);
+
+  // the popup grows as columns open: keep it inside the window
+  useLayoutEffect(() => {
+    if (open) place();
+  }, [open, place, columns.length, searching]);
+
+  const close = useCallback(() => {
+    setOpen(false);
+    setSearch('');
+  }, []);
+
+  const show = () => {
+    if (disabled || open) return;
+    setActivePath(value);
+    setFocusCol(Math.max(0, value.length - 1));
+    setSearchActive(0);
+    place();
+    setOpen(true);
+  };
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = (e) => !triggerRef.current?.contains(e.target) && !popupRef.current?.contains(e.target) && close();
+    const onMove = (e) => !popupRef.current?.contains(e.target) && place();
+    document.addEventListener('mousedown', onDown);
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', onMove, true);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', onMove, true);
+    };
+  }, [open, close, place]);
+
+  // keep the keyboard-active row in view
+  useLayoutEffect(() => {
+    if (!open) return;
+    const sel = searching ? `[data-search="${searchActive}"]` : `[data-col="${focusCol}"][data-active="true"]`;
+    popupRef.current?.querySelector(sel)?.scrollIntoView({ block: 'nearest' });
+  }, [open, searching, searchActive, focusCol, activePath]);
+
+  const commit = (path) => {
+    setValue(path);
+    onChange?.(path, findPath(options, path));
+  };
+
+  const focusField = () => (showSearch ? inputRef.current : triggerRef.current)?.focus();
+
+  /** Opens / picks option `o` of column `col`. */
+  const pick = (o, col, { fromHover = false } = {}) => {
+    if (!o || o.disabled) return;
+    const next = [...activePath.slice(0, col), o.value];
+    setActivePath(next);
+    setFocusCol(col);
+    if (hasChildren(o)) {
+      if (!o.children?.length && loadData && loadingValue !== o.value) {
+        setLoadingValue(o.value);
+        loadData(findPath(options, next));
+      }
+      if (changeOnSelect && !fromHover) commit(next);
+      return;
+    }
+    if (fromHover) return;
+    commit(next);
+    close();
+    focusField();
+  };
+
+  const pickResult = (r) => {
+    if (!r || r.disabled) return;
+    commit(r.path.map((o) => o.value));
+    close();
+    focusField();
+  };
+
+  const activeIndex = (col) => (columns[col] ?? []).findIndex((o) => o.value === activePath[col]);
+
+  const onKeyDown = (e) => {
+    if (disabled) return;
+    if (!open) {
+      if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key) && !(e.key === ' ' && showSearch)) {
+        e.preventDefault();
+        show();
+      }
+      return;
+    }
+    if (e.key === 'Escape' || e.key === 'Tab') {
+      if (e.key === 'Escape') e.preventDefault();
+      close();
+      return;
+    }
+    if (searching) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const n = nextEnabled(results, searchActive, e.key === 'ArrowDown' ? 1 : -1);
+        if (n !== -1) setSearchActive(n);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        pickResult(results[searchActive]);
+      }
+      return;
+    }
+    const list = columns[focusCol] ?? [];
+    const idx = activeIndex(focusCol);
+    const current = list[idx];
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const n = nextEnabled(list, idx, e.key === 'ArrowDown' ? 1 : -1);
+      if (n !== -1) setActivePath([...activePath.slice(0, focusCol), list[n].value]);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      if (current && hasChildren(current)) {
+        if (current.children?.length) {
+          const first = nextEnabled(current.children, -1, 1);
+          if (first !== -1) {
+            setActivePath([...activePath.slice(0, focusCol + 1), current.children[first].value]);
+            setFocusCol(focusCol + 1);
+          }
+        } else pick(current, focusCol);
+      }
+    } else if (e.key === 'ArrowLeft') {
+      if (focusCol > 0) {
+        e.preventDefault();
+        setActivePath(activePath.slice(0, focusCol));
+        setFocusCol(focusCol - 1);
+      }
+    } else if (e.key === 'Enter' || (e.key === ' ' && !showSearch)) {
+      e.preventDefault();
+      if (!current) return;
+      if (hasChildren(current) && !changeOnSelect) {
+        // same as ArrowRight: go one level deeper
+        if (current.children?.length) {
+          const first = nextEnabled(current.children, -1, 1);
+          if (first !== -1) {
+            setActivePath([...activePath.slice(0, focusCol + 1), current.children[first].value]);
+            setFocusCol(focusCol + 1);
+          }
+        } else pick(current, focusCol);
+      } else {
+        commit(activePath.slice(0, focusCol + 1));
+        close();
+      }
+    }
+  };
+
+  const clear = (e) => {
+    e.stopPropagation();
+    commit([]);
+    setActivePath([]);
+  };
+
+  const labels = selected.map((o) => o.label ?? o.value);
+  const hasValue = selected.length > 0;
+  const shownText = hasValue
+    ? displayRender
+      ? displayRender(labels, selected)
+      : labels.map((l, i) => (
+          <span key={i}>
+            {i > 0 && separator}
+            {l}
+          </span>
+        ))
+    : null;
+  const activeId = !open ? undefined : searching ? (results.length ? `${baseId}-s${searchActive}` : undefined) : activeIndex(focusCol) >= 0 ? optId(focusCol, activeIndex(focusCol)) : undefined;
+
+  const comboProps = {
+    role: 'combobox',
+    'aria-expanded': open,
+    'aria-haspopup': 'listbox',
+    'aria-controls': open ? `${baseId}-popup` : undefined,
+    'aria-activedescendant': activeId,
+    'aria-label': ariaLabel,
+    'aria-invalid': status === 'error' || undefined,
+  };
+
+  const row = (active, chosen, disabledRow) =>
+    cx(
+      'flex items-center gap-2 rounded-md px-3 py-1.5',
+      disabledRow ? 'cursor-not-allowed opacity-40' : 'cursor-pointer',
+      chosen && 'font-medium text-primary dark:text-primary-light',
+      active && !disabledRow && 'bg-black/5 dark:bg-white/10',
+      !active && !disabledRow && 'hover:bg-black/[0.03] dark:hover:bg-white/5'
+    );
+
+  return (
+    <>
+      <div
+        ref={triggerRef}
+        id={showSearch ? undefined : id}
+        tabIndex={disabled || showSearch ? -1 : 0}
+        aria-disabled={disabled || undefined}
+        {...(showSearch ? {} : comboProps)}
+        onClick={() => (open && !showSearch ? close() : (show(), inputRef.current?.focus()))}
+        onKeyDown={onKeyDown}
+        className={cx(
+          'group/field relative flex cursor-pointer items-center gap-1 pr-8 outline-none',
+          fullWidthUnless(className),
+          unless(className, s.h, HEIGHT),
+          s.pl,
+          s.text,
+          fieldBox({ status, disabled, variant, active: open, rounded: unless(className, 'rounded-md', ROUNDED) }),
+          disabled && 'cursor-not-allowed',
+          className
+        )}
+      >
+        {showSearch ? (
+          <span className="relative flex min-w-0 flex-1 items-center">
+            {!search && (
+              <span className={cx('pointer-events-none absolute inset-0 truncate', !hasValue && 'text-ink/40 dark:text-ink-dark/40', open && hasValue && 'opacity-50')}>
+                {hasValue ? shownText : placeholder}
+              </span>
+            )}
+            <input
+              ref={inputRef}
+              id={id}
+              value={search}
+              disabled={disabled}
+              autoComplete="off"
+              aria-autocomplete="list"
+              {...comboProps}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setSearchActive(Math.max(0, nextEnabled(searchPaths(options, e.target.value, { changeOnSelect, separator }), -1, 1)));
+                if (!open) show();
+              }}
+              onFocus={() => !open && show()}
+              className="h-6 w-full min-w-0 bg-transparent outline-none"
+            />
+          </span>
+        ) : (
+          <span className={cx('flex-1 truncate', !hasValue && 'text-ink/40 dark:text-ink-dark/40')}>{hasValue ? shownText : placeholder}</span>
+        )}
+
+        <span className="pointer-events-none absolute top-1/2 right-2.5 flex -translate-y-1/2 text-ink/40 dark:text-ink-dark/40 [&_svg]:size-4">
+          {open && showSearch ? <Search /> : <ChevronDown />}
+        </span>
+        {allowClear && hasValue && !disabled && (
+          <button
+            type="button"
+            aria-label={locale.clear}
+            onClick={clear}
+            className="absolute top-1/2 right-2.5 flex -translate-y-1/2 cursor-pointer bg-surface text-ink/40 opacity-0 group-hover/field:opacity-100 hover:text-ink/70 focus-visible:opacity-100 dark:bg-surface-dark dark:text-ink-dark/40 dark:hover:text-ink-dark/70 [@media(hover:none)]:opacity-100 [&_svg]:size-4"
+          >
+            <CircleX />
+          </button>
+        )}
+      </div>
+
+      {open &&
+        pos &&
+        createPortal(
+          <div
+            data-popup
+            ref={popupRef}
+            id={`${baseId}-popup`}
+            style={{ position: 'fixed', left: pos.left, top: pos.top, bottom: pos.bottom, minWidth: searching ? pos.minWidth : undefined, maxWidth: 'calc(100vw - 16px)' }}
+            className="z-[1050] flex overflow-hidden rounded-md border border-line bg-surface text-sm text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark"
+          >
+            {searching ? (
+              <ul role="listbox" aria-label={ariaLabel} style={{ maxHeight: pos.maxHeight }} className="w-full overflow-auto p-1 [scrollbar-width:thin]">
+                {results.length === 0 ? (
+                  <li className="px-3 py-3 text-center text-ink/45 dark:text-ink-dark/45">{notFoundContent ?? locale.notFound}</li>
+                ) : (
+                  results.map((r, i) => (
+                    <li
+                      key={r.text + i}
+                      id={`${baseId}-s${i}`}
+                      data-search={i}
+                      role="option"
+                      aria-selected={i === searchActive}
+                      aria-disabled={r.disabled || undefined}
+                      onMouseEnter={() => !r.disabled && setSearchActive(i)}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => pickResult(r)}
+                      className={cx(row(i === searchActive, false, r.disabled), 'whitespace-nowrap')}
+                    >
+                      <span className="truncate">
+                        <Highlight text={r.text} query={search} />
+                      </span>
+                    </li>
+                  ))
+                )}
+              </ul>
+            ) : (
+              columns.map((list, col) => (
+                <ul
+                  key={col}
+                  role="listbox"
+                  aria-label={locale.level(col + 1)}
+                  style={{ maxHeight: pos.maxHeight }}
+                  className="w-44 shrink-0 overflow-auto border-r border-line p-1 [scrollbar-width:thin] last:border-r-0 dark:border-line-dark"
+                >
+                  {list.map((o, i) => {
+                    const active = activePath[col] === o.value;
+                    const chosen = value[col] === o.value && value.slice(0, col).every((v, k) => v === activePath[k]);
+                    const kids = hasChildren(o);
+                    return (
+                      <li
+                        key={String(o.value)}
+                        id={optId(col, i)}
+                        data-col={col}
+                        data-active={active}
+                        role="option"
+                        aria-selected={chosen}
+                        aria-disabled={o.disabled || undefined}
+                        title={textOf(o.label) || undefined}
+                        onMouseEnter={() => expandTrigger === 'hover' && kids && pick(o, col, { fromHover: true })}
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => pick(o, col)}
+                        className={row(active, chosen, o.disabled)}
+                      >
+                        <span className="min-w-0 flex-1 truncate">{o.label ?? o.value}</span>
+                        {loadingValue === o.value && !o.children?.length ? (
+                          <Loader2 className="size-3.5 shrink-0 animate-spin text-ink/45 dark:text-ink-dark/45" />
+                        ) : (
+                          kids && <ChevronRight className="size-3.5 shrink-0 text-ink/40 dark:text-ink-dark/40" />
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              ))
+            )}
+          </div>,
+          document.body
+        )}
+    </>
+  );
+}

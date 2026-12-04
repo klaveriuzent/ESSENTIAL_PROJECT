@@ -1,0 +1,198 @@
+import { useRef, useState } from 'react';
+import { X } from '../../lib/icons.jsx';
+import { ROUNDED, cx, unless } from '../../lib/cx.js';
+import { FIELD_SIZES, fieldBox, fullWidthUnless, useControlled, useFieldProps } from '../Form/context.js';
+import { addTags, hasSeparator, splitTokens } from './tagInputUtils.js';
+
+const DEFAULT_LOCALE = {
+  remove: (tag) => `Remove ${tag}`,
+  duplicate: (tag) => `"${tag}" is already in the list`,
+  invalid: (tag) => `"${tag}" is not valid`,
+  max: (n) => `At most ${n} items`,
+};
+
+const CHIP = {
+  small: 'h-5 text-xs pl-1.5',
+  middle: 'h-6 text-sm pl-2',
+  large: 'h-7 text-sm pl-2.5',
+};
+const MIN_H = { small: 'min-h-6', middle: 'min-h-8', large: 'min-h-10' };
+
+/**
+ * Field that turns typed text into chips: type and press Enter or a separator. Pasting
+ * "a, b; c" adds every part at once. onChange receives the array of strings.
+ *
+ * @param {string[]} value / defaultValue
+ * @param {(tags: string[]) => void} onChange
+ * @param {string[]} tokenSeparators   characters that end a tag (default [',']; Enter and new lines always do)
+ * @param {(tag) => boolean|string} validate   false or a message rejects the tag (it stays in the field to fix)
+ * @param {number} maxCount
+ * @param {boolean} caseSensitive      'A' and 'a' count as different tags (default: not)
+ * @param {boolean} addOnBlur          leaving the field turns the leftover text into a tag (default true)
+ * @param {(tag, index) => object} tagProps   per-chip { className, title } (e.g. a color per domain)
+ * @param {(rejected: {value, reason, message?}[]) => void} onReject
+ */
+export default function TagInput({
+  value: valueProp,
+  defaultValue = [],
+  onChange,
+  tokenSeparators = [','],
+  validate,
+  maxCount,
+  caseSensitive = false,
+  addOnBlur = true,
+  tagProps,
+  onReject,
+  placeholder,
+  prefix,
+  locale: localeProp,
+  size: sizeProp,
+  status: statusProp,
+  disabled: disabledProp,
+  id: idProp,
+  variant: variantProp,
+  className,
+  'aria-label': ariaLabel,
+}) {
+  const locale = { ...DEFAULT_LOCALE, ...localeProp };
+  const { size, disabled, status, id, variant } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
+  const [rawTags, setTags] = useControlled(valueProp, defaultValue);
+  const tags = Array.isArray(rawTags) ? rawTags : [];
+  const [text, setText] = useState('');
+  const [error, setError] = useState(null); // message for text that could not become a tag
+  const inputRef = useRef(null);
+  const s = FIELD_SIZES[size];
+  const full = maxCount !== undefined && tags.length >= maxCount;
+
+  const commit = (next) => {
+    setTags(next);
+    onChange?.(next);
+  };
+
+  /** Adds the tokens; returns the text that should stay in the field (the rejected ones). */
+  const add = (tokens) => {
+    if (!tokens.length) return '';
+    const r = addTags(tags, tokens, { validate, maxCount, caseSensitive });
+    if (r.added.length) commit(r.tags);
+    if (r.rejected.length) {
+      onReject?.(r.rejected);
+      const first = r.rejected[0];
+      setError(first.message ?? (first.reason === 'max' ? locale.max(maxCount) : locale[first.reason](first.value)));
+    } else setError(null);
+    // keep invalid text to fix; duplicates and overflow are simply dropped
+    return r.rejected
+      .filter((x) => x.reason === 'invalid')
+      .map((x) => x.value)
+      .join(', ');
+  };
+
+  const remove = (i) => {
+    commit(tags.filter((_, k) => k !== i));
+    setError(null);
+    inputRef.current?.focus();
+  };
+
+  const onInput = (e) => {
+    const t = e.target.value;
+    setError(null);
+    if (hasSeparator(t, tokenSeparators)) {
+      // a separator typed at the end ends the tag; text after it stays to keep typing
+      const parts = splitTokens(t, tokenSeparators);
+      const endsWithSep = tokenSeparators.some((sep) => t.endsWith(sep));
+      const done = endsWithSep ? parts : parts.slice(0, -1);
+      const rest = endsWithSep ? '' : (parts.at(-1) ?? '');
+      const left = add(done);
+      setText([left, rest].filter(Boolean).join(', '));
+    } else setText(t);
+  };
+
+  const onKeyDown = (e) => {
+    if (e.key === 'Enter') {
+      if (text.trim()) {
+        e.preventDefault();
+        setText(add(splitTokens(text, tokenSeparators)));
+      }
+    } else if (e.key === 'Backspace' && text === '' && tags.length) {
+      e.preventDefault();
+      remove(tags.length - 1);
+    } else if (e.key === 'Escape' && error) {
+      setError(null);
+    }
+  };
+
+  const onPaste = (e) => {
+    const pasted = e.clipboardData.getData('text');
+    if (!hasSeparator(pasted, tokenSeparators)) return;
+    e.preventDefault();
+    setText(add(splitTokens(text + pasted, tokenSeparators)));
+  };
+
+  const shownStatus = error ? 'error' : status;
+  const errorId = `${id ?? 'taginput'}-error`;
+
+  return (
+    <div className={cx(fullWidthUnless(className), className)}>
+      <div
+        onClick={() => inputRef.current?.focus()}
+        className={cx(
+          'flex w-full cursor-text flex-wrap items-center gap-1 py-0.5 pr-1 pl-1',
+          MIN_H[size],
+          s.text,
+          fieldBox({ status: shownStatus, disabled, variant, rounded: unless(className, 'rounded-md', ROUNDED) }),
+          disabled && 'cursor-not-allowed'
+        )}
+      >
+        {prefix && <span className="flex shrink-0 items-center pl-1 text-ink/45 dark:text-ink-dark/45 [&_svg]:size-4">{prefix}</span>}
+        {tags.map((tag, i) => {
+          const extra = tagProps?.(tag, i) ?? {};
+          return (
+            <span
+              key={`${tag}-${i}`}
+              title={extra.title}
+              className={cx('flex max-w-full items-center gap-0.5 rounded bg-black/5 dark:bg-white/10', disabled ? 'pr-2' : 'pr-0.5', CHIP[size], extra.className)}
+            >
+              <span className="truncate">{tag}</span>
+              {!disabled && (
+                <button
+                  type="button"
+                  aria-label={locale.remove(tag)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    remove(i);
+                  }}
+                  className="flex h-full cursor-pointer items-center rounded px-1 text-ink/45 hover:bg-black/10 hover:text-ink dark:text-ink-dark/45 dark:hover:bg-white/15 dark:hover:text-ink-dark"
+                >
+                  <X className="size-3" />
+                </button>
+              )}
+            </span>
+          );
+        })}
+        <input
+          ref={inputRef}
+          id={id}
+          value={text}
+          disabled={disabled}
+          readOnly={full && !text}
+          placeholder={tags.length ? undefined : placeholder}
+          aria-label={ariaLabel}
+          aria-invalid={shownStatus === 'error' || undefined}
+          aria-describedby={error ? errorId : undefined}
+          onChange={onInput}
+          onKeyDown={onKeyDown}
+          onPaste={onPaste}
+          onBlur={() => addOnBlur && text.trim() && setText(add(splitTokens(text, tokenSeparators)))}
+          className={cx(
+            'h-6 min-w-[6ch] flex-1 bg-transparent px-1 outline-none placeholder:text-ink/40 disabled:cursor-not-allowed dark:placeholder:text-ink-dark/40',
+            error && 'text-danger'
+          )}
+        />
+      </div>
+      {error && (
+        <p id={errorId} role="alert" className="mt-1 text-xs text-danger dark:text-danger-light">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,29 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { fillOf, snapValue, stepValue, valueAt } from '../src/components/Rate/rateUtils.js';
+
+describe('rate', () => {
+  it('reads the value under the pointer', () => {
+    assert.equal(valueAt(2, 0.3, false), 3);
+    assert.equal(valueAt(2, 0.3, true), 2.5);
+    assert.equal(valueAt(2, 0.7, true), 3);
+  });
+
+  it('fills stars fully, half, or not', () => {
+    assert.deepEqual([0, 1, 2, 3].map((i) => fillOf(i, 2.5)), [1, 1, 0.5, 0]);
+  });
+
+  it('steps with the keyboard inside 0..count', () => {
+    assert.equal(stepValue(3, 1), 4);
+    assert.equal(stepValue(5, 1), 5);
+    assert.equal(stepValue(0, -1), 0);
+    assert.equal(stepValue(2, 1, { allowHalf: true }), 2.5);
+    assert.equal(stepValue(null, 1), 1);
+  });
+
+  it('snaps values to whole or half stars', () => {
+    assert.equal(snapValue(3.3, false), 3);
+    assert.equal(snapValue(3.3, true), 3.5);
+    assert.equal(snapValue(undefined, true), 0);
+  });
+});

@@ -1,0 +1,180 @@
+import { Fragment, useEffect, useRef } from 'react';
+import { cx } from '../../lib/cx.js';
+import { fieldBox, useControlled, useFieldProps } from '../Form/context.js';
+import { cleanChars, fillFrom, toCells, toValue } from './otpUtils.js';
+
+const DEFAULT_LOCALE = {
+  digit: (i, n) => `Character ${i} of ${n}`,
+};
+
+// box size per field size (square boxes, larger text than a normal field)
+const BOX = {
+  small: 'size-8 text-base',
+  middle: 'size-10 text-lg',
+  large: 'size-12 text-xl',
+};
+
+/**
+ * One-time code field: one box per character, e.g. a 6-digit verification code before approving a
+ * large amount. Typing moves to the next box, Backspace goes back, pasting fills every box.
+ * onChange receives the code as a string.
+ *
+ * @param {number} length          number of boxes (default 6)
+ * @param {string} value / defaultValue
+ * @param {(value: string) => void} onChange
+ * @param {(value: string) => void} onComplete   once every box is filled
+ * @param {'numeric'|'alphanumeric'|'alphabetic'} type   which characters are accepted (default numeric)
+ * @param {(char: string) => string} formatter     e.g. (c) => c.toUpperCase()
+ * @param {boolean|string} mask    hide the characters (true = '•', or your own character)
+ * @param {(index: number) => ReactNode} separator   shown after box `index` (0-based), e.g. a dash in the middle
+ * @param {boolean} autoFocus
+ * @param {'small'|'middle'|'large'} size
+ * @param {'error'|'warning'} status
+ * @param {'outlined'|'filled'|'underlined'|'borderless'} variant
+ */
+export default function InputOTP({
+  length = 6,
+  value: valueProp,
+  defaultValue = '',
+  onChange,
+  onComplete,
+  type = 'numeric',
+  formatter,
+  mask = false,
+  separator,
+  autoFocus = false,
+  size: sizeProp,
+  status: statusProp,
+  disabled: disabledProp,
+  variant: variantProp,
+  id: idProp,
+  locale: localeProp,
+  className,
+  style,
+  'aria-label': ariaLabel,
+}) {
+  const locale = { ...DEFAULT_LOCALE, ...localeProp };
+  const { size, disabled, status, id, variant } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
+  const [raw, setRaw] = useControlled(valueProp, defaultValue);
+  const rendered = toCells(raw ?? '', length);
+  // the boxes as last written: focus moves before React re-renders, so handlers read this, not `rendered`
+  const cellsRef = useRef(rendered);
+  cellsRef.current = rendered;
+  const refs = useRef([]);
+  const lastComplete = useRef(null);
+
+  useEffect(() => {
+    if (autoFocus) refs.current[0]?.focus();
+  }, [autoFocus]);
+
+  const focusBox = (i) => {
+    const el = refs.current[Math.max(0, Math.min(length - 1, i))];
+    el?.focus();
+    el?.select();
+  };
+
+  const commit = (next) => {
+    cellsRef.current = next;
+    const v = toValue(next);
+    if (v !== (raw ?? '')) {
+      setRaw(v);
+      onChange?.(v);
+    }
+    if (v.length === length && lastComplete.current !== v) {
+      lastComplete.current = v;
+      onComplete?.(v);
+    } else if (v.length < length) lastComplete.current = null;
+  };
+
+  /** Typing or pasting into box i: the boxes before the first empty one fill up in order. */
+  const write = (i, text) => {
+    const chars = cleanChars(text, type, formatter);
+    if (!chars.length) return;
+    // never leave a gap: start at the first empty box when typing past it
+    const start = Math.min(i, toValue(cellsRef.current).length);
+    const { cells: next, focus } = fillFrom(cellsRef.current, start, chars);
+    commit(next);
+    focusBox(chars.length > 1 && start + chars.length >= length ? length - 1 : focus);
+  };
+
+  const onKeyDown = (i) => (e) => {
+    if (e.key === 'Backspace') {
+      e.preventDefault();
+      const next = [...cellsRef.current];
+      // clear this box, or the previous one when this one is already empty; later boxes shift left
+      const at = cellsRef.current[i] ? i : Math.max(0, i - 1);
+      next.splice(at, 1);
+      next.push('');
+      commit(next);
+      focusBox(at);
+    } else if (e.key === 'Delete') {
+      e.preventDefault();
+      const next = [...cellsRef.current];
+      next.splice(i, 1);
+      next.push('');
+      commit(next);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      focusBox(i - 1);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      focusBox(Math.min(i + 1, toValue(cellsRef.current).length));
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      focusBox(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      focusBox(Math.min(length - 1, toValue(cellsRef.current).length));
+    }
+  };
+
+  const shownChar = (c) => (c && mask ? (mask === true ? '•' : mask) : c);
+
+  return (
+    <div role="group" aria-label={ariaLabel} className={cx('inline-flex items-center gap-2', className)} style={style}>
+      {rendered.map((c, i) => (
+        <Fragment key={i}>
+          <input
+            ref={(el) => (refs.current[i] = el)}
+            id={i === 0 ? id : undefined}
+            value={shownChar(c)}
+            // the first box offers the code from an SMS / mail to the browser's autofill
+            autoComplete={i === 0 ? 'one-time-code' : 'off'}
+            inputMode={type === 'numeric' ? 'numeric' : 'text'}
+            type={mask ? 'password' : 'text'}
+            aria-label={locale.digit(i + 1, length)}
+            aria-invalid={status === 'error' || undefined}
+            disabled={disabled}
+            onFocus={(e) => {
+              // focus the first empty box instead of skipping ahead
+              const firstEmpty = toValue(cellsRef.current).length;
+              if (i > firstEmpty) focusBox(firstEmpty);
+              else e.target.select();
+            }}
+            onChange={(e) => {
+              // a box shows one character; typing over it replaces it with the new one
+              const typed = e.target.value.replace(shownChar(c), '') || e.target.value;
+              write(i, typed);
+            }}
+            onPaste={(e) => {
+              e.preventDefault();
+              write(i, e.clipboardData.getData('text'));
+            }}
+            onKeyDown={onKeyDown(i)}
+            className={cx(
+              fieldBox({ status, disabled, variant, rounded: 'rounded-md' }),
+              BOX[size] ?? BOX.middle,
+              'text-center font-semibold tabular-nums caret-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20',
+              c && variant === 'outlined' && !status && 'border-ink/25 dark:border-ink-dark/30'
+            )}
+          />
+          {i < length - 1 && separator?.(i) != null && (
+            <span aria-hidden="true" className="text-ink/40 select-none dark:text-ink-dark/40">
+              {separator(i)}
+            </span>
+          )}
+        </Fragment>
+      ))}
+    </div>
+  );
+}
