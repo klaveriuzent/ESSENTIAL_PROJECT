@@ -1,22 +1,29 @@
 // Library build: npm run build:lib -> lib/
-//   essential-ui.js  components (ES module; react and react-dom stay external, icons are built in)
-//   style.css        prebuilt CSS for apps without Tailwind
-//   tailwind.css     for Tailwind v4 apps: theme tokens + @source pointing at essential-ui.js
-//   theme.css        the shared tokens (imported by tailwind.css)
+//   essential-ui.js      main entry: re-exports every component (import { Button } from '@klaveriuzent/essential-ui')
+//   components/**, lib/** one ES module per source file (preserved modules), so apps only load what they import
+//   <Name>.js / .d.ts    per-component deep entries (import Button from '@klaveriuzent/essential-ui/Button')
+//   style.css            prebuilt CSS for apps without Tailwind
+//   tailwind.css         for Tailwind v4 apps: theme tokens + @source pointing at the emitted modules
+//   theme.css            the shared tokens (imported by tailwind.css)
+// react and react-dom stay external; icons are built in. Modules that use React get a 'use client'
+// directive, so they work as client components in server-rendering frameworks.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
+const ENTRY = 'essential-ui';
+
 const TAILWIND_ENTRY = `/*
  * ESSENTIAL UI for Tailwind v4 apps. In the app's main CSS:
  *   @import "tailwindcss";
- *   @import "essential-project/tailwind.css";
+ *   @import "@klaveriuzent/essential-ui/tailwind.css";
  * Your Tailwind then also generates the classes used inside the components.
  */
 @import "./theme.css";
-@source "./essential-ui.js";
+@source "./components";
+@source "./lib";
 `;
 
 /** Copies theme.css and writes tailwind.css next to the bundle. */
@@ -31,8 +38,62 @@ function tailwindEntry() {
   };
 }
 
+/** Adds 'use client' to every emitted module whose source uses React (.jsx or imports react). */
+function clientDirectivePlugin() {
+  const clientIds = new Set();
+  const USES_REACT = /\bfrom\s*['"]react(-dom)?(\/[\w-]+)?['"]/;
+  return {
+    name: 'essential-use-client',
+    transform(code, id) {
+      const file = id.split('?')[0];
+      if (/[\\/]src[\\/]/.test(file) && (/\.jsx$/.test(file) || USES_REACT.test(code))) clientIds.add(file);
+      return null;
+    },
+    renderChunk(code, chunk) {
+      if (!chunk.moduleIds.some((id) => clientIds.has(id.split('?')[0]))) return null;
+      // Same line as the first statement, so source map lines stay put.
+      return { code: `'use client';${code}`, map: null };
+    },
+  };
+}
+
+/**
+ * Writes lib/<Name>.js (+ .d.ts) for each component default export in src/components/index.js,
+ * re-exporting straight from the component module: import Button from '@klaveriuzent/essential-ui/Button'.
+ */
+function deepEntries() {
+  return {
+    name: 'essential-deep-entries',
+    generateBundle(_, bundle) {
+      const src = readFileSync(new URL('./src/components/index.js', import.meta.url), 'utf8').replace(/\/\/.*$/gm, '');
+      for (const m of src.matchAll(/export\s*\{([^}]*)\}\s*from\s*'\.\/([^']+)\.jsx'/g)) {
+        const parts = m[1].split(',').map((p) => p.trim()).filter(Boolean);
+        const def = parts.find((p) => /^default\s+as\s+/.test(p));
+        if (!def) continue;
+        const name = def.split(/\s+as\s+/)[1];
+        const others = parts.filter((p) => p !== def).map((p) => p.split(/\s+as\s+/).pop());
+        // Look the file up by source module: names can get a suffix (LineItems.jsx next to lineItems.js).
+        const srcPath = `/src/components/${m[2]}.jsx`;
+        const chunk = Object.values(bundle).find((c) => c.type === 'chunk' && c.facadeModuleId?.replace(/\\/g, '/').endsWith(srcPath));
+        if (!chunk) this.error(`deep entry ${name}: no module emitted for ${srcPath}`);
+        const target = chunk.fileName;
+        this.emitFile({
+          type: 'asset',
+          fileName: `${name}.js`,
+          source: `export { ${['default', ...parts].join(', ')} } from './${target}';\n`,
+        });
+        this.emitFile({
+          type: 'asset',
+          fileName: `${name}.d.ts`,
+          source: `export { ${[`${name} as default`, name, ...others].join(', ')} } from '../types/index.js';\n`,
+        });
+      }
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), tailwindEntry()],
+  plugins: [react(), tailwindcss(), tailwindEntry(), clientDirectivePlugin(), deepEntries()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
@@ -45,14 +106,18 @@ export default defineConfig({
     minify: false,
     cssMinify: true,
     lib: {
-      entry: fileURLToPath(new URL('./src/library.js', import.meta.url)),
+      entry: { [ENTRY]: fileURLToPath(new URL('./src/library.js', import.meta.url)) },
       formats: ['es'],
-      fileName: () => 'essential-ui.js',
       cssFileName: 'style',
     },
     rolldownOptions: {
       // Shared with the app: never bundle a second React or font copy.
       external: (id) => /^(react|react-dom|@fontsource-variable)(\/|$)/.test(id),
+      output: {
+        preserveModules: true,
+        preserveModulesRoot: 'src',
+        entryFileNames: (chunk) => (chunk.isEntry && /[\\/]src[\\/]library\.js$/.test(chunk.facadeModuleId ?? '') ? `${ENTRY}.js` : '[name].js'),
+      },
     },
   },
 });

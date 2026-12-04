@@ -8,7 +8,7 @@ import { Select } from '@/components';
 
 const vendors = [
   'PT Alfa Jaya', 'CV Echo Bersama', 'PT Bravo Teknik', 'PT Delta Supply', 'CV Mike Mandiri', 'PT Kilo Indah',
-  'PT Uniform Sentosa', 'CV Zulu Jaya', 'PT Xray Logistik', 'PT Golf Mekanik',
+  'PT Uniform Sentosa', 'CV Zulu Jaya', 'PT Xray Logistik', 'PT Golf Servis',
 ].map((v) => ({ label: v, value: v }));
 
 export default function Demo() {

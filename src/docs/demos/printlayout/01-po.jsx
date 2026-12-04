@@ -55,8 +55,8 @@ export default function Demo() {
         </div>
         <div>
           <div className="text-[10px] font-semibold tracking-wide text-neutral-500 uppercase">Kirim ke</div>
-          <div className="font-semibold">Workshop Binjai</div>
-          <div className="text-neutral-600">Jl. Soekarno-Hatta Km 18, Binjai</div>
+          <div className="font-semibold">Cabang Surabaya</div>
+          <div className="text-neutral-600">Jl. Contoh Raya No. 18, Surabaya</div>
           <div className="text-neutral-600">Paling lambat 16 Desember 2026</div>
         </div>
       </div>

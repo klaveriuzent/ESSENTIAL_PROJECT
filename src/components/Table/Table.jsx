@@ -548,6 +548,8 @@ export default function Table({
   exportable = false,
   printable = false,
   virtual = false,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledby,
 }) {
   // texts: defaults < ConfigProvider locale.Table < locale prop (filterOperators merge per operator)
   const locale = useComponentLocale('Table', DEFAULT_LOCALE, localeProp);
@@ -1254,6 +1256,8 @@ export default function Table({
           style={scrollY ? { maxHeight: scrollY } : undefined}
         >
           <table
+            aria-label={ariaLabel}
+            aria-labelledby={ariaLabelledby}
             aria-rowcount={virtualOpt ? items.length + headerRows : undefined}
             className={cx('border-separate border-spacing-0', !detachedWidth && 'w-full')}
             style={

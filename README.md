@@ -38,7 +38,7 @@ Dokumentasi berisi semua komponen, tabel props, dan contohnya. Mulai dari halama
 | `npm run dev` | Dokumentasi dengan reload otomatis |
 | `npm run build` | Build dokumentasi statis ke `dist/` |
 | `npm run build:lib` | Build library ke `lib/` |
-| `npm run pack:lib` | Build library lalu bungkus jadi `essential-project-x.y.z.tgz` |
+| `npm run pack:lib` | Build library lalu bungkus jadi `klaveriuzent-essential-ui-x.y.z.tgz` |
 | `npm test` | Test di folder `tests/` (test runner bawaan Node) |
 | `npm run lint` | Cek kode dengan Oxlint |
 | `npm run check` | Lint, test, dan build sekaligus; jalankan sebelum commit |
@@ -46,27 +46,34 @@ Dokumentasi berisi semua komponen, tabel props, dan contohnya. Mulai dari halama
 
 ## Memakai di aplikasi lain
 
-1. Di folder ini, buat file paketnya:
+Dokumentasi online: https://klaveriuzent.github.io/ESSENTIAL_PROJECT/
 
-   ```bash
-   npm run pack:lib   # menghasilkan essential-project-0.1.0.tgz
+1. Pasang paketnya dari GitHub Packages. Di folder aplikasi, buat file `.npmrc`:
+
+   ```
+   @klaveriuzent:registry=https://npm.pkg.github.com
+   //npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
    ```
 
-2. Di folder aplikasi, pasang file tersebut:
+   `GITHUB_TOKEN` adalah token GitHub dengan izin `read:packages` (wajib walaupun repo publik). Lalu:
 
    ```bash
-   npm install ../ESSENTIAL_PROJECT/essential-project-0.1.0.tgz
+   npm install @klaveriuzent/essential-ui
    ```
+
+2. Atau tanpa registry, dari file paket: di folder ini jalankan `npm run pack:lib` (menghasilkan
+   `klaveriuzent-essential-ui-0.1.0.tgz`), lalu di folder aplikasi
+   `npm install ../ESSENTIAL_PROJECT/klaveriuzent-essential-ui-0.1.0.tgz`.
 
 3. Muat CSS-nya:
-   - Aplikasi **tanpa Tailwind**: di `main.jsx` tambahkan `import 'essential-project/style.css';`
+   - Aplikasi **tanpa Tailwind**: di `main.jsx` tambahkan `import '@klaveriuzent/essential-ui/style.css';`
    - Aplikasi **dengan Tailwind v4**: di CSS utama, setelah `@import "tailwindcss";` tambahkan
-     `@import "essential-project/tailwind.css";`
+     `@import "@klaveriuzent/essential-ui/tailwind.css";`
 
 4. Import komponennya:
 
    ```jsx
-   import { Button, Card, Table } from 'essential-project';
+   import { Button, Card, Table } from '@klaveriuzent/essential-ui';
    ```
 
 React dan React DOM (versi 19) tidak ikut dibundel, jadi aplikasi tetap memakai satu salinan React. Hindari

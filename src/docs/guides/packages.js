@@ -43,6 +43,32 @@ export const PACKAGE_INFO = {
     id: 'Memeriksa kode (npm run lint), termasuk aturan hooks React. Ditulis dengan Rust: satu program jadi tanpa dependency lain.',
     en: "Checks the code (npm run lint), including React's hook rules. Written in Rust: one prebuilt program with no other dependencies.",
   },
+
+  // development only: component tests (npm run test:render)
+  vitest: {
+    id: 'Menjalankan pengujian komponen (tests/render), memakai konfigurasi Vite yang sama dengan docs.',
+    en: 'Runs the component tests (tests/render), using the same Vite setup as the docs.',
+  },
+  'happy-dom': {
+    id: 'DOM tiruan yang ringan untuk pengujian, jadi komponen bisa dirender tanpa browser.',
+    en: 'A light simulated DOM for tests, so components render without a browser.',
+  },
+  '@testing-library/react': {
+    id: 'Merender komponen di pengujian dan mencarinya seperti pengguna (lewat teks, label, peran).',
+    en: 'Renders components in tests and finds elements the way a user would (by text, label, role).',
+  },
+  '@testing-library/dom': {
+    id: 'Fungsi pencarian dasar yang dipakai @testing-library/react.',
+    en: 'The base query functions used by @testing-library/react.',
+  },
+  '@testing-library/user-event': {
+    id: 'Meniru ketikan, klik, dan tombol keyboard pengguna di pengujian.',
+    en: 'Simulates user typing, clicks and key presses in tests.',
+  },
+  '@testing-library/jest-dom': {
+    id: 'Pemeriksaan tambahan untuk DOM di pengujian, mis. toBeVisible dan toHaveAttribute.',
+    en: 'Extra DOM checks in tests, e.g. toBeVisible and toHaveAttribute.',
+  },
 };
 
 /**

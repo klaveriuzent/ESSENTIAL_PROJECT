@@ -123,10 +123,10 @@ export function listPatterns() {
   return `# ESSENTIAL UI patterns\n\n${PATTERNS.map((p) => `- \`${p.id}\`: **${p.title}**. ${p.description} (${p.components.join(', ')})`).join('\n')}\n\nget_pattern(id) returns the code. For a page built from your own fields, use scaffold_page.`;
 }
 
-/** One pattern with its code; import_from 'repo' uses "@/components", 'package' (default) "essential-project". */
+/** One pattern with its code; import_from 'repo' uses "@/components", 'package' (default) "@klaveriuzent/essential-ui". */
 export function getPattern(id, importFrom = 'package') {
   const p = PATTERNS.find((x) => x.id === id);
   if (!p) return { text: `No pattern "${id}". Available: ${PATTERNS.map((x) => x.id).join(', ')}.`, error: true };
-  const from = importFrom === 'repo' ? '@/components' : 'essential-project';
+  const from = importFrom === 'repo' ? '@/components' : '@klaveriuzent/essential-ui';
   return { text: `# ${p.title}\n\n${p.description}\n\nComponents: ${p.components.join(', ')}\n\n\`\`\`jsx\n${p.code(from)}\`\`\`` };
 }

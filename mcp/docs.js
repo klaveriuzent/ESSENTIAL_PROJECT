@@ -121,7 +121,7 @@ export function getComponent(query, lang = 'id', withDemos = true) {
       `// ${lang === 'id' ? 'di project ini' : 'inside this project'}`,
       `import { ${names.join(', ')} } from '@/components';`,
       `// ${lang === 'id' ? 'di aplikasi lain yang memasang paketnya' : 'in another app that installed the package'}`,
-      `import { ${names.join(', ')} } from 'essential-project';`,
+      `import { ${names.join(', ')} } from '@klaveriuzent/essential-ui';`,
       '```',
       ''
     );

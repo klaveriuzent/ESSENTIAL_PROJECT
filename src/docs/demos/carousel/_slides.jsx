@@ -13,7 +13,7 @@ export const SLIDES = [
   {
     tag: 'Vendor',
     title: '12 vendor baru lolos verifikasi',
-    text: 'Vendor alat berat dan sparepart sudah bisa dipilih di RFQ mulai hari ini.',
+    text: 'Vendor peralatan kantor dan jasa kebersihan sudah bisa dipilih di RFQ mulai hari ini.',
     action: 'Lihat vendor',
     icon: CircleCheckIcon,
     tone: 'from-emerald-700 via-emerald-600 to-teal-500',

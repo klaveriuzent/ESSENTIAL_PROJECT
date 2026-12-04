@@ -1,9 +1,12 @@
+import process from 'node:process';
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
+  // Public path of the docs site: '/' locally, e.g. DOCS_BASE=/ESSENTIAL_PROJECT/ for a project page.
+  base: process.env.DOCS_BASE || '/',
   plugins: [react(), tailwindcss()],
   resolve: {
     // `@/` = the src/ folder, e.g. import { Card } from '@/components'

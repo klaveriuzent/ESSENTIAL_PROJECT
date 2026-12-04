@@ -78,7 +78,7 @@ export default function Modal({
   if (mounted) everOpened.current = true;
   // Keep the content between openings unless asked to destroy it .
   const keepAlive = !(destroyOnHidden ?? destroyOnClose) && everOpened.current;
-  if (!mounted && !keepAlive) return null;
+  if ((!mounted && !keepAlive) || typeof document === 'undefined') return null; // server render: portal needs document.body
 
   const defaultFooter = (
     <>

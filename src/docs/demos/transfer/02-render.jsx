@@ -15,8 +15,8 @@ const MATERIALS = [
   { key: 'MAT-204115', title: 'Helm safety kelas E', unit: 'pcs', price: 185_000 },
   { key: 'MAT-204120', title: 'Sepatu safety', unit: 'pasang', price: 420_000 },
   { key: 'MAT-300042', title: 'Paket ATK kantor', unit: 'paket', price: 450_000 },
-  { key: 'MAT-410008', title: 'Oli mesin 15W-40', unit: 'liter', price: 68_000 },
-  { key: 'MAT-410112', title: 'Filter solar excavator', unit: 'pcs', price: 540_000 },
+  { key: 'MAT-410008', title: 'Tinta printer hitam', unit: 'botol', price: 68_000 },
+  { key: 'MAT-410112', title: 'Kertas A4 80 gsm', unit: 'rim', price: 540_000 },
 ];
 
 export default function Demo() {

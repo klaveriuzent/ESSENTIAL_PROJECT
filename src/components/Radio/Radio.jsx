@@ -1,7 +1,7 @@
 import { createContext, useContext, useId } from 'react';
 import ChoiceBox from '../../lib/choiceBox.jsx';
 import { cx } from '../../lib/cx.js';
-import { FIELD_SIZES, fakeEvent, useControlled, useFieldProps } from '../Form/context.js';
+import { FIELD_SIZES, fakeEvent, nameProps, useControlled, useFieldProps } from '../Form/context.js';
 
 const GroupContext = createContext(null);
 
@@ -82,8 +82,10 @@ function Group({
   id: idProp,
   className,
   children,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledby,
 }) {
-  const { size, disabled, id } = useFieldProps({ size: sizeProp, disabled: disabledProp, id: idProp });
+  const { size, disabled, id, labelId } = useFieldProps({ size: sizeProp, disabled: disabledProp, id: idProp });
   const [value, setValue] = useControlled(valueProp, defaultValue);
   const autoName = useId();
 
@@ -94,7 +96,7 @@ function Group({
 
   return (
     <GroupContext.Provider value={{ value, select, disabled, optionType, buttonStyle, size, name: name ?? autoName }}>
-      <div id={id} role="radiogroup" className={cx('isolate', optionType === 'button' ? 'inline-flex gap-0.5 rounded-lg bg-page p-0.5 dark:bg-white/5' : 'flex flex-wrap gap-x-4 gap-y-2', className)}>
+      <div id={id} role="radiogroup" {...nameProps(ariaLabel, ariaLabelledby, labelId)} className={cx('isolate', optionType === 'button' ? 'inline-flex gap-0.5 rounded-lg bg-page p-0.5 dark:bg-white/5' : 'flex flex-wrap gap-x-4 gap-y-2', className)}>
         {options?.map((o) => {
           const opt = normalize(o);
           return (

@@ -1,8 +1,8 @@
 /**
  * title: Cari & tampilan
  * title.en: Search & display
- * description: showSearch membuat field bisa diketik untuk mencari di seluruh path, mis. "sparepart" menemukan semua gudang sparepart di setiap plant; bagian yang cocok ditebalkan. displayRender mengatur isi field, di sini hanya gudang dan plant-nya. Dengan changeOnSelect tingkat mana pun boleh dipilih, cocok untuk cost center yang bisa dibebankan ke induk maupun anaknya.
- * description.en: showSearch lets the field be typed into to search every full path, e.g. "sparepart" finds the spare part warehouse of every plant; the matching part is bold. displayRender sets what the field shows, here only the warehouse and its plant. With changeOnSelect any level can be picked, good for cost centers that can be charged at a parent or a child.
+ * description: showSearch membuat field bisa diketik untuk mencari di seluruh path, mis. "barang jadi" menemukan semua gudang barang jadi di setiap plant; bagian yang cocok ditebalkan. displayRender mengatur isi field, di sini hanya gudang dan plant-nya. Dengan changeOnSelect tingkat mana pun boleh dipilih, cocok untuk cost center yang bisa dibebankan ke induk maupun anaknya.
+ * description.en: showSearch lets the field be typed into to search every full path, e.g. "barang jadi" (finished goods) finds the finished goods warehouse of every plant; the matching part is bold. displayRender sets what the field shows, here only the warehouse and its plant. With changeOnSelect any level can be picked, good for cost centers that can be charged at a parent or a child.
  * control: size = middle | small | large
  */
 import { Cascader } from '@/components';

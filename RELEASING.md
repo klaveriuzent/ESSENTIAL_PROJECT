@@ -1,7 +1,49 @@
 # Releasing ESSENTIAL UI
 
-How a new version of the package is prepared and published. Publishing is a manual step by a
-maintainer; nothing here runs automatically.
+How a new version of the package is prepared and published. A maintainer prepares the version and
+pushes a tag; the [Release workflow](.github/workflows/release.yml) then checks, builds and
+publishes it to GitHub Packages.
+
+## Automation (GitHub Actions)
+
+| Workflow | When | What |
+|---|---|---|
+| [CI](.github/workflows/ci.yml) | push and pull request to `main` | `npm ci`, lint, unit tests, docs build, library build. A second job runs `npm run a11y` in headless Chrome; it is report-only (`continue-on-error`) until it has proven stable on CI, then make it required. |
+| [Docs site](.github/workflows/pages.yml) | push to `main`, or by hand | builds the docs with `DOCS_BASE=/ESSENTIAL_PROJECT/` and deploys to GitHub Pages: https://klaveriuzent.github.io/ESSENTIAL_PROJECT/ |
+| [Release](.github/workflows/release.yml) | a pushed tag `v*` | lint, tests, library build, checks the tag equals the `package.json` version, `npm publish` to GitHub Packages |
+
+The screenshot check (`npm run visual`) does not run on CI: its baselines in `tests/visual/` are
+not in the repository, and screenshots from a Linux runner would differ from local ones in fonts
+and anti-aliasing anyway. Run it locally before a release.
+
+**One-time setup for the docs site:** repo Settings > Pages > Source: **GitHub Actions**. Until
+then the deploy job fails.
+
+The docs build reads its public path from `DOCS_BASE` (default `/`). To try the Pages build
+locally:
+
+```bash
+DOCS_BASE=/ESSENTIAL_PROJECT/ npm run build
+npx vite preview --base /ESSENTIAL_PROJECT/      # open http://localhost:4173/ESSENTIAL_PROJECT/
+```
+
+(In Git Bash on Windows, prefix with `MSYS_NO_PATHCONV=1`, or the shell rewrites `/ESSENTIAL_PROJECT/`
+into a Windows path.)
+
+## Package settings
+
+- **Name:** `@klaveriuzent/essential-ui` (GitHub Packages only accepts names scoped to the repo owner).
+- **License:** MIT (`LICENSE` file and the `"license"` field).
+- **Registry:** `"publishConfig": { "registry": "https://npm.pkg.github.com" }`, with a
+  `"repository"` field pointing at https://github.com/klaveriuzent/ESSENTIAL_PROJECT.
+- **Installing:** even for a public repo, installing from GitHub Packages needs a GitHub token with
+  `read:packages`. Apps add this to their `.npmrc`:
+  ```
+  @klaveriuzent:registry=https://npm.pkg.github.com
+  //npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+  ```
+  If installs without a token ever matter, publish to the public npm registry instead (needs an npm
+  account and an `NPM_TOKEN` secret; change `registry-url` in release.yml).
 
 ## Versions
 
@@ -38,29 +80,28 @@ the docs and the changelog under **Deprecated**, then remove it in the next majo
    `package.json`, `package-lock.json` and `CHANGELOG.md` together: `chore: release vX.Y.Z`.
 5. **Package check:**
    ```bash
-   npm run pack:lib     # builds lib/ and creates essential-project-X.Y.Z.tgz
-   tar -tzf essential-project-*.tgz
+   npm run pack:lib     # builds lib/ and creates klaveriuzent-essential-ui-X.Y.Z.tgz
+   tar -tzf klaveriuzent-essential-ui-*.tgz
    ```
    The archive should hold only `package/package.json`, `package/README*`, `package/CHANGELOG.md`
    (when listed in `files`) and `package/lib/**` (`essential-ui.js`, `style.css`, `tailwind.css`,
    `theme.css`, source maps). No `src/`, `tests/`, `node_modules/` or `.env`.
-   Try it in a scratch app: `npm install ../path/to/essential-project-X.Y.Z.tgz`, import a few
+   Try it in a scratch app: `npm install ../path/to/klaveriuzent-essential-ui-X.Y.Z.tgz`, import a few
    components and the CSS, and run it.
 6. **Tag:** `git tag vX.Y.Z && git push origin main --tags`.
-7. **Publish** (maintainers only, needs an npm account with access):
-   ```bash
-   npm login
-   npm publish --access public          # add --tag next for a pre-release (x.y.z-beta.n)
-   ```
+7. **Publish:** pushing the tag starts the Release workflow, which publishes to GitHub Packages.
+   Watch it under the repo's Actions tab. If the tag does not match the `package.json` version,
+   the workflow stops before publishing. (Pre-releases: see below; add `--tag next` to the
+   `npm publish` step, or publish them by hand.)
 8. **Announce:** create a GitHub release from the tag with the changelog section as its text.
 
 ## Pre-releases
 
 Use `x.y.z-beta.N` (`npm version prerelease --preid beta`) and publish with `--tag next`, so
-`npm install essential-project` keeps getting the last stable version.
+`npm install @klaveriuzent/essential-ui` keeps getting the last stable version.
 
 ## If something went wrong
 
-- A broken version can be hidden with `npm deprecate essential-project@X.Y.Z "reason"`; publish a
+- A broken version can be hidden with `npm deprecate @klaveriuzent/essential-ui@X.Y.Z "reason"`; publish a
   fixed patch right after. `npm unpublish` only works within 72 hours and should be a last resort.
 - Never reuse a version number.

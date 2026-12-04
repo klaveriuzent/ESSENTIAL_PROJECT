@@ -35,12 +35,12 @@ export default function Demo() {
         { label: 'Ref. PO', value: 'PO-2026-000781' },
         { label: 'Kendaraan', value: 'BK 8812 QA' },
       ]}
-      signatures={[{ role: 'Pengirim', name: 'Gudang Pusat' }, { role: 'Sopir', name: 'Ahmad Rifai' }, { role: 'Penerima', title: 'Workshop Binjai' }]}
+      signatures={[{ role: 'Pengirim', name: 'Gudang Pusat' }, { role: 'Sopir', name: 'Ahmad Rifai' }, { role: 'Penerima', title: 'Cabang Surabaya' }]}
       locale={LOCALE}
     >
       <div className="mb-3">
         <span className="text-neutral-500">Tujuan: </span>
-        <span className="font-medium">Workshop Binjai, Jl. Soekarno-Hatta Km 18, Binjai</span>
+        <span className="font-medium">Cabang Surabaya, Jl. Contoh Raya No. 18, Surabaya</span>
       </div>
       <PrintLayout.Table columns={columns} data={LINES} />
     </PrintLayout>

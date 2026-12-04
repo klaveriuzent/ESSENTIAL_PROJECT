@@ -31,7 +31,7 @@ export default function Demo({ kondisi = 'lewat' }) {
   return (
     <div className="mx-auto max-w-2xl rounded-lg border border-line bg-surface p-5 dark:border-line-dark dark:bg-surface-dark">
       <BudgetMeter
-        title="CC-101-20 · Maintenance Workshop"
+        title="CC-101-20 · Operasional"
         description="Tahun anggaran 2026 · PR-2026-0418 (material A)"
         budget={500_000_000}
         {...CASES[kondisi]}

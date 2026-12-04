@@ -29,8 +29,8 @@ export const ORGANIZATION = [
     unit('ops', 'Direktorat Operasional', [unit('ops-proc', 'Purchasing'), unit('ops-wh', 'Gudang & Logistik'), unit('ops-qa', 'Quality Control')]),
     unit('hr', 'Direktorat SDM', [unit('hr-rec', 'Rekrutmen'), unit('hr-ga', 'General Affair')]),
   ]),
-  unit('riau', 'Regional Riau', [unit('riau-mill', 'Pabrik Kelapa Sawit'), unit('riau-est', 'Kebun Inti')]),
-  unit('kalbar', 'Regional Kalimantan Barat', [unit('kalbar-est', 'Kebun Plasma'), { ...unit('kalbar-new', 'Unit Baru (persiapan)'), disabled: true }]),
+  unit('riau', 'Regional Sumatra', [unit('riau-mill', 'Cabang Medan'), unit('riau-est', 'Cabang Pekanbaru')]),
+  unit('kalbar', 'Regional Kalimantan', [unit('kalbar-est', 'Cabang Pontianak'), { ...unit('kalbar-new', 'Unit Baru (persiapan)'), disabled: true }]),
 ];
 
 /** Material categories with groups, for checking several at once. */
@@ -54,19 +54,19 @@ export const MATERIALS = [
     ],
   },
   {
-    key: 'spare',
-    title: 'Sparepart',
+    key: 'equip',
+    title: 'Peralatan & perawatan',
     children: [
       {
-        key: 'spare-heavy',
-        title: 'Alat berat',
+        key: 'equip-machine',
+        title: 'Mesin & peralatan',
         children: [
-          { key: 'spare-excavator', title: 'Excavator' },
-          { key: 'spare-bulldozer', title: 'Bulldozer' },
+          { key: 'equip-production', title: 'Mesin produksi' },
+          { key: 'equip-electric', title: 'Peralatan listrik' },
         ],
       },
-      { key: 'spare-truck', title: 'Truk & kendaraan' },
-      { key: 'spare-mill', title: 'Mesin pabrik', disableCheckbox: true },
+      { key: 'equip-vehicle', title: 'Kendaraan operasional' },
+      { key: 'equip-building', title: 'Perawatan gedung', disableCheckbox: true },
     ],
   },
   { key: 'atk', title: 'Alat tulis kantor' },
@@ -76,11 +76,11 @@ export const MATERIALS = [
 export const COST_CENTERS = [
   {
     key: '1000',
-    title: '1000 · PT Sierra Agro',
+    title: '1000 · PT Sierra Niaga',
     children: [
       {
         key: 'P101',
-        title: 'P101 · Pabrik Dumai',
+        title: 'P101 · Kantor Pusat',
         children: [
           { key: 'CC-101-10', title: 'CC-101-10 · Produksi' },
           { key: 'CC-101-20', title: 'CC-101-20 · Maintenance' },
@@ -89,10 +89,10 @@ export const COST_CENTERS = [
       },
       {
         key: 'P102',
-        title: 'P102 · Kebun Siak',
+        title: 'P102 · Cabang Surabaya',
         children: [
-          { key: 'CC-102-10', title: 'CC-102-10 · Panen' },
-          { key: 'CC-102-20', title: 'CC-102-20 · Pemupukan' },
+          { key: 'CC-102-10', title: 'CC-102-10 · Penjualan' },
+          { key: 'CC-102-20', title: 'CC-102-20 · Pemasaran' },
         ],
       },
     ],

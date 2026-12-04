@@ -11,7 +11,7 @@ const juta = (v) => `Rp ${(v / 1_000_000).toLocaleString('id-ID', { maximumFract
 const CENTERS = [
   { key: 'it', title: 'CC-100-10 · IT', description: 'Lisensi & perangkat', budget: 850_000_000, actual: 512_000_000, committed: 143_000_000, request: 0 },
   { key: 'hse', title: 'CC-102-40 · HSE', description: 'APD & pelatihan', budget: 240_000_000, actual: 166_000_000, committed: 41_000_000, request: 12_400_000 },
-  { key: 'ws', title: 'CC-101-20 · Workshop', description: 'Sparepart alat berat', budget: 500_000_000, actual: 342_000_000, committed: 126_000_000, request: 64_750_000 },
+  { key: 'ws', title: 'CC-101-20 · Operasional', description: 'Peralatan operasional', budget: 500_000_000, actual: 342_000_000, committed: 126_000_000, request: 64_750_000 },
   { key: 'ga', title: 'CC-103-10 · General Affairs', description: 'ATK & kebersihan', budget: 120_000_000, actual: 38_500_000, committed: 9_200_000, request: 4_500_000 },
 ];
 

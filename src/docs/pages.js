@@ -1230,6 +1230,7 @@ const entries = [
           ['discount / discountType', { id: "Diskon: nominal, atau 'percent' (0.05 = 5%); diambil sebelum pajak", en: "Discount: an amount, or 'percent' (0.05 = 5%); taken off before tax" }, "number / 'amount' | 'percent'", "0 / 'amount'"],
           ['currency / precision', { id: 'Awalan uang dan jumlah desimal', en: 'Money prefix and decimal places' }, 'string / number', "'Rp' / 0"],
           ['readOnly', { id: 'Tampilkan sebagai teks tanpa isian dan tombol tambah', en: 'Show as text, without inputs or the add button' }, 'boolean', 'false'],
+          ['summary', { id: 'false menyembunyikan baris subtotal, pajak, dan total (mis. bila TaxSummary yang menampilkannya)', en: 'false hides the subtotal, tax and total rows (e.g. when a TaxSummary shows them)' }, 'boolean', 'true'],
           ['onTotalsChange', { id: 'Dipanggil saat angka total berubah', en: 'Called when the totals change' }, '({ subtotal, discount, tax, total }) => void', '-'],
           ['locale', { id: 'Ganti teks bawaan (judul kolom, tombol, label total)', en: 'Override built-in texts (column titles, buttons, total labels)' }, 'object', '-'],
         ],
@@ -1395,6 +1396,7 @@ const entries = [
             '(pageData) => ReactNode',
             '-',
           ],
+          ['aria-label', { id: 'Nama tabel untuk pembaca layar', en: 'Table name for screen readers' }, 'string', '-'],
         ],
       },
       {
@@ -2480,6 +2482,7 @@ const entries = [
             "{ type?: 'inner' | 'outer', align?: 'start' | 'center' | 'end' }",
             "{ type: 'outer', align: 'end' }",
           ],
+          ['aria-label', { id: 'Nama untuk pembaca layar, mis. apa yang diukur', en: 'Name for screen readers, e.g. what is measured' }, 'string', '-'],
         ],
       },
     ],
@@ -4276,6 +4279,439 @@ const entries = [
     },
     api: [],
   },
+  {
+    id: 'schemaform',
+    group: 'dataEntry',
+    title: 'SchemaForm',
+    description: {
+      id: 'Form yang disusun dari schema JSON: bagian, jenis field, wajib diisi, rules, dan kondisi tampil / nonaktif / wajib, tanpa fungsi di dalam schema. Form persetujuan baru (PR, PO, reimbursement, registrasi vendor) cukup dikonfigurasi, bisa disimpan di database. Berjalan di atas Form, jadi useForm, onFinish, dan rules sama. readOnly menampilkan nilai sebagai teks untuk halaman detail approver.',
+      en: 'A form built from a JSON schema: sections, field types, required fields, rules, and show / disable / require conditions, with no functions inside the schema. A new approval form (PR, PO, reimbursement, vendor registration) is configured instead of coded and can be stored in a database. Runs on Form, so useForm, onFinish and rules work the same. readOnly shows the values as text for the approver detail page.',
+    },
+    api: [
+      {
+        name: 'SchemaForm',
+        props: [
+          ['schema', { id: 'Schema form (lihat Schema dan Field di bawah)', en: 'The form schema (see Schema and Field below)' }, 'Schema', '-'],
+          ['form', { id: 'Objek dari Form.useForm() / SchemaForm.useForm(), untuk mengatur form dari kode', en: 'Instance from Form.useForm() / SchemaForm.useForm(), to control the form from code' }, 'FormInstance', '-'],
+          ['initialValues', { id: 'Nilai awal; menang atas defaultValue di schema', en: 'Initial values; win over the schema defaultValue' }, 'object', '-'],
+          ['onFinish', { id: 'Dipanggil dengan nilai bila validasi lolos; nilai field yang tersembunyi tidak ikut', en: 'Called with the values when validation passes; hidden fields are left out' }, '(values) => void', '-'],
+          ['onFinishFailed / onValuesChange', { id: 'Sama seperti di Form', en: 'Same as on Form' }, 'function', '-'],
+          ['readOnly', { id: 'Tampilkan nilai sebagai teks (label pilihan, uang dan tanggal diformat, Ya / Tidak), tanpa isian dan tombol', en: 'Show the values as text (choice labels, formatted money and dates, Yes / No), without inputs or buttons' }, 'boolean', 'false'],
+          ['options', { id: 'Daftar pilihan per kunci untuk field dengan optionsKey (master data dari server)', en: 'Option lists by key for fields with optionsKey (master data from a server)' }, 'Record<string, Option[]>', '-'],
+          [
+            'widgets',
+            { id: 'Jenis field sendiri. Komponen menerima value, onChange, id, aria-labelledby, status, disabled, options, field, dan props field', en: 'Your own field types. The component gets value, onChange, id, aria-labelledby, status, disabled, options, field, and the field props' },
+            '{ [type]: Component | { component, valuePropName?, trigger?, options?: boolean | string, props?, renderReadOnly?(value, field) } }',
+            '-',
+          ],
+          ['preserveHidden', { id: 'Tetap kirim nilai field yang tersembunyi ke onFinish', en: 'Keep the values of hidden fields in onFinish' }, 'boolean', 'false'],
+          ['actions', { id: 'Tombol kirim + atur ulang (true), tanpa tombol (false), atau isi sendiri', en: 'Submit + reset buttons (true), none (false), or your own content' }, 'boolean | ReactNode', 'true'],
+          ['layout / columns', { id: 'Ganti layout dan jumlah kolom dari schema', en: "Override the schema's layout and column count" }, "'vertical' | 'horizontal' | 'inline' / 1-4", '-'],
+          ['labelCol / wrapperCol / size / disabled / variant / requiredMark / colon / name', { id: 'Diteruskan ke Form', en: 'Passed to Form' }, '-', '-'],
+          ['locale', { id: 'Teks: submit, reset, yes, no, empty, upload, signature, mustCheck(label), unknownType(type)', en: 'Texts: submit, reset, yes, no, empty, upload, signature, mustCheck(label), unknownType(type)' }, 'object', '-'],
+        ],
+      },
+      {
+        name: 'Schema',
+        props: [
+          ['layout', { id: 'Posisi label', en: 'Label position' }, "'vertical' | 'horizontal' | 'inline'", "'vertical'"],
+          ['columns', { id: 'Kolom grid mulai layar kecil (di ponsel selalu 1)', en: 'Grid columns from small screens up (always 1 on phones)' }, '1 | 2 | 3 | 4', '1'],
+          ['fields', { id: 'Field di luar bagian, tampil paling atas', en: 'Fields outside a section, shown first' }, 'Field[]', '-'],
+          ['sections', { id: 'Bagian dengan judul; columns dan visibleWhen per bagian', en: 'Titled sections; columns and visibleWhen per section' }, '{ key?, title?, description?, columns?, visibleWhen?, fields }[]', '-'],
+        ],
+      },
+      {
+        name: 'Field',
+        props: [
+          ['name / label', { id: 'Nama nilai di form, dan label (bawaan: name)', en: 'Value name in the form, and the label (default: name)' }, 'string', '-'],
+          [
+            'type',
+            { id: 'Jenis field bawaan, atau kunci di widgets', en: 'Built-in field type, or a key of widgets' },
+            "'text' | 'email' | 'password' | 'textarea' | 'number' | 'currency' | 'select' | 'multiselect' | 'treeselect' | 'cascader' | 'autocomplete' | 'date' | 'daterange' | 'checkbox' | 'checkboxgroup' | 'radio' | 'switch' | 'tags' | 'upload' | 'lineitems' | 'rate' | 'slider' | 'signature'",
+            "'text'",
+          ],
+          ['required / requiredMessage', { id: 'Wajib diisi, dan pesannya (checkbox: wajib dicentang)', en: 'Must be filled, and its message (checkbox: must be checked)' }, 'boolean / string', '-'],
+          ['rules', { id: 'Rules Form dalam JSON; pattern berupa teks ("^PR-\\\\d+$" atau "/.../i")', en: 'Form rules as JSON; pattern as text ("^PR-\\\\d+$" or "/.../i")' }, 'Rule[]', '-'],
+          ['placeholder / help', { id: 'Teks contoh, dan petunjuk di bawah field', en: 'Placeholder, and a hint below the field' }, 'string', '-'],
+          ['options / optionsKey', { id: 'Pilihan langsung (teks atau { label, value }; pohon untuk treeselect / cascader), atau kunci di prop options', en: 'Choices inline (text or { label, value }; a tree for treeselect / cascader), or a key of the options prop' }, 'Option[] / string', '-'],
+          ['props', { id: 'Prop tambahan untuk komponen field, mis. { showSearch: true }', en: 'Extra props for the field component, e.g. { showSearch: true }' }, 'object', '-'],
+          ['text', { id: 'Teks di samping checkbox / tombol upload', en: 'Text next to a checkbox / on the upload button' }, 'string', '-'],
+          ['span', { id: 'Lebar dalam kolom grid', en: 'Width in grid columns' }, "number | 'full'", '1'],
+          ['defaultValue', { id: 'Nilai awal field', en: 'Initial value of the field' }, 'any', '-'],
+          ['visibleWhen / hiddenWhen', { id: 'Kondisi field tampil / tersembunyi', en: 'Condition for showing / hiding the field' }, 'Condition', '-'],
+          ['disabledWhen / requiredWhen', { id: 'Kondisi field nonaktif / wajib diisi', en: 'Condition for disabling / requiring the field' }, 'Condition', '-'],
+        ],
+      },
+      {
+        name: 'Condition',
+        props: [
+          ['{ field, eq | ne }', { id: 'Sama / tidak sama dengan', en: 'Equal / not equal' }, 'any', '-'],
+          ['{ field, in | notIn }', { id: 'Termasuk / tidak termasuk daftar (nilai array: salah satu itemnya)', en: 'In / not in a list (array value: any of its items)' }, 'any[]', '-'],
+          ['{ field, gt | gte | lt | lte }', { id: 'Perbandingan angka atau teks (tanggal ISO); beberapa sekaligus harus semua benar', en: 'Number or text (ISO date) comparison; several at once must all hold' }, 'number | string', '-'],
+          ['{ field, includes }', { id: 'Nilai array / teks memuat', en: 'Array / text value contains' }, 'any', '-'],
+          ['{ field, empty | filled | truthy }', { id: 'Kosong / terisi / bernilai benar', en: 'Empty / filled / truthy' }, 'boolean', '-'],
+          ['{ field }', { id: 'Terisi dan bukan false', en: 'Filled and not false' }, '-', '-'],
+          ['{ all } / { any } / { not } / [...]', { id: 'Gabungan: semua, salah satu, kebalikan; array = semua', en: 'Combinators: all, any, not; an array = all' }, 'Condition[] / Condition', '-'],
+        ],
+      },
+      {
+        name: 'Static',
+        props: [
+          ['SchemaForm.useForm', { id: 'Sama dengan Form.useForm', en: 'Same as Form.useForm' }, '() => [FormInstance]', '-'],
+          ['SchemaForm.evalCondition', { id: 'Menilai kondisi terhadap nilai', en: 'Evaluates a condition against values' }, '(condition, values, fallback?) => boolean', '-'],
+          [
+            'SchemaForm.validateSchema',
+            { id: 'Memeriksa schema (untuk editor schema): missingName, duplicateName, unknownType, unknownField, missingOptions', en: 'Checks a schema (for schema editors): missingName, duplicateName, unknownType, unknownField, missingOptions' },
+            '(schema, { widgets?, options? }) => { code, path, name?, type? }[]',
+            '-',
+          ],
+          ['SchemaForm.FIELD_TYPES', { id: 'Daftar jenis field bawaan', en: 'The built-in field types' }, 'string[]', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'approvalmatrix',
+    group: 'business',
+    title: 'ApprovalMatrix',
+    description: {
+      id: 'Mengatur dan menampilkan aturan approval: rentang nilai (mis. s.d. Rp 50 jt → Supervisor; > Rp 50 jt s.d. Rp 500 jt → Supervisor lalu Manager), langkah berurutan dengan approver paralel atau cukup salah satu, dan aturan terpisah per jenis dokumen, cost center, atau kategori. Celah dan tumpang tindih rentang tampil langsung. resolveApprovalMatrix() mengubahnya menjadi items ApprovalFlow untuk menampilkan siapa yang akan menyetujui sebelum dokumen diajukan.',
+      en: 'Edits and shows approval rules: amount bands (e.g. up to Rp 50 m → Supervisor; over Rp 50 m up to Rp 500 m → Supervisor then Manager), steps in order with parallel or any-one-of approvers, and separate rules per document type, cost center or category. Gaps and overlaps between bands show inline. resolveApprovalMatrix() turns it into ApprovalFlow items to show who will approve before a document is submitted.',
+    },
+    api: [
+      {
+        name: 'ApprovalMatrix',
+        props: [
+          [
+            'value / defaultValue',
+            {
+              id: 'Matriks (bisa disimpan sebagai JSON). Rentang berlaku untuk nilai > from s.d. to (rentang pertama termasuk from); to: null = tanpa batas atas',
+              en: 'The matrix (JSON-serializable). A band holds amounts over from up to and including to (the first band includes from); to: null = no upper limit',
+            },
+            '{ rules: Rule[] }',
+            '-',
+          ],
+          ['onChange', { id: 'Setiap perubahan, dengan seluruh matriks (sudah dinormalisasi, setiap bagian punya key)', en: 'Every edit, with the whole matrix (normalized, every part has a key)' }, '(value) => void', '-'],
+          [
+            'dimensions',
+            {
+              id: 'Pilihan per syarat aturan. Syarat bisa diubah hanya bila punya pilihan; aturan bisa ditambah dan dihapus saat itu. Juga dipakai untuk label pada mode baca',
+              en: 'Choices per rule condition. A condition can be edited only when it has choices; rules can then be added and removed. Also used for labels when read-only',
+            },
+            '{ type?, costCenter?, category?: (string | { label, value })[] }',
+            '-',
+          ],
+          ['highlight', { id: 'Dokumen yang aturan dan rentangnya ditandai "Berlaku"', en: 'A document whose rule and band are marked "Applies"' }, '{ type?, amount?, costCenter?, category? }', '-'],
+          ['readOnly', { id: 'Tampil sebagai teks, tanpa input dan tombol', en: 'Shown as text, without inputs or buttons' }, 'boolean', 'false'],
+          ['disabled', { id: 'Semua input dan tombol nonaktif', en: 'All inputs and buttons disabled' }, 'boolean', 'false'],
+          ['currency', { id: 'Awalan nilai uang; bawaan dari locale ConfigProvider, selain itu "Rp"', en: 'Money prefix; default from the ConfigProvider locale, else "Rp"' }, 'string', '-'],
+          ['precision', { id: 'Jumlah desimal nilai uang', en: 'Decimal places of amounts' }, 'number', '0'],
+          ['formatter', { id: 'Format nilai sendiri (menggantikan currency / precision)', en: 'Own amount format (replaces currency / precision)' }, '(amount) => string', '-'],
+          ['aria-label', { id: 'Nama grup untuk pembaca layar', en: 'Group name for screen readers' }, 'string', 'locale.matrix'],
+          [
+            'locale',
+            {
+              id: 'Teks: label rentang (upTo, over, between), tombol, placeholder, dimensions / anyValue per syarat, dan issues.<kode> per masalah (fungsi menerima { from, to, index })',
+              en: 'Texts: band labels (upTo, over, between), buttons, placeholders, dimensions / anyValue per condition, and issues.<code> per problem (functions get { from, to, index })',
+            },
+            'object',
+            '-',
+          ],
+        ],
+      },
+      {
+        name: 'Rule',
+        props: [
+          ['key / label', { id: 'Kunci stabil dan judul opsional di kepala aturan', en: 'A stable key and an optional title in the rule header' }, 'string', '-'],
+          [
+            'match',
+            {
+              id: 'Syarat dokumen; string atau array, dikosongkan = semua. Bila beberapa aturan cocok, yang syaratnya paling banyak menang (seri: yang pertama)',
+              en: 'Document conditions; a string or an array, left out = any. When several rules fit, the one with the most conditions wins (tie: the first)',
+            },
+            '{ type?, costCenter?, category? }',
+            '{}',
+          ],
+          ['bands', { id: 'Rentang nilai berurutan, tanpa celah atau tumpang tindih', en: 'Amount bands in order, without gaps or overlaps' }, '{ key?, from: number, to: number | null, steps: Step[] }[]', '[]'],
+        ],
+      },
+      {
+        name: 'Step',
+        props: [
+          ['title', { id: 'Jabatan, mis. Supervisor; dipakai sebagai nama approver bila approvers kosong', en: 'The role, e.g. Supervisor; used as the approver name when approvers is empty' }, 'string', "''"],
+          ['approvers', { id: 'Orang yang memutuskan langkah ini secara paralel', en: 'People who decide this step in parallel' }, '(string | { name, description?, avatar? })[]', '[]'],
+          ['mode', { id: "'all': semua harus menyetujui; 'any': cukup salah satu", en: "'all': all of them must approve; 'any': any one of them is enough" }, "'all' | 'any'", "'all'"],
+        ],
+      },
+      {
+        name: 'resolveApprovalMatrix(value, doc, options?)',
+        props: [
+          ['value', { id: 'Matriks yang sama dengan value komponen', en: 'The same matrix as the component value' }, '{ rules: Rule[] }', '-'],
+          ['doc', { id: 'Dokumen yang akan diajukan', en: 'The document about to be submitted' }, '{ type?, amount, costCenter?, category? }', '-'],
+          ['options.anyJoin', { id: "Penggabung nama kandidat pada langkah 'any'", en: "Joins the candidate names of an 'any' step" }, 'string', "' / '"],
+          [
+            '(hasil)',
+            {
+              id: "items untuk ApprovalFlow: satu level per approver paralel (parallel: true), satu level untuk langkah 'any' (candidates); [] bila tidak ada aturan / rentang",
+              en: "ApprovalFlow items: one level per parallel approver (parallel: true), one level for an 'any' step (candidates); [] when no rule / band fits",
+            },
+            '{ key, title, approver, step, mode, parallel?, candidates? }[]',
+            '-',
+          ],
+        ],
+      },
+      {
+        name: 'Helpers',
+        props: [
+          ['matchApprovalMatrix(value, doc)', { id: 'Aturan dan rentang yang berlaku', en: 'The rule and band that apply' }, '{ rule, band, bandIndex } | null', '-'],
+          [
+            'validateApprovalMatrix(value)',
+            {
+              id: 'Daftar masalah: error (gap, overlap, range, open-middle, from-missing, step-empty, no-bands) dan warning (start, end, no-steps, duplicate)',
+              en: 'Problem list: errors (gap, overlap, range, open-middle, from-missing, step-empty, no-bands) and warnings (start, end, no-steps, duplicate)',
+            },
+            '{ ruleKey, key, field, code, level, params? }[]',
+            '-',
+          ],
+          ['normalizeMatrix(value)', { id: 'Melengkapi key dan nilai bawaan', en: 'Fills in keys and defaults' }, '(value) => value', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'taxsummary',
+    group: 'business',
+    title: 'TaxSummary',
+    description: {
+      id: 'Ringkasan total dokumen dengan pajak, rata kanan seperti di invoice: subtotal, diskon, DPP, PPN, total, PPh yang dipotong, dan jumlah dibayar, bisa ditambah baris terbilang. Fungsi computeTax() memberi angka yang sama untuk disimpan atau dicetak. Tarif, DPP, dan pembulatan adalah opsi; aturan pajak yang berlaku tetap tanggung jawab aplikasi.',
+      en: 'Document totals with taxes, right-aligned as on an invoice: subtotal, discount, DPP (tax base), PPN (VAT), total, PPh withheld, and the amount payable, optionally with the amount in words. computeTax() returns the same numbers to save or print. Rates, DPP, and rounding are options; the applicable tax rules remain the app\'s responsibility.',
+    },
+    api: [
+      {
+        name: 'TaxSummary',
+        props: [
+          ['lines', { id: 'Baris yang dijumlahkan: amount, atau qty x price seperti nilai LineItems', en: 'Lines to add up: amount, or qty x price like the LineItems value' }, '{ qty?, price?, amount? }[]', '-'],
+          ['subtotal', { id: 'Subtotal bila tidak ada lines', en: 'Subtotal when there are no lines' }, 'number', '0'],
+          ['value', { id: 'Hasil computeTax() yang sudah dihitung; menggantikan lines, subtotal, dan opsi pajak', en: 'A ready computeTax() result; replaces lines, subtotal, and the tax options' }, 'TaxBreakdown', '-'],
+          ['ppnRate', { id: 'Tarif PPN; 0 menyembunyikan baris PPN', en: 'PPN (VAT) rate; 0 hides the PPN row' }, 'number', '0.11'],
+          ['dpp', { id: 'Rasio DPP (DPP nilai lain), mis. { ratio: 11/12 } dengan ppnRate 0.12; label tampil dalam kurung', en: 'DPP ratio (other tax base value), e.g. { ratio: 11/12 } with ppnRate 0.12; label is shown in brackets' }, 'number | { ratio: number, label?: string }', '1'],
+          ['inclusive', { id: 'Harga sudah termasuk PPN; harga sebelum PPN dan PPN dihitung balik', en: 'Prices already include PPN; the price before PPN and the PPN are worked back' }, 'boolean', 'false'],
+          ['discount', { id: 'Diskon sebelum pajak: nominal, atau pecahan (0.05 = 5%) dengan discountType percent', en: 'Discount before tax: an amount, or a fraction (0.05 = 5%) with discountType percent' }, 'number', '0'],
+          ['discountType', { id: 'Jenis diskon', en: 'Discount kind' }, "'amount' | 'percent'", "'amount'"],
+          ['pph', { id: "Potongan PPh dari jumlah dibayar: tarif (0.02), preset ('23', '4(2)', '22'), objek, atau daftar", en: "Withholding deducted from the amount payable: a rate (0.02), a preset ('23', '4(2)', '22'), an object, or a list" }, "number | string | PphOption | Array", '-'],
+          ['rounding', { id: 'Pembulatan setiap nilai', en: 'Rounding of every amount' }, "'round' | 'floor' | 'ceil'", "'round'"],
+          ['precision', { id: 'Jumlah desimal (0 = rupiah bulat)', en: 'Decimal places (0 = whole rupiah)' }, 'number', '0'],
+          ['showDpp', { id: 'Selalu tampilkan baris DPP', en: 'Always show the DPP row' }, 'boolean', 'false'],
+          ['currency', { id: 'Awalan nilai uang; default currencySymbol ConfigProvider atau "Rp"', en: 'Prefix of money values; default ConfigProvider currencySymbol or "Rp"' }, 'string', "'Rp'"],
+          ['inWords', { id: 'Tambah baris terbilang; true = jumlah dibayar (atau total tanpa PPh)', en: 'Add the amount in words; true = amount payable (or total without PPh)' }, "boolean | 'total' | 'payable'", 'false'],
+          ['wordsProps', { id: 'Props AmountInWords untuk baris terbilang (lang, currency, suffix, ...)', en: 'AmountInWords props for the words line (lang, currency, suffix, ...)' }, 'object', '-'],
+          ['locale', { id: 'Teks: subtotal, discount, net, dpp, ppn, total, pph, payable, inWords, inclusiveNote', en: 'Texts: subtotal, discount, net, dpp, ppn, total, pph, payable, inWords, inclusiveNote' }, 'object', '-'],
+        ],
+      },
+      {
+        name: 'PphOption',
+        props: [
+          ['type', { id: "Preset: '23' (2%), '4(2)' (10%), '22' (1,5%); tarif bisa diganti", en: "Preset: '23' (2%), '4(2)' (10%), '22' (1.5%); the rate can be overridden" }, 'string', '-'],
+          ['rate', { id: 'Tarif potongan', en: 'Withholding rate' }, 'number', '-'],
+          ['label', { id: 'Nama baris, mis. "PPh 23"', en: 'Row name, e.g. "PPh 23"' }, 'string', '-'],
+          ['base', { id: "Dasar potongan: harga sebelum PPN ('net') atau DPP", en: "Withholding base: price before PPN ('net') or DPP" }, "'net' | 'dpp'", "'net'"],
+        ],
+      },
+      {
+        name: 'computeTax(input, options)',
+        props: [
+          ['input', { id: 'Subtotal, atau baris { qty, price } / { amount }', en: 'Subtotal, or lines { qty, price } / { amount }' }, 'number | object[]', '-'],
+          ['options', { id: 'ppnRate, dpp, inclusive, discount, discountType, pph, rounding, precision, showDpp (sama dengan props di atas)', en: 'ppnRate, dpp, inclusive, discount, discountType, pph, rounding, precision, showDpp (same as the props above)' }, 'object', '-'],
+          ['returns', { id: '{ subtotal, discount, net, dpp, ppn, total, pph, payable, pphLines, rows }; net = harga setelah diskon tanpa PPN, total = net + PPN, payable = total - PPh', en: '{ subtotal, discount, net, dpp, ppn, total, pph, payable, pphLines, rows }; net = price after discount without PPN, total = net + PPN, payable = total - PPh' }, 'TaxBreakdown', '-'],
+          ['rows', { id: 'Baris tampilan: { key, type, value, rate?, label?, negative?, strong? }', en: 'Display rows: { key, type, value, rate?, label?, negative?, strong? }' }, 'object[]', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'amountinwords',
+    group: 'business',
+    title: 'AmountInWords',
+    description: {
+      id: 'Menuliskan nominal dengan huruf (terbilang), seperti di invoice, kuitansi, dan bukti kas: "Satu juta dua ratus lima puluh ribu rupiah". Bahasa Indonesia atau Inggris, sampai triliun dan seterusnya, angka negatif, dan desimal sebagai koma atau sen. Fungsi terbilang() memberi teks yang sama di luar komponen.',
+      en: 'Writes an amount in words, as on invoices, receipts, and cash vouchers: "One million two hundred fifty thousand rupiah". Indonesian or English, up to trillions and beyond, negative numbers, and decimals as a point or as cents. terbilang() returns the same text outside the component.',
+    },
+    api: [
+      {
+        name: 'AmountInWords',
+        props: [
+          ['value', { id: 'Nominal; string menjaga nilai sangat besar tetap tepat', en: 'The amount; strings keep very large values exact' }, 'number | bigint | string', '-'],
+          ['lang', { id: 'Bahasa kata; default global.lang ConfigProvider, selain itu en', en: 'Language of the words; default ConfigProvider global.lang, otherwise en' }, "'id' | 'en'", '-'],
+          ['currency', { id: "Kata setelah nominal; '' untuk tanpa mata uang", en: "Word after the amount; '' for none" }, 'string', "'rupiah'"],
+          ['fraction', { id: 'Desimal sebagai "koma dua lima" atau sen ("dua puluh lima sen")', en: 'Decimals as "point two five" or as cents ("twenty-five sen")' }, "'point' | 'cents'", "'point'"],
+          ['centWord', { id: 'Kata untuk sen', en: 'Word for cents' }, 'string', "'sen'"],
+          ['precision', { id: 'Desimal yang dipertahankan (dibulatkan setengah ke atas)', en: 'Decimals kept (rounded half up)' }, 'number', '2'],
+          ['capitalize', { id: 'Huruf besar', en: 'Capitalization' }, "'sentence' | 'title' | 'upper' | 'lower'", "'sentence'"],
+          ['suffix', { id: 'Teks tambahan di akhir, mis. "saja"', en: 'Text appended at the end, e.g. "only"' }, 'string', '-'],
+          ['label', { id: 'Teks sebelum kata; false menyembunyikan', en: 'Text before the words; false hides it' }, 'ReactNode | false', 'locale.label'],
+          ['locale', { id: 'Teks: label', en: 'Texts: label' }, 'object', '-'],
+        ],
+      },
+      {
+        name: 'terbilang(amount, options)',
+        props: [
+          ['amount', { id: 'Nominal; NaN/Infinity/teks bukan angka melempar TypeError, lebih dari 36 digit RangeError', en: 'The amount; NaN/Infinity/non-numeric text throws TypeError, more than 36 digits RangeError' }, 'number | bigint | string', '-'],
+          ['options', { id: 'lang (default id), currency, fraction, centWord, precision, capitalize, suffix', en: 'lang (default id), currency, fraction, centWord, precision, capitalize, suffix' }, 'object', '-'],
+          ['returns', { id: 'Teks terbilang', en: 'The amount in words' }, 'string', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'templates-fin-reimburse',
+    group: 'templates',
+    title: { id: 'Form reimbursement', en: 'Reimbursement form' },
+    description: {
+      id: 'Klaim biaya karyawan: baris biaya dengan foto struk per baris dan peringatan batas kebijakan, Baca struk lewat ExtractReview di Drawer, ringkasan TaxSummary dikurangi uang muka dengan terbilang, ApprovalFlow yang mengikuti nilai klaim, dan validasi saat Ajukan.',
+      en: 'Employee expense claim: expense lines with a receipt photo per line and a policy limit warning, Read receipt through ExtractReview in a Drawer, a TaxSummary summary minus the cash advance with the amount in words, an ApprovalFlow that follows the claim value, and validation on Submit.',
+    },
+    api: [],
+  },
+  {
+    id: 'templates-fin-payables',
+    group: 'templates',
+    title: { id: 'Antrean pembayaran', en: 'Payment queue' },
+    description: {
+      id: 'Hutang usaha untuk staf keuangan: KPI dan Tabs per status dengan jumlah, jatuh tempo dengan sisa SLA, kolom 3-way match, aksi massal (siap bayar, tahan dengan alasan, jadwalkan pembayaran), dan Drawer detail dengan ThreeWayMatch, TaxSummary, dan AmountInWords.',
+      en: 'Accounts payable for finance staff: KPIs and Tabs per status with counts, due dates with the SLA left, a 3-way match column, bulk actions (ready to pay, hold with a reason, schedule payment), and a detail Drawer with ThreeWayMatch, TaxSummary and AmountInWords.',
+    },
+    api: [],
+  },
+  {
+    id: 'templates-fin-budget',
+    group: 'templates',
+    title: { id: 'Dashboard anggaran', en: 'Budget dashboard' },
+    description: {
+      id: 'Budget vs realisasi: filter lokasi, kotak KPI, Column per departemen, Bar kategori biaya, DualAxes tren bulanan, Waterfall dari budget ke sisa, BudgetMeter per departemen, dan persetujuan yang menunggu menurut nilai.',
+      en: 'Budget vs actual: a location filter, KPI tiles, Column per department, Bar per cost category, a DualAxes monthly trend, a Waterfall from budget to what is left, BudgetMeter per department, and waiting approvals by value.',
+    },
+    api: [],
+  },
+  {
+    id: 'templates-hr-leave-list',
+    group: 'templates',
+    title: { id: 'Daftar pengajuan cuti', en: 'Leave request list' },
+    description: {
+      id: 'Halaman approver: tab status dengan jumlah, FilterBar, Table dengan avatar karyawan, jenis cuti, hari kerja, saldo sebelum dan sesudah, sisa SLA, setujui atau tolak dengan alasan per baris dan secara massal.',
+      en: 'Approver page: status tabs with counts, FilterBar, Table with the employee avatar, leave type, working days, balance before and after, the SLA left, and approve or reject with a reason per row and in bulk.',
+    },
+    api: [],
+  },
+  {
+    id: 'templates-hr-leave-form',
+    group: 'templates',
+    title: { id: 'Form pengajuan cuti', en: 'Leave request form' },
+    description: {
+      id: 'Halaman karyawan: jenis cuti, RangePicker dengan hitungan hari kerja, saldo cuti yang berubah langsung, delegasi, alasan, surat dokter khusus cuti sakit, dan rantai approval dari resolveApprovalMatrix di ApprovalFlow.',
+      en: "Employee page: leave type, RangePicker with a working-day count, the leave balance updating live, a delegate, the reason, a doctor's note for sick leave only, and the approval chain from resolveApprovalMatrix in ApprovalFlow.",
+    },
+    api: [],
+  },
+  {
+    id: 'templates-hr-dashboard',
+    group: 'templates',
+    title: { id: 'Dashboard SDM', en: 'HR dashboard' },
+    description: {
+      id: 'Dashboard SDM: kotak KPI karyawan dan kehadiran, Calendar jadwal cuti tim, siapa yang cuti hari ini, rincian kehadiran, ketidakhadiran per lokasi (Line), karyawan per departemen (Bar), dan antrean approval cuti terdekat SLA.',
+      en: "HR dashboard: headcount and attendance KPI tiles, a Calendar with the team's leave, who is on leave today, today's attendance breakdown, absence per location (Line), headcount per department (Bar), and the leave approval queue closest to its SLA.",
+    },
+    api: [],
+  },
+  {
+    id: 'templates-sales-pipeline',
+    group: 'templates',
+    title: { id: 'Pipeline penjualan', en: 'Sales pipeline' },
+    description: {
+      id: 'Papan pipeline: ringkasan nilai terbuka, perkiraan tertimbang, dan win rate; filter sales, perkiraan closing, dan pencarian; KanbanBoard dari Prospek sampai Menang/Kalah dengan total per tahap; alasan kalah lewat ReasonModal, detail deal di Drawer, dan tambah deal lewat Modal.',
+      en: 'Pipeline board: a summary of open value, weighted forecast and win rate; filters for sales person, expected close and a search; a KanbanBoard from Prospect to Won/Lost with totals per stage; a lost reason through ReasonModal, deal detail in a Drawer, and adding a deal through a Modal.',
+    },
+    api: [],
+  },
+  {
+    id: 'templates-sales-quotation',
+    group: 'templates',
+    title: { id: 'Form penawaran', en: 'Quotation form' },
+    description: {
+      id: 'Halaman penawaran: DocumentHeader dengan aksi, pelanggan dan masa berlaku, LineItems dengan harga daftar otomatis, diskon persen, TaxSummary dengan terbilang, syarat dan ketentuan; diskon di atas batas memakai resolveApprovalMatrix dan ApprovalFlow; pratinjau cetak dengan PrintLayout.',
+      en: 'Quotation page: DocumentHeader with actions, customer and validity, LineItems with automatic list prices, a percent discount, TaxSummary with the amount in words, terms and conditions; a discount above the limit uses resolveApprovalMatrix and ApprovalFlow; print preview with PrintLayout.',
+    },
+    api: [],
+  },
+  {
+    id: 'templates-sales-dashboard',
+    group: 'templates',
+    title: { id: 'Dashboard penjualan', en: 'Sales dashboard' },
+    description: {
+      id: 'Dashboard penjualan: kotak KPI dengan tren, pencapaian target (Gauge), omzet dan pesanan per bulan (DualAxes), konversi tahap (Funnel), peringkat tenaga penjualan, dan tabel pelanggan teratas.',
+      en: 'Sales dashboard: KPI tiles with trends, target achievement (Gauge), revenue and orders per month (DualAxes), stage conversion (Funnel), a sales leaderboard, and a top customers table.',
+    },
+    api: [],
+  },
+  {
+    id: 'templates-wh-stock',
+    group: 'templates',
+    title: { id: 'Stok barang', en: 'Stock list' },
+    description: {
+      id: 'Halaman stok gudang: kotak ringkasan, filter lokasi gudang → rak (TreeSelect), pencarian dan tingkat stok, Table dengan stok fisik, dipesan, tersedia, dan minimum (stok rendah disorot), ekspor CSV / Excel, serta Drawer berisi label QRCode dan Barcode dan riwayat mutasi.',
+      en: 'Warehouse stock page: summary tiles, a warehouse → rack location filter (TreeSelect), search and stock level, a Table with on-hand, reserved, available and minimum stock (low stock highlighted), CSV / Excel export, and a Drawer with a QRCode and Barcode label and movement history.',
+    },
+    api: [],
+  },
+  {
+    id: 'templates-wh-opname',
+    group: 'templates',
+    title: { id: 'Stock opname', en: 'Stock count' },
+    description: {
+      id: 'Halaman stock opname: tahapan (Steps), progres hitung dan nilai selisih, lembar hitung di EditableGrid (tempel dari spreadsheet, isi ke bawah) dengan selisih dihitung otomatis dan alasan wajib, daftar selisih berwarna, dan pengajuan approval lewat ApprovalFlow.',
+      en: 'Stock count page: stages (Steps), counting progress and variance value, a count sheet in EditableGrid (paste from a spreadsheet, fill down) with the difference computed and a reason required, a colored variance list, and submission for approval through ApprovalFlow.',
+    },
+    api: [],
+  },
+  {
+    id: 'templates-wh-transfer',
+    group: 'templates',
+    title: { id: 'Transfer gudang', en: 'Warehouse transfer' },
+    description: {
+      id: 'Halaman transfer antar gudang: Steps status (dibuat, disetujui, dalam perjalanan, diterima), Form gudang asal dan tujuan, barang di EditableGrid dengan cek stok tersedia, riwayat di Timeline, dan pratinjau surat jalan PrintLayout yang siap dicetak.',
+      en: 'Transfer between warehouses: status Steps (created, approved, in transit, received), a source and destination Form, items in EditableGrid checked against available stock, history in a Timeline, and a PrintLayout delivery note preview ready to print.',
+    },
+    api: [],
+  },
+  {
+    id: 'templates-itga-tickets',
+    group: 'templates',
+    title: { id: 'Tiket helpdesk', en: 'Helpdesk tickets' },
+    description: {
+      id: 'Antrean tiket IT: ringkasan angka, tab status dengan jumlah, filter cepat (CheckableTag) dan FilterBar, Table dengan sisa SLA, teknisi, serta tugaskan / tutup massal; di HP daftar kartu dengan SwipeAction (ambil / tutup).',
+      en: 'IT ticket queue: key numbers, status tabs with counts, quick filters (CheckableTag) and FilterBar, a Table with the SLA left, the technician, and bulk assign / close; on phones a card list with SwipeAction (take / close).',
+    },
+    api: [],
+  },
+  {
+    id: 'templates-itga-ticket-detail',
+    group: 'templates',
+    title: { id: 'Detail tiket', en: 'Ticket detail' },
+    description: {
+      id: 'Detail tiket: DocumentHeader dengan aksi mengikuti status, Descriptions, percakapan dengan lampiran di CommentThread, dua SLA (respons dan penyelesaian), aset terkait, dan Timeline riwayat.',
+      en: 'Ticket detail: DocumentHeader with actions that follow the status, Descriptions, the conversation with attachments in CommentThread, two SLAs (response and resolution), the related asset, and a history Timeline.',
+    },
+    api: [],
+  },
+  {
+    id: 'templates-itga-booking',
+    group: 'templates',
+    title: { id: 'Booking ruang', en: 'Room booking' },
+    description: {
+      id: 'Booking ruang rapat dan peralatan: jadwal seminggu per ruang, form di Drawer dengan cek bentrok dan kapasitas serta saran ruang kosong, peserta lewat TagInput, kebutuhan lewat Checkbox.Group, dan daftar booking saya.',
+      en: 'Meeting room and equipment booking: a week schedule per room, a form in a Drawer that checks clashes and capacity and suggests free rooms, attendees through TagInput, needs through Checkbox.Group, and a list of my bookings.',
+    },
+    api: [],
+  },
 ];
 
 /*
@@ -4357,10 +4793,10 @@ export const pages = [
     'dataEntry',
     { id: 'Form', en: 'Form' },
     {
-      id: 'Form dengan validasi (Form, Form.Item, useForm), LineItems untuk baris barang PR/PO beserta totalnya, Upload untuk melampirkan file, ImportWizard untuk mengimpor master data dari file Excel / CSV (petakan kolom, periksa, perbaiki, impor), dan Signature untuk tanda tangan digital.',
-      en: 'Forms with validation (Form, Form.Item, useForm), LineItems for purchase request / order lines with their totals, Upload for attaching files, ImportWizard for importing master data from Excel / CSV files (map columns, review, fix, import), and Signature for a digital signature.',
+      id: 'Form dengan validasi (Form, Form.Item, useForm), LineItems untuk baris barang PR/PO beserta totalnya, SchemaForm untuk form yang disusun dari schema JSON (form persetujuan baru cukup dikonfigurasi), Upload untuk melampirkan file, ImportWizard untuk mengimpor master data dari file Excel / CSV (petakan kolom, periksa, perbaiki, impor), dan Signature untuk tanda tangan digital.',
+      en: 'Forms with validation (Form, Form.Item, useForm), LineItems for purchase request / order lines with their totals, SchemaForm for forms built from a JSON schema (a new approval form is configured, not coded), Upload for attaching files, ImportWizard for importing master data from Excel / CSV files (map columns, review, fix, import), and Signature for a digital signature.',
     },
-    ['form', 'lineitems', 'upload', 'importwizard', 'signature']
+    ['form', 'schemaform', 'lineitems', 'upload', 'importwizard', 'signature']
   ),
   page(
     'text-input',
@@ -4476,20 +4912,20 @@ export const pages = [
     'business',
     { id: 'Approval', en: 'Approval' },
     {
-      id: 'Blok siap pakai untuk alur persetujuan dokumen: DocumentHeader untuk kepala halaman dokumen dengan aksi sesuai status, ApprovalInbox untuk daftar dokumen yang menunggu persetujuan, dan BudgetMeter untuk sisa budget cost center saat menyetujui.',
-      en: 'Ready-made blocks for document approval: DocumentHeader for the top of a document page with actions per status, ApprovalInbox for the list of documents waiting for approval, and BudgetMeter for the cost center budget left while approving.',
+      id: 'Blok siap pakai untuk alur persetujuan dokumen: DocumentHeader untuk kepala halaman dokumen dengan aksi sesuai status, ApprovalInbox untuk daftar dokumen yang menunggu persetujuan, ApprovalMatrix untuk mengatur siapa yang menyetujui per rentang nilai dan jenis dokumen, dan BudgetMeter untuk sisa budget cost center saat menyetujui.',
+      en: 'Ready-made blocks for document approval: DocumentHeader for the top of a document page with actions per status, ApprovalInbox for the list of documents waiting for approval, ApprovalMatrix to set who approves per amount band and document type, and BudgetMeter for the cost center budget left while approving.',
     },
-    ['documentheader', 'approvalinbox', 'budgetmeter']
+    ['documentheader', 'approvalinbox', 'approvalmatrix', 'budgetmeter']
   ),
   page(
     'procurement-control',
     'business',
     { id: 'Kontrol Pembelian', en: 'Procurement Control' },
     {
-      id: 'Memeriksa dan mendokumentasikan pembelian: ThreeWayMatch mencocokkan PO, Good Receive, dan invoice; VendorScorecard menilai dan membandingkan vendor; PrintLayout membuat dokumen siap cetak (PO, PR, surat jalan).',
-      en: 'Checking and documenting purchases: ThreeWayMatch matches PO, goods receipt, and invoice; VendorScorecard rates and compares vendors; PrintLayout makes print-ready documents (PO, PR, delivery note).',
+      id: 'Memeriksa dan mendokumentasikan pembelian: ThreeWayMatch mencocokkan PO, Good Receive, dan invoice; VendorScorecard menilai dan membandingkan vendor; PrintLayout membuat dokumen siap cetak (PO, PR, surat jalan); TaxSummary menghitung PPN, DPP, dan PPh untuk total dokumen; AmountInWords menuliskan nominal dengan huruf (terbilang).',
+      en: 'Checking and documenting purchases: ThreeWayMatch matches PO, goods receipt, and invoice; VendorScorecard rates and compares vendors; PrintLayout makes print-ready documents (PO, PR, delivery note); TaxSummary works out PPN (VAT), DPP, and PPh withholding for document totals; AmountInWords writes an amount in words.',
     },
-    ['threewaymatch', 'vendorscorecard', 'printlayout']
+    ['threewaymatch', 'vendorscorecard', 'printlayout', 'taxsummary', 'amountinwords']
   ),
   page(
     'ai',
@@ -4556,12 +4992,62 @@ export const pages = [
   page(
     'templates',
     'templates',
-    { id: 'Template Halaman', en: 'Page Templates' },
+    { id: 'Pembelian', en: 'Purchasing' },
     {
-      id: 'Halaman lengkap siap salin, dibangun hanya dari komponen ESSENTIAL UI: daftar, detail, dan form Purchase Request, dashboard purchasing, serta pengaturan. Bingkai aplikasi (AdminLayout, header, sidebar) dan data contoh ada di templates-shared, terlihat sebagai tab di Lihat kode.',
-      en: 'Complete pages ready to copy, built only from ESSENTIAL UI components: purchase request list, detail and form, a purchasing dashboard, and settings. The app frame (AdminLayout, header, sidebar) and sample data live in templates-shared, shown as tabs under Show code.',
+      id: 'Halaman lengkap siap salin untuk divisi pembelian, dibangun hanya dari komponen ESSENTIAL UI: daftar, detail, dan form Purchase Request, dashboard purchasing, serta pengaturan. Bingkai aplikasi (AdminLayout, header, sidebar) dan data contoh ada di templates-shared, terlihat sebagai tab di Lihat kode.',
+      en: 'Complete pages ready to copy for the purchasing division, built only from ESSENTIAL UI components: purchase request list, detail and form, a purchasing dashboard, and settings. The app frame (AdminLayout, header, sidebar) and sample data live in templates-shared, shown as tabs under Show code.',
     },
     ['templates-pr-list', 'templates-pr-detail', 'templates-pr-form', 'templates-dashboard', 'templates-settings']
+  ),
+  page(
+    'templates-finance',
+    'templates',
+    { id: 'Keuangan', en: 'Finance' },
+    {
+      id: 'Halaman keuangan siap salin, dibangun hanya dari komponen ESSENTIAL UI: form reimbursement karyawan, antrean pembayaran hutang usaha, dan dashboard anggaran. Bingkai aplikasi memakai Shell dari templates-shared dengan menu keuangan di templates-fin-shared, terlihat sebagai tab di Lihat kode.',
+      en: 'Ready-to-copy finance pages, built only from ESSENTIAL UI components: an employee reimbursement form, an accounts payable payment queue, and a budget dashboard. The app frame uses the Shell from templates-shared with the finance menu from templates-fin-shared, shown as tabs under Show code.',
+    },
+    ['templates-fin-reimburse', 'templates-fin-payables', 'templates-fin-budget']
+  ),
+  page(
+    'templates-hr',
+    'templates',
+    { id: 'SDM', en: 'HR' },
+    {
+      id: 'Halaman SDM lengkap siap salin, dibangun hanya dari komponen ESSENTIAL UI: daftar pengajuan cuti untuk approver, form pengajuan cuti untuk karyawan, dan dashboard SDM. Bingkai aplikasi memakai Shell dari templates-shared dengan menu SDM di templates-hr-shared/_menu.jsx; data contoh ada di templates-hr-shared/_data.js.',
+      en: 'Complete HR pages ready to copy, built only from ESSENTIAL UI components: a leave request list for approvers, a leave request form for employees, and an HR dashboard. The app frame uses the Shell from templates-shared with the HR menu in templates-hr-shared/_menu.jsx; sample data lives in templates-hr-shared/_data.js.',
+    },
+    ['templates-hr-leave-list', 'templates-hr-leave-form', 'templates-hr-dashboard']
+  ),
+  page(
+    'templates-sales',
+    'templates',
+    { id: 'Penjualan', en: 'Sales' },
+    {
+      id: 'Halaman lengkap untuk divisi penjualan, siap salin dan hanya memakai komponen ESSENTIAL UI: pipeline deal, form penawaran harga dengan approval diskon, dan dashboard penjualan. Menu, pengguna, dan data contoh penjualan ada di templates-sales-shared; bingkai aplikasi memakai templates-shared yang sama dengan template lain.',
+      en: 'Complete pages for the sales team, ready to copy and built only from ESSENTIAL UI components: a deal pipeline, a quotation form with discount approval, and a sales dashboard. The sales menu, user and sample data live in templates-sales-shared; the app frame is the same templates-shared as the other templates.',
+    },
+    ['templates-sales-pipeline', 'templates-sales-quotation', 'templates-sales-dashboard']
+  ),
+  page(
+    'templates-warehouse',
+    'templates',
+    { id: 'Gudang', en: 'Warehouse' },
+    {
+      id: 'Halaman lengkap siap salin untuk divisi gudang dan persediaan: daftar stok dengan label QR / barcode, stock opname dengan lembar hitung dan approval selisih, serta transfer antar gudang dengan surat jalan. Bingkai aplikasi memakai templates-shared/_shell.jsx; menu, pengguna, dan data contoh gudang ada di templates-wh-shared.',
+      en: 'Complete pages ready to copy for the warehouse and inventory team: a stock list with QR / barcode labels, a stock count with a count sheet and variance approval, and a transfer between warehouses with a delivery note. The app frame is templates-shared/_shell.jsx; the warehouse menu, user and sample data live in templates-wh-shared.',
+    },
+    ['templates-wh-stock', 'templates-wh-opname', 'templates-wh-transfer']
+  ),
+  page(
+    'templates-itga',
+    'templates',
+    { id: 'IT & GA', en: 'IT & GA' },
+    {
+      id: 'Halaman lengkap siap salin untuk divisi IT dan General Affairs: antrean tiket helpdesk, detail tiket dengan percakapan dan SLA, serta booking ruang rapat dan peralatan. Memakai bingkai aplikasi yang sama (templates-shared) dengan menu, pengguna, dan data contoh sendiri di templates-itga-shared.',
+      en: 'Complete pages ready to copy for the IT and General Affairs teams: a helpdesk ticket queue, a ticket detail with conversation and SLA, and meeting room and equipment booking. They use the same app frame (templates-shared) with their own menu, user and sample data in templates-itga-shared.',
+    },
+    ['templates-itga-tickets', 'templates-itga-ticket-detail', 'templates-itga-booking']
   ),
 ];
 

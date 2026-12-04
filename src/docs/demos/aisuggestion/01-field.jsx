@@ -9,7 +9,7 @@ import { AISuggestion, Input, InputNumber, Select } from '@/components';
 
 const TEXTS = { suggestion: 'Saran', accept: 'Terima', dismiss: 'Abaikan', why: 'Kenapa?', whyTitle: 'Alasan saran', confidence: 'Keyakinan', source: 'Berdasarkan', tabHint: 'Tab untuk menerima' };
 
-const CATEGORIES = ['Perangkat IT', 'Alat tulis kantor', 'APD', 'Sparepart alat berat'].map((v) => ({ label: v, value: v }));
+const CATEGORIES = ['Perangkat IT', 'Alat tulis kantor', 'APD', 'Peralatan operasional'].map((v) => ({ label: v, value: v }));
 
 export default function Demo() {
   const [vendor, setVendor] = useState('');

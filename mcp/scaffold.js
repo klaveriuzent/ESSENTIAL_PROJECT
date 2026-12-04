@@ -379,7 +379,7 @@ export function buildPage({ kind, entity = 'Record', fields, import_from = 'pack
     .join('\n')
     .replace(/\n{3,}/g, '\n\n')
     .replace(/^\n+/, '');
-  const from = import_from === 'repo' ? '@/components' : 'essential-project';
+  const from = import_from === 'repo' ? '@/components' : '@klaveriuzent/essential-ui';
   const lines = [];
   if (page.react.length) lines.push(`import { ${page.react.join(', ')} } from 'react';`);
   lines.push(importLine(page.used.filter(Boolean), from));
@@ -394,7 +394,7 @@ export function scaffoldPage(args) {
   const count = `${fields.length} ${fields.length === 1 ? 'field' : 'fields'}`;
   const note =
     args.lang === 'en'
-      ? `# ${name}\n\n${article} ${args.kind} page for "${args.entity}" with ${count}. Sample rows stand in for your data: replace \`rows\` with your API call. ${args.import_from === 'repo' ? 'Imports use "@/components" (inside the ESSENTIAL UI repository).' : 'Imports use "essential-project" (an app that installed the package; load its CSS once, see get_guide("getting-started")).'} Use get_component for any component to adjust it.`
-      : `# ${name}\n\nHalaman ${args.kind} untuk "${args.entity}" dengan ${fields.length} field. Baris contoh menggantikan data Anda: ganti \`rows\` dengan pemanggilan API. ${args.import_from === 'repo' ? 'Import memakai "@/components" (di dalam repositori ESSENTIAL UI).' : 'Import memakai "essential-project" (aplikasi yang memasang paketnya; muat CSS-nya sekali, lihat get_guide("getting-started")).'} Pakai get_component untuk menyesuaikan komponen mana pun.`;
+      ? `# ${name}\n\n${article} ${args.kind} page for "${args.entity}" with ${count}. Sample rows stand in for your data: replace \`rows\` with your API call. ${args.import_from === 'repo' ? 'Imports use "@/components" (inside the ESSENTIAL UI repository).' : 'Imports use "@klaveriuzent/essential-ui" (an app that installed the package; load its CSS once, see get_guide("getting-started")).'} Use get_component for any component to adjust it.`
+      : `# ${name}\n\nHalaman ${args.kind} untuk "${args.entity}" dengan ${fields.length} field. Baris contoh menggantikan data Anda: ganti \`rows\` dengan pemanggilan API. ${args.import_from === 'repo' ? 'Import memakai "@/components" (di dalam repositori ESSENTIAL UI).' : 'Import memakai "@klaveriuzent/essential-ui" (aplikasi yang memasang paketnya; muat CSS-nya sekali, lihat get_guide("getting-started")).'} Pakai get_component untuk menyesuaikan komponen mana pun.`;
   return { text: `${note}\n\n\`\`\`jsx\n${code}\`\`\`` };
 }

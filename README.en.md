@@ -39,7 +39,7 @@ The documentation covers every component, its props tables, and its examples. St
 | `npm run dev` | Documentation with automatic reload |
 | `npm run build` | Builds the static documentation into `dist/` |
 | `npm run build:lib` | Builds the library into `lib/` |
-| `npm run pack:lib` | Builds the library, then packs it into `essential-project-x.y.z.tgz` |
+| `npm run pack:lib` | Builds the library, then packs it into `klaveriuzent-essential-ui-x.y.z.tgz` |
 | `npm test` | Tests in the `tests/` folder (Node's built-in test runner) |
 | `npm run lint` | Checks the code with Oxlint |
 | `npm run check` | Lint, test, and build in one go; run it before committing |
@@ -47,27 +47,34 @@ The documentation covers every component, its props tables, and its examples. St
 
 ## Using it in another app
 
-1. In this folder, build the package file:
+Documentation online: https://klaveriuzent.github.io/ESSENTIAL_PROJECT/
 
-   ```bash
-   npm run pack:lib   # creates essential-project-0.1.0.tgz
+1. Install the package from GitHub Packages. In the app folder, create an `.npmrc` file:
+
+   ```
+   @klaveriuzent:registry=https://npm.pkg.github.com
+   //npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
    ```
 
-2. In the app folder, install that file:
+   `GITHUB_TOKEN` is a GitHub token with `read:packages` (needed even though the repo is public). Then:
 
    ```bash
-   npm install ../ESSENTIAL_PROJECT/essential-project-0.1.0.tgz
+   npm install @klaveriuzent/essential-ui
    ```
+
+2. Or without a registry, from a package file: run `npm run pack:lib` here (creates
+   `klaveriuzent-essential-ui-0.1.0.tgz`), then in the app folder
+   `npm install ../ESSENTIAL_PROJECT/klaveriuzent-essential-ui-0.1.0.tgz`.
 
 3. Load the CSS:
-   - Apps **without Tailwind**: in `main.jsx` add `import 'essential-project/style.css';`
+   - Apps **without Tailwind**: in `main.jsx` add `import '@klaveriuzent/essential-ui/style.css';`
    - Apps **with Tailwind v4**: in the main CSS, after `@import "tailwindcss";` add
-     `@import "essential-project/tailwind.css";`
+     `@import "@klaveriuzent/essential-ui/tailwind.css";`
 
 4. Import the components:
 
    ```jsx
-   import { Button, Card, Table } from 'essential-project';
+   import { Button, Card, Table } from '@klaveriuzent/essential-ui';
    ```
 
 React and React DOM (version 19) are not bundled, so the app keeps a single copy of React. Avoid

@@ -18,9 +18,9 @@ export default function GettingStarted() {
             </>,
             <>
               Required. Runs Vite and manages packages. The minimum follows the requirements of the packages in use
-              (Vite 8 and Tailwind CSS v4 together: 20.19+, 22.13+, or 24+) and is recorded in <C>engines</C> in{' '}
-              <C>package.json</C>. Node 20.19 can still run the project, but it no longer gets security updates since
-              April 2026. Node 23 is not supported.
+              (Vite 8, Tailwind CSS v4 and the test tools together: 22.13+ or 24+) and is recorded in <C>engines</C> in{' '}
+              <C>package.json</C>. Node 20 is not supported (it stopped getting security updates in April 2026), nor is
+              Node 23.
             </>,
           ],
           [
@@ -106,7 +106,7 @@ git --version`}</CodeBlock>
           [<C>npm run build</C>, <>Builds a static version into the <C>dist/</C> folder for deploying to a server.</>],
           [<C>npm run preview</C>, <>Previews the <C>build</C> output before deploying.</>],
           [<C>npm run build:lib</C>, <>Builds the library version into the <C>lib/</C> folder for use in other apps.</>],
-          [<C>npm run pack:lib</C>, <>Runs <C>build:lib</C>, then packs it into an <C>essential-project-x.y.z.tgz</C> file.</>],
+          [<C>npm run pack:lib</C>, <>Runs <C>build:lib</C>, then packs it into an <C>klaveriuzent-essential-ui-x.y.z.tgz</C> file.</>],
           [<C>npm test</C>, <>Runs the tests in the <C>tests/</C> folder (Node's built-in test runner, no extra packages).</>],
           [<C>npm run lint</C>, "Checks the code with Oxlint (a Rust-based linter), including React's hook rules. The rules live in .oxlintrc.json."],
           [<C>npm run check</C>, <>Lint, test, then build in one go. Run it before committing or <C>pack:lib</C>.</>],
@@ -190,14 +190,14 @@ export default function Dashboard() {
       <OL>
         <li>In the ESSENTIAL UI folder, build the package file:</li>
       </OL>
-      <CodeBlock>npm run pack:lib   # creates essential-project-0.1.0.tgz</CodeBlock>
+      <CodeBlock>npm run pack:lib   # creates klaveriuzent-essential-ui-0.1.0.tgz</CodeBlock>
       <OL>
         <li value={2}>
           In the app folder, install that file. The <C>.tgz</C> is copied and its version is recorded in{' '}
           <C>package.json</C>, so it does not depend on the public npm registry:
         </li>
       </OL>
-      <CodeBlock>npm install ../ESSENTIAL_PROJECT/essential-project-0.1.0.tgz</CodeBlock>
+      <CodeBlock>npm install ../ESSENTIAL_PROJECT/klaveriuzent-essential-ui-0.1.0.tgz</CodeBlock>
       <OL>
         <li value={3}>Load the CSS in the way that fits the app:</li>
       </OL>
@@ -207,7 +207,7 @@ export default function Dashboard() {
           [
             'Without Tailwind',
             <>
-              In <C>main.jsx</C>: <C>import 'essential-project/style.css';</C> (prebuilt CSS with Tailwind's reset +
+              In <C>main.jsx</C>: <C>import '@klaveriuzent/essential-ui/style.css';</C> (prebuilt CSS with Tailwind's reset +
               the classes the components use).
             </>,
           ],
@@ -215,14 +215,14 @@ export default function Dashboard() {
             'With Tailwind v4',
             <>
               In the main CSS, after <C>@import "tailwindcss";</C> add{' '}
-              <C>@import "essential-project/tailwind.css";</C>. The color tokens are loaded and the app's Tailwind also
+              <C>@import "@klaveriuzent/essential-ui/tailwind.css";</C>. The color tokens are loaded and the app's Tailwind also
               generates the classes used inside the components.
             </>,
           ],
         ]}
       />
       <P>Then import components straight from the package name:</P>
-      <CodeBlock>{`import { Button, Card, Table } from 'essential-project';`}</CodeBlock>
+      <CodeBlock>{`import { Button, Card, Table } from '@klaveriuzent/essential-ui';`}</CodeBlock>
       <Note type="info" title="Updating the version">
         Raise <C>version</C> in ESSENTIAL UI's <C>package.json</C>, run <C>npm run pack:lib</C> again, then install the
         new <C>.tgz</C> file in the app. Avoid <C>npm install ../ESSENTIAL_PROJECT</C> (a symlink): the app can end up

@@ -35,7 +35,7 @@ export default function Demo({ status = 'pending' }) {
       <DocumentHeader
         type="Purchase Order"
         number="PO-2026-000781"
-        title="Material A untuk workshop Binjai"
+        title="Material A untuk Cabang Surabaya"
         status={status}
         statusTag={TAGS[status]}
         actions={ACTIONS}

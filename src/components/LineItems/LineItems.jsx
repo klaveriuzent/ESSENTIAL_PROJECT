@@ -47,6 +47,7 @@ const withKeys = (rows) => (rows ?? []).map((r) => (r.key == null ? { ...r, key:
  * @param {string} currency                  prefix of money values, default "Rp"
  * @param {number} precision                 decimal places of money, default 0
  * @param {boolean} readOnly                 show the values as text, without inputs or the add button
+ * @param {boolean} summary                  false hides the subtotal / tax / total rows (e.g. when a TaxSummary shows them)
  * @param {(totals) => void} onTotalsChange  { subtotal, discount, tax, total } whenever they change
  * @param {object} locale                    override texts
  */
@@ -65,6 +66,7 @@ export default function LineItems({
   currency: currencyProp,
   precision = 0,
   readOnly = false,
+  summary = true,
   disabled = false,
   onTotalsChange,
   locale: localeProp,
@@ -180,14 +182,14 @@ export default function LineItems({
           // table past its container; below 760px the table scrolls sideways instead
           scroll={{ x: 760 }}
           locale={{ emptyText: locale.empty }}
-          summary={() => (
+          summary={summary ? () => (
             <>
               {summaryRow(locale.subtotal, money(sum.subtotal))}
               {discount > 0 && summaryRow(`${locale.discount}${discountType === 'percent' ? ` ${Math.round(discount * 1000) / 10}%` : ''}`, `- ${money(sum.discount)}`)}
               {taxRate > 0 && summaryRow(taxLabel ?? `${locale.tax} ${Math.round(taxRate * 1000) / 10}%`, money(sum.tax))}
               {summaryRow(locale.total, money(sum.total), true)}
             </>
-          )}
+          ) : undefined}
         />
         {editable && (
           <Button type="dashed" block icon={<Plus />} onClick={add} disabled={disabled} className="mt-2">

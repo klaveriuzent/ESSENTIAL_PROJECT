@@ -58,6 +58,8 @@ export default function Progress({
   percentPosition,
   variant = 'bold',
   className,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledby,
 }) {
   const classic = variant === 'classic';
   const gradientId = useId();
@@ -106,6 +108,8 @@ export default function Progress({
     return (
       <div
         role="progressbar"
+        aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledby}
         aria-valuenow={Math.round(value)}
         aria-valuemin={0}
         aria-valuemax={100}
@@ -212,6 +216,8 @@ export default function Progress({
   return (
     <div
       role="progressbar"
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledby}
       aria-valuenow={Math.round(value)}
       aria-valuemin={0}
       aria-valuemax={100}

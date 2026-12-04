@@ -39,8 +39,14 @@ const NOTIFICATIONS = [
  * @param {string} active        key of the current menu item
  * @param {ReactNode} title      page title
  * @param {object[]} breadcrumb  trail after "Beranda"
+ * @param {string} app           app name in the sidebar (default the purchasing app)
+ * @param {object[]} menu        sidebar items (default MENU above)
+ * @param {object} user          { name, description } in the header
+ * @param {object[]} notifications  NotificationCenter items
  */
-export function Shell({ active, title, breadcrumb = [], children }) {
+const USER = { name: 'Rina Kartika', description: 'Staf Purchasing' };
+
+export function Shell({ active, title, breadcrumb = [], app = 'E-Procurement', menu = MENU, user = USER, notifications = NOTIFICATIONS, children }) {
   const [theme, setTheme] = useState(() => (document.documentElement.classList.contains('dark') ? 'dark' : 'light'));
   return (
     <AdminLayout
@@ -51,7 +57,7 @@ export function Shell({ active, title, breadcrumb = [], children }) {
         <AppHeader
           theme={theme}
           onThemeChange={setTheme}
-          user={{ name: 'Rina Kartika', description: 'Staf Purchasing' }}
+          user={user}
           userMenu={{
             items: [
               { key: 'profile', label: 'Profil', icon: <User /> },
@@ -60,10 +66,10 @@ export function Shell({ active, title, breadcrumb = [], children }) {
             ],
           }}
         >
-          <NotificationCenter items={NOTIFICATIONS} />
+          <NotificationCenter items={notifications} />
         </AppHeader>
       }
-      sider={<AppSidebar title="E-Procurement" items={MENU} selectedKeys={[active]} />}
+      sider={<AppSidebar title={app} items={menu} selectedKeys={[active]} />}
       footer={<AppFooter extra="Versi 1.0">© 2026 PT Contoh Sejahtera</AppFooter>}
     >
       {children}

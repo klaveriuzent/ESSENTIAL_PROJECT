@@ -96,7 +96,7 @@ export function themeCss(theme) {
     .filter(([k]) => VARS[k])
     .map(([k, v]) => `  ${VARS[k]}: ${k === 'fontFamily' ? v : v.toLowerCase()};`);
   if (!lines.length) return '/* the built-in theme: nothing to override */';
-  return `/* Tailwind app: after @import "essential-project/theme.css" */\n@theme {\n${lines.join('\n')}\n}\n\n/* Prebuilt CSS (essential-project/style.css): */\n:root {\n${lines.join('\n')}\n}`;
+  return `/* Tailwind app: after @import "@klaveriuzent/essential-ui/theme.css" */\n@theme {\n${lines.join('\n')}\n}\n\n/* Prebuilt CSS (@klaveriuzent/essential-ui/style.css): */\n:root {\n${lines.join('\n')}\n}`;
 }
 
 /** The same theme as a ConfigProvider snippet (applies to one part of the app, or all of it). */
@@ -104,7 +104,7 @@ export function providerCode(theme) {
   const changed = changedKeys(theme);
   const entries = Object.entries(changed).map(([k, v]) => `${k}: '${k === 'fontFamily' ? v.replace(/'/g, '"') : v.toLowerCase()}'`);
   const themeText = entries.length ? `{ ${entries.join(', ')} }` : '{}';
-  return `import { ConfigProvider, idID } from 'essential-project';\n\nexport default function App() {\n  return (\n    <ConfigProvider theme={${themeText}} locale={idID}>\n      {/* the app */}\n    </ConfigProvider>\n  );\n}`;
+  return `import { ConfigProvider, idID } from '@klaveriuzent/essential-ui';\n\nexport default function App() {\n  return (\n    <ConfigProvider theme={${themeText}} locale={idID}>\n      {/* the app */}\n    </ConfigProvider>\n  );\n}`;
 }
 
 /**

@@ -15,8 +15,8 @@ const MATERIALS = [
   ['MAT-300042', 'Paket ATK kantor'],
   ['MAT-410007', 'Baja ringan C75 tebal 0,75 mm'],
   ['MAT-410019', 'Atap galvalum 0,35 mm'],
-  ['MAT-520300', 'Oli mesin SAE 40, 20 liter'],
-  ['MAT-520311', 'Filter oli genset'],
+  ['MAT-520300', 'Tinta printer hitam, 1 liter'],
+  ['MAT-520311', 'Filter air dispenser'],
 ];
 
 /** Pretend server: finds code or name, answers after 0.5 s. */

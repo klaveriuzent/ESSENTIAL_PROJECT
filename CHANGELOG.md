@@ -15,6 +15,33 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `npm run a11y`: accessibility check of every demo (accessible names, alt text, duplicate ids,
   tab order, keyboard reach, aria references, roles, WCAG AA text contrast).
 - `CHANGELOG.md` and `RELEASING.md`.
+- GitHub Actions: CI (lint, tests, docs and library build, accessibility check), docs site on
+  GitHub Pages, and a Release workflow that publishes a tagged version to GitHub Packages.
+- `DOCS_BASE` sets the docs site's public path (default `/`), so it can be served from a sub-path.
+- `SchemaForm`: a form built from a JSON schema (sections, conditions, read-only mode, custom widgets).
+- `ApprovalMatrix`: editor for approval rules per amount band and document type, and
+  `resolveApprovalMatrix()` that turns a document into ApprovalFlow steps.
+- `TaxSummary` with `computeTax()` (PPN, DPP, PPh withholding) and `AmountInWords` with `terbilang()`
+  (Indonesian and English).
+- `LineItems` `summary={false}` hides its total rows; `Radio.Group` and `Checkbox.Group` take their
+  name from the Form.Item label (or `aria-label`).
+- Component render and interaction tests (Vitest, `npm run test:render`), run by `npm test`.
+- Per-component imports (`@klaveriuzent/essential-ui/Button`); the library is now one module per
+  file, so apps only load what they use, and modules carry `'use client'` for server rendering.
+
+- Page templates for five more divisions, each with three full pages: Finance (reimbursement claim,
+  payment queue, budget dashboard), HR (leave list, leave form, HR dashboard), Sales (pipeline board,
+  quotation, sales dashboard), Warehouse (stock list, stock count, transfer between warehouses) and
+  IT & GA (helpdesk tickets, ticket detail, meeting room booking). The template frame (`Shell`) takes
+  its app name, menu, user and notifications as props.
+- `Table` and `Progress` accept `aria-label` / `aria-labelledby`.
+
+### Changed
+- Sample data across the docs is industry-neutral (generic departments, items and branch locations).
+- The package is now `@klaveriuzent/essential-ui`, MIT licensed, published to GitHub Packages.
+- Minimum Node.js is 22.13 (Node 20 is no longer supported).
+- Overlays (Modal, Drawer, Popover, Dropdown, Tour, Image preview, BottomSheet) render nothing on the
+  server instead of failing.
 
 ## [0.1.0] - 2026-12-04
 

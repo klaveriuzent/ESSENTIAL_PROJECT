@@ -13,7 +13,7 @@ import { DEPARTMENTS, NOW, rupiah } from '../templates-shared/_data.js';
 
 const TODAY = new Date(NOW).toISOString().slice(0, 10);
 const COST_CENTERS = ['CC-101-10 · Produksi Line 1', 'CC-101-20 · Produksi Line 2', 'CC-201-00 · Gudang Pusat', 'CC-301-00 · IT', 'CC-401-00 · Keuangan'].map((c) => ({ label: c, value: c.slice(0, 9) }));
-const ITEMS = ['Seal hidrolik 50 mm', 'Bearing 6205-2RS', 'Oli hidrolik ISO VG 46', 'Kertas A4 80 gsm', 'Toner printer', 'Helm safety', 'Sarung tangan kerja'].map((v) => ({ label: v, value: v }));
+const ITEMS = ['Kabel HDMI 5 m', 'Stop kontak 6 lubang', 'Cat dinding 20 L', 'Kertas A4 80 gsm', 'Toner printer', 'Helm safety', 'Sarung tangan kerja'].map((v) => ({ label: v, value: v }));
 
 /** At least one line, and every line has an item, a quantity and a price. */
 const linesRule = {
@@ -53,7 +53,7 @@ export default function Demo() {
           <Row gutter={16}>
             <Col xs={24} md={12}>
               <Form.Item name="title" label="Judul permintaan" rules={[{ required: true, message: 'Judul wajib diisi' }, { min: 5, message: 'Minimal 5 karakter' }]}>
-                <Input placeholder="mis. Sparepart mesin press line 2" maxLength={80} showCount />
+                <Input placeholder="mis. Renovasi ringan ruang rapat lantai 3" maxLength={80} showCount />
               </Form.Item>
             </Col>
             <Col xs={24} md={12}>

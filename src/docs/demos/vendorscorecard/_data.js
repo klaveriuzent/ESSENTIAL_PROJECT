@@ -10,7 +10,7 @@ export const VENDORS = [
   {
     key: 'stm',
     name: 'PT Lima Teknik Mandiri',
-    description: 'Sparepart alat berat · 38 PO tahun ini',
+    description: 'Peralatan operasional · 38 PO tahun ini',
     scores: { quality: 4.6, delivery: 4.1, price: 3.6, service: 4.4 },
     history: [
       { period: 'Q1', score: 74 },

@@ -7,28 +7,28 @@
  */
 import { useState } from 'react';
 import { Check, Printer, RotateCcw, X } from 'lucide-react';
-import { ApprovalFlow, Button, Card, Col, CommentThread, Descriptions, LineItems, ReasonModal, Row, SlaBadge, Tag, Timeline, message } from '@/components';
+import { ApprovalFlow, Button, Card, Col, CommentThread, Descriptions, LineItems, ReasonModal, Row, SlaBadge, Tag, Timeline, idID, message } from '@/components';
 import { Shell } from '../templates-shared/_shell.jsx';
 import { NOW, STATUSES, SLA_ID, formatDate } from '../templates-shared/_data.js';
 
 const HOUR = 36e5;
 const PR = {
   number: 'PR-2026-0158',
-  title: 'Sparepart mesin press line 2',
+  title: 'Renovasi ringan ruang rapat lantai 3',
   requester: 'Budi Santoso',
-  department: 'Produksi',
-  costCenter: 'CC-101-20 · Produksi Line 2',
+  department: 'Operasional',
+  costCenter: 'CC-101-20 · Operasional',
   needBy: NOW + 10 * 24 * HOUR,
   submitted: NOW - 20 * HOUR,
   deadline: NOW + 28 * HOUR,
   priority: 'Tinggi',
-  note: 'Mesin press line 2 berhenti dua kali minggu ini; seal dan bearing perlu diganti sebelum shift malam Jumat.',
+  note: 'Ruang rapat lantai 3 dipakai untuk pelatihan mulai bulan depan; kabel, stop kontak, dan cat dinding perlu diganti.',
 };
 
 const LINES = [
-  { key: 1, item: 'Seal hidrolik 50 mm', qty: 6, unit: 'Pcs', price: 185000 },
-  { key: 2, item: 'Bearing 6205-2RS', qty: 12, unit: 'Pcs', price: 96000 },
-  { key: 3, item: 'Oli hidrolik ISO VG 46', qty: 4, unit: 'Pail', price: 1350000 },
+  { key: 1, item: 'Kabel HDMI 5 m', qty: 6, unit: 'Pcs', price: 185000 },
+  { key: 2, item: 'Stop kontak 6 lubang', qty: 12, unit: 'Pcs', price: 96000 },
+  { key: 3, item: 'Cat dinding 20 L', qty: 4, unit: 'Pail', price: 1350000 },
   { key: 4, item: 'Jasa pemasangan', qty: 1, unit: 'Lot', price: 2500000 },
 ];
 
@@ -129,7 +129,7 @@ export default function Demo() {
               users={['Sari Dewi', 'Budi Santoso', 'Andi Pratama']}
               currentUser="Rina Kartika"
               placeholder="Tulis komentar, @ untuk menyebut"
-              locale={{ lang: 'id' }}
+              locale={idID.CommentThread}
               onSubmit={(text) => setComments((list) => [...list, { key: `c${list.length}`, author: 'Rina Kartika', content: text, time: NOW }])}
             />
           </Card>

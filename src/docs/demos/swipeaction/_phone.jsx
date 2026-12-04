@@ -23,7 +23,7 @@ export const APPROVALS = [
   { id: 'PO-2026-000123', vendor: 'PT Alfa Komputer', item: 'Perangkat A × 10', amount: 124_500_000, sla: '2 jam lagi', urgent: true, requester: 'Rina Wijaya', plant: 'Jakarta' },
   { id: 'PR-2026-004581', vendor: 'CV Foxtrot Safety', item: 'Barang APD D × 120', amount: 22_200_000, sla: '1 hari lagi', urgent: false, requester: 'Budi Santoso', plant: 'Bekasi' },
   { id: 'PO-2026-000131', vendor: 'PT Charlie Stationery', item: 'Barang E × 40', amount: 18_000_000, sla: '3 hari lagi', urgent: false, requester: 'Sari Lestari', plant: 'Medan' },
-  { id: 'PO-2026-000140', vendor: 'PT Victor Teknik', item: 'Material C', amount: 87_350_000, sla: '5 jam lagi', urgent: true, requester: 'Agus Pratama', plant: 'Binjai' },
+  { id: 'PO-2026-000140', vendor: 'PT Victor Teknik', item: 'Material C', amount: 87_350_000, sla: '5 jam lagi', urgent: true, requester: 'Agus Pratama', plant: 'Surabaya' },
   { id: 'PR-2026-004602', vendor: 'PT Alfa Komputer', item: 'Perangkat D × 3', amount: 9_600_000, sla: '2 hari lagi', urgent: false, requester: 'Dewi Anggraini', plant: 'Jakarta' },
   { id: 'PO-2026-000152', vendor: 'PT Papa Logistik', item: 'Jasa angkut', amount: 46_000_000, sla: '4 hari lagi', urgent: false, requester: 'Hendra Gunawan', plant: 'Pekanbaru' },
 ];

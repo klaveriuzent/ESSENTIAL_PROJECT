@@ -24,7 +24,7 @@ describe('MCP docs data', () => {
   it('returns the import line, API tables and example code', () => {
     const { text, error } = getComponent('form', 'en');
     assert.ok(!error);
-    assert.match(text, /import \{ Form \} from 'essential-project';/); // type tables (Rule, FormInstance) left out
+    assert.match(text, /import \{ Form \} from '@klaveriuzent\/essential-ui';/); // type tables (Rule, FormInstance) left out
     assert.match(text, /### Form\.Item/);
     assert.match(text, /```jsx/);
     assert.match(getComponent('table', 'en').text, /import \{ Table \} from/); // not Column / Pagination
@@ -94,7 +94,7 @@ describe('MCP server', () => {
   it('runs scaffold_page and the pattern tools', () => {
     const res = handle('tools/call', { name: 'scaffold_page', arguments: { kind: 'form', entity: 'Vendor', fields: [{ name: 'email', type: 'email' }] } });
     assert.equal(res.isError, false);
-    assert.match(res.content[0].text, /from 'essential-project'/);
+    assert.match(res.content[0].text, /from '@klaveriuzent\/essential-ui'/);
     assert.match(res.content[0].text, /type: 'email'/);
     assert.match(handle('tools/call', { name: 'list_patterns', arguments: {} }).content[0].text, /`approval-page`/);
     const pattern = handle('tools/call', { name: 'get_pattern', arguments: { id: 'smart-search', import_from: 'repo' } });

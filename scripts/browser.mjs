@@ -208,6 +208,8 @@ export async function launchBrowser({ port = 9357, width = 1024, height = 768 } 
       '--disable-renderer-backgrounding',
       '--disable-backgrounding-occluded-windows',
       '--font-render-hinting=none',
+      // CI runners (Ubuntu 24.04) block the user namespaces Chrome's sandbox needs
+      ...(process.env.CI ? ['--no-sandbox'] : []),
       `--remote-debugging-port=${port}`,
       `--user-data-dir=${profile}`,
       `--window-size=${width},${height}`,

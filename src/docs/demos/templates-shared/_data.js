@@ -5,7 +5,7 @@ const HOUR = 36e5;
 export const DEPARTMENTS = ['Produksi', 'Gudang', 'IT', 'Keuangan', 'HRD', 'Maintenance'];
 export const STATUSES = { Draft: 'default', Diajukan: 'processing', Disetujui: 'success', Ditolak: 'error', Revisi: 'warning' };
 const PEOPLE = ['Budi Santoso', 'Sari Dewi', 'Andi Pratama', 'Dewi Lestari', 'Rudi Hartono', 'Maya Sari', 'Agus Salim'];
-const TITLES = ['ATK kantor kuartal 1', 'Sparepart mesin press', 'Laptop staf baru', 'Seragam kerja', 'Oli hidrolik', 'Helm & sepatu safety', 'Toner printer', 'Kabel dan tray', 'Kursi ruang rapat'];
+const TITLES = ['ATK kantor kuartal 1', 'Perawatan AC kantor', 'Laptop staf baru', 'Seragam kerja', 'Perlengkapan renovasi', 'Helm & sepatu safety', 'Toner printer', 'Kabel dan tray', 'Kursi ruang rapat'];
 const STATUS_LIST = Object.keys(STATUSES);
 
 export const REQUESTS = Array.from({ length: 36 }, (_, i) => {

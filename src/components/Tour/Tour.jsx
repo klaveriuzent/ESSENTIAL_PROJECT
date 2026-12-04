@@ -133,7 +133,7 @@ export default function Tour({
     if (open) panelRef.current?.focus({ preventScroll: true });
   }, [open, current]);
 
-  if (!mounted || !count) return null;
+  if (!mounted || !count || typeof document === 'undefined') return null; // server render: needs window and document.body
 
   const onKeyDown = (e) => {
     if (e.target.closest?.('input, textarea, select')) return;

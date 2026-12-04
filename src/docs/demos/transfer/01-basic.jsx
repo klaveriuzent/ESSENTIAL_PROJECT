@@ -14,7 +14,7 @@ const USERS = [
   { key: 'u03', title: 'Citra Lestari', description: 'Finance Controller' },
   { key: 'u04', title: 'Dewi Anggraini', description: 'Direktur Operasional' },
   { key: 'u05', title: 'Eko Saputra', description: 'Staff Purchasing' },
-  { key: 'u06', title: 'Fajar Nugroho', description: 'Manager Kebun', disabled: true },
+  { key: 'u06', title: 'Fajar Nugroho', description: 'Manager Cabang', disabled: true },
   { key: 'u07', title: 'Gita Permata', description: 'Kepala Akuntansi' },
   { key: 'u08', title: 'Hendra Wijaya', description: 'Manager IT' },
   { key: 'u09', title: 'Indah Sari', description: 'Direktur Keuangan' },

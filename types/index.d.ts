@@ -140,6 +140,9 @@ export interface Locale {
   Alert?: {
     close?: string;
   };
+  AmountInWords?: {
+    label?: string;
+  };
   AppHeader?: {
     toggleSidebar?: string;
     toggleFullscreen?: string;
@@ -179,6 +182,64 @@ export interface Locale {
     list?: string;
     sla?: string;
     reasonModal?: string;
+  };
+  ApprovalMatrix?: {
+    matrix?: string;
+    bands?: string;
+    amount?: string;
+    approvers?: string;
+    from?: string;
+    to?: string;
+    noLimit?: string;
+    anyAmount?: string;
+    upTo?: (...args: any[]) => any;
+    over?: (...args: any[]) => any;
+    between?: (...args: any[]) => any;
+    addBand?: string;
+    removeBand?: (...args: any[]) => any;
+    moveUp?: (...args: any[]) => any;
+    moveDown?: (...args: any[]) => any;
+    addStep?: string;
+    addStepFor?: (...args: any[]) => any;
+    step?: (...args: any[]) => any;
+    stepTitle?: (...args: any[]) => any;
+    stepApprovers?: (...args: any[]) => any;
+    removeStep?: (...args: any[]) => any;
+    stepEarlier?: (...args: any[]) => any;
+    stepLater?: (...args: any[]) => any;
+    titlePlaceholder?: string;
+    approverPlaceholder?: string;
+    anyOne?: string;
+    parallel?: string;
+    noSteps?: string;
+    applies?: string;
+    allDocuments?: string;
+    addRule?: string;
+    removeRule?: string;
+    empty?: string;
+    dimensions?: {
+      type?: string;
+      costCenter?: string;
+      category?: string;
+    };
+    anyValue?: {
+      type?: string;
+      costCenter?: string;
+      category?: string;
+    };
+    issues?: {
+      'from-missing'?: string;
+      range?: string;
+      'open-middle'?: string;
+      gap?: (...args: any[]) => any;
+      overlap?: (...args: any[]) => any;
+      start?: (...args: any[]) => any;
+      end?: (...args: any[]) => any;
+      'no-steps'?: string;
+      'step-empty'?: (...args: any[]) => any;
+      'no-bands'?: string;
+      duplicate?: string;
+    };
   };
   AppSidebar?: {
     menu?: string;
@@ -684,6 +745,17 @@ export interface Locale {
     required?: string;
     cancel?: string;
   };
+  SchemaForm?: {
+    submit?: string;
+    reset?: string;
+    yes?: string;
+    no?: string;
+    empty?: string;
+    upload?: string;
+    signature?: string;
+    mustCheck?: (...args: any[]) => any;
+    unknownType?: (...args: any[]) => any;
+  };
   Select?: {
     notFound?: string;
     clear?: string;
@@ -808,6 +880,18 @@ export interface Locale {
     duplicate?: (...args: any[]) => any;
     invalid?: (...args: any[]) => any;
     max?: (...args: any[]) => any;
+  };
+  TaxSummary?: {
+    subtotal?: string;
+    discount?: string;
+    net?: string;
+    dpp?: string;
+    ppn?: string;
+    total?: string;
+    pph?: string;
+    payable?: string;
+    inWords?: string;
+    inclusiveNote?: string;
   };
   ThreeWayMatch?: {
     item?: string;
@@ -2013,6 +2097,140 @@ export interface FormInstance {
   [key: string]: any;
 }
 
+/** SchemaForm (docs: schemaform) */
+export interface SchemaFormProps {
+  /** The form schema (see Schema and Field below) */
+  schema?: Schema;
+  /** Instance from Form.useForm() / SchemaForm.useForm(), to control the form from code */
+  form?: FormInstance;
+  /** Initial values; win over the schema defaultValue */
+  initialValues?: Record<string, any>;
+  /** Called with the values when validation passes; hidden fields are left out */
+  onFinish?: (values: any) => void;
+  /** Same as on Form */
+  onFinishFailed?: ((...args: any[]) => any);
+  /** Same as on Form */
+  onValuesChange?: ((...args: any[]) => any);
+  /**
+   * Show the values as text (choice labels, formatted money and dates, Yes / No), without inputs or buttons
+   * @default false
+   */
+  readOnly?: boolean;
+  /** Option lists by key for fields with optionsKey (master data from a server) */
+  options?: Record<string, Option[]>;
+  /** Your own field types. The component gets value, onChange, id, aria-labelledby, status, disabled, options, field, and the field props */
+  widgets?: any;
+  /**
+   * Keep the values of hidden fields in onFinish
+   * @default false
+   */
+  preserveHidden?: boolean;
+  /**
+   * Submit + reset buttons (true), none (false), or your own content
+   * @default true
+   */
+  actions?: boolean | React.ReactNode;
+  /** Override the schema's layout and column count */
+  layout?: 'vertical' | 'horizontal' | 'inline';
+  /** Override the schema's layout and column count */
+  columns?: any;
+  /** Passed to Form */
+  labelCol?: any;
+  /** Passed to Form */
+  wrapperCol?: any;
+  /** Passed to Form */
+  size?: any;
+  /** Passed to Form */
+  disabled?: any;
+  /** Passed to Form */
+  variant?: any;
+  /** Passed to Form */
+  requiredMark?: any;
+  /** Passed to Form */
+  colon?: any;
+  /** Passed to Form */
+  name?: any;
+  /** Texts: submit, reset, yes, no, empty, upload, signature, mustCheck(label), unknownType(type) */
+  locale?: Record<string, any>;
+  [key: string]: any;
+}
+
+/** Schema (docs: schemaform) */
+export interface Schema {
+  /**
+   * Label position
+   * @default 'vertical'
+   */
+  layout?: 'vertical' | 'horizontal' | 'inline';
+  /**
+   * Grid columns from small screens up (always 1 on phones)
+   * @default 1
+   */
+  columns?: 1 | 2 | 3 | 4;
+  /** Fields outside a section, shown first */
+  fields?: Field[];
+  /** Titled sections; columns and visibleWhen per section */
+  sections?: { key?: any; title?: any; description?: any; columns?: any; visibleWhen?: any; fields: any }[];
+  [key: string]: any;
+}
+
+/** Field (docs: schemaform) */
+export interface Field {
+  /** Value name in the form, and the label (default: name) */
+  name?: string;
+  /** Value name in the form, and the label (default: name) */
+  label?: string;
+  /**
+   * Built-in field type, or a key of widgets
+   * @default 'text'
+   */
+  type?: 'text' | 'email' | 'password' | 'textarea' | 'number' | 'currency' | 'select' | 'multiselect' | 'treeselect' | 'cascader' | 'autocomplete' | 'date' | 'daterange' | 'checkbox' | 'checkboxgroup' | 'radio' | 'switch' | 'tags' | 'upload' | 'lineitems' | 'rate' | 'slider' | 'signature';
+  /** Must be filled, and its message (checkbox: must be checked) */
+  required?: boolean;
+  /** Must be filled, and its message (checkbox: must be checked) */
+  requiredMessage?: string;
+  /** Form rules as JSON; pattern as text ("^PR-\\d+$" or "/.../i") */
+  rules?: Rule[];
+  /** Placeholder, and a hint below the field */
+  placeholder?: string;
+  /** Placeholder, and a hint below the field */
+  help?: string;
+  /** Choices inline (text or { label, value }; a tree for treeselect / cascader), or a key of the options prop */
+  options?: Option[];
+  /** Choices inline (text or { label, value }; a tree for treeselect / cascader), or a key of the options prop */
+  optionsKey?: string;
+  /** Extra props for the field component, e.g. { showSearch: true } */
+  props?: Record<string, any>;
+  /** Text next to a checkbox / on the upload button */
+  text?: string;
+  /**
+   * Width in grid columns
+   * @default 1
+   */
+  span?: number | 'full';
+  /** Initial value of the field */
+  defaultValue?: any;
+  /** Condition for showing / hiding the field */
+  visibleWhen?: Condition;
+  /** Condition for showing / hiding the field */
+  hiddenWhen?: Condition;
+  /** Condition for disabling / requiring the field */
+  disabledWhen?: Condition;
+  /** Condition for disabling / requiring the field */
+  requiredWhen?: Condition;
+  [key: string]: any;
+}
+
+/** Condition (docs: schemaform) */
+export interface Condition {
+  [key: string]: any;
+}
+
+/** Static (docs: schemaform) */
+export interface Static {
+  [key: string]: any;
+}
+
 /** LineItems (docs: lineitems) */
 export interface LineItemsProps {
   /**
@@ -2066,6 +2284,11 @@ export interface LineItemsProps {
    * @default false
    */
   readOnly?: boolean;
+  /**
+   * false hides the subtotal, tax and total rows (e.g. when a TaxSummary shows them)
+   * @default true
+   */
+  summary?: boolean;
   /** Called when the totals change */
   onTotalsChange?: (...args: any[]) => void;
   /** Override built-in texts (column titles, buttons, total labels) */
@@ -5830,6 +6053,87 @@ export interface ApprovalInboxProps {
   [key: string]: any;
 }
 
+/** ApprovalMatrix (docs: approvalmatrix) */
+export interface ApprovalMatrixProps {
+  /** The matrix (JSON-serializable). A band holds amounts over from up to and including to (the first band includes from); to: null = no upper limit */
+  value?: { rules: Rule[] };
+  /** The matrix (JSON-serializable). A band holds amounts over from up to and including to (the first band includes from); to: null = no upper limit */
+  defaultValue?: { rules: Rule[] };
+  /** Every edit, with the whole matrix (normalized, every part has a key) */
+  onChange?: (value: any) => void;
+  /** Choices per rule condition. A condition can be edited only when it has choices; rules can then be added and removed. Also used for labels when read-only */
+  dimensions?: { type?, costCenter?, category?: (string | { label: any; value: any })[] };
+  /** A document whose rule and band are marked "Applies" */
+  highlight?: { type?: any; amount?: any; costCenter?: any; category?: any };
+  /**
+   * Shown as text, without inputs or buttons
+   * @default false
+   */
+  readOnly?: boolean;
+  /**
+   * All inputs and buttons disabled
+   * @default false
+   */
+  disabled?: boolean;
+  /** Money prefix; default from the ConfigProvider locale, else "Rp" */
+  currency?: string;
+  /**
+   * Decimal places of amounts
+   * @default 0
+   */
+  precision?: number;
+  /** Own amount format (replaces currency / precision) */
+  formatter?: (amount: any) => string;
+  /**
+   * Group name for screen readers
+   * @default locale.matrix
+   */
+  'aria-label'?: string;
+  /** Texts: band labels (upTo, over, between), buttons, placeholders, dimensions / anyValue per condition, and issues.<code> per problem (functions get { from, to, index }) */
+  locale?: Record<string, any>;
+  [key: string]: any;
+}
+
+/** Step (docs: approvalmatrix) */
+export interface Step {
+  /**
+   * The role, e.g. Supervisor; used as the approver name when approvers is empty
+   * @default ''
+   */
+  title?: string;
+  /**
+   * People who decide this step in parallel
+   * @default []
+   */
+  approvers?: (string | { name: any; description?: any; avatar?: any })[];
+  /**
+   * 'all': all of them must approve; 'any': any one of them is enough
+   * @default 'all'
+   */
+  mode?: 'all' | 'any';
+  [key: string]: any;
+}
+
+/** resolveApprovalMatrix(value, doc, options?) (docs: approvalmatrix) */
+export interface ResolveApprovalMatrixValueDocOptions {
+  /** The same matrix as the component value */
+  value?: { rules: Rule[] };
+  /** The document about to be submitted */
+  doc?: { type?: any; amount: any; costCenter?: any; category?: any };
+  [key: string]: any;
+}
+
+/** Helpers (docs: approvalmatrix) */
+export interface Helpers {
+  /** The rule and band that apply */
+  matchApprovalMatrix?: { rule: any; band: any; bandIndex: any } | null;
+  /** Problem list: errors (gap, overlap, range, open-middle, from-missing, step-empty, no-bands) and warnings (start, end, no-steps, duplicate) */
+  validateApprovalMatrix?: { ruleKey: any; key: any; field: any; code: any; level: any; params?: any }[];
+  /** Fills in keys and defaults */
+  normalizeMatrix?: (value: any) => value;
+  [key: string]: any;
+}
+
 /** BudgetMeter (docs: budgetmeter) */
 export interface BudgetMeterProps {
   /** Budget, spent, committed in POs, and this request */
@@ -6056,6 +6360,159 @@ export interface PrintLayoutTableProps {
 export interface PrintLayoutPrintElementOptionsProps {
   /** Print any sheet element from code */
   element?: (...args: any[]) => void;
+  [key: string]: any;
+}
+
+/** TaxSummary (docs: taxsummary) */
+export interface TaxSummaryProps {
+  /** Lines to add up: amount, or qty x price like the LineItems value */
+  lines?: { qty?: any; price?: any; amount?: any }[];
+  /**
+   * Subtotal when there are no lines
+   * @default 0
+   */
+  subtotal?: number;
+  /** A ready computeTax() result; replaces lines, subtotal, and the tax options */
+  value?: TaxBreakdown;
+  /**
+   * PPN (VAT) rate; 0 hides the PPN row
+   * @default 0.11
+   */
+  ppnRate?: number;
+  /**
+   * DPP ratio (other tax base value), e.g. { ratio: 11/12 } with ppnRate 0.12; label is shown in brackets
+   * @default 1
+   */
+  dpp?: number | { ratio: number; label?: string };
+  /**
+   * Prices already include PPN; the price before PPN and the PPN are worked back
+   * @default false
+   */
+  inclusive?: boolean;
+  /**
+   * Discount before tax: an amount, or a fraction (0.05 = 5%) with discountType percent
+   * @default 0
+   */
+  discount?: number;
+  /**
+   * Discount kind
+   * @default 'amount'
+   */
+  discountType?: 'amount' | 'percent';
+  /** Withholding deducted from the amount payable: a rate (0.02), a preset ('23', '4(2)', '22'), an object, or a list */
+  pph?: number | string | PphOption | Array;
+  /**
+   * Rounding of every amount
+   * @default 'round'
+   */
+  rounding?: 'round' | 'floor' | 'ceil';
+  /**
+   * Decimal places (0 = whole rupiah)
+   * @default 0
+   */
+  precision?: number;
+  /**
+   * Always show the DPP row
+   * @default false
+   */
+  showDpp?: boolean;
+  /**
+   * Prefix of money values; default ConfigProvider currencySymbol or "Rp"
+   * @default 'Rp'
+   */
+  currency?: string;
+  /**
+   * Add the amount in words; true = amount payable (or total without PPh)
+   * @default false
+   */
+  inWords?: boolean | 'total' | 'payable';
+  /** AmountInWords props for the words line (lang, currency, suffix, ...) */
+  wordsProps?: Record<string, any>;
+  /** Texts: subtotal, discount, net, dpp, ppn, total, pph, payable, inWords, inclusiveNote */
+  locale?: Record<string, any>;
+  [key: string]: any;
+}
+
+/** PphOption (docs: taxsummary) */
+export interface PphOption {
+  /** Preset: '23' (2%), '4(2)' (10%), '22' (1.5%); the rate can be overridden */
+  type?: string;
+  /** Withholding rate */
+  rate?: number;
+  /** Row name, e.g. "PPh 23" */
+  label?: string;
+  /**
+   * Withholding base: price before PPN ('net') or DPP
+   * @default 'net'
+   */
+  base?: 'net' | 'dpp';
+  [key: string]: any;
+}
+
+/** computeTax(input, options) (docs: taxsummary) */
+export interface ComputeTaxInputOptions {
+  /** Subtotal, or lines { qty, price } / { amount } */
+  input?: number | Record<string, any>[];
+  /** ppnRate, dpp, inclusive, discount, discountType, pph, rounding, precision, showDpp (same as the props above) */
+  options?: Record<string, any>;
+  /** { subtotal, discount, net, dpp, ppn, total, pph, payable, pphLines, rows }; net = price after discount without PPN, total = net + PPN, payable = total - PPh */
+  returns?: TaxBreakdown;
+  /** Display rows: { key, type, value, rate?, label?, negative?, strong? } */
+  rows?: Record<string, any>[];
+  [key: string]: any;
+}
+
+/** AmountInWords (docs: amountinwords) */
+export interface AmountInWordsProps {
+  /** The amount; strings keep very large values exact */
+  value?: number | bigint | string;
+  /** Language of the words; default ConfigProvider global.lang, otherwise en */
+  lang?: 'id' | 'en';
+  /**
+   * Word after the amount; '' for none
+   * @default 'rupiah'
+   */
+  currency?: string;
+  /**
+   * Decimals as "point two five" or as cents ("twenty-five sen")
+   * @default 'point'
+   */
+  fraction?: 'point' | 'cents';
+  /**
+   * Word for cents
+   * @default 'sen'
+   */
+  centWord?: string;
+  /**
+   * Decimals kept (rounded half up)
+   * @default 2
+   */
+  precision?: number;
+  /**
+   * Capitalization
+   * @default 'sentence'
+   */
+  capitalize?: 'sentence' | 'title' | 'upper' | 'lower';
+  /** Text appended at the end, e.g. "only" */
+  suffix?: string;
+  /**
+   * Text before the words; false hides it
+   * @default locale.label
+   */
+  label?: React.ReactNode | false;
+  /** Texts: label */
+  locale?: Record<string, any>;
+  [key: string]: any;
+}
+
+/** terbilang(amount, options) (docs: amountinwords) */
+export interface TerbilangAmountOptions {
+  /** The amount; NaN/Infinity/non-numeric text throws TypeError, more than 36 digits RangeError */
+  amount?: number | bigint | string;
+  /** lang (default id), currency, fraction, centWord, precision, capitalize, suffix */
+  options?: Record<string, any>;
+  /** The amount in words */
+  returns?: string;
   [key: string]: any;
 }
 
@@ -7191,12 +7648,15 @@ export type AsyncIterable = any;
 export type Bottom = any;
 export type ButtonType = any;
 export type CSS = any;
+export type Component = any;
 export type ComponentName = any;
 export type Left = any;
+export type Option = any;
 export type ReadableStream = any;
 export type RegExp = any;
 export type Right = any;
 export type ScrollIntoViewOptions = any;
+export type TaxBreakdown = any;
 export type Top = any;
 export type Uint8Array = any;
 
@@ -7208,9 +7668,16 @@ export declare const AISuggestion: React.FC<AISuggestionProps & BaseProps> & {
 };
 export declare const AISummary: React.FC<AISummaryProps & BaseProps>;
 export declare const Alert: React.FC<AlertProps & BaseProps>;
+export declare const AmountInWords: React.FC<AmountInWordsProps & BaseProps>;
+export declare const terbilang: any;
 export declare const AppFooter: React.FC<AppFooterProps & BaseProps>;
 export declare const AppHeader: React.FC<AppHeaderProps & BaseProps>;
 export declare const ApprovalInbox: React.FC<ApprovalInboxProps & BaseProps>;
+export declare const ApprovalMatrix: React.FC<ApprovalMatrixProps & BaseProps>;
+export declare const matchApprovalMatrix: any;
+export declare const normalizeMatrix: any;
+export declare const resolveApprovalMatrix: any;
+export declare const validateApprovalMatrix: any;
 export declare const AppSidebar: React.FC<AppSidebarProps & BaseProps>;
 export declare function containsKey(items: MenuItem[], key: string): boolean;
 export declare function findItem(items: MenuItem[], key: string): MenuItem | undefined;
@@ -7355,6 +7822,10 @@ export declare const Radio: React.FC<RadioProps & BaseProps> & {
 export declare const Rate: React.FC<RateProps & BaseProps>;
 export declare const ReasonModal: React.FC<ReasonModalProps & BaseProps>;
 export declare const Result: React.FC<ResultProps & BaseProps>;
+export declare const SchemaForm: React.FC<SchemaFormProps & BaseProps>;
+export declare const evalCondition: any;
+export declare const normalizeSchema: any;
+export declare const validateSchema: any;
 export declare const Select: React.FC<SelectProps & BaseProps>;
 export declare const Signature: React.FC<SignatureProps & BaseProps>;
 export declare const SlaBadge: React.FC<SlaBadgeProps & BaseProps>;
@@ -7386,6 +7857,10 @@ export declare const Tag: React.FC<TagProps & BaseProps> & {
   CheckableTag: React.FC<TagCheckableTagProps & BaseProps>;
 };
 export declare const TagInput: React.FC<TagInputProps & BaseProps>;
+export declare const TaxSummary: React.FC<TaxSummaryProps & BaseProps>;
+export declare const computeTax: any;
+export declare const PPH_PRESETS: React.FC<Record<string, any> & BaseProps>;
+export declare const roundAmount: any;
 export declare const ThreeWayMatch: React.FC<ThreeWayMatchProps & BaseProps>;
 export declare const Timeline: React.FC<TimelineProps & BaseProps>;
 export declare const Tiny: React.FC<Record<string, any> & BaseProps> & {

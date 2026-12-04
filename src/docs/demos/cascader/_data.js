@@ -9,7 +9,7 @@ export const LOCATIONS = [
         label: 'Plant Medan',
         children: [
           { value: 'WH-MDN-01', label: 'Gudang Bahan Baku' },
-          { value: 'WH-MDN-02', label: 'Gudang Sparepart' },
+          { value: 'WH-MDN-02', label: 'Gudang Barang Jadi' },
           { value: 'WH-MDN-03', label: 'Gudang Barang Jadi' },
         ],
       },
@@ -26,20 +26,20 @@ export const LOCATIONS = [
   },
   {
     value: 'AAP',
-    label: 'PT Tango Agro',
+    label: 'PT Tango Niaga',
     children: [
       {
         value: 'PLB1',
         label: 'Plant Palembang',
         children: [
           { value: 'WH-PLB-01', label: 'Gudang Bahan Baku' },
-          { value: 'WH-PLB-02', label: 'Gudang Sparepart', disabled: true },
+          { value: 'WH-PLB-02', label: 'Gudang Barang Jadi', disabled: true },
         ],
       },
       { value: 'PTK1', label: 'Plant Pontianak', children: [{ value: 'WH-PTK-01', label: 'Gudang Umum' }] },
     ],
   },
-  { value: 'MSR', label: 'PT Romeo Sawit', disabled: true, children: [] },
+  { value: 'MSR', label: 'PT Romeo Niaga', disabled: true, children: [] },
 ];
 
 /** Cost center tree: any level can be charged (changeOnSelect). */

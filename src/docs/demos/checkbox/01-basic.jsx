@@ -7,7 +7,7 @@
 import { useState } from 'react';
 import { Checkbox } from '@/components';
 
-const options = ['Office', 'Warehouse', 'Plant', 'Workshop'];
+const options = ['Office', 'Warehouse', 'Plant', 'Store'];
 
 export default function Demo() {
   const [checked, setChecked] = useState(['Office']);

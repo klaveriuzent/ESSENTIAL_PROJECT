@@ -10,7 +10,7 @@ import { Table, Tag } from '@/components';
 import { formatRupiah } from './_data.js';
 
 const VENDORS = ['PT Alfa Komputer', 'CV Foxtrot Safety', 'PT Charlie Stationery', 'PT Bravo Teknik', 'PT Delta Supply', 'CV Mike Mandiri', 'PT Kilo Indah'];
-const ITEMS = ['Laptop kerja 14"', 'Helm safety kelas E', 'Kertas A4 80 gsm', 'Oli hidrolik 20 L', 'Toner printer', 'Pipa baja 2"', 'Sarung tangan kerja', 'Kabel tray 100 mm'];
+const ITEMS = ['Laptop kerja 14"', 'Helm safety kelas E', 'Kertas A4 80 gsm', 'Cairan pembersih 20 L', 'Toner printer', 'Pipa baja 2"', 'Sarung tangan kerja', 'Kabel tray 100 mm'];
 const PLANTS = ['Jakarta', 'Bekasi', 'Surabaya', 'Medan', 'Balikpapan'];
 const STATUSES = ['Approved', 'Pending', 'Rejected', 'Draft'];
 const STATUS_COLOR = { Approved: 'success', Pending: 'warning', Rejected: 'error', Draft: 'default' };

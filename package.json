@@ -1,11 +1,21 @@
 {
-  "name": "essential-project",
+  "name": "@klaveriuzent/essential-ui",
   "version": "0.1.0",
-  "private": true,
+  "description": "React component kit for business apps (purchasing, approvals) built on Tailwind CSS v4.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/klaveriuzent/ESSENTIAL_PROJECT.git"
+  },
+  "homepage": "https://klaveriuzent.github.io/ESSENTIAL_PROJECT/",
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "type": "module",
   "files": [
     "lib",
-    "types"
+    "types",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "module": "./lib/essential-ui.js",
   "types": "./types/index.d.ts",
@@ -16,10 +26,16 @@
     },
     "./style.css": "./lib/style.css",
     "./tailwind.css": "./lib/tailwind.css",
-    "./theme.css": "./lib/theme.css"
+    "./theme.css": "./lib/theme.css",
+    "./*": {
+      "types": "./lib/*.d.ts",
+      "default": "./lib/*.js"
+    },
+    "./package.json": "./package.json"
   },
   "sideEffects": [
-    "*.css"
+    "*.css",
+    "./lib/essential-ui.js"
   ],
   "scripts": {
     "dev": "vite --open",
@@ -27,7 +43,9 @@
     "build:lib": "vite build --config vite.lib.config.js",
     "pack:lib": "npm run build:lib && npm pack",
     "preview": "vite preview --open",
-    "test": "node --test \"tests/**/*.test.js\"",
+    "test": "node --test \"tests/**/*.test.js\" && npm run test:render",
+    "test:unit": "node --test \"tests/**/*.test.js\"",
+    "test:render": "node tests/render/run.mjs",
     "lint": "oxlint",
     "check": "npm run lint && npm test && npm run build",
     "mcp": "node mcp/server.js",
@@ -42,19 +60,25 @@
     "react-dom": "^19.0.0"
   },
   "engines": {
-    "node": "^20.19.0 || ^22.13.0 || >=24.0.0"
+    "node": "^22.13.0 || >=24.0.0"
   },
   "dependencies": {
     "@fontsource-variable/source-sans-3": "^5.3.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.14",
     "@vitejs/plugin-react": "^6.3.0",
+    "happy-dom": "21.0.4",
     "lucide-react": "1.84.0",
     "oxlint": "1.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.4.0"
+    "vite": "^8.4.0",
+    "vitest": "5.1.2"
   }
 }

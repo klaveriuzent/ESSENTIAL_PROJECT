@@ -22,7 +22,7 @@ const INSTRUCTIONS =
   'ESSENTIAL UI is a React component kit (Tailwind CSS v4) for business apps such as purchasing and approvals. ' +
   'Before writing UI code with it, look the component up: search_docs or list_components to find it, then ' +
   'get_component for its props and example code. Follow the examples: import from "@/components" inside this ' +
-  'repository, or from "essential-project" in an app that installed the package. get_guide("getting-started") ' +
+  'repository, or from "@klaveriuzent/essential-ui" in an app that installed the package. get_guide("getting-started") ' +
   'explains installing the package, loading its CSS, theme colors and dark mode. To start a whole page, ' +
   'scaffold_page writes a list, detail, form, dashboard or approval page from the entity fields, and ' +
   'list_patterns / get_pattern give recipes for common screens (including AI summary, smart search and ' +
@@ -31,7 +31,7 @@ const INSTRUCTIONS =
 const importFrom = {
   type: 'string',
   enum: ['package', 'repo'],
-  description: 'package (default): import from "essential-project" in an app; repo: import from "@/components" inside this repository.',
+  description: 'package (default): import from "@klaveriuzent/essential-ui" in an app; repo: import from "@/components" inside this repository.',
 };
 
 const lang = { type: 'string', enum: LANGS, description: 'Language of the text: id (Indonesian) or en (English). Default: id.' };

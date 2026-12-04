@@ -33,7 +33,7 @@ const initial = withAmount([
   { key: 'l1', code: 'MAT-100231', name: 'Laptop kerja 14"', qty: 4, uom: 'UNIT', price: 12450000, needBy: '2027-01-15', costCenter: 'CC-310' },
   { key: 'l2', code: 'MAT-204115', name: 'Helm safety kelas E', qty: 25, uom: 'PCS', price: 185000, needBy: '2027-01-08', costCenter: 'CC-400' },
   { key: 'l3', code: 'MAT-300042', name: 'Kertas A4 80 gsm', qty: 40, uom: 'RIM', price: 52000, needBy: '2026-12-20', costCenter: 'CC-310' },
-  { key: 'l4', code: 'MAT-5001', name: 'Oli hidrolik 20 L', qty: 0, uom: 'LITER', price: 1350000, needBy: null, costCenter: 'CC-101' },
+  { key: 'l4', code: 'MAT-5001', name: 'Cairan pembersih 20 L', qty: 0, uom: 'LITER', price: 1350000, needBy: null, costCenter: 'CC-101' },
   { key: 'l5', code: 'MAT-410077', name: '', qty: 6, uom: 'SET', price: null, needBy: null, costCenter: null },
 ]);
 

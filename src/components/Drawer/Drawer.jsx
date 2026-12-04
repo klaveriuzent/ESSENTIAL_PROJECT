@@ -77,7 +77,7 @@ export default function Drawer({
 
   if (mounted) everOpened.current = true;
   const keepAlive = !(destroyOnHidden ?? destroyOnClose) && everOpened.current;
-  if (!mounted && !keepAlive) return null;
+  if ((!mounted && !keepAlive) || typeof document === 'undefined') return null; // server render: portal needs document.body
 
   const p = PLACEMENT[placement] ?? PLACEMENT.right;
   const defaultSize = size === 'large' ? 736 : 378;

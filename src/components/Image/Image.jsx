@@ -139,7 +139,7 @@ function ImagePreview({ open, onClose, items, index, onIndexChange, loop = false
     if (d && !d.moved && !d.onImage && e.type === 'pointerup') onClose?.();
   };
 
-  if (!mounted || !item) return null;
+  if (!mounted || !item || typeof document === 'undefined') return null; // server render: portal needs document.body
 
   const toolButton =
     'flex size-9 cursor-pointer items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/15 hover:text-white focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent [&_svg]:size-[18px]';

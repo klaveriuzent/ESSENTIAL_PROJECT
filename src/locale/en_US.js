@@ -4,7 +4,7 @@
  * hand. Use it as the list of keys a locale can set:
  *   <ConfigProvider locale={enUS}>  or  <ConfigProvider locale={{ ...enUS, Table: { emptyText: 'Nothing here' } }}>
  *
- * Components: AdminLayout, AISuggestion, AISummary, Alert, AppHeader, ApprovalFlow, ApprovalInbox, AppSidebar, AutoComplete, Barcode, BottomSheet, Breadcrumb, BudgetMeter, Calendar, Card, Carousel, Cascader, ColorPicker, CommentThread, DatePicker, DiffViewer, DocumentHeader, Drawer, Dropdown, EditableGrid, Empty, ExtractReview, FilterBar, FloatButton, FlowDiagram, Form, Funnel, Gantt, Gauge, Heatmap, Image, ImportWizard, Input, InputNumber, InputOTP, KanbanBoard, LineItems, Modal, Notification, NotificationCenter, Pagination, Popconfirm, PrintLayout, PullToRefresh, QRCode, RangePicker, ReasonModal, Select, Signature, SlaBadge, SmartFilter, Spin, Splitter, SwipeAction, Switch, Table, Tabs, Tag, TagInput, ThreeWayMatch, Tour, Transfer, Tree, TreeSelect, Upload, VendorScorecard, Waterfall.
+ * Components: AdminLayout, AISuggestion, AISummary, Alert, AmountInWords, AppHeader, ApprovalFlow, ApprovalInbox, ApprovalMatrix, AppSidebar, AutoComplete, Barcode, BottomSheet, Breadcrumb, BudgetMeter, Calendar, Card, Carousel, Cascader, ColorPicker, CommentThread, DatePicker, DiffViewer, DocumentHeader, Drawer, Dropdown, EditableGrid, Empty, ExtractReview, FilterBar, FloatButton, FlowDiagram, Form, Funnel, Gantt, Gauge, Heatmap, Image, ImportWizard, Input, InputNumber, InputOTP, KanbanBoard, LineItems, Modal, Notification, NotificationCenter, Pagination, Popconfirm, PrintLayout, PullToRefresh, QRCode, RangePicker, ReasonModal, SchemaForm, Select, Signature, SlaBadge, SmartFilter, Spin, Splitter, SwipeAction, Switch, Table, Tabs, Tag, TagInput, TaxSummary, ThreeWayMatch, Tour, Transfer, Tree, TreeSelect, Upload, VendorScorecard, Waterfall.
  *
  * global: number and money format shared by all components. English texts do not change the money
  * format: amounts stay in rupiah (Rp, 1.250.000) unless global sets currencySymbol / separators.
@@ -45,6 +45,9 @@ export const enUS = {
     disclaimer: 'Made by AI and may contain mistakes. Check important figures against the document.',
   },
   Alert: { close: 'Close' },
+  AmountInWords: {
+    label: 'In words',
+  },
   AppHeader: { toggleSidebar: 'Toggle sidebar', toggleFullscreen: 'Toggle fullscreen' },
   ApprovalFlow: { approved: 'Approved', rejected: 'Rejected', revision: 'Revision requested', pending: 'Waiting for approval', waiting: 'Not yet', skipped: 'Skipped' },
   ApprovalInbox: {
@@ -70,6 +73,56 @@ export const enUS = {
     list: 'Documents waiting for approval',
     sla: undefined, // texts for the time-left badges (SlaBadge locale); undefined = SlaBadge's own
     reasonModal: undefined, // texts inside the reject dialog (ReasonModal locale)
+  },
+  ApprovalMatrix: {
+    matrix: 'Approval matrix',
+    bands: 'Amount bands',
+    amount: 'Amount',
+    approvers: 'Approvers',
+    from: 'Over',
+    to: 'Up to',
+    noLimit: 'No limit',
+    anyAmount: 'Any amount',
+    upTo: (a) => `Up to ${a}`,
+    over: (a) => `Over ${a}`,
+    between: (a, b) => `Over ${a} up to ${b}`,
+    addBand: 'Add amount band',
+    removeBand: (range) => `Remove band ${range}`,
+    moveUp: (range) => `Move band ${range} up`,
+    moveDown: (range) => `Move band ${range} down`,
+    addStep: 'Step',
+    addStepFor: (range) => `Add a step to band ${range}`,
+    step: (n) => `Step ${n}`,
+    stepTitle: (n) => `Step ${n}: role`,
+    stepApprovers: (n) => `Step ${n}: approvers`,
+    removeStep: (n) => `Remove step ${n}`,
+    stepEarlier: (n) => `Move step ${n} earlier`,
+    stepLater: (n) => `Move step ${n} later`,
+    titlePlaceholder: 'Role, e.g. Manager',
+    approverPlaceholder: 'Name, then Enter',
+    anyOne: 'Any one of them',
+    parallel: 'All, in parallel',
+    noSteps: 'No approval needed',
+    applies: 'Applies',
+    allDocuments: 'All documents',
+    addRule: 'Add rule',
+    removeRule: 'Remove rule',
+    empty: 'No rules yet',
+    dimensions: { type: 'Document type', costCenter: 'Cost center', category: 'Category' },
+    anyValue: { type: 'Any type', costCenter: 'Any cost center', category: 'Any category' },
+    issues: {
+      'from-missing': 'Enter the lower limit',
+      range: 'The upper limit must be above the lower limit',
+      'open-middle': 'Only the last band can be without an upper limit',
+      gap: ({ from, to }) => `Gap: amounts over ${from} up to ${to} have no band`,
+      overlap: ({ from, to }) => `Overlaps the band before (${from} – ${to})`,
+      start: ({ to }) => `Amounts below ${to} have no band`,
+      end: ({ to }) => `Amounts over ${to} have no band`,
+      'no-steps': 'No approver: documents in this band are approved right away',
+      'step-empty': ({ index }) => `Step ${index} needs a role or an approver`,
+      'no-bands': 'Add at least one amount band',
+      duplicate: 'A rule above has the same conditions, so this one is never used',
+    },
   },
   AppSidebar: { menu: 'Main menu' },
   AutoComplete: {
@@ -513,6 +566,17 @@ export const enUS = {
     required: 'Please give a reason',
     cancel: 'Cancel',
   },
+  SchemaForm: {
+    submit: 'Submit',
+    reset: 'Reset',
+    yes: 'Yes',
+    no: 'No',
+    empty: '-',
+    upload: 'Attach file',
+    signature: 'Signature',
+    mustCheck: (label) => `${label} must be checked`,
+    unknownType: (type) => `Unknown field type "${type}"`,
+  },
   Select: { notFound: 'No data', clear: 'Clear', remove: (label) => `Remove ${label}` },
   Signature: { clear: 'Clear', undo: 'Undo', label: 'Signature pad', placeholder: 'Sign here' },
   SlaBadge: {
@@ -612,6 +676,18 @@ export const enUS = {
     duplicate: (tag) => `"${tag}" is already in the list`,
     invalid: (tag) => `"${tag}" is not valid`,
     max: (n) => `At most ${n} items`,
+  },
+  TaxSummary: {
+    subtotal: 'Subtotal',
+    discount: 'Discount',
+    net: 'Price before VAT',
+    dpp: 'Tax base',
+    ppn: 'VAT',
+    total: 'Total',
+    pph: 'Withholding tax',
+    payable: 'Amount payable',
+    inWords: 'In words',
+    inclusiveNote: 'Prices include VAT',
   },
   ThreeWayMatch: {
     item: 'Item',

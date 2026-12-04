@@ -14,7 +14,7 @@ const VENDORS = [
   { value: 'CV Foxtrot Safety', description: 'APD · Pekanbaru' },
   { value: 'PT Oscar Baja Prima', description: 'Material konstruksi · Palembang' },
   { value: 'PT Alfa Logistik Nusantara', description: 'Jasa angkut · Jakarta' },
-  { value: 'CV Mike Teknik', description: 'Sparepart mesin · Medan', disabled: true },
+  { value: 'CV Mike Teknik', description: 'Peralatan kantor · Medan', disabled: true },
 ];
 
 export default function Demo({ backfill = false }) {

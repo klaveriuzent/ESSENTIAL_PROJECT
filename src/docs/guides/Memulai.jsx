@@ -17,10 +17,10 @@ export default function Memulai() {
               <span className="text-gray-500 dark:text-gray-400">minimal 22.13</span>
             </>,
             <>
-              Wajib. Menjalankan Vite dan mengelola paket. Versi minimum mengikuti syarat paket yang dipakai (Vite 8
-              dan Tailwind CSS v4 bersama-sama: 20.19+, 22.13+, atau 24+) dan dicatat di <C>engines</C> pada <C>package.json</C>. Node 20.19
-              masih bisa menjalankan project, tetapi sudah tidak mendapat update keamanan sejak April 2026. Node 23 tidak
-              didukung.
+              Wajib. Menjalankan Vite dan mengelola paket. Versi minimum mengikuti syarat paket yang dipakai (Vite 8,
+              Tailwind CSS v4, dan alat pengujian bersama-sama: 22.13+ atau 24+) dan dicatat di <C>engines</C> pada{' '}
+              <C>package.json</C>. Node 20 tidak didukung (sudah tidak mendapat update keamanan sejak April 2026), begitu
+              juga Node 23.
             </>,
           ],
           [
@@ -106,7 +106,7 @@ git --version`}</CodeBlock>
           [<C>npm run build</C>, <>Membuat versi statis di folder <C>dist/</C> untuk dipasang di server.</>],
           [<C>npm run preview</C>, <>Melihat hasil <C>build</C> sebelum dipasang.</>],
           [<C>npm run build:lib</C>, <>Membuat versi library di folder <C>lib/</C> untuk dipakai aplikasi lain.</>],
-          [<C>npm run pack:lib</C>, <><C>build:lib</C> lalu membungkusnya menjadi file <C>essential-project-x.y.z.tgz</C>.</>],
+          [<C>npm run pack:lib</C>, <><C>build:lib</C> lalu membungkusnya menjadi file <C>klaveriuzent-essential-ui-x.y.z.tgz</C>.</>],
           [<C>npm test</C>, <>Menjalankan test di folder <C>tests/</C> (pakai test runner bawaan Node, tanpa paket tambahan).</>],
           [<C>npm run lint</C>, 'Memeriksa kode dengan Oxlint (linter berbasis Rust), termasuk aturan hooks React. Aturannya ada di .oxlintrc.json.'],
           [<C>npm run check</C>, <>Lint, test, lalu build sekaligus. Jalankan sebelum commit atau <C>pack:lib</C>.</>],
@@ -192,14 +192,14 @@ export default function Dashboard() {
       <OL>
         <li>Di folder ESSENTIAL UI, buat file paketnya:</li>
       </OL>
-      <CodeBlock>npm run pack:lib   # menghasilkan essential-project-0.1.0.tgz</CodeBlock>
+      <CodeBlock>npm run pack:lib   # menghasilkan klaveriuzent-essential-ui-0.1.0.tgz</CodeBlock>
       <OL>
         <li value={2}>
           Di folder aplikasi, pasang file tersebut. File <C>.tgz</C> disalin dan versinya tercatat di{' '}
           <C>package.json</C>, jadi tidak bergantung pada registry npm publik:
         </li>
       </OL>
-      <CodeBlock>npm install ../ESSENTIAL_PROJECT/essential-project-0.1.0.tgz</CodeBlock>
+      <CodeBlock>npm install ../ESSENTIAL_PROJECT/klaveriuzent-essential-ui-0.1.0.tgz</CodeBlock>
       <OL>
         <li value={3}>Pilih cara memuat CSS sesuai aplikasinya:</li>
       </OL>
@@ -209,7 +209,7 @@ export default function Dashboard() {
           [
             'Tanpa Tailwind',
             <>
-              Di <C>main.jsx</C>: <C>import 'essential-project/style.css';</C> (CSS sudah jadi, berisi reset Tailwind +
+              Di <C>main.jsx</C>: <C>import '@klaveriuzent/essential-ui/style.css';</C> (CSS sudah jadi, berisi reset Tailwind +
               class yang dipakai komponen).
             </>,
           ],
@@ -217,14 +217,14 @@ export default function Dashboard() {
             'Dengan Tailwind v4',
             <>
               Di CSS utama, setelah <C>@import "tailwindcss";</C> tambahkan{' '}
-              <C>@import "essential-project/tailwind.css";</C>. Token warna ikut terbaca dan Tailwind aplikasi juga
+              <C>@import "@klaveriuzent/essential-ui/tailwind.css";</C>. Token warna ikut terbaca dan Tailwind aplikasi juga
               membuat class yang dipakai di dalam komponen.
             </>,
           ],
         ]}
       />
       <P>Setelah itu import komponen langsung dari nama paketnya:</P>
-      <CodeBlock>{`import { Button, Card, Table } from 'essential-project';`}</CodeBlock>
+      <CodeBlock>{`import { Button, Card, Table } from '@klaveriuzent/essential-ui';`}</CodeBlock>
       <Note type="info" title="Memperbarui versi">
         Naikkan <C>version</C> di <C>package.json</C> ESSENTIAL UI, jalankan lagi <C>npm run pack:lib</C>, lalu pasang
         file <C>.tgz</C> yang baru di aplikasi. Hindari <C>npm install ../ESSENTIAL_PROJECT</C> (symlink), karena

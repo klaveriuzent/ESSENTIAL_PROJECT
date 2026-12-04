@@ -10,8 +10,8 @@ export default function PembuatTema() {
       <UL>
         <li>
           <strong>CSS</strong>: mengganti warna untuk seluruh aplikasi. Taruh blok <C>@theme</C> setelah{' '}
-          <C>@import "essential-project/theme.css"</C> (aplikasi Tailwind), atau blok <C>:root</C> setelah{' '}
-          <C>essential-project/style.css</C> (CSS jadi).
+          <C>@import "@klaveriuzent/essential-ui/theme.css"</C> (aplikasi Tailwind), atau blok <C>:root</C> setelah{' '}
+          <C>@klaveriuzent/essential-ui/style.css</C> (CSS jadi).
         </li>
         <li>
           <strong>ConfigProvider</strong>: mengganti warna untuk bagian yang dibungkusnya saja, mis. satu modul atau satu

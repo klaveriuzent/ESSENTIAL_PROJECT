@@ -239,6 +239,7 @@ export default function BottomSheet({
   );
 
   if (inline) return sheet;
+  if (typeof document === 'undefined') return null; // server render: portal needs document.body
   const target = typeof getContainer === 'function' ? getContainer() : document.body;
   return createPortal(sheet, target ?? document.body);
 }

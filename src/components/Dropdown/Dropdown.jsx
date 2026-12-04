@@ -297,6 +297,7 @@ export default function Dropdown({
         {children}
       </span>
       {open &&
+        typeof document !== 'undefined' &&
         createPortal(
           <div
             data-popup

@@ -144,6 +144,7 @@ export function FloatingTrigger({
         {child}
       </span>
       {open &&
+        typeof document !== 'undefined' &&
         createPortal(
           <div
             data-popup

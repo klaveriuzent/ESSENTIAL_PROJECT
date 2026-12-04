@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useRef } from 'react';
 import ChoiceBox from '../../lib/choiceBox.jsx';
 import { cx } from '../../lib/cx.js';
-import { useControlled, useFieldProps } from '../Form/context.js';
+import { nameProps, useControlled, useFieldProps } from '../Form/context.js';
 
 const GroupContext = createContext(null);
 
@@ -75,8 +75,8 @@ export default function Checkbox({
  * @param {any[]} defaultValue
  * @param {(checkedValues: any[]) => void} onChange
  */
-function Group({ options = [], value: valueProp, defaultValue = [], onChange, disabled: disabledProp, id: idProp, className, children }) {
-  const { disabled, id } = useFieldProps({ disabled: disabledProp, id: idProp });
+function Group({ options = [], value: valueProp, defaultValue = [], onChange, disabled: disabledProp, id: idProp, className, children, 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledby }) {
+  const { disabled, id, labelId } = useFieldProps({ disabled: disabledProp, id: idProp });
   const [value, setValue] = useControlled(valueProp, defaultValue);
   const list = value ?? [];
   const order = options.map((o) => normalize(o).value);
@@ -91,7 +91,7 @@ function Group({ options = [], value: valueProp, defaultValue = [], onChange, di
 
   return (
     <GroupContext.Provider value={{ value: list, toggle, disabled }}>
-      <div id={id} role="group" className={cx('flex flex-wrap gap-x-4 gap-y-2', className)}>
+      <div id={id} role="group" {...nameProps(ariaLabel, ariaLabelledby, labelId)} className={cx('flex flex-wrap gap-x-4 gap-y-2', className)}>
         {options.map((o) => {
           const opt = normalize(o);
           return (

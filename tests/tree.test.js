@@ -12,7 +12,7 @@ const data = [
       { key: 'it', title: 'IT', disabled: true },
     ],
   },
-  { key: 'site', title: 'Kebun' },
+  { key: 'site', title: 'Cabang' },
 ];
 const index = indexTree(data);
 const sorted = (s) => [...s].sort();

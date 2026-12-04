@@ -31,7 +31,7 @@ ${t(40, 118, 'SURAT PENAWARAN HARGA', 15, 700)}
 ${t(300, 120, 'No.', 12, 400, '#6b7280')}${t(384, 120, 'SPH/2026/12/0457', 13, 600)}
 ${t(300, 146, 'Tanggal', 12, 400, '#6b7280')}${t(384, 146, '3 Desember 2026', 13, 600)}
 ${t(40, 190, 'Kepada Yth. Bagian Purchasing', 12)}
-${t(40, 208, 'PT Contoh Agro Lestari', 12, 600)}
+${t(40, 208, 'PT Contoh Niaga Lestari', 12, 600)}
 ${t(40, 240, 'Dengan hormat, bersama ini kami sampaikan penawaran harga sebagai berikut:', 12)}
 <rect x="40" y="268" width="520" height="26" fill="#f1f5f9"/>
 ${t(50, 286, 'Barang', 12, 700)}${t(330, 286, 'Qty', 12, 700, '#1f2937', 'end')}${t(450, 286, 'Harga', 12, 700, '#1f2937', 'end')}${t(550, 286, 'Jumlah', 12, 700, '#1f2937', 'end')}

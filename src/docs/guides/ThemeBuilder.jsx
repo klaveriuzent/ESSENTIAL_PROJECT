@@ -10,8 +10,8 @@ export default function ThemeBuilder() {
       <UL>
         <li>
           <strong>CSS</strong>: changes the colors for the whole app. Put the <C>@theme</C> block after{' '}
-          <C>@import "essential-project/theme.css"</C> (Tailwind apps), or the <C>:root</C> block after{' '}
-          <C>essential-project/style.css</C> (prebuilt CSS).
+          <C>@import "@klaveriuzent/essential-ui/theme.css"</C> (Tailwind apps), or the <C>:root</C> block after{' '}
+          <C>@klaveriuzent/essential-ui/style.css</C> (prebuilt CSS).
         </li>
         <li>
           <strong>ConfigProvider</strong>: changes the colors only for what it wraps, e.g. one module, or one company in a
