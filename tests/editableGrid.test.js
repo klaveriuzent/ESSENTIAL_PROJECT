@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  cellStatusOf,
   clearRange,
   displayCell,
   fillDown,
@@ -14,6 +15,7 @@ import {
   parseTsv,
   pasteMatrix,
   rangeToTsv,
+  requiredProblem,
   summarize,
   validateCell,
   validateRows,
@@ -88,6 +90,20 @@ describe('editable grid: validation', () => {
     assert.deepEqual(validateCell(custom, 'X1'), { code: 'custom', message: 'Harus diawali MAT-' });
   });
 
+  it('required as a function of the row: true, a message, or nothing', () => {
+    const reason = { key: 'reason', required: (row) => (row.diff ? 'Isi alasan' : false) };
+    assert.deepEqual(validateCell(reason, null, { diff: -2 }), { code: 'custom', message: 'Isi alasan' });
+    assert.equal(validateCell(reason, null, { diff: 0 }), null);
+    assert.equal(validateCell(reason, 'Rusak', { diff: -2 }), null);
+    const flag = { key: 'note', required: (row) => row.qty > 5 };
+    assert.deepEqual(requiredProblem(flag, { qty: 6 }), { code: 'required' });
+    assert.equal(requiredProblem(flag, { qty: 1 }), null);
+    assert.equal(requiredProblem({ key: 'x' }, {}), null);
+    // validateRows hands the row in: the empty reason cell carries the problem
+    const errors = validateRows([{ diff: 3, reason: null }, { diff: 0, reason: null }], [{ key: 'diff' }, reason]);
+    assert.deepEqual([...errors.entries()], [['0:reason', { code: 'custom', message: 'Isi alasan' }]]);
+  });
+
   it('skips blank rows', () => {
     const errors = validateRows([{ item: '', qty: null }, { item: 'Kertas', qty: 0 }], cols);
     assert.deepEqual([...errors.keys()], ['1:qty']);
@@ -151,5 +167,17 @@ describe('editable grid: ranges and clipboard', () => {
     assert.equal(isDirty({ qty: 2 }, { qty: 3 }, 'qty'), true);
     assert.equal(isDirty({}, { qty: null }, 'qty'), false);
     assert.equal(isDirty(undefined, { qty: 1 }, 'qty'), true);
+  });
+});
+
+describe('editable grid: cell status', () => {
+  const diff = { key: 'diff', cellStatus: (v, row, i) => (i === 9 ? 'nope' : v > 0 ? 'success' : v < 0 ? 'error' : row.flag ? 'warning' : undefined) };
+  it('passes the known statuses through, anything else is null', () => {
+    assert.equal(cellStatusOf(diff, 3, {}, 0), 'success');
+    assert.equal(cellStatusOf(diff, -1, {}, 0), 'error');
+    assert.equal(cellStatusOf(diff, 0, { flag: true }, 0), 'warning');
+    assert.equal(cellStatusOf(diff, 0, {}, 0), null);
+    assert.equal(cellStatusOf(diff, 3, {}, 9), null);
+    assert.equal(cellStatusOf({ key: 'plain' }, 3, {}, 0), null);
   });
 });

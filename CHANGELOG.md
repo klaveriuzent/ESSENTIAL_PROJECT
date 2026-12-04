@@ -28,17 +28,32 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Component render and interaction tests (Vitest, `npm run test:render`), run by `npm test`.
 - Per-component imports (`@klaveriuzent/essential-ui/Button`); the library is now one module per
   file, so apps only load what they use, and modules carry `'use client'` for server rendering.
-
 - Page templates for five more divisions, each with three full pages: Finance (reimbursement claim,
   payment queue, budget dashboard), HR (leave list, leave form, HR dashboard), Sales (pipeline board,
   quotation, sales dashboard), Warehouse (stock list, stock count, transfer between warehouses) and
   IT & GA (helpdesk tickets, ticket detail, meeting room booking). The template frame (`Shell`) takes
   its app name, menu, user and notifications as props.
 - `Table` and `Progress` accept `aria-label` / `aria-labelledby`.
+- `TimePicker` and `TimeRangePicker` (24-hour values, typed input, steps, min / max).
+- `Scheduler`: hour-by-hour schedule of resources (rooms, vehicles, people) for a day or a week,
+  with slot selection by mouse or keyboard; the meeting room template uses it.
+- `Table` `rowClassName`; `EditableGrid` column `cellStatus` and `required(row)` checked on empty cells.
+- Charts take a value axis range (`yAxis`, Bar `xAxis`: `{ min, max, zero, nice }`); bar lengths
+  always keep 0.
+- `ThreeWayMatch.Badge` (`MatchBadge`) for table cells; `LineItems` `layout` with a stacked layout
+  on narrow containers.
+
+### Fixed
+- Form fields in the default horizontal layout collapsed to zero width on phones.
+- `KanbanBoard`: Enter on a focused card opens it (`onItemClick`); Space still picks it up.
+- `Calendar`: events on days of the neighbouring months keep full contrast.
+- `DocumentHeader`: the document number wraps instead of being cut off on phones.
+- Chart data tables for screen readers no longer widen narrow pages.
 
 ### Changed
 - Sample data across the docs is industry-neutral (generic departments, items and branch locations).
 - The package is now `@klaveriuzent/essential-ui`, MIT licensed, published to GitHub Packages.
+- The package no longer ships source maps (about half the size).
 - Minimum Node.js is 22.13 (Node 20 is no longer supported).
 - Overlays (Modal, Drawer, Popover, Dropdown, Tour, Image preview, BottomSheet) render nothing on the
   server instead of failing.

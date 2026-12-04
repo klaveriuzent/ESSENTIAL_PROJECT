@@ -1,8 +1,8 @@
 /**
  * title: Antrean pembayaran
  * title.en: Payment queue
- * description: Halaman hutang usaha siap salin untuk staf keuangan: empat kotak KPI per status, Tabs per status (perlu verifikasi, siap bayar, dibayar, ditahan) dengan jumlah dan total nilainya, FilterBar, Table dengan jatuh tempo dan sisa SLA, kolom hasil 3-way match, dan aksi massal sesuai tab (tandai siap bayar, tahan dengan alasan, jadwalkan pembayaran lewat Modal dengan total dan terbilang). Klik nomor invoice untuk Drawer detail berisi ThreeWayMatch, TaxSummary (PPN, PPh 23, jumlah dibayar), dan bukti pengeluaran dengan AmountInWords.
- * description.en: A ready-to-copy accounts payable page for finance staff: four KPI tiles per status, Tabs per status (to verify, ready to pay, paid, on hold) with their count and total value, FilterBar, a Table with the due date and SLA left, a 3-way match result column, and bulk actions that follow the tab (mark ready to pay, hold with a reason, schedule payment in a Modal with the total in figures and words). Click an invoice number for a detail Drawer with ThreeWayMatch, TaxSummary (VAT, PPh 23, amount payable), and a payment voucher with AmountInWords.
+ * description: Halaman hutang usaha siap salin untuk staf keuangan: empat kotak KPI per status, Tabs per status (perlu verifikasi, siap bayar, dibayar, ditahan) dengan jumlah dan total nilainya, FilterBar, Table dengan jatuh tempo dan sisa SLA, kolom hasil 3-way match (ThreeWayMatch.Badge dari baris yang sama dengan detailnya), dan aksi massal sesuai tab (tandai siap bayar, tahan dengan alasan, jadwalkan pembayaran lewat Modal dengan total dan terbilang). Klik nomor invoice untuk Drawer detail berisi ThreeWayMatch, TaxSummary (PPN, PPh 23, jumlah dibayar), dan bukti pengeluaran dengan AmountInWords.
+ * description.en: A ready-to-copy accounts payable page for finance staff: four KPI tiles per status, Tabs per status (to verify, ready to pay, paid, on hold) with their count and total value, FilterBar, a Table with the due date and SLA left, a 3-way match result column (ThreeWayMatch.Badge from the same lines as the detail), and bulk actions that follow the tab (mark ready to pay, hold with a reason, schedule payment in a Modal with the total in figures and words). Click an invoice number for a detail Drawer with ThreeWayMatch, TaxSummary (VAT, PPh 23, amount payable), and a payment voucher with AmountInWords.
  * iframe: 980
  */
 import { useMemo, useState } from 'react';
@@ -35,7 +35,7 @@ import {
 import { Shell } from '../templates-shared/_shell.jsx';
 import { NOW, SLA_ID, formatDate, rupiah, shortRupiah } from '../templates-shared/_data.js';
 import { FIN_APP, FIN_MENU, FIN_NOTIFICATIONS, FIN_USER } from '../templates-fin-shared/_menu.jsx';
-import { AP_STATUSES, BANK_ACCOUNTS, FIN_DEPARTMENTS, INVOICES, LOCATIONS, MATCH_STATUSES, TAX_ID, THREE_WAY_ID, TODAY } from '../templates-fin-shared/_data.js';
+import { AP_STATUSES, BANK_ACCOUNTS, FIN_DEPARTMENTS, INVOICES, LOCATIONS, TAX_ID, THREE_WAY_ID, TODAY } from '../templates-fin-shared/_data.js';
 
 const FIELDS = [
   { key: 'vendor', label: 'Vendor', type: 'text' },
@@ -124,7 +124,7 @@ export default function Demo() {
       title: '3-way match',
       dataIndex: 'match',
       width: 140,
-      render: (m) => <Tag color={MATCH_STATUSES[m].color}>{MATCH_STATUSES[m].label}</Tag>,
+      render: (_, r) => <ThreeWayMatch.Badge lines={r.lines} tolerance={TOLERANCE} locale={THREE_WAY_ID} />,
     },
     { title: 'Jumlah dibayar', dataIndex: 'payable', align: 'right', width: 150, sorter: (a, b) => a.payable - b.payable, render: (v) => <span className="tabular-nums">{rupiah(v)}</span> },
     ...(tab === 'hold' ? [{ title: 'Alasan ditahan', dataIndex: 'holdReason', width: 200 }] : []),
@@ -292,7 +292,7 @@ export default function Demo() {
           <div className="grid gap-5">
             <div className="flex flex-wrap items-center gap-2">
               <Tag color={AP_STATUSES[open.status].color}>{AP_STATUSES[open.status].label}</Tag>
-              <Tag color={MATCH_STATUSES[open.match].color}>3-way: {MATCH_STATUSES[open.match].label}</Tag>
+              <ThreeWayMatch.Badge lines={open.lines} tolerance={TOLERANCE} locale={THREE_WAY_ID} showCount />
               {open.status !== 'paid' && !open.scheduled && <SlaBadge start={open.received} deadline={open.due} warnBefore={5 * 864e5} locale={SLA_ID} />}
             </div>
             {open.holdReason && <p className="rounded-md bg-danger/10 px-3 py-2 text-sm text-danger-strong dark:text-danger-light">Ditahan: {open.holdReason}</p>}

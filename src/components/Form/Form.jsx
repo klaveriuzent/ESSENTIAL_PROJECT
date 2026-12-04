@@ -293,7 +293,7 @@ function Item({
       ) : (
         horizontal && labelCol?.span && <div className={cx('hidden sm:block', spanClass(labelCol))} style={spanStyle(labelCol)} />
       )}
-      <div style={horizontal ? spanStyle(wrapperCol) : undefined} className={cx(horizontal && cx('w-full min-w-0 flex-1 sm:w-auto', spanClass(wrapperCol)))}>
+      <div style={horizontal ? spanStyle(wrapperCol) : undefined} className={cx(horizontal && cx('w-full min-w-0 basis-full sm:w-auto', wrapperCol?.span ? spanClass(wrapperCol) : 'sm:flex-1 sm:basis-0'))}>
         <div className="flex min-h-8 items-center">{content}</div>
         {messages.length > 0 && (
           <div role="alert" className={cx('mt-1 text-sm', status === 'error' ? 'text-danger dark:text-danger-light' : status === 'warning' ? 'text-amber-600' : 'text-ink/65 dark:text-ink-dark/65')}>

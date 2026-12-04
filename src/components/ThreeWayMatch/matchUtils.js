@@ -95,3 +95,14 @@ export function matchDocument(lines = [], tolerance = {}, acceptedKeys = []) {
   const status = rows.length ? STATUS_ORDER.find((s) => counts[s] > 0) : 'match';
   return { lines: rows, counts, totals, status };
 }
+
+/**
+ * The document's overall result for a compact badge (e.g. a table cell): { status, clear, total, counts },
+ * where clear counts lines that match or whose variance was accepted. With `status` given (worked
+ * out elsewhere, e.g. on the server) the lines are not checked and clear / total are null.
+ */
+export function matchOverview({ lines, tolerance = {}, acceptedKeys = [], status } = {}) {
+  if (status) return { status, clear: null, total: null, counts: null };
+  const doc = matchDocument(lines ?? [], tolerance, acceptedKeys);
+  return { status: doc.status, clear: doc.counts.match + doc.counts.accepted, total: doc.lines.length, counts: doc.counts };
+}

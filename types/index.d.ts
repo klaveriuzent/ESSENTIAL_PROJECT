@@ -745,6 +745,27 @@ export interface Locale {
     required?: string;
     cancel?: string;
   };
+  Scheduler?: {
+    today?: string;
+    day?: string;
+    week?: string;
+    view?: string;
+    prevDay?: string;
+    nextDay?: string;
+    prevWeek?: string;
+    nextWeek?: string;
+    resource?: string;
+    free?: string;
+    busy?: string;
+    events?: (...args: any[]) => any;
+    noResources?: string;
+    status?: {
+      tentative?: string;
+      pending?: string;
+      confirmed?: string;
+      cancelled?: string;
+    };
+  };
   SchemaForm?: {
     submit?: string;
     reset?: string;
@@ -919,6 +940,21 @@ export interface Locale {
     };
     summary?: (...args: any[]) => any;
     toleranceNote?: (...args: any[]) => any;
+  };
+  TimePicker?: {
+    placeholder?: string;
+    startPlaceholder?: string;
+    endPlaceholder?: string;
+    selectTime?: string;
+    hour?: string;
+    minute?: string;
+    second?: string;
+    period?: string;
+    am?: string;
+    pm?: string;
+    now?: string;
+    ok?: string;
+    clear?: string;
   };
   Tour?: {
     next?: string;
@@ -2289,6 +2325,11 @@ export interface LineItemsProps {
    * @default true
    */
   summary?: boolean;
+  /**
+   * auto: stacked (one block per line) when the container is under 560px wide, else a table; table / stacked force one of them. In the table the item column keeps at least 240px and long names wrap
+   * @default 'auto'
+   */
+  layout?: 'auto' | 'table' | 'stacked';
   /** Called when the totals change */
   onTotalsChange?: (...args: any[]) => void;
   /** Override built-in texts (column titles, buttons, total labels) */
@@ -3037,6 +3078,162 @@ export interface DatePickerRangePickerProps {
   [key: string]: any;
 }
 
+/** TimePicker (docs: timepicker) */
+export interface TimePickerProps {
+  /** 24-hour time 'HH:mm' ('HH:mm:ss' with showSeconds) */
+  value?: string | null;
+  /** 24-hour time 'HH:mm' ('HH:mm:ss' with showSeconds) */
+  defaultValue?: string | null;
+  /** Receives the value, or null when cleared; timeString = the text shown in the field */
+  onChange?: (value: any, timeString: any) => void;
+  /**
+   * Adds a seconds column
+   * @default false
+   */
+  showSeconds?: boolean;
+  /**
+   * 12-hour text with an AM/PM column; the value stays 24-hour
+   * @default false
+   */
+  use12Hours?: boolean;
+  /**
+   * Spacing of the options in each column, e.g. minuteStep={15}; typed times round to the nearest step
+   * @default 1
+   */
+  hourStep?: number;
+  /**
+   * Spacing of the options in each column, e.g. minuteStep={15}; typed times round to the nearest step
+   * @default 1
+   */
+  minuteStep?: number;
+  /**
+   * Spacing of the options in each column, e.g. minuteStep={15}; typed times round to the nearest step
+   * @default 1
+   */
+  secondStep?: number;
+  /** Earliest / latest selectable time (inclusive), 'HH:mm' */
+  min?: string;
+  /** Earliest / latest selectable time (inclusive), 'HH:mm' */
+  max?: string;
+  /** Hours, minutes, or seconds that cannot be picked, e.g. a break */
+  disabledTime?: any;
+  /**
+   * Clear button
+   * @default true
+   */
+  allowClear?: boolean;
+  /**
+   * Shows the value; no panel, no clearing
+   * @default false
+   */
+  readOnly?: boolean;
+  /**
+   * Text when empty
+   * @default 'Select time'
+   */
+  placeholder?: string;
+  /**
+   * Look: outlined, filled, underlined, borderless. Can be set once on Form
+   * @default 'outlined'
+   */
+  variant?: 'outlined' | 'filled' | 'underlined' | 'borderless';
+  /** Same as Input */
+  size?: any;
+  /** Same as Input */
+  status?: any;
+  /** Same as Input */
+  disabled?: any;
+  /**
+   * Texts: placeholder, startPlaceholder, endPlaceholder, selectTime (panel name), hour, minute, second, period, am, pm, now, ok, clear
+   * @default { placeholder: 'Select time', now: 'Now', ... }
+   */
+  locale?: Record<string, any>;
+  [key: string]: any;
+}
+
+/** TimePicker.RangePicker (docs: timepicker) */
+export interface TimePickerRangePickerProps {
+  /** Start and end time; a part not filled in is null, both empty = null */
+  value?: [string | null, string | null] | null;
+  /** Start and end time; a part not filled in is null, both empty = null */
+  defaultValue?: [string | null, string | null] | null;
+  /** Receives the range, or null when cleared */
+  onChange?: (value: any, timeStrings: any) => void;
+  /**
+   * End must be after start: the end column only offers later times, and a start past the end clears the end
+   * @default true
+   */
+  order?: boolean;
+  /**
+   * Empty texts of both inputs
+   * @default ['Start time', 'End time']
+   */
+  placeholder?: [string, string];
+  /** Name of the group; inside Form.Item the label names it */
+  'aria-label'?: string;
+  /** Name of the group; inside Form.Item the label names it */
+  'aria-labelledby'?: string;
+  /** Same as TimePicker */
+  showSeconds?: any;
+  /** Same as TimePicker */
+  use12Hours?: any;
+  /** Same as TimePicker */
+  steps?: any;
+  /** Same as TimePicker */
+  min?: any;
+  /** Same as TimePicker */
+  max?: any;
+  /** Same as TimePicker */
+  disabledTime?: any;
+  /** Same as TimePicker */
+  allowClear?: any;
+  /** Same as TimePicker */
+  readOnly?: any;
+  /** Same as TimePicker */
+  locale?: any;
+  /** Same as Input */
+  size?: any;
+  /** Same as Input */
+  status?: any;
+  /** Same as Input */
+  disabled?: any;
+  /** Same as Input */
+  variant?: any;
+  [key: string]: any;
+}
+
+/** Keyboard (docs: timepicker) */
+export interface Keyboard {
+  /** Open the panel (when closed) */
+  ArrowDown?: any;
+  /** Open the panel (when closed) */
+  Enter?: any;
+  /** Change the active column (skipping disabled ones) */
+  ArrowUp?: any;
+  /** Switch column */
+  ArrowLeft?: any;
+  /** Switch column */
+  ArrowRight?: any;
+  /** Pick / cancel / keep the typed text and move on */
+  Esc?: any;
+  /** Pick / cancel / keep the typed text and move on */
+  Tab?: any;
+  [key: string]: any;
+}
+
+/** parseTime / formatTime / snapTime / isTimeAllowed (docs: timepicker) */
+export interface ParseTimeFormatTimeSnapTimeIsTimeAllowed {
+  /** Typed text -> seconds since midnight, or null ('8:30', '08.30', '0830', '8:30 pm') */
+  parseTime?: number | null;
+  /** Seconds -> display text */
+  formatTime?: string;
+  /** Round to the nearest step (08:53 with step 15 -> 09:00) */
+  snapTime?: number;
+  /** Whether an 'HH:mm' value is valid, on step, and allowed (for server / form validation) */
+  isTimeAllowed?: boolean;
+  [key: string]: any;
+}
+
 /** Select (docs: select) */
 export interface SelectProps {
   /**
@@ -3697,6 +3894,8 @@ export interface TableProps {
   footer?: (pageData: any) => React.ReactNode;
   /** Extra props for each row, e.g. onClick */
   onRow?: (record: any, index: any) => Record<string, any>;
+  /** Classes for a row, e.g. 'bg-warning/[0.07]' for low stock. The row background also shows on fixed columns and stays visible under the stripe, hover and selected tints. Use light tints so text keeps its contrast */
+  rowClassName?: string | ((record: any, index: any) => string);
   /** Called when the page, filters, or sorting change */
   onChange?: (pagination: any, filters: any, sorter: any) => void;
   /**
@@ -3712,6 +3911,8 @@ export interface TableProps {
   expandable?: Expandable;
   /** Total rows at the bottom of the table, made of Table.Summary.Row / Cell */
   summary?: (pageData: any) => React.ReactNode;
+  /** Table name for screen readers */
+  'aria-label'?: string;
   [key: string]: any;
 }
 
@@ -4056,19 +4257,21 @@ export interface ColumnProps {
   width?: number;
   /** Options of a select column */
   options?: (string | { value: any; label: any })[];
-  /** Required, number limits */
-  required?: boolean | number;
-  /** Required, number limits */
-  min?: boolean | number;
-  /** Required, number limits */
-  max?: boolean | number;
-  /** Your own rule; return a message when wrong */
+  /** Must be filled. A function (row) makes it depend on the row: return true (the built-in "Required" text) or your own message, e.g. a reason is needed when there is a difference. Checked on empty cells; the * shows only for true */
+  required?: boolean | ((row: any) => boolean) | string;
+  /** Number limits */
+  min?: number;
+  /** Number limits */
+  max?: number;
+  /** Your own rule for filled cells; return a message when wrong (empty cells: use required) */
   validate?: (value: any, row: any) => string | null;
   /**
    * Cannot be edited (e.g. a computed column)
    * @default false
    */
   readOnly?: boolean;
+  /** Colors a cell by its value: 'success' green, 'warning' yellow, 'error' red (a light tint and text that keeps its contrast), e.g. a surplus or shortage. A cell with a problem keeps the problem marker. Also put a sign in the text (+/-) so the meaning does not rely on color alone */
+  cellStatus?: (value: any, row: any, rowIndex: any) => 'success' | 'warning' | 'error' | undefined;
   /** Decimals shown */
   precision?: number;
   /** Value in the totals row */
@@ -4226,7 +4429,7 @@ export interface KanbanBoardProps {
   onAddItem?: (column: any, lane: any) => void;
   /** Own card content (replaces the built-in fields) */
   itemRender?: (item: any) => React.ReactNode;
-  /** When a card is clicked (not dragged) */
+  /** When a card is clicked or tapped (not dragged), or Enter is pressed on a focused card. Space still picks the card up to move it with the arrow keys */
   onItemClick?: (item: any) => void;
   /** Content at the right of a column title, e.g. a total */
   columnExtra?: (column: any, items: any) => React.ReactNode;
@@ -4718,6 +4921,8 @@ export interface BarProps {
    * @default 24
    */
   maxBarWidth?: number;
+  /** Value axis range. The axis always keeps 0 so bar lengths stay honest: min / max can only widen it (min ≤ 0 ≤ max) and zero: false is ignored. Values past a set max are clipped at the edge of the plot. For values in a narrow band, use Line with zero: false */
+  xAxis?: { min?: any; max?: any; nice?: any };
   /** Chart height (px); by default it grows with the number of categories */
   height?: number;
   /** Series colors; default: the theme palette (--color-chart-1..8) */
@@ -4769,6 +4974,11 @@ export interface LineProps {
    * @default false
    */
   area?: boolean;
+  /**
+   * Value axis range. zero: false fits the axis to the data (values in a narrow band no longer draw flat); min / max fix the axis ends; nice rounds the ends taken from the data to a tick. Values outside the range are clipped at the edge of the plot; the tooltip and table keep the real value
+   * @default { zero: true, nice: true }
+   */
+  yAxis?: { min?: any; max?: any; zero?: any; nice?: any };
   /**
    * Chart height (px); the width follows the container
    * @default 300
@@ -4826,6 +5036,11 @@ export interface AreaProps {
    */
   areaOpacity?: number;
   /**
+   * Value axis range. zero: false fits the axis to the data (values in a narrow band no longer draw flat); min / max fix the axis ends; nice rounds the ends taken from the data to a tick. Values outside the range are clipped at the edge of the plot; the tooltip and table keep the real value
+   * @default { zero: true, nice: true }
+   */
+  yAxis?: { min?: any; max?: any; zero?: any; nice?: any };
+  /**
    * Chart height (px); the width follows the container
    * @default 300
    */
@@ -4882,6 +5097,8 @@ export interface DualAxesProps {
    * @default 28
    */
   maxColumnWidth?: number;
+  /** Axis ranges [left, right], like yField. The left (column) axis always keeps 0 and min / max only widen it. The right (line) axis takes zero: false and min / max; as both axes share the gridlines its top lands on the last gridline, unless nice: false with min and max makes both ends exact. Line values outside the range are clipped */
+  yAxis?: [{ min?: any; max?: any }, { min?: any; max?: any; zero?: any; nice?: any }];
   /**
    * Chart height (px)
    * @default 300
@@ -5172,6 +5389,8 @@ export interface TinyChartProps {
   smooth?: boolean;
   /** Value on hover; formatter sets its format, false hides it */
   tooltip?: { formatter?: any } | false;
+  /** Fixed value range, e.g. { min: 0, max: 100 } so several tiles share one scale. Without it Line / Area fit their data; Column always keeps 0. Values outside the range are clipped */
+  yAxis?: { min?: any; max?: any };
   /** Name for screen readers; default: the chart type and the last value */
   'aria-label'?: string;
   /** Extra classes */
@@ -5629,6 +5848,135 @@ export interface GanttProps {
   /** Name for screen readers; up / down arrows move between tasks, left / right fold groups */
   className?: string;
   /** Name for screen readers; up / down arrows move between tasks, left / right fold groups */
+  style?: Record<string, any>;
+  [key: string]: any;
+}
+
+/** Scheduler (docs: scheduler) */
+export interface SchedulerProps {
+  /**
+   * Schedule rows; group groups rows under a heading
+   * @default []
+   */
+  resources?: { key: any; title: any; description?: any; group?: any }[];
+  /**
+   * Bookings. start / end: Date or 'YYYY-MM-DDTHH:mm' (local time). color: primary, success, warning, danger, info, default, or a CSS color. Status 'tentative' / 'pending' get a dashed border, 'cancelled' is struck through; other fields are passed along
+   * @default []
+   */
+  events?: { key: any; resource: any; start: any; end: any; title: any; color?: any; status?: any }[];
+  /**
+   * Day view (hours across) or week view (days across)
+   * @default 'day'
+   */
+  view?: 'day' | 'week';
+  /**
+   * Day view (hours across) or week view (days across)
+   * @default 'day'
+   */
+  defaultView?: 'day' | 'week';
+  /** The view was switched with the toolbar */
+  onViewChange?: (view: any) => void;
+  /**
+   * Views on offer; the switch shows when there is more than one
+   * @default ['day', 'week']
+   */
+  views?: ('day' | 'week')[];
+  /**
+   * Day shown (week view: the week holding it)
+   * @default today
+   */
+  date?: any;
+  /**
+   * Day shown (week view: the week holding it)
+   * @default today
+   */
+  defaultDate?: any;
+  /** Previous / Today / next navigation */
+  onDateChange?: (date: 'YYYY-MM-DD') => void;
+  /**
+   * Working hours shown (endHour 24 = midnight)
+   * @default 8 / 17
+   */
+  startHour?: number;
+  /**
+   * Working hours shown (endHour 24 = midnight)
+   * @default 8 / 17
+   */
+  endHour?: number;
+  /**
+   * Slot size in minutes
+   * @default 30
+   */
+  slotMinutes?: number;
+  /**
+   * First day of the week (1 = Monday) and number of days (5 = Monday-Friday)
+   * @default 1 / 7
+   */
+  weekStartsOn?: number;
+  /**
+   * First day of the week (1 = Monday) and number of days (5 = Monday-Friday)
+   * @default 1 / 7
+   */
+  weekDays?: number;
+  /** A free slot was clicked, dragged, or entered. Week view: the first free slot of that day (after now on today). Local times that compare as text */
+  onSlotClick?: (...args: any[]) => void;
+  /** A booking was clicked; without it bookings are not buttons */
+  onEventClick?: (event: any) => void;
+  /**
+   * Drag across slots with the mouse, or Shift+arrows, to pick a range
+   * @default true
+   */
+  selectable?: boolean;
+  /** Slots that cannot be booked, e.g. past ones: ({ end }) => end <= now */
+  slotDisabled?: (slot: any) => boolean;
+  /** Custom booking content; the full name for screen readers is still built automatically */
+  eventRender?: (...args: any[]) => React.ReactNode;
+  /**
+   * Time of the "now" line; false hides it
+   * @default the current time
+   */
+  now?: Date | string | false;
+  /**
+   * Navigation and view switch bar
+   * @default true
+   */
+  toolbar?: boolean;
+  /**
+   * Title in the toolbar
+   * @default the date / week range
+   */
+  title?: React.ReactNode;
+  /** Extra content on the right of the toolbar */
+  extra?: React.ReactNode;
+  /**
+   * Minimum width of a slot (day view) and a day column (week view), px; narrower = horizontal scroll
+   * @default 40 / 150
+   */
+  slotWidth?: number;
+  /**
+   * Minimum width of a slot (day view) and a day column (week view), px; narrower = horizontal scroll
+   * @default 40 / 150
+   */
+  dayWidth?: number;
+  /**
+   * Height of one booking lane in the day view (px)
+   * @default 44
+   */
+  laneHeight?: number;
+  /**
+   * Width of the name column (px); at most 34vw on narrow screens
+   * @default 200
+   */
+  resourceWidth?: number;
+  /** Maximum height; taller = scrolls with sticky column headings */
+  height?: number | string;
+  /** Texts: today, day, week, view, prevDay, nextDay, prevWeek, nextWeek, resource, free, busy, events(n), noResources, status { tentative, pending, confirmed, cancelled }, lang */
+  locale?: Record<string, any>;
+  /** Grid name for screen readers (default the title), extra class / style */
+  'aria-label'?: string;
+  /** Grid name for screen readers (default the title), extra class / style */
+  className?: string;
+  /** Grid name for screen readers (default the title), extra class / style */
   style?: Record<string, any>;
   [key: string]: any;
 }
@@ -6230,6 +6578,32 @@ export interface ThreeWayMatchProps {
   /** Title above the table, e.g. PO number and vendor */
   title?: React.ReactNode;
   /** Column texts, statuses (per status), summary(counts, n), toleranceNote(t) */
+  locale?: Record<string, any>;
+  [key: string]: any;
+}
+
+/** ThreeWayMatch.Badge (docs: threewaymatch) */
+export interface ThreeWayMatchBadgeProps {
+  /** The same lines as ThreeWayMatch; the overall result is worked out from them */
+  lines?: { key: any; item: any; po: any; gr?: any; invoice?: any }[];
+  /**
+   * As for ThreeWayMatch
+   * @default {} / []
+   */
+  tolerance?: { qtyPercent?: any; pricePercent?: any; priceAbsolute?: any };
+  /**
+   * As for ThreeWayMatch
+   * @default {} / []
+   */
+  acceptedKeys?: string[];
+  /** A result worked out elsewhere (e.g. on the server); the lines are not checked */
+  status?: 'match' | 'tolerance' | 'mismatch' | 'missing-gr' | 'missing-invoice' | 'accepted';
+  /**
+   * Add the lines that are clear, e.g. 2/3 (the summary is also in the tooltip)
+   * @default false
+   */
+  showCount?: boolean;
+  /** ThreeWayMatch texts used: statuses and summary(counts, n) */
   locale?: Record<string, any>;
   [key: string]: any;
 }
@@ -7056,6 +7430,8 @@ export interface ProgressProps {
    * @default { type: 'outer', align: 'end' }
    */
   percentPosition?: { type?: 'inner' | 'outer'; align?: 'start' | 'center' | 'end' };
+  /** Name for screen readers, e.g. what is measured */
+  'aria-label'?: string;
   [key: string]: any;
 }
 
@@ -7651,6 +8027,7 @@ export type CSS = any;
 export type Component = any;
 export type ComponentName = any;
 export type Left = any;
+export type MM = any;
 export type Option = any;
 export type ReadableStream = any;
 export type RegExp = any;
@@ -7822,6 +8199,7 @@ export declare const Radio: React.FC<RadioProps & BaseProps> & {
 export declare const Rate: React.FC<RateProps & BaseProps>;
 export declare const ReasonModal: React.FC<ReasonModalProps & BaseProps>;
 export declare const Result: React.FC<ResultProps & BaseProps>;
+export declare const Scheduler: React.FC<SchedulerProps & BaseProps>;
 export declare const SchemaForm: React.FC<SchemaFormProps & BaseProps>;
 export declare const evalCondition: any;
 export declare const normalizeSchema: any;
@@ -7861,8 +8239,15 @@ export declare const TaxSummary: React.FC<TaxSummaryProps & BaseProps>;
 export declare const computeTax: any;
 export declare const PPH_PRESETS: React.FC<Record<string, any> & BaseProps>;
 export declare const roundAmount: any;
-export declare const ThreeWayMatch: React.FC<ThreeWayMatchProps & BaseProps>;
+export declare const ThreeWayMatch: React.FC<ThreeWayMatchProps & BaseProps> & {
+  Badge: React.FC<ThreeWayMatchBadgeProps & BaseProps>;
+};
+export declare const MatchBadge: React.FC<Record<string, any> & BaseProps>;
 export declare const Timeline: React.FC<TimelineProps & BaseProps>;
+export declare const TimePicker: React.FC<TimePickerProps & BaseProps> & {
+  RangePicker: React.FC<TimePickerRangePickerProps & BaseProps>;
+};
+export declare const TimeRangePicker: React.FC<Record<string, any> & BaseProps>;
 export declare const Tiny: React.FC<Record<string, any> & BaseProps> & {
   Line: React.FC<TinyChartProps & BaseProps>;
   Area: React.FC<TinyChartProps & BaseProps>;

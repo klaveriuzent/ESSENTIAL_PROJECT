@@ -48,7 +48,8 @@ const useStuck = (sentinel, enabled) => {
 /**
  * The top of a document page (PR, PO, invoice, ...): its type, number and status, key facts, and
  * the actions allowed for the current status. Actions that don't fit go into a "more" menu; on a
- * narrow screen only the main action stays a button.
+ * narrow screen only the main action stays a button, on a row under the number (which wraps rather
+ * than being cut short).
  *
  * @param {React.ReactNode} type        document type label, e.g. "Purchase Order"
  * @param {React.ReactNode} number      e.g. "PO-2026-000123"
@@ -119,7 +120,8 @@ export default function DocumentHeader({
         style={sticky ? { top: stickyTop, ...style } : style}
       >
         {breadcrumb && <div className="mb-2 text-sm">{breadcrumb}</div>}
-        <div className="flex items-start gap-3">
+        {/* narrow: the actions move to a row of their own, so the number keeps the full width */}
+        <div className={cx('flex items-start gap-3', narrow && 'flex-wrap gap-y-2')}>
           {onBack && (
             <button
               type="button"
@@ -133,13 +135,13 @@ export default function DocumentHeader({
           <div className="min-w-0 flex-1">
             {type && <div className="text-xs font-medium tracking-wide text-ink/65 uppercase dark:text-ink-dark/65">{type}</div>}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <h1 className="truncate text-xl font-semibold">{number}</h1>
+              <h1 className="text-xl font-semibold [overflow-wrap:anywhere]">{number}</h1>
               {tag}
             </div>
             {title && <div className="mt-0.5 text-sm text-ink/70 dark:text-ink-dark/70">{title}</div>}
           </div>
           {(extra || buttons.length > 0 || menu.length > 0) && (
-            <div className="flex shrink-0 items-center gap-2" role="group" aria-label={locale.actions}>
+            <div className={cx('flex shrink-0 items-center gap-2', narrow && 'w-full flex-wrap')} role="group" aria-label={locale.actions}>
               {extra}
               {buttons.map((a) => (
                 <Button

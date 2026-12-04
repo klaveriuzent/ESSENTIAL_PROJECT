@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { ChartFrame, ChartTooltip, DataTable, Legend, fieldMeta, keyboardProps, legendPosition, useHidden } from './ChartFrame.jsx';
-import { colorAt, extent, formatNumber, groupSeries, hbarPath, niceTicks, stackSegments, textWidth, truncate } from './chartUtils.js';
+import { clampTo, scaleOf, valueAxis } from './chartAxis.js';
+import { colorAt, formatNumber, groupSeries, hbarPath, stackSegments, textWidth, truncate } from './chartUtils.js';
 
 const GAP = 2; // surface gap between touching bars and stacked segments
 
@@ -19,6 +20,9 @@ const GAP = 2; // surface gap between touching bars and stacked segments
  * @param {string|string[]} color
  * @param {false|{position}} legend
  * @param {object} meta            { [field]: { alias, formatter } }
+ * @param {object} xAxis           value axis range { min, max, nice } (named after xField, which holds the
+ *                                 values). The axis always keeps 0 so bar lengths stay honest: min / max can
+ *                                 only widen it and zero: false is ignored. Values past a set max are clipped.
  * @param {boolean} loading
  */
 export default function Bar({
@@ -34,6 +38,7 @@ export default function Bar({
   color,
   legend,
   meta,
+  xAxis,
   loading = false,
   className,
   style,
@@ -54,7 +59,9 @@ export default function Bar({
   const all = series.map((s, i) => ({ ...s, name: field ? s.name : value.name, color: colorAt(i, color) }));
   const visible = all.filter((s) => !hidden.has(s.name));
   const stacked = stack ? stackSegments(visible.map((s) => s.values)) : null;
-  const domain = stacked ? extent(stacked.flat().flatMap((seg) => (seg ? [seg.lo, seg.hi] : []))) : extent(visible.flatMap((s) => s.values));
+  const plotted = stacked ? stacked.flat().flatMap((seg) => (seg ? [seg.lo, seg.hi] : [])) : visible.flatMap((s) => s.values);
+  const axis = valueAxis(plotted, xAxis, { baseline: true });
+  const clipId = `chart-clip${useId().replace(/[^\w-]/g, '')}`;
   const totals = categories.map((_, i) => visible.reduce((sum, s) => sum + (s.values[i] ?? 0), 0));
   const k = stack ? 1 : Math.max(1, visible.length);
   const height = heightProp ?? Math.max(160, categories.length * Math.min(56, 16 + k * 14) + 40);
@@ -65,7 +72,7 @@ export default function Bar({
   );
 
   const draw = (width) => {
-    const ticks = niceTicks(domain[0], domain[1]);
+    const { ticks } = axis;
     const compact = Math.max(...ticks.map(Math.abs)) >= 10000;
     const tickText = (v) => (value.format ? String(value.format(v)) : formatNumber(v, compact));
     const labelMax = Math.min(Math.max(0, ...categories.map((c) => textWidth(catLabel(c)))), width * 0.35);
@@ -76,9 +83,7 @@ export default function Bar({
     const bottom = 24;
     const plotW = Math.max(0, width - left - right);
     const plotH = Math.max(0, height - top - bottom);
-    const lo = ticks[0];
-    const hi = ticks[ticks.length - 1];
-    const px = (v) => left + ((v - lo) / (hi - lo || 1)) * plotW;
+    const px = scaleOf(axis, left, left + plotW);
     const zero = px(0);
     const n = categories.length;
     const band = plotH / n;
@@ -128,7 +133,7 @@ export default function Bar({
     const tip =
       active != null && active < n
         ? {
-            x: pointerX ?? Math.min(px(Math.max(0, totals[active])), left + plotW),
+            x: pointerX ?? px(clampTo(axis, Math.max(0, totals[active]))),
             y: yAt(active),
             title: catLabel(categories[active]),
             rows: visible.filter((s) => s.values[active] != null).map((s) => ({ name: s.name, color: s.color, value: fmt(s.values[active]) })),
@@ -162,12 +167,17 @@ export default function Bar({
               </text>
             ))}
           </g>
-          <g>{bars}</g>
+          <defs>
+            <clipPath id={clipId}>
+              <rect x={left - 6} y={0} width={plotW + 12} height={height} />
+            </clipPath>
+          </defs>
+          <g clipPath={`url(#${clipId})`}>{bars}</g>
           <g className="text-[12px]">
             {labels.map((l) => (
               <text
                 key={l.key}
-                x={l.v < 0 ? px(l.v) - 6 : px(l.v) + 6}
+                x={l.v < 0 ? px(clampTo(axis, l.v)) - 6 : px(clampTo(axis, l.v)) + 6}
                 y={l.y}
                 dy="0.32em"
                 textAnchor={l.v < 0 ? 'end' : 'start'}

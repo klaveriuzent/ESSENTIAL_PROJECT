@@ -126,13 +126,24 @@ export function displayCell(column, value, numbers = ID_NUMBERS, currencySymbol 
 }
 
 /**
+ * Problem with an empty cell: column.required is true, or a function (row) that returns true (the
+ * built-in "Required" text) or a message string, e.g. "a reason is needed when the count differs".
+ */
+export function requiredProblem(column, row) {
+  const rule = typeof column.required === 'function' ? column.required(row ?? {}) : column.required;
+  if (!rule) return null;
+  return typeof rule === 'string' ? { code: 'custom', message: rule } : { code: 'required' };
+}
+
+/**
  * Problem with a cell, as { code, message? } or null: 'required', 'number', 'date', 'option',
- * 'min', 'max', or column.validate(value, row) returning a message.
+ * 'min', 'max', or column.validate(value, row) returning a message. An empty cell only checks
+ * column.required (true or a function of the row, see requiredProblem).
  */
 export function validateCell(column, value, row) {
   const type = column.type ?? 'text';
   const empty = value === null || value === undefined || value === '';
-  if (empty) return column.required ? { code: 'required' } : null;
+  if (empty) return requiredProblem(column, row);
   if ((type === 'number' || type === 'currency') && typeof value !== 'number') return { code: 'number' };
   if (type === 'date' && parseDate(value) === undefined) return { code: 'date' };
   if (type === 'select' && !optionsOf(column).some((o) => o.value === value)) return { code: 'option' };
@@ -142,6 +153,14 @@ export function validateCell(column, value, row) {
   }
   const custom = column.validate?.(value, row);
   return custom ? { code: 'custom', message: custom } : null;
+}
+
+export const CELL_STATUSES = ['error', 'warning', 'success'];
+
+/** column.cellStatus(value, row, rowIndex) as 'error' | 'warning' | 'success', or null for anything else. */
+export function cellStatusOf(column, value, row, rowIndex) {
+  const status = column.cellStatus?.(value, row, rowIndex);
+  return CELL_STATUSES.includes(status) ? status : null;
 }
 
 /** Errors of all rows: Map "rowIndex:columnKey" -> problem. Blank rows (nothing filled) are skipped. */

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { itemsOf, moveItem, positionOf, wipLevel } from '../src/components/KanbanBoard/kanban.js';
+import { cardKeyAction, itemsOf, moveItem, positionOf, wipLevel } from '../src/components/KanbanBoard/kanban.js';
 
 const items = [
   { key: 'a', column: 'todo' },
@@ -77,5 +77,25 @@ describe('wipLevel', () => {
     assert.equal(wipLevel(2, 5).tone, 'ok');
     assert.equal(wipLevel(4, 5).tone, 'near');
     assert.equal(wipLevel(6, 5).tone, 'over');
+  });
+});
+
+describe('cardKeyAction', () => {
+  it('opens on Enter when the board has onItemClick, picks up on Space', () => {
+    assert.equal(cardKeyAction('Enter', { clickable: true }), 'open');
+    assert.equal(cardKeyAction(' ', { clickable: true }), 'pick');
+  });
+  it('picks up on Enter too without onItemClick', () => {
+    assert.equal(cardKeyAction('Enter'), 'pick');
+    assert.equal(cardKeyAction(' '), 'pick');
+  });
+  it('drops on Space / Enter and cancels on Escape while held', () => {
+    assert.equal(cardKeyAction(' ', { held: true, clickable: true }), 'drop');
+    assert.equal(cardKeyAction('Enter', { held: true, clickable: true }), 'drop');
+    assert.equal(cardKeyAction('Escape', { held: true }), 'cancel');
+  });
+  it('ignores other keys', () => {
+    assert.equal(cardKeyAction('Escape'), null);
+    assert.equal(cardKeyAction('a', { held: true }), null);
   });
 });

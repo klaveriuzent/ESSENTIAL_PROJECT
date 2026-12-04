@@ -4,7 +4,7 @@
  * hand. Use it as the list of keys a locale can set:
  *   <ConfigProvider locale={enUS}>  or  <ConfigProvider locale={{ ...enUS, Table: { emptyText: 'Nothing here' } }}>
  *
- * Components: AdminLayout, AISuggestion, AISummary, Alert, AmountInWords, AppHeader, ApprovalFlow, ApprovalInbox, ApprovalMatrix, AppSidebar, AutoComplete, Barcode, BottomSheet, Breadcrumb, BudgetMeter, Calendar, Card, Carousel, Cascader, ColorPicker, CommentThread, DatePicker, DiffViewer, DocumentHeader, Drawer, Dropdown, EditableGrid, Empty, ExtractReview, FilterBar, FloatButton, FlowDiagram, Form, Funnel, Gantt, Gauge, Heatmap, Image, ImportWizard, Input, InputNumber, InputOTP, KanbanBoard, LineItems, Modal, Notification, NotificationCenter, Pagination, Popconfirm, PrintLayout, PullToRefresh, QRCode, RangePicker, ReasonModal, SchemaForm, Select, Signature, SlaBadge, SmartFilter, Spin, Splitter, SwipeAction, Switch, Table, Tabs, Tag, TagInput, TaxSummary, ThreeWayMatch, Tour, Transfer, Tree, TreeSelect, Upload, VendorScorecard, Waterfall.
+ * Components: AdminLayout, AISuggestion, AISummary, Alert, AmountInWords, AppHeader, ApprovalFlow, ApprovalInbox, ApprovalMatrix, AppSidebar, AutoComplete, Barcode, BottomSheet, Breadcrumb, BudgetMeter, Calendar, Card, Carousel, Cascader, ColorPicker, CommentThread, DatePicker, DiffViewer, DocumentHeader, Drawer, Dropdown, EditableGrid, Empty, ExtractReview, FilterBar, FloatButton, FlowDiagram, Form, Funnel, Gantt, Gauge, Heatmap, Image, ImportWizard, Input, InputNumber, InputOTP, KanbanBoard, LineItems, Modal, Notification, NotificationCenter, Pagination, Popconfirm, PrintLayout, PullToRefresh, QRCode, RangePicker, ReasonModal, Scheduler, SchemaForm, Select, Signature, SlaBadge, SmartFilter, Spin, Splitter, SwipeAction, Switch, Table, Tabs, Tag, TagInput, TaxSummary, ThreeWayMatch, TimePicker, Tour, Transfer, Tree, TreeSelect, Upload, VendorScorecard, Waterfall.
  *
  * global: number and money format shared by all components. English texts do not change the money
  * format: amounts stay in rupiah (Rp, 1.250.000) unless global sets currencySymbol / separators.
@@ -566,6 +566,27 @@ export const enUS = {
     required: 'Please give a reason',
     cancel: 'Cancel',
   },
+  Scheduler: {
+    today: 'Today',
+    day: 'Day',
+    week: 'Week',
+    view: 'View',
+    prevDay: 'Previous day',
+    nextDay: 'Next day',
+    prevWeek: 'Previous week',
+    nextWeek: 'Next week',
+    resource: 'Resource',
+    free: 'free',
+    busy: 'booked',
+    events: (n) => `${n} ${n === 1 ? 'booking' : 'bookings'}`,
+    noResources: 'No resources',
+    status: {
+      tentative: 'Tentative',
+      pending: 'Pending',
+      confirmed: 'Confirmed',
+      cancelled: 'Cancelled',
+    },
+  },
   SchemaForm: {
     submit: 'Submit',
     reset: 'Reset',
@@ -715,6 +736,21 @@ export const enUS = {
     },
     summary: (counts, total) => `${counts.match + counts.accepted} of ${total} lines clear`,
     toleranceNote: (t) => `Tolerance: qty ${t.qtyPercent ?? 0}%, price ${t.pricePercent ?? 0}%`,
+  },
+  TimePicker: {
+    placeholder: 'Select time',
+    startPlaceholder: 'Start time',
+    endPlaceholder: 'End time',
+    selectTime: 'Select time',
+    hour: 'Hour',
+    minute: 'Min',
+    second: 'Sec',
+    period: 'AM/PM',
+    am: 'AM',
+    pm: 'PM',
+    now: 'Now',
+    ok: 'OK',
+    clear: 'Clear',
   },
   Tour: {
     next: 'Next',

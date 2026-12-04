@@ -2,7 +2,8 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { cx } from '../../lib/cx.js';
 import Empty from '../Empty/Empty.jsx';
 import Spin from '../Spin/Spin.jsx';
-import { formatNumber, labelStep, niceTicks, textWidth } from './chartUtils.js';
+import { scaleOf, valueAxis } from './chartAxis.js';
+import { formatNumber, labelStep, textWidth } from './chartUtils.js';
 
 /** Width of an element, kept up to date with ResizeObserver: charts redraw to fit their container. */
 export function useWidth() {
@@ -122,10 +123,12 @@ export function DataTable({ caption, head, rows }) {
 
 /**
  * Layout of a chart with axes: margins sized from the tick labels, a y scale, and how many x labels
- * fit. `domain` is [min, max] of the plotted values (including 0).
+ * fit. `axis` is a value axis from valueAxis() (chartAxis.js); without it the axis covers
+ * `domain` ([min, max] of the plotted values, including 0) with nice ticks.
  */
-export function cartesianLayout({ width, height, domain, categories, format, xLabel = (c) => c }) {
-  const ticks = niceTicks(domain[0], domain[1]);
+export function cartesianLayout({ width, height, axis, domain, categories, format, xLabel = (c) => c }) {
+  const ax = axis ?? valueAxis(domain);
+  const { ticks } = ax;
   const compact = Math.max(...ticks.map(Math.abs)) >= 10000;
   const tickText = (v) => (format ? String(format(v)) : formatNumber(v, compact));
   const left = Math.ceil(Math.max(...ticks.map((t) => textWidth(tickText(t))))) + 12;
@@ -134,11 +137,23 @@ export function cartesianLayout({ width, height, domain, categories, format, xLa
   const bottom = 28;
   const plotW = Math.max(0, width - left - right);
   const plotH = Math.max(0, height - top - bottom);
-  const lo = ticks[0];
-  const hi = ticks[ticks.length - 1];
-  const y = (v) => top + plotH - ((v - lo) / (hi - lo || 1)) * plotH;
+  const y = scaleOf(ax, top + plotH, top);
   const step = labelStep(categories.length, plotW, Math.max(0, ...categories.map((c) => textWidth(xLabel(c)))));
-  return { ticks, tickText, left, right, top, bottom, plotW, plotH, y, step };
+  return { axis: ax, ticks, tickText, left, right, top, bottom, plotW, plotH, y, step };
+}
+
+/**
+ * Clip region of the plot area: values outside a set axis range are cut off at its edge. It reaches
+ * `pad` px past the top and bottom so a line, dot or column end that sits exactly on the edge stays whole.
+ */
+export function PlotClip({ id, width, top, plotH, pad = 6 }) {
+  return (
+    <defs>
+      <clipPath id={id}>
+        <rect x={0} y={top - pad} width={width} height={plotH + pad * 2} />
+      </clipPath>
+    </defs>
+  );
 }
 
 /** Recessive hairline grid, the 0 baseline, y tick labels and (every `step`-th) x labels. */

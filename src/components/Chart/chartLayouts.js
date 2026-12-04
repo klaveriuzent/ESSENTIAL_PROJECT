@@ -1,6 +1,7 @@
 /*
  * Plain math for Funnel, Waterfall, Gauge, Heatmap and DualAxes (no JSX, so node:test can import it).
  */
+import { alignedAxis } from './chartAxis.js';
 import { niceTicks, toNumber } from './chartUtils.js';
 
 const nf = new Map();
@@ -237,18 +238,9 @@ export function calendarCells(values, from, to, firstDay = 1) {
 /**
  * Two value scales that share the gridlines: both get the same number of ticks, each from 0 (or its
  * minimum when negative) to a nice maximum, so gridline k means tick k on both axes.
+ * (DualAxes itself uses valueAxis / alignedAxis from chartAxis.js, which add the yAxis options.)
  */
 export function dualTicks(leftDomain, rightDomain, count = 5) {
   const left = niceTicks(leftDomain[0], leftDomain[1], count);
-  const n = left.length;
-  const [lo, hi] = rightDomain;
-  // a nice step for the right axis that covers its range in n - 1 steps
-  const span = Math.max(hi - Math.min(0, lo), 1e-9);
-  const base = niceTicks(0, span / (n - 1), 2);
-  let step = base[1] - base[0] || 1;
-  const start = lo < 0 ? Math.floor(lo / step) * step : 0;
-  while (start + step * (n - 1) < hi) step = niceTicks(0, step * 1.5, 2)[1];
-  const decimals = Math.max(0, -Math.floor(Math.log10(step)) + 1);
-  const right = Array.from({ length: n }, (_, i) => Number((start + step * i).toFixed(decimals)));
-  return { left, right };
+  return { left, right: alignedAxis(rightDomain, null, left.length).ticks };
 }

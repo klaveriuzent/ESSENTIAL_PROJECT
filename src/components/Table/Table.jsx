@@ -395,15 +395,23 @@ function FilterMenuCell({ type, filter, onChange, locale, label }) {
 }
 
 /*
- * Fixed (sticky) columns. Sticky cells need an opaque background, so the row's hover / selected
- * tint is repeated on a ::before layer behind the content. The ::after layer is the edge shadow,
- * shown only while the table is scrolled sideways.
+ * Row tints come in two layers:
+ * - the row's own background (rowClassName / onRow className, e.g. bg-warning/15) sits on the <tr>;
+ * - the table's state tint (stripe, hover, selected) is a CSS variable --row-ov set on the <tr> and
+ *   painted by every cell as its background color, so it adds on top of the row's own background.
+ * Fixed (sticky) cells need an opaque background: they paint the surface as a background image over
+ * their (inherited, hidden) row color, and repeat the row background (background-color: inherit) plus
+ * the state tint (as an image) on a ::before layer behind the content.
+ * The ::after layer is the edge shadow, shown only while the table is scrolled sideways.
  */
+const ROW_BASE = '[--row-ov:transparent]';
+const ROW_HOVER = 'hover:[--row-ov:rgb(0_0_0/0.04)] dark:hover:[--row-ov:rgb(255_255_255/0.05)]';
+const ROW_STRIPE = '[--row-ov:rgb(0_0_0/0.025)] dark:[--row-ov:rgb(255_255_255/0.03)]';
+const ROW_SELECTED =
+  '[--row-ov:color-mix(in_oklab,var(--color-primary)_10%,transparent)] hover:[--row-ov:color-mix(in_oklab,var(--color-primary)_15%,transparent)] dark:hover:[--row-ov:color-mix(in_oklab,var(--color-primary)_15%,transparent)]';
+const CELL_TINT = 'bg-[color:var(--row-ov)]';
 const FIXED_BODY =
-  'bg-surface dark:bg-surface-dark before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:transition-colors';
-const FIXED_TINT = 'group-hover/row:before:bg-black/[0.04] dark:group-hover/row:before:bg-white/[0.05]';
-const FIXED_TINT_SELECTED = 'before:bg-primary/10 group-hover/row:before:bg-primary/15';
-const FIXED_STRIPE = 'before:bg-black/[0.025] dark:before:bg-white/[0.03]';
+  'bg-inherit bg-[image:linear-gradient(var(--color-surface),var(--color-surface))] dark:bg-[image:linear-gradient(var(--color-surface-dark),var(--color-surface-dark))] before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:bg-inherit before:bg-[image:linear-gradient(var(--row-ov),var(--row-ov))]';
 const SHADOW_LEFT =
   'after:pointer-events-none after:absolute after:inset-y-0 after:-right-2.5 after:w-2.5 after:shadow-[inset_10px_0_8px_-8px_rgb(0_0_0/0.15)]';
 const SHADOW_RIGHT =
@@ -491,6 +499,9 @@ function ExpandIcon({ expanded, onClick, label }) {
  * @param {(pageData) => ReactNode} title   content above the table
  * @param {(pageData) => ReactNode} footer  content below the table
  * @param {(record, index) => object} onRow props for each <tr>, e.g. { onClick }
+ * @param {string|(record, index) => string} rowClassName  classes for a body row, e.g. 'bg-warning/15' to mark
+ *                                    low stock. A background shows on fixed columns too and stays under the
+ *                                    stripe / hover / selected tint
  * @param {(pagination, filters, sorter) => void} onChange
  * @param {object} locale             override built-in texts
  * @param {object} expandable         { expandedRowRender, rowExpandable?, expandedRowKeys?, defaultExpandedRowKeys?,
@@ -533,6 +544,7 @@ export default function Table({
   title,
   footer,
   onRow,
+  rowClassName,
   onChange,
   locale: localeProp,
   expandable,
@@ -918,10 +930,10 @@ export default function Table({
   const firstRight = leafFixed.indexOf('right');
   const clean = variant === 'clean';
   const headBg = clean ? 'bg-surface dark:bg-surface-dark' : 'bg-page dark:bg-page-dark';
-  /** Sticky class + offset for header cell / body cell number i ('head' | 'body' | 'selected' | 'stripe'). */
+  /** Sticky class + offset for header cell / body cell number i ('head' | 'body'); a body cell that is not sticky gets the row tint. */
   const fixedCell = (i, part) => {
     const side = leafFixed[i];
-    if (!side) return {};
+    if (!side) return part === 'head' ? {} : { className: CELL_TINT };
     let offset = 0;
     if (side === 'left') {
       for (let j = 0; j < i; j++) if (leafFixed[j] === 'left') offset += widths[j] ?? 0;
@@ -929,8 +941,7 @@ export default function Table({
       for (let j = i + 1; j < leafFixed.length; j++) if (leafFixed[j] === 'right') offset += widths[j] ?? 0;
     }
     const shadow = side === 'left' ? i === lastLeft && ping.left && SHADOW_LEFT : i === firstRight && ping.right && SHADOW_RIGHT;
-    const bg =
-      part === 'head' ? headBg : cx(FIXED_BODY, part === 'selected' ? FIXED_TINT_SELECTED : cx(FIXED_TINT, part === 'stripe' && FIXED_STRIPE));
+    const bg = part === 'head' ? headBg : FIXED_BODY;
     return { className: cx('sticky z-[1]', bg, shadow), style: { [side]: offset } };
   };
   const selIndex = 0;
@@ -1095,7 +1106,7 @@ export default function Table({
   const rowVersion = useMemo(
     () => ({}),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [dataSource, columns, rowSelection, onRow, expandable, size, bordered, striped, variant, locale, widths, ping, resized, frozen, hiddenKeys, selectedKeys, expandedKeys, collapsedGroups, groupBy, groupRender, rowKey, current, pageSize, items]
+    [dataSource, columns, rowSelection, onRow, rowClassName, expandable, size, bordered, striped, variant, locale, widths, ping, resized, frozen, hiddenKeys, selectedKeys, expandedKeys, collapsedGroups, groupBy, groupRender, rowKey, current, pageSize, items]
   );
 
   /** One body row (<tr>) of any kind. n = position among all body items (for aria-rowindex). */
@@ -1154,7 +1165,7 @@ export default function Table({
     const expanded = expandableRow && expandedKeys.includes(key);
     const byClick = expandableRow && expandable.expandRowByClick;
     const stripe = striped && i % 2 === 1;
-    const part = selected ? 'selected' : stripe ? 'stripe' : 'body';
+    const rowClass = typeof rowClassName === 'function' ? rowClassName(record, i) : rowClassName;
     return (
       <tr
         key={item.vkey}
@@ -1171,16 +1182,16 @@ export default function Table({
         }
         aria-selected={rowSelection ? selected : undefined}
         className={cx(
-          'group/row transition-colors',
-          selected
-            ? 'bg-primary/10 hover:bg-primary/15'
-            : cx(stripe && 'bg-black/[0.025] dark:bg-white/[0.03]', 'hover:bg-black/[0.04] dark:hover:bg-white/[0.05]'),
+          'group/row',
+          // one base value of --row-ov per row (two would compete in the stylesheet), hover on top
+          selected ? ROW_SELECTED : cx(stripe ? ROW_STRIPE : ROW_BASE, ROW_HOVER),
           (rowProps.onClick || byClick) && 'cursor-pointer',
+          rowClass,
           rowProps.className
         )}
       >
         {rowSelection && (
-          <td className={cx(cellBorder, pad, 'text-center', fixedCell(selIndex, part).className)} style={fixedCell(selIndex, part).style}>
+          <td className={cx(cellBorder, pad, 'text-center', fixedCell(selIndex, 'body').className)} style={fixedCell(selIndex, 'body').style}>
             <Checkbox
               type={isRadio ? 'radio' : 'checkbox'}
               aria-label={locale.selectRow}
@@ -1192,7 +1203,7 @@ export default function Table({
           </td>
         )}
         {showExpandColumn && (
-          <td className={cx(cellBorder, pad, 'text-center', fixedCell(expIndex, part).className)} style={fixedCell(expIndex, part).style}>
+          <td className={cx(cellBorder, pad, 'text-center', fixedCell(expIndex, 'body').className)} style={fixedCell(expIndex, 'body').style}>
             {expandableRow && (
               <ExpandIcon
                 expanded={expanded}
@@ -1206,7 +1217,7 @@ export default function Table({
           </td>
         )}
         {cols.map((c, ci) => {
-          const fx = fixedCell(lead + ci, part);
+          const fx = fixedCell(lead + ci, 'body');
           const value = getValue(record, c.dataIndex);
           const content = c.render ? c.render(value, record, i) : value;
           return (

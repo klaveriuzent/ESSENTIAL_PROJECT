@@ -237,6 +237,8 @@ export default function Calendar({
         className={cx(
           'inline-flex items-center justify-center rounded-full tabular-nums',
           fullscreen ? 'size-7 self-end text-sm' : 'size-8 text-sm',
+          // days of the neighbouring months: only the number is muted, their events keep full contrast
+          !inMonth && !isToday && !selected && 'text-ink/65 dark:text-ink-dark/65',
           isToday && !selected && 'font-semibold text-primary ring-1 ring-primary dark:text-primary-light dark:ring-primary-light',
           selected && 'bg-primary font-semibold text-white'
         )}
@@ -269,7 +271,6 @@ export default function Calendar({
                 !disabled && !selected && 'hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'
               )
             : cx('flex h-10 flex-col items-center justify-center', !disabled && !selected && '[&>span:first-child]:hover:bg-black/[0.06] dark:[&>span:first-child]:hover:bg-white/10'),
-          !inMonth && 'opacity-70',
           disabled && 'opacity-40'
         )}
       >

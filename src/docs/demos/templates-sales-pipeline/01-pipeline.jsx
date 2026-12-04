@@ -1,8 +1,8 @@
 /**
  * title: Pipeline penjualan
  * title.en: Sales pipeline
- * description: Halaman pipeline siap salin: ringkasan nilai pipeline terbuka, perkiraan tertimbang (nilai x peluang tahap), nilai menang, dan win rate; filter sales, perkiraan closing, dan pencarian; lalu KanbanBoard dengan tahap Prospek sampai Menang/Kalah, total nilai per tahap di judul kolom, dan kartu deal berisi pelanggan, nilai, pemilik, dan tanggal closing (merah bila lewat). Seret kartu (atau Spasi + panah) untuk pindah tahap; pindah ke Kalah meminta alasan lewat ReasonModal. Klik kartu membuka Drawer detail, "Tambah deal" membuka Modal berisi Form. Di ponsel papan bisa digeser ke samping.
- * description.en: A ready-to-copy pipeline page: a summary of the open pipeline value, the weighted forecast (value x stage probability), won value and win rate; filters for sales person, expected close and a search; then a KanbanBoard with the stages Prospect to Won/Lost, the total value per stage in the column title, and deal cards with customer, value, owner and close date (red when past). Drag a card (or Space + arrows) to change its stage; moving it to Lost asks for a reason through ReasonModal. Clicking a card opens a detail Drawer, "Add deal" opens a Modal with a Form. On phones the board scrolls sideways.
+ * description: Halaman pipeline siap salin: ringkasan nilai pipeline terbuka, perkiraan tertimbang (nilai x peluang tahap), nilai menang, dan win rate; filter sales, perkiraan closing, dan pencarian; lalu KanbanBoard dengan tahap Prospek sampai Menang/Kalah, total nilai per tahap di judul kolom, dan kartu deal berisi pelanggan, nilai, pemilik, dan tanggal closing (merah bila lewat). Seret kartu (atau Spasi + panah) untuk pindah tahap; pindah ke Kalah meminta alasan lewat ReasonModal. Klik kartu (atau Enter pada kartu yang terfokus) membuka Drawer detail, "Tambah deal" membuka Modal berisi Form. Di ponsel papan bisa digeser ke samping.
+ * description.en: A ready-to-copy pipeline page: a summary of the open pipeline value, the weighted forecast (value x stage probability), won value and win rate; filters for sales person, expected close and a search; then a KanbanBoard with the stages Prospect to Won/Lost, the total value per stage in the column title, and deal cards with customer, value, owner and close date (red when past). Drag a card (or Space + arrows) to change its stage; moving it to Lost asks for a reason through ReasonModal. Clicking a card (or Enter on a focused card) opens a detail Drawer, "Add deal" opens a Modal with a Form. On phones the board scrolls sideways.
  * iframe: 980
  */
 import { useMemo, useState } from 'react';
@@ -32,7 +32,7 @@ const PERIOD_OPTIONS = [
 const sum = (list, f = (d) => d.value) => list.reduce((s, d) => s + f(d), 0);
 const isLate = (d) => OPEN_STAGES.includes(d.column) && d.close < TODAY;
 
-function DealCard({ deal, onOpen }) {
+function DealCard({ deal }) {
   const late = isLate(deal);
   return (
     <>
@@ -52,16 +52,7 @@ function DealCard({ deal, onOpen }) {
           </span>
         </span>
       </div>
-      {/* a real button so keyboard users can open the detail (Space / Enter on the card pick it up to move) */}
-      <button
-        type="button"
-        className="mt-1 block w-full text-left font-medium hover:underline focus-visible:underline"
-        onClick={() => onOpen(deal.key)}
-        onKeyDown={(e) => e.stopPropagation()}
-        aria-label={`Detail ${deal.key} ${deal.customer}`}
-      >
-        {deal.customer}
-      </button>
+      <div className="mt-1 font-medium">{deal.customer}</div>
       <div className="text-sm text-ink/75 dark:text-ink-dark/75">{deal.title}</div>
       <div className="mt-2.5 flex items-center justify-between gap-2">
         <span className="flex min-w-0 items-center gap-1.5 text-xs text-ink/65 dark:text-ink-dark/65">
@@ -179,7 +170,7 @@ export default function Demo() {
             return true;
           }}
           columnExtra={(col, list) => <span className="text-xs font-medium text-ink/75 tabular-nums dark:text-ink-dark/75">{shortRupiah(sum(list))}</span>}
-          itemRender={(d) => <DealCard deal={d} onOpen={setOpenKey} />}
+          itemRender={(d) => <DealCard deal={d} />}
           onItemClick={(d) => setOpenKey(d.key)}
           onAddItem={(col) => setAdding(col)}
         />

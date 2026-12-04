@@ -57,6 +57,48 @@ const CHART_COMMON = [
   ['className', { id: 'Class tambahan', en: 'Extra classes' }, 'string', '-'],
 ];
 
+/** Value axis range of Line / Area (line marks: zero: false is allowed). */
+const CHART_Y_AXIS = [
+  'yAxis',
+  {
+    id: 'Rentang sumbu nilai. zero: false menyesuaikan sumbu dengan data (nilai dalam pita sempit tidak lagi tampak datar); min / max menetapkan ujung sumbu; nice membulatkan ujung yang diambil dari data ke tick. Nilai di luar rentang dipotong di tepi area grafik, tooltip dan tabel tetap menampilkan nilai aslinya',
+    en: 'Value axis range. zero: false fits the axis to the data (values in a narrow band no longer draw flat); min / max fix the axis ends; nice rounds the ends taken from the data to a tick. Values outside the range are clipped at the edge of the plot; the tooltip and table keep the real value',
+  },
+  '{ min?, max?, zero?, nice? }',
+  '{ zero: true, nice: true }',
+];
+
+/** Value axis range of Column / Bar (bar lengths: 0 always stays on the axis). */
+const barAxisRow = (name) => [
+  name,
+  {
+    id: 'Rentang sumbu nilai. Sumbu selalu memuat 0 agar panjang batang tetap jujur: min / max hanya bisa memperlebar sumbu (min ≤ 0 ≤ max) dan zero: false diabaikan. Nilai di atas max yang ditetapkan dipotong di tepi area grafik. Untuk nilai dalam pita sempit, pakai Line dengan zero: false',
+    en: 'Value axis range. The axis always keeps 0 so bar lengths stay honest: min / max can only widen it (min ≤ 0 ≤ max) and zero: false is ignored. Values past a set max are clipped at the edge of the plot. For values in a narrow band, use Line with zero: false',
+  },
+  '{ min?, max?, nice? }',
+  '-',
+];
+
+const DUAL_AXES_ROW = [
+  'yAxis',
+  {
+    id: 'Rentang sumbu [kiri, kanan], sama seperti yField. Sumbu kiri (kolom) selalu memuat 0 dan min / max hanya memperlebarnya. Sumbu kanan (garis) menerima zero: false dan min / max; karena kedua sumbu berbagi garis bantu, ujung atasnya jatuh di garis bantu terakhir, kecuali nice: false bersama min dan max membuat kedua ujung tepat. Nilai garis di luar rentang dipotong',
+    en: 'Axis ranges [left, right], like yField. The left (column) axis always keeps 0 and min / max only widen it. The right (line) axis takes zero: false and min / max; as both axes share the gridlines its top lands on the last gridline, unless nice: false with min and max makes both ends exact. Line values outside the range are clipped',
+  },
+  '[{ min?, max? }, { min?, max?, zero?, nice? }]',
+  '-',
+];
+
+const TINY_ROW = [
+  'yAxis',
+  {
+    id: 'Rentang nilai tetap, mis. { min: 0, max: 100 } agar beberapa kotak memakai skala yang sama. Tanpa ini Line / Area mengikuti data; Column selalu memuat 0. Nilai di luar rentang dipotong',
+    en: 'Fixed value range, e.g. { min: 0, max: 100 } so several tiles share one scale. Without it Line / Area fit their data; Column always keeps 0. Values outside the range are clipped',
+  },
+  '{ min?, max? }',
+  '-',
+];
+
 /** One entry per component (or guide). The menu below groups some of them on one page. */
 const entries = [
   {
@@ -793,6 +835,7 @@ const entries = [
           ['stack', { id: 'Tumpuk seri; tanpa ini seri berdampingan', en: 'Stack the series; otherwise they sit side by side' }, 'boolean', 'false'],
           ['label', { id: 'Angka di atas batang (atau total tumpukan) bila muat', en: 'Value above each column (or stack total) when it fits' }, 'boolean', 'false'],
           ['maxColumnWidth', { id: 'Lebar batang maksimum (px)', en: 'Maximum column width (px)' }, 'number', '24'],
+          barAxisRow('yAxis'),
           ...CHART_COMMON,
         ],
       },
@@ -817,6 +860,7 @@ const entries = [
           ['stack', { id: 'Tumpuk seri; tanpa ini seri berdampingan', en: 'Stack the series; otherwise they sit side by side' }, 'boolean', 'false'],
           ['label', { id: 'Angka di ujung batang (atau total tumpukan)', en: 'Value at the end of each bar (or stack total)' }, 'boolean', 'false'],
           ['maxBarWidth', { id: 'Tebal batang maksimum (px)', en: 'Maximum bar thickness (px)' }, 'number', '24'],
+          barAxisRow('xAxis'),
           ...CHART_COMMON.map((row) =>
             row[0] === 'height' ? ['height', { id: 'Tinggi grafik (px); bawaan menyesuaikan jumlah kategori', en: 'Chart height (px); by default it grows with the number of categories' }, 'number', '-'] : row
           ),
@@ -843,6 +887,7 @@ const entries = [
           ['smooth', { id: 'Garis melengkung yang tidak melewati data', en: 'Curved line that never overshoots the data' }, 'boolean', 'false'],
           ['point', { id: 'Titik di setiap data (titik yang disorot selalu tampil)', en: 'Dot on every data point (the hovered one always shows)' }, 'boolean', 'false'],
           ['area', { id: 'Arsiran tipis di bawah garis', en: 'Light fill under the line ' }, 'boolean', 'false'],
+          CHART_Y_AXIS,
           ...CHART_COMMON,
         ],
       },
@@ -865,6 +910,7 @@ const entries = [
           ['smooth', { id: 'Tepi melengkung yang tidak melewati data', en: 'Curved edge that never overshoots the data' }, 'boolean', 'false'],
           ['point', { id: 'Titik di setiap data', en: 'Dot on every data point' }, 'boolean', 'false'],
           ['areaOpacity', { id: 'Kepekatan bidang', en: 'Fill opacity' }, 'number', '0.2 / 0.12'],
+          CHART_Y_AXIS,
           ...CHART_COMMON,
         ],
       },
@@ -916,6 +962,7 @@ const entries = [
           ['color', { id: 'Warna; bawaan warna grafik pertama', en: 'Color; default: the first chart color' }, 'string', '-'],
           ['smooth', { id: 'Line / Area: garis melengkung', en: 'Line / Area: curved line' }, 'boolean', 'false'],
           ['tooltip', { id: 'Nilai saat disorot; formatter mengatur formatnya, false menyembunyikan', en: 'Value on hover; formatter sets its format, false hides it' }, '{ formatter? } | false', '-'],
+          TINY_ROW,
           ['aria-label', { id: 'Nama untuk pembaca layar; bawaan jenis grafik dan nilai terakhir', en: 'Name for screen readers; default: the chart type and the last value' }, 'string', '-'],
           ['className', { id: 'Class tambahan', en: 'Extra classes' }, 'string', '-'],
         ],
@@ -1170,7 +1217,7 @@ const entries = [
           ['collapsedColumns / defaultCollapsedColumns / onCollapse', { id: 'Kolom yang terlipat (terkontrol / awal) dan event-nya', en: 'Folded columns (controlled / initial) and its event' }, 'string[] / (keys) => void', '[]'],
           ['onAddItem', { id: 'Menampilkan "+ Add card" di bawah setiap kolom / sel', en: 'Shows "+ Add card" at the bottom of every column / cell' }, '(column, lane) => void', '-'],
           ['itemRender', { id: 'Isi kartu sendiri (menggantikan field bawaan)', en: 'Own card content (replaces the built-in fields)' }, '(item) => ReactNode', '-'],
-          ['onItemClick', { id: 'Saat kartu diklik (bukan diseret)', en: 'When a card is clicked (not dragged)' }, '(item) => void', '-'],
+          ['onItemClick', { id: 'Saat kartu diklik atau disentuh (bukan diseret), atau Enter ditekan pada kartu yang terfokus. Spasi tetap mengangkat kartu untuk dipindah dengan panah', en: 'When a card is clicked or tapped (not dragged), or Enter is pressed on a focused card. Space still picks the card up to move it with the arrow keys' }, '(item) => void', '-'],
           ['columnExtra', { id: 'Isi di kanan judul kolom, mis. total', en: 'Content at the right of a column title, e.g. a total' }, '(column, items) => ReactNode', '-'],
           ['columnWidth', { id: "'auto' = kolom berbagi lebar papan (minimal 12rem, lalu di-scroll); atau lebar tetap", en: "'auto' = columns share the board's width (at least 12rem, then it scrolls); or a fixed width" }, "'auto' | number | string", "'auto'"],
           ['height', { id: 'Tinggi maksimum daftar kartu (lalu di-scroll)', en: 'Max height of the card lists (they scroll beyond it)' }, 'number | string', '-'],
@@ -1231,6 +1278,7 @@ const entries = [
           ['currency / precision', { id: 'Awalan uang dan jumlah desimal', en: 'Money prefix and decimal places' }, 'string / number', "'Rp' / 0"],
           ['readOnly', { id: 'Tampilkan sebagai teks tanpa isian dan tombol tambah', en: 'Show as text, without inputs or the add button' }, 'boolean', 'false'],
           ['summary', { id: 'false menyembunyikan baris subtotal, pajak, dan total (mis. bila TaxSummary yang menampilkannya)', en: 'false hides the subtotal, tax and total rows (e.g. when a TaxSummary shows them)' }, 'boolean', 'true'],
+          ['layout', { id: 'auto: bertumpuk (satu blok per baris) bila lebar wadah di bawah 560px, selain itu tabel; table / stacked memaksa salah satunya. Di tabel kolom barang minimal 240px dan nama panjang turun baris', en: 'auto: stacked (one block per line) when the container is under 560px wide, else a table; table / stacked force one of them. In the table the item column keeps at least 240px and long names wrap' }, "'auto' | 'table' | 'stacked'", "'auto'"],
           ['onTotalsChange', { id: 'Dipanggil saat angka total berubah', en: 'Called when the totals change' }, '({ subtotal, discount, tax, total }) => void', '-'],
           ['locale', { id: 'Ganti teks bawaan (judul kolom, tombol, label total)', en: 'Override built-in texts (column titles, buttons, total labels)' }, 'object', '-'],
         ],
@@ -1372,6 +1420,7 @@ const entries = [
           ['title', { id: 'Isi di atas tabel, mis. tombol aksi', en: 'Content above the table, e.g. action buttons' }, '(pageData) => ReactNode', '-'],
           ['footer', { id: 'Isi di bawah tabel', en: 'Content below the table' }, '(pageData) => ReactNode', '-'],
           ['onRow', { id: 'Props tambahan untuk tiap baris, mis. onClick', en: 'Extra props for each row, e.g. onClick' }, '(record, index) => object', '-'],
+          ['rowClassName', { id: "Kelas untuk satu baris, mis. 'bg-warning/[0.07]' untuk stok rendah. Latar baris ikut tampil di kolom fixed dan tetap terlihat di bawah warna belang, hover, dan baris terpilih. Pakai warna tipis agar teks tetap lolos kontras", en: "Classes for a row, e.g. 'bg-warning/[0.07]' for low stock. The row background also shows on fixed columns and stays visible under the stripe, hover and selected tints. Use light tints so text keeps its contrast" }, 'string | (record, index) => string', '-'],
           [
             'onChange',
             { id: 'Dipanggil saat halaman, filter, atau urutan berubah', en: 'Called when the page, filters, or sorting change' },
@@ -3611,6 +3660,16 @@ const entries = [
           ['locale', { id: 'Teks kolom, statuses (per status), summary(counts, n), toleranceNote(t)', en: 'Column texts, statuses (per status), summary(counts, n), toleranceNote(t)' }, 'object', '-'],
         ],
       },
+      {
+        name: 'ThreeWayMatch.Badge',
+        props: [
+          ['lines', { id: 'Baris yang sama dengan ThreeWayMatch; hasil keseluruhan dihitung darinya', en: 'The same lines as ThreeWayMatch; the overall result is worked out from them' }, '{ key, item, po, gr?, invoice? }[]', '-'],
+          ['tolerance / acceptedKeys', { id: 'Sama seperti di ThreeWayMatch', en: 'As for ThreeWayMatch' }, '{ qtyPercent?, pricePercent?, priceAbsolute? } / string[]', '{} / []'],
+          ['status', { id: 'Hasil yang sudah dihitung di tempat lain (mis. server); baris tidak diperiksa lagi', en: 'A result worked out elsewhere (e.g. on the server); the lines are not checked' }, "'match' | 'tolerance' | 'mismatch' | 'missing-gr' | 'missing-invoice' | 'accepted'", '-'],
+          ['showCount', { id: 'Tambahkan jumlah baris yang beres, mis. 2/3 (ringkasan juga ada di tooltip)', en: 'Add the lines that are clear, e.g. 2/3 (the summary is also in the tooltip)' }, 'boolean', 'false'],
+          ['locale', { id: 'Teks ThreeWayMatch yang dipakai: statuses dan summary(counts, n)', en: 'ThreeWayMatch texts used: statuses and summary(counts, n)' }, 'object', '-'],
+        ],
+      },
     ],
   },
   {
@@ -3732,9 +3791,11 @@ const entries = [
           ],
           ['width', { id: 'Lebar kolom (px)', en: 'Column width (px)' }, 'number', '-'],
           ['options', { id: 'Pilihan kolom select', en: 'Options of a select column' }, '(string | { value, label })[]', '-'],
-          ['required / min / max', { id: 'Wajib diisi, batas angka', en: 'Required, number limits' }, 'boolean / number', '-'],
-          ['validate', { id: 'Aturan sendiri; kembalikan pesan bila salah', en: 'Your own rule; return a message when wrong' }, '(value, row) => string | null', '-'],
+          ['required', { id: 'Wajib diisi. Fungsi (row) membuat syarat bergantung pada baris: kembalikan true (pesan bawaan "Wajib diisi") atau teks pesan sendiri, mis. alasan wajib bila ada selisih. Diperiksa pada sel kosong; tanda * hanya untuk true', en: 'Must be filled. A function (row) makes it depend on the row: return true (the built-in "Required" text) or your own message, e.g. a reason is needed when there is a difference. Checked on empty cells; the * shows only for true' }, 'boolean | (row) => boolean | string', '-'],
+          ['min / max', { id: 'Batas angka', en: 'Number limits' }, 'number', '-'],
+          ['validate', { id: 'Aturan sendiri untuk sel yang terisi; kembalikan pesan bila salah (sel kosong: pakai required)', en: 'Your own rule for filled cells; return a message when wrong (empty cells: use required)' }, '(value, row) => string | null', '-'],
           ['readOnly', { id: 'Tidak bisa diubah (mis. kolom hitungan)', en: 'Cannot be edited (e.g. a computed column)' }, 'boolean', 'false'],
+          ['cellStatus', { id: "Warna sel menurut nilainya: 'success' hijau, 'warning' kuning, 'error' merah (latar tipis dan teks yang lolos kontras), mis. selisih lebih atau kurang. Sel bermasalah tetap memakai tanda masalah. Sertakan juga tanda di teks (+/-) agar arti tidak hanya lewat warna", en: "Colors a cell by its value: 'success' green, 'warning' yellow, 'error' red (a light tint and text that keeps its contrast), e.g. a surplus or shortage. A cell with a problem keeps the problem marker. Also put a sign in the text (+/-) so the meaning does not rely on color alone" }, "(value, row, rowIndex) => 'success' | 'warning' | 'error' | undefined", '-'],
           ['precision', { id: 'Jumlah desimal yang ditampilkan', en: 'Decimals shown' }, 'number', '-'],
           ['summary', { id: 'Nilai di baris total', en: 'Value in the totals row' }, "'sum' | 'avg' | 'min' | 'max' | 'count' | (values, rows) => any", '-'],
           ['format / parse / render', { id: 'Teks tampilan sendiri, cara membaca teks sendiri, isi sel sendiri', en: 'Your own display text, your own text reader, your own cell content' }, '(value) => string / (text) => any / (value, row, index) => ReactNode', '-'],
@@ -3940,6 +4001,7 @@ const entries = [
           ['smooth', { id: 'Garis melengkung', en: 'Curved line' }, 'boolean', 'false'],
           ['legend', { id: 'Legenda sekaligus keterangan sumbu (kiri / kanan) yang bisa diklik untuk menyembunyikan seri; false = keterangan saja', en: 'The legend doubles as the left / right axis captions and hides a series on click; false = captions only' }, 'boolean', 'true'],
           ['maxColumnWidth', { id: 'Lebar kolom maksimum (px)', en: 'Maximum column width (px)' }, 'number', '28'],
+          DUAL_AXES_ROW,
           ['height', { id: 'Tinggi grafik (px)', en: 'Chart height (px)' }, 'number', '300'],
           ['meta', { id: 'Nama tampilan dan format angka per field', en: 'Display name and number format per field' }, '{ [field]: { alias?, formatter? } }', '-'],
           ['loading / aria-label / className', { id: 'Sama seperti grafik lain', en: 'Same as the other charts' }, '-', '-'],
@@ -4712,6 +4774,168 @@ const entries = [
     },
     api: [],
   },
+  {
+    id: 'timepicker',
+    group: 'dataEntry',
+    title: 'TimePicker',
+    description: {
+      id: "Pilih jam: ketik (08:30, 08.30, 0830) atau pilih dari kolom jam dan menit, dengan langkah menit (mis. 15 atau 30), batas min/max, dan jam yang dinonaktifkan. Nilainya teks 24 jam 'HH:mm' ('HH:mm:ss' dengan detik). TimePicker.RangePicker memilih jam mulai dan selesai, dengan jam selesai selalu setelah jam mulai.",
+      en: "Pick a time of day: type it (08:30, 08.30, 0830) or pick it from hour and minute columns, with minute steps (e.g. 15 or 30), min/max limits, and disabled times. The value is a 24-hour string 'HH:mm' ('HH:mm:ss' with seconds). TimePicker.RangePicker picks a start and an end time, the end always after the start.",
+    },
+    api: [
+      {
+        name: 'TimePicker',
+        props: [
+          ['value / defaultValue', { id: "Jam 24 jam 'HH:mm' ('HH:mm:ss' dengan showSeconds)", en: "24-hour time 'HH:mm' ('HH:mm:ss' with showSeconds)" }, 'string | null', '-'],
+          ['onChange', { id: 'Menerima nilai, atau null bila dihapus; timeString = teks yang tampil di field', en: 'Receives the value, or null when cleared; timeString = the text shown in the field' }, '(value, timeString) => void', '-'],
+          ['showSeconds', { id: 'Tambah kolom detik', en: 'Adds a seconds column' }, 'boolean', 'false'],
+          ['use12Hours', { id: 'Teks 12 jam dengan kolom AM/PM; nilainya tetap 24 jam', en: '12-hour text with an AM/PM column; the value stays 24-hour' }, 'boolean', 'false'],
+          ['hourStep / minuteStep / secondStep', { id: 'Jarak pilihan di tiap kolom, mis. minuteStep={15}; jam yang diketik dibulatkan ke langkah terdekat', en: 'Spacing of the options in each column, e.g. minuteStep={15}; typed times round to the nearest step' }, 'number', '1'],
+          ['min / max', { id: "Jam paling awal / paling akhir yang bisa dipilih (termasuk), 'HH:mm'", en: "Earliest / latest selectable time (inclusive), 'HH:mm'" }, 'string', '-'],
+          [
+            'disabledTime',
+            { id: 'Jam, menit, atau detik yang tidak bisa dipilih, mis. jam istirahat', en: 'Hours, minutes, or seconds that cannot be picked, e.g. a break' },
+            '() => { disabledHours?: () => number[], disabledMinutes?: (hour) => number[], disabledSeconds?: (hour, minute) => number[] }',
+            '-',
+          ],
+          ['allowClear', { id: 'Tombol hapus', en: 'Clear button' }, 'boolean', 'true'],
+          ['readOnly', { id: 'Nilai tampil, panel tidak terbuka, tidak bisa dihapus', en: 'Shows the value; no panel, no clearing' }, 'boolean', 'false'],
+          ['placeholder', { id: 'Teks saat kosong', en: 'Text when empty' }, 'string', "'Select time'"],
+          [
+            'variant',
+            { id: 'Tampilan: outlined, filled, underlined, borderless. Bisa diatur sekali di Form', en: 'Look: outlined, filled, underlined, borderless. Can be set once on Form' },
+            "'outlined' | 'filled' | 'underlined' | 'borderless'",
+            "'outlined'",
+          ],
+          ['size / status / disabled', { id: 'Sama seperti Input', en: 'Same as Input' }, '-', '-'],
+          [
+            'locale',
+            {
+              id: 'Teks: placeholder, startPlaceholder, endPlaceholder, selectTime (nama panel), hour, minute, second, period, am, pm, now, ok, clear',
+              en: 'Texts: placeholder, startPlaceholder, endPlaceholder, selectTime (panel name), hour, minute, second, period, am, pm, now, ok, clear',
+            },
+            'object',
+            "{ placeholder: 'Select time', now: 'Now', ... }",
+          ],
+        ],
+      },
+      {
+        name: 'TimePicker.RangePicker',
+        props: [
+          ['value / defaultValue', { id: 'Jam mulai dan selesai; bagian yang belum diisi null, keduanya kosong = null', en: 'Start and end time; a part not filled in is null, both empty = null' }, '[string | null, string | null] | null', '-'],
+          ['onChange', { id: 'Menerima rentang, atau null bila dihapus', en: 'Receives the range, or null when cleared' }, '(value, timeStrings) => void', '-'],
+          ['order', { id: 'Jam selesai harus setelah jam mulai: kolom selesai hanya menawarkan jam sesudahnya, dan jam mulai yang lewat dari jam selesai mengosongkannya', en: 'End must be after start: the end column only offers later times, and a start past the end clears the end' }, 'boolean', 'true'],
+          ['placeholder', { id: 'Teks kosong kedua input', en: 'Empty texts of both inputs' }, '[string, string]', "['Start time', 'End time']"],
+          ['aria-label / aria-labelledby', { id: 'Nama grup; di dalam Form.Item label yang menamainya', en: 'Name of the group; inside Form.Item the label names it' }, 'string', '-'],
+          ['showSeconds / use12Hours / steps / min / max / disabledTime / allowClear / readOnly / locale', { id: 'Sama seperti TimePicker', en: 'Same as TimePicker' }, '-', '-'],
+          ['size / status / disabled / variant', { id: 'Sama seperti Input', en: 'Same as Input' }, '-', '-'],
+        ],
+      },
+      {
+        name: 'Keyboard',
+        props: [
+          ['ArrowDown / Enter', { id: 'Buka panel (saat tertutup)', en: 'Open the panel (when closed)' }, '-', '-'],
+          ['ArrowUp / ArrowDown', { id: 'Ganti nilai kolom aktif (melewati yang nonaktif)', en: 'Change the active column (skipping disabled ones)' }, '-', '-'],
+          ['ArrowLeft / ArrowRight', { id: 'Pindah kolom', en: 'Switch column' }, '-', '-'],
+          ['Enter / Esc / Tab', { id: 'Pilih / batal / simpan teks yang diketik lalu pindah', en: 'Pick / cancel / keep the typed text and move on' }, '-', '-'],
+        ],
+      },
+      {
+        name: 'parseTime / formatTime / snapTime / isTimeAllowed',
+        props: [
+          ['parseTime(text, { am, pm })', { id: "Teks ketikan -> detik sejak tengah malam, atau null ('8:30', '08.30', '0830', '8:30 pm')", en: "Typed text -> seconds since midnight, or null ('8:30', '08.30', '0830', '8:30 pm')" }, 'number | null', '-'],
+          ['formatTime(seconds, { showSeconds, use12Hours, am, pm })', { id: 'Detik -> teks tampilan', en: 'Seconds -> display text' }, 'string', '-'],
+          ['snapTime(seconds, { hourStep, minuteStep, secondStep, showSeconds })', { id: 'Bulatkan ke langkah terdekat (08:53 langkah 15 -> 09:00)', en: 'Round to the nearest step (08:53 with step 15 -> 09:00)' }, 'number', '-'],
+          ['isTimeAllowed(value, { min, max, disabledTime, minuteStep, ... })', { id: "Apakah nilai 'HH:mm' valid, sesuai langkah, dan boleh dipilih (untuk validasi di server / form)", en: "Whether an 'HH:mm' value is valid, on step, and allowed (for server / form validation)" }, 'boolean', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'scheduler',
+    group: 'dataDisplay',
+    title: 'Scheduler',
+    description: {
+      id: 'Jadwal per jam untuk sumber daya: ruang rapat, kendaraan, peralatan, atau orang, dalam satu hari atau satu minggu. Klik atau seret slot kosong untuk memesan, klik jadwal untuk membukanya; jadwal yang tumpang tindih ditumpuk dalam lajur, ada garis "sekarang", dan grid bisa dipakai penuh dengan keyboard. Di HP grid bergeser ke samping dengan kolom nama tetap di kiri.',
+      en: 'An hour-by-hour schedule of resources: meeting rooms, vehicles, equipment, or people, for a day or a week. Click or drag across free slots to book, click a booking to open it; overlapping bookings stack in lanes, a "now" line shows the time, and the grid works fully with the keyboard. On phones the grid scrolls sideways with the name column fixed on the left.',
+    },
+    api: [
+      {
+        name: 'Scheduler',
+        props: [
+          ['resources', { id: 'Baris jadwal; group mengelompokkan baris dengan judul', en: 'Schedule rows; group groups rows under a heading' }, '{ key, title, description?, group? }[]', '[]'],
+          [
+            'events',
+            {
+              id: "Jadwal. start / end: Date atau 'YYYY-MM-DDTHH:mm' (waktu lokal). color: primary, success, warning, danger, info, default, atau warna CSS. status 'tentative' / 'pending' bergaris putus-putus, 'cancelled' dicoret; field lain ikut diteruskan",
+              en: "Bookings. start / end: Date or 'YYYY-MM-DDTHH:mm' (local time). color: primary, success, warning, danger, info, default, or a CSS color. Status 'tentative' / 'pending' get a dashed border, 'cancelled' is struck through; other fields are passed along",
+            },
+            '{ key, resource, start, end, title, color?, status? }[]',
+            '[]',
+          ],
+          ['view / defaultView', { id: 'Tampilan hari (jam ke samping) atau minggu (hari ke samping)', en: 'Day view (hours across) or week view (days across)' }, "'day' | 'week'", "'day'"],
+          ['onViewChange', { id: 'Tampilan diganti lewat tombol', en: 'The view was switched with the toolbar' }, '(view) => void', '-'],
+          ['views', { id: 'Tampilan yang bisa dipilih; tombol ganti tampil bila lebih dari satu', en: 'Views on offer; the switch shows when there is more than one' }, "('day' | 'week')[]", "['day', 'week']"],
+          ['date / defaultDate', { id: 'Hari yang tampil (tampilan minggu: minggu yang memuat hari itu)', en: 'Day shown (week view: the week holding it)' }, "string 'YYYY-MM-DD' | Date", { id: 'hari ini', en: 'today' }],
+          ['onDateChange', { id: 'Navigasi sebelumnya / Hari ini / berikutnya', en: 'Previous / Today / next navigation' }, "(date: 'YYYY-MM-DD') => void", '-'],
+          ['startHour / endHour', { id: 'Jam kerja yang tampil (endHour 24 = tengah malam)', en: 'Working hours shown (endHour 24 = midnight)' }, 'number', '8 / 17'],
+          ['slotMinutes', { id: 'Ukuran slot dalam menit', en: 'Slot size in minutes' }, 'number', '30'],
+          ['weekStartsOn / weekDays', { id: 'Hari pertama minggu (1 = Senin) dan jumlah hari (5 = Senin-Jumat)', en: 'First day of the week (1 = Monday) and number of days (5 = Monday-Friday)' }, 'number', '1 / 7'],
+          [
+            'onSlotClick',
+            {
+              id: 'Slot kosong diklik, diseret, atau Enter. Tampilan minggu: slot kosong pertama hari itu (setelah sekarang bila hari ini). Waktu lokal, bisa dibandingkan sebagai teks',
+              en: 'A free slot was clicked, dragged, or entered. Week view: the first free slot of that day (after now on today). Local times that compare as text',
+            },
+            "(slot: { resource, start: 'YYYY-MM-DDTHH:mm', end, date: 'YYYY-MM-DD' }) => void",
+            '-',
+          ],
+          ['onEventClick', { id: 'Jadwal diklik; tanpa ini jadwal bukan tombol', en: 'A booking was clicked; without it bookings are not buttons' }, '(event) => void', '-'],
+          ['selectable', { id: 'Seret beberapa slot dengan mouse, atau Shift+panah, untuk memilih rentang', en: 'Drag across slots with the mouse, or Shift+arrows, to pick a range' }, 'boolean', 'true'],
+          ['slotDisabled', { id: 'Slot yang tidak bisa dipesan, mis. yang sudah lewat: ({ end }) => end <= sekarang', en: 'Slots that cannot be booked, e.g. past ones: ({ end }) => end <= now' }, '(slot) => boolean', '-'],
+          [
+            'eventRender',
+            { id: 'Isi kustom jadwal; nama lengkap untuk pembaca layar tetap dibuat otomatis', en: 'Custom booking content; the full name for screen readers is still built automatically' },
+            "(event, info: { view, resource, start: Date, end: Date }) => ReactNode",
+            '-',
+          ],
+          ['now', { id: 'Waktu garis "sekarang"; false menyembunyikan', en: 'Time of the "now" line; false hides it' }, 'Date | string | false', { id: 'waktu saat ini', en: 'the current time' }],
+          ['toolbar', { id: 'Baris navigasi dan tombol tampilan', en: 'Navigation and view switch bar' }, 'boolean', 'true'],
+          ['title', { id: 'Judul di toolbar', en: 'Title in the toolbar' }, 'ReactNode', { id: 'tanggal / rentang minggu', en: 'the date / week range' }],
+          ['extra', { id: 'Isi tambahan di kanan toolbar', en: 'Extra content on the right of the toolbar' }, 'ReactNode', '-'],
+          ['slotWidth / dayWidth', { id: 'Lebar minimum slot (tampilan hari) dan kolom hari (tampilan minggu), px; lebih sempit = geser ke samping', en: 'Minimum width of a slot (day view) and a day column (week view), px; narrower = horizontal scroll' }, 'number', '40 / 150'],
+          ['laneHeight', { id: 'Tinggi satu lajur jadwal di tampilan hari (px)', en: 'Height of one booking lane in the day view (px)' }, 'number', '44'],
+          ['resourceWidth', { id: 'Lebar kolom nama (px); di layar sempit paling lebar 34vw', en: 'Width of the name column (px); at most 34vw on narrow screens' }, 'number', '200'],
+          ['height', { id: 'Tinggi maksimum; lebih tinggi = gulir dengan judul kolom tetap', en: 'Maximum height; taller = scrolls with sticky column headings' }, 'number | string', '-'],
+          [
+            'locale',
+            {
+              id: 'Teks: today, day, week, view, prevDay, nextDay, prevWeek, nextWeek, resource, free, busy, events(n), noResources, status { tentative, pending, confirmed, cancelled }, lang',
+              en: 'Texts: today, day, week, view, prevDay, nextDay, prevWeek, nextWeek, resource, free, busy, events(n), noResources, status { tentative, pending, confirmed, cancelled }, lang',
+            },
+            'object',
+            '-',
+          ],
+          [
+            'aria-label / className / style',
+            { id: 'Nama grid untuk pembaca layar (default judul), class / style tambahan', en: 'Grid name for screen readers (default the title), extra class / style' },
+            'string / string / object',
+            '-',
+          ],
+        ],
+      },
+      {
+        name: 'Keyboard',
+        props: [
+          ['Tab', { id: 'Masuk ke grid slot (satu perhentian), lalu ke setiap jadwal', en: 'Into the slot grid (one stop), then to each booking' }, '-', '-'],
+          ['Panah / Arrows', { id: 'Atas/bawah = sumber daya, kiri/kanan = slot atau hari', en: 'Up/down = resource, left/right = slot or day' }, '-', '-'],
+          ['Home / End', { id: 'Slot pertama / terakhir; dengan Ctrl juga baris pertama / terakhir', en: 'First / last slot; with Ctrl also the first / last row' }, '-', '-'],
+          ['Shift + kiri/kanan', { id: 'Tampilan hari: perpanjang rentang; Escape membatalkan', en: 'Day view: extend the range; Escape clears it' }, '-', '-'],
+          ['Enter / Space', { id: 'onSlotClick untuk slot atau rentang terpilih', en: 'onSlotClick for the slot or picked range' }, '-', '-'],
+        ],
+      },
+    ],
+  },
 ];
 
 /*
@@ -4803,10 +5027,10 @@ export const pages = [
     'dataEntry',
     { id: 'Isian', en: 'Fields' },
     {
-      id: 'Kotak isian untuk teks, angka, uang, kode, dan tanggal: Input (termasuk Password, TextArea, Search), InputNumber, Slider untuk angka atau rentang yang digeser, AutoComplete untuk teks bebas dengan saran, TagInput untuk daftar isian berbentuk chip, InputOTP untuk kode verifikasi, CurrencyInput, dan DatePicker (termasuk RangePicker dengan preset).',
-      en: 'Fields for text, numbers, money, codes, and dates: Input (including Password, TextArea, Search), InputNumber, Slider for a number or range you drag, AutoComplete for free text with suggestions, TagInput for a list of entries as chips, InputOTP for verification codes, CurrencyInput, and DatePicker (including RangePicker with presets).',
+      id: 'Kotak isian untuk teks, angka, uang, kode, dan tanggal: Input (termasuk Password, TextArea, Search), InputNumber, Slider untuk angka atau rentang yang digeser, AutoComplete untuk teks bebas dengan saran, TagInput untuk daftar isian berbentuk chip, InputOTP untuk kode verifikasi, CurrencyInput, DatePicker (termasuk RangePicker dengan preset), serta TimePicker untuk jam (termasuk rentang jam).',
+      en: 'Fields for text, numbers, money, codes, and dates: Input (including Password, TextArea, Search), InputNumber, Slider for a number or range you drag, AutoComplete for free text with suggestions, TagInput for a list of entries as chips, InputOTP for verification codes, CurrencyInput, DatePicker (including RangePicker with presets), plus TimePicker for a time of day (including a time range).',
     },
-    ['input', 'inputnumber', 'slider', 'autocomplete', 'taginput', 'inputotp', 'currencyinput', 'datepicker']
+    ['input', 'inputnumber', 'slider', 'autocomplete', 'taginput', 'inputotp', 'currencyinput', 'datepicker', 'timepicker']
   ),
   page(
     'selection',
@@ -4874,10 +5098,10 @@ export const pages = [
     'dataDisplay',
     { id: 'Kalender & Jadwal', en: 'Calendar & Schedule' },
     {
-      id: 'Calendar untuk tampilan bulan atau tahun berisi jadwal (pengiriman, jatuh tempo invoice, cuti approver), dan Gantt untuk rencana kerja dengan durasi, progres, dan ketergantungan antar tugas.',
-      en: 'Calendar for a month or year view holding schedules (deliveries, invoice due dates, approver leave), and Gantt for work plans with durations, progress, and dependencies between tasks.',
+      id: 'Calendar untuk tampilan bulan atau tahun berisi jadwal (pengiriman, jatuh tempo invoice, cuti approver), Gantt untuk rencana kerja dengan durasi, progres, dan ketergantungan antar tugas, dan Scheduler untuk jadwal per jam sumber daya (ruang rapat, kendaraan, peralatan, orang) dalam satu hari atau satu minggu.',
+      en: 'Calendar for a month or year view holding schedules (deliveries, invoice due dates, approver leave), Gantt for work plans with durations, progress, and dependencies between tasks, and Scheduler for an hour-by-hour schedule of resources (meeting rooms, vehicles, equipment, people) over a day or a week.',
     },
-    ['calendar', 'gantt']
+    ['calendar', 'gantt', 'scheduler']
   ),
   page(
     'documents-labels',

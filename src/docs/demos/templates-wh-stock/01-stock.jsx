@@ -1,8 +1,8 @@
 /**
  * title: Daftar stok barang
  * title.en: Stock list
- * description: Halaman stok gudang siap salin: kotak ringkasan (jumlah SKU, nilai persediaan, barang di bawah minimum, barang habis), filter lokasi bertingkat gudang → rak lewat TreeSelect, pencarian dan pilihan tingkat stok, lalu Table dengan stok fisik, dipesan, tersedia, dan stok minimum. Baris di bawah minimum diberi tanda dan angkanya disorot. Tabel bisa diekspor ke CSV atau Excel dan kolomnya bisa dipilih. Klik kode barang untuk membuka Drawer berisi label QRCode dan Barcode, rincian lokasi, dan riwayat mutasi. Bingkai aplikasi memakai templates-shared/_shell.jsx dengan menu gudang dari templates-wh-shared/_menu.jsx.
- * description.en: A ready-to-copy warehouse stock page: summary tiles (SKU count, stock value, items below minimum, items out of stock), a warehouse → rack location filter in a TreeSelect, search and a stock level choice, then a Table with on-hand, reserved, available and minimum stock. Rows below the minimum are flagged and their numbers highlighted. The table exports to CSV or Excel and its columns can be chosen. Click an item code to open a Drawer with a QRCode and Barcode label, location details and movement history. The app frame uses templates-shared/_shell.jsx with the warehouse menu from templates-wh-shared/_menu.jsx.
+ * description: Halaman stok gudang siap salin: kotak ringkasan (jumlah SKU, nilai persediaan, barang di bawah minimum, barang habis), filter lokasi bertingkat gudang → rak lewat TreeSelect, pencarian dan pilihan tingkat stok, lalu Table dengan stok fisik, dipesan, tersedia, dan stok minimum. Baris di bawah minimum diwarnai lewat rowClassName (kuning untuk stok rendah, merah muda untuk habis) dan angka tersedianya disorot. Tabel bisa diekspor ke CSV atau Excel dan kolomnya bisa dipilih. Klik kode barang untuk membuka Drawer berisi label QRCode dan Barcode, rincian lokasi, dan riwayat mutasi. Bingkai aplikasi memakai templates-shared/_shell.jsx dengan menu gudang dari templates-wh-shared/_menu.jsx.
+ * description.en: A ready-to-copy warehouse stock page: summary tiles (SKU count, stock value, items below minimum, items out of stock), a warehouse → rack location filter in a TreeSelect, search and a stock level choice, then a Table with on-hand, reserved, available and minimum stock. Rows below the minimum are tinted through rowClassName (yellow for low stock, pink for out of stock) and their available numbers highlighted. The table exports to CSV or Excel and its columns can be chosen. Click an item code to open a Drawer with a QRCode and Barcode label, location details and movement history. The app frame uses templates-shared/_shell.jsx with the warehouse menu from templates-wh-shared/_menu.jsx.
  * iframe: 900
  */
 import { useMemo, useState } from 'react';
@@ -11,6 +11,9 @@ import { Barcode, Button, Card, Col, ConfigProvider, Descriptions, Drawer, Input
 import { Shell } from '../templates-shared/_shell.jsx';
 import { WH_APP, WH_MENU, WH_NOTIFICATIONS, WH_USER } from '../templates-wh-shared/_menu.jsx';
 import { DAY_MS, ITEMS, LEVELS, LOCATION_TREE, formatDate, qty, rupiah, stockLevel, warehouseName } from '../templates-wh-shared/_data.js';
+
+/** Row tint per stock level: the whole row stands out, also on the fixed columns when the table scrolls. */
+const ROW_TINT = { low: 'bg-warning/[0.07] dark:bg-warning/[0.08]', out: 'bg-danger/[0.06] dark:bg-danger/10' };
 
 const LEVEL_FILTERS = [
   { label: 'Semua', value: 'all' },
@@ -48,7 +51,7 @@ export default function Demo() {
       width: 120,
       sorter: (a, b) => a.code.localeCompare(b.code),
       render: (v, r) => (
-        <button type="button" onClick={() => setOpen(r)} className="font-medium text-primary hover:underline focus-visible:underline dark:text-primary-light" aria-label={`Lihat detail ${v} ${r.name}`}>
+        <button type="button" onClick={() => setOpen(r)} className="font-medium text-primary-strong hover:underline focus-visible:underline dark:text-primary-light" aria-label={`Lihat detail ${v} ${r.name}`}>
           {v}
         </button>
       ),
@@ -161,6 +164,7 @@ export default function Demo() {
             rowKey="key"
             dataSource={shown}
             columns={columns}
+            rowClassName={(r) => ROW_TINT[stockLevel(r)]}
             pagination={{ pageSize: 10, showTotal: (t) => `${t} barang` }}
             scroll={{ x: 'max-content' }}
             size="middle"

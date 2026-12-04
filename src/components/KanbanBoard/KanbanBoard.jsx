@@ -5,7 +5,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, Clock, Plus } from '../../lib/i
 import Avatar from '../Avatar/Avatar.jsx';
 import Tag from '../Tag/Tag.jsx';
 import { useControlled } from '../Form/context.js';
-import { itemsOf, moveItem, positionOf, wipLevel } from './kanban.js';
+import { cardKeyAction, itemsOf, moveItem, positionOf, wipLevel } from './kanban.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const THEME = ['primary', 'secondary', 'success', 'danger', 'warning', 'info'];
@@ -48,7 +48,10 @@ const tagOf = (t) => (typeof t === 'string' ? { label: t } : t);
 /**
  * Board of columns with cards that can be dragged between and inside columns, e.g. requests moving
  * Draft → Submitted → Approved → Ordered. Items are one flat array; each names its column in `columnField`.
- * Keyboard: focus a card, Space / Enter picks it up, arrows move it, Space / Enter drops, Escape cancels.
+ * Keyboard: focus a card (Tab). Enter opens it (onItemClick; without onItemClick Enter picks it up too).
+ * Space picks it up, the arrow keys move it (up / down inside the column, left / right to the next
+ * column), Space or Enter drops it, Escape puts it back. Each step is announced to screen readers.
+ * Keys pressed inside the card's own controls (from itemRender) are left to those controls.
  *
  * Without itemRender a card shows the item's tags, title, description, assignees, due date and progress.
  *
@@ -71,7 +74,7 @@ const tagOf = (t) => (typeof t === 'string' ? { label: t } : t);
  * @param {string[]} collapsedColumns / defaultCollapsedColumns / onCollapse(keys)
  * @param {(column, lane) => void} onAddItem   shows "+ Add card" at the bottom of every column / cell
  * @param {(item) => React.ReactNode} itemRender   own card content
- * @param {(item) => void} onItemClick
+ * @param {(item) => void} onItemClick   a click or tap (not a drag), or Enter on a focused card
  * @param {(column, items) => React.ReactNode} columnExtra   content at the right of a column title
  * @param {number|string|'auto'} columnWidth   'auto' (default): columns share the width (at least 12rem)
  * @param {number|string} height         max height of the card lists (they scroll); default none
@@ -229,16 +232,20 @@ export default function KanbanBoard({
   // ---- keyboard moving: up / down inside the cell, left / right to the next column (same lane) ----
   const onKeyDown = (e, item) => {
     const key = item[rowKey];
-    if (disabled) return;
-    if (!held) {
-      if (e.key === ' ' || e.key === 'Enter') {
+    // keys pressed inside the card's own controls (a link, a button in itemRender) belong to them
+    if (e.target !== e.currentTarget) return;
+    const action = cardKeyAction(e.key, { held: !!held && held.key === key, clickable: !!onItemClick });
+    if (!held || held.key !== key) {
+      if (action === 'open') {
+        e.preventDefault();
+        onItemClick(item);
+      } else if (action === 'pick' && !disabled && !held) {
         e.preventDefault();
         setHeld({ key, snapshot: list });
         setAnnounce(locale.grabbed(titleOfItem(item), titleOfColumn(item[columnField])));
       }
       return;
     }
-    if (held.key !== key) return;
     const pos = positionOf(list, key, opts);
     const colIndex = columns.findIndex((c) => c.key === pos.column);
     let moved = false;
@@ -246,12 +253,12 @@ export default function KanbanBoard({
     else if (e.key === 'ArrowDown' && pos.index < cellItems(pos.column, pos.lane).length - 1) moved = commit(key, pos.column, pos.index + 1, pos.lane);
     else if (e.key === 'ArrowLeft' && colIndex > 0) moved = commit(key, columns[colIndex - 1].key, Number.MAX_SAFE_INTEGER, pos.lane);
     else if (e.key === 'ArrowRight' && colIndex < columns.length - 1) moved = commit(key, columns[colIndex + 1].key, Number.MAX_SAFE_INTEGER, pos.lane);
-    else if (e.key === ' ' || e.key === 'Enter') {
+    else if (action === 'drop') {
       e.preventDefault();
       setHeld(null);
       setAnnounce(locale.dropped(titleOfItem(item), titleOfColumn(pos.column)));
       return;
-    } else if (e.key === 'Escape') {
+    } else if (action === 'cancel') {
       e.preventDefault();
       const back = positionOf(held.snapshot, key, opts);
       setItems(held.snapshot);

@@ -5,6 +5,7 @@ import Button from '../Button/Button.jsx';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
 import { useControlled, useFieldProps } from '../Form/context.js';
 import {
+  cellStatusOf,
   clearRange,
   displayCell,
   fillDown,
@@ -42,6 +43,17 @@ const DEFAULT_LOCALE = {
 };
 
 const ROW_H = { middle: 'h-8', small: 'h-7' };
+/** column.cellStatus: a tint for the cell and a matching text color (strong shades pass AA on their tint). */
+const STATUS_BG = {
+  error: 'bg-danger/10',
+  warning: 'bg-warning/20 dark:bg-warning/15',
+  success: 'bg-success/10',
+};
+const STATUS_TEXT = {
+  error: 'font-medium text-danger-strong dark:text-danger-light',
+  warning: 'font-medium text-ink dark:text-ink-dark',
+  success: 'font-medium text-success-strong dark:text-success-light',
+};
 let seq = 0;
 const defaultCreateRow = (rowKey) => () => ({ [rowKey]: `new-${Date.now().toString(36)}-${++seq}` });
 
@@ -51,7 +63,9 @@ const defaultCreateRow = (rowKey) => () => ({ [rowKey]: `new-${Date.now().toStri
  * markers and a totals row. Example: entering many purchase request lines at once.
  *
  * @param {object[]} columns   [{ key, title, type: 'text'|'number'|'currency'|'select'|'date', width, options,
- *                              required, min, max, precision, validate(value, row) => message, readOnly,
+ *                              required: boolean | (row) => boolean|message (checked on empty cells),
+ *                              min, max, precision, validate(value, row) => message (filled cells), readOnly,
+ *                              cellStatus(value, row, rowIndex) => 'error'|'warning'|'success' (cell tint),
  *                              summary: 'sum'|'avg'|'min'|'max'|'count'|fn, format(value), parse(text) }]
  * @param {object[]} value / defaultValue   rows (objects keyed by column key)
  * @param {(rows, info) => void} onChange   every change, with { errors } (Map "row:key" -> problem)
@@ -408,7 +422,7 @@ export default function EditableGrid({
                     )}
                   >
                     {c.title ?? c.key}
-                    {c.required && !readOnly && (
+                    {c.required === true && !readOnly && (
                       <span className="ml-0.5 text-danger" aria-hidden="true">
                         *
                       </span>
@@ -461,6 +475,8 @@ export default function EditableGrid({
                       // edited: differs from the original row (a new row is marked on its number instead)
                       const dirty = !!orig && isDirty(orig, row, c.key);
                       const isEditing = editing && editing.r === r && editing.c === ci;
+                      // a problem outranks the column's own status tint
+                      const status = problem ? null : cellStatusOf(c, v, row, r);
                       return (
                         <td
                           key={c.key}
@@ -478,9 +494,16 @@ export default function EditableGrid({
                           onDoubleClick={() => startEdit(r, ci)}
                           className={cx(
                             'relative border-r border-b border-line p-0 last:border-r-0 dark:border-line-dark',
-                            c.readOnly ? 'bg-page/60 text-ink/65 dark:bg-white/[0.02] dark:text-ink-dark/65' : 'cursor-cell',
-                            selected && !isActive && 'bg-primary/10',
-                            problem && !selected && 'bg-danger/[0.06]',
+                            !c.readOnly && 'cursor-cell',
+                            c.readOnly && !status && 'text-ink/65 dark:text-ink-dark/65',
+                            // one background: selection, then problem, then status, then read-only
+                            selected && !isActive
+                              ? 'bg-primary/10'
+                              : problem
+                                ? 'bg-danger/[0.06]'
+                                : status
+                                  ? STATUS_BG[status]
+                                  : c.readOnly && 'bg-page/60 dark:bg-white/[0.02]',
                             // the active cell: a 2px primary frame drawn inside the cell
                             isActive && 'shadow-[inset_0_0_0_2px_var(--color-primary)]'
                           )}
@@ -491,7 +514,8 @@ export default function EditableGrid({
                               rowH,
                               size === 'small' && 'leading-7',
                               alignOf(c) === 'right' && 'text-right tabular-nums',
-                              problem && 'text-danger-strong dark:text-danger-light'
+                              problem && 'text-danger-strong dark:text-danger-light',
+                              status && STATUS_TEXT[status]
                             )}
                           >
                             {c.render ? c.render(v, row, r) : display(c, v)}

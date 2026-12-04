@@ -4,7 +4,7 @@ import { Check, CircleAlert, CircleCheck, CircleX, Clock } from '../../lib/icons
 import Button from '../Button/Button.jsx';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
 import { formatAmount } from '../BudgetMeter/amount.js';
-import { matchDocument } from './matchUtils.js';
+import { matchDocument, matchOverview } from './matchUtils.js';
 
 const DEFAULT_LOCALE = {
   item: 'Item',
@@ -50,13 +50,14 @@ const MARK = {
   mismatch: 'bg-danger/10 font-medium text-danger-strong dark:text-danger-light',
 };
 
-function StatusTag({ status, label, className }) {
+function StatusTag({ status, label, className, children, ...rest }) {
   const s = STATUS[status] ?? STATUS.match;
   const Icon = s.icon;
   return (
-    <span className={cx('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap', s.tone, className)}>
+    <span className={cx('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap', s.tone, className)} {...rest}>
       <Icon className="size-3.5 shrink-0" aria-hidden="true" />
       {label}
+      {children}
     </span>
   );
 }
@@ -279,4 +280,35 @@ export default function ThreeWayMatch({
   );
 }
 
+/**
+ * The overall match result as one small badge, for a table cell or a list: the same status, icon
+ * and colors as the ThreeWayMatch header, worked out from the same lines. Its tooltip (title) gives
+ * the summary, e.g. "2 of 3 lines clear".
+ *
+ * @param {object[]} lines                 the lines, as for ThreeWayMatch
+ * @param {object} tolerance / acceptedKeys   as for ThreeWayMatch
+ * @param {'match'|'tolerance'|'mismatch'|'missing-gr'|'missing-invoice'|'accepted'} status
+ *        a result worked out elsewhere; the lines are then not checked
+ * @param {boolean} showCount              adds the clear lines, e.g. "2/3"
+ * @param {object} locale                  ThreeWayMatch texts (statuses, summary)
+ */
+export function MatchBadge({ lines, tolerance, acceptedKeys, status: statusProp, showCount = false, locale: localeProp, className, style }) {
+  const locale = useComponentLocale('ThreeWayMatch', DEFAULT_LOCALE, localeProp);
+  const { status, clear, total, counts } = useMemo(() => matchOverview({ lines, tolerance, acceptedKeys, status: statusProp }), [lines, tolerance, acceptedKeys, statusProp]);
+  const summary = total !== null && total > 0 ? locale.summary(counts, total) : undefined;
+  return (
+    <StatusTag status={status} label={locale.statuses[status] ?? status} title={summary} className={className} style={style}>
+      {showCount && summary && (
+        <>
+          <span aria-hidden="true" className="font-normal tabular-nums">
+            · {clear}/{total}
+          </span>
+          <span className="sr-only">, {summary}</span>
+        </>
+      )}
+    </StatusTag>
+  );
+}
+
 ThreeWayMatch.StatusTag = StatusTag;
+ThreeWayMatch.Badge = MatchBadge;

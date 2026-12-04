@@ -101,10 +101,7 @@ export default function Demo() {
 
         <Col xs={24} xl={10}>
           <Card title="Konversi tahap" extra={<span className="text-xs text-ink/65 dark:text-ink-dark/65">garis putus: kuartal lalu</span>} className="h-full">
-            {/* clip keeps the chart's hidden data table from widening the page on phones */}
-            <div className="relative overflow-x-clip">
-              <Funnel data={FUNNEL} xField="tahap" yField="jumlah" compareField="lalu" height={300} meta={{ tahap: { alias: 'Tahap' }, jumlah: { alias: 'Deal' }, lalu: { alias: 'Kuartal lalu' } }} aria-label="Konversi tahap penjualan kuartal ini" />
-            </div>
+            <Funnel data={FUNNEL} xField="tahap" yField="jumlah" compareField="lalu" height={300} meta={{ tahap: { alias: 'Tahap' }, jumlah: { alias: 'Deal' }, lalu: { alias: 'Kuartal lalu' } }} aria-label="Konversi tahap penjualan kuartal ini" />
           </Card>
         </Col>
         <Col xs={24} xl={14}>

@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { cx } from '../../lib/cx.js';
 import { useFormatLocale } from '../ConfigProvider/context.js';
-import { ChartFrame, ChartTooltip, DataTable, fieldMeta, keyboardProps, useHidden } from './ChartFrame.jsx';
-import { dualTicks, formatLocaleNumber } from './chartLayouts.js';
-import { barPath, colorAt, extent, groupSeries, labelStep, linePath, textWidth } from './chartUtils.js';
+import { ChartFrame, ChartTooltip, DataTable, PlotClip, fieldMeta, keyboardProps, useHidden } from './ChartFrame.jsx';
+import { alignedAxis, axisOptions, scaleOf, valueAxis } from './chartAxis.js';
+import { formatLocaleNumber } from './chartLayouts.js';
+import { barPath, colorAt, groupSeries, labelStep, linePath, textWidth } from './chartUtils.js';
 
 /**
  * Columns on the left axis and a line on the right axis, for two related measures of a different
@@ -18,6 +19,11 @@ import { barPath, colorAt, extent, groupSeries, labelStep, linePath, textWidth }
  * @param {boolean} legend               the legend doubles as the axis captions (column series over the left
  *                                       axis, line over the right) and toggles them; false keeps the captions only
  * @param {object} meta                   { [field]: { alias, formatter } }
+ * @param {[object, object]} yAxis       value axis ranges [left, right], each { min, max, zero, nice }. The left
+ *                                       (column) axis always keeps 0 and can only be widened. The right (line)
+ *                                       axis takes zero: false to fit its data and min / max; it shares the
+ *                                       gridlines, so its top lands on the last gridline unless nice: false
+ *                                       (with min and max) makes both ends exact. Line values outside are clipped.
  * @param {number} height                 default 300
  */
 export default function DualAxes({
@@ -28,6 +34,7 @@ export default function DualAxes({
   smooth = false,
   legend,
   meta,
+  yAxis,
   maxColumnWidth = 28,
   height = 300,
   loading = false,
@@ -56,9 +63,16 @@ export default function DualAxes({
   const showL = !hidden.has(lm.name);
   const showR = !hidden.has(rm.name);
   const position = legend !== false;
+  const [leftAxis, rightAxis] = Array.isArray(yAxis) ? yAxis : [];
+  const clipId = `chart-clip${useId().replace(/[^\w-]/g, '')}`;
 
   const draw = (width) => {
-    const { left: lt, right: rt } = dualTicks(extent(leftValues), extent(rightValues));
+    // columns: 0 stays on the axis and a set min / max only widens it, rounded to the shared gridlines
+    const lo = axisOptions(leftAxis);
+    const axisL = valueAxis([...leftValues, lo.min, lo.max], null, { baseline: true });
+    const axisR = alignedAxis(rightValues, rightAxis, axisL.ticks.length);
+    const lt = axisL.ticks;
+    const rt = axisR.ticks;
     const compactL = Math.max(...lt.map(Math.abs)) >= 10000;
     const compactR = Math.max(...rt.map(Math.abs)) >= 10000;
     const tickL = (v) => (lm.format ? String(lm.format(v)) : formatLocaleNumber(v, numberLocale, compactL));
@@ -69,9 +83,8 @@ export default function DualAxes({
     const bottom = 28;
     const plotW = Math.max(0, width - padL - padR);
     const plotH = Math.max(0, height - top - bottom);
-    const scale = (ticks) => (v) => top + plotH - ((v - ticks[0]) / (ticks[ticks.length - 1] - ticks[0] || 1)) * plotH;
-    const pyL = scale(lt);
-    const pyR = scale(rt);
+    const pyL = scaleOf(axisL, top + plotH, top);
+    const pyR = scaleOf(axisR, top + plotH, top);
     const n = categories.length;
     const band = plotW / n;
     const xAt = (i) => padL + band * (i + 0.5);
@@ -154,8 +167,9 @@ export default function DualAxes({
                 />
               );
             })}
+          <PlotClip id={clipId} width={width} top={top} plotH={plotH} />
           {showR && (
-            <g>
+            <g clipPath={`url(#${clipId})`}>
               {runs.map((r, k) => (
                 <path key={k} d={linePath(r, smooth)} fill="none" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" style={{ stroke: colRight }} />
               ))}

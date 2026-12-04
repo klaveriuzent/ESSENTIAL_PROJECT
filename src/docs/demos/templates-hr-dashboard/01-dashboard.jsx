@@ -192,11 +192,9 @@ export default function Demo() {
         </Col>
 
         <Col xs={24} xl={16}>
-          <Card title="Ketidakhadiran per lokasi (%)" extra={<span className="text-xs text-ink/65 dark:text-ink-dark/65">makin rendah makin baik</span>} className="h-full">
-            {/* relative + overflow-hidden keeps the chart's screen-reader table inside the card on phones */}
-            <div className="relative overflow-hidden">
-              <Line data={ATTENDANCE_BY_WEEK} xField="week" yField="absence" colorField="location" smooth point height={260} meta={{ absence: { alias: 'Tidak hadir', formatter: (v) => `${v.toLocaleString('id-ID')}%` } }} aria-label="Persentase ketidakhadiran mingguan per lokasi" />
-            </div>
+          <Card title="Tingkat kehadiran per lokasi (%)" extra={<span className="text-xs text-ink/65 dark:text-ink-dark/65">sumbu tidak dimulai dari 0</span>} className="h-full">
+            {/* attendance sits in a narrow 92–97% band: zero: false fits the axis to it, max keeps 100% in view */}
+            <Line data={ATTENDANCE_BY_WEEK} xField="week" yField="rate" colorField="location" smooth point height={260} yAxis={{ zero: false, max: 100 }} meta={{ rate: { alias: 'Hadir', formatter: (v) => `${v.toLocaleString('id-ID')}%` } }} aria-label="Tingkat kehadiran mingguan per lokasi" />
           </Card>
         </Col>
         <Col xs={24} xl={8}>

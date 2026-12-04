@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { cx } from '../../lib/cx.js';
 import { useWidth } from './ChartFrame.jsx';
+import { axisOptions } from './chartAxis.js';
 import { barPath, colorAt, formatNumber, linePath, toNumber } from './chartUtils.js';
 
 const PAD = 4; // room for the end dot and its ring
@@ -9,9 +10,10 @@ const PAD = 4; // room for the end dot and its ring
  * Shared body of the tiny charts: a small chart without axes or legend for a Card or table cell
  * (Tiny.Line / Tiny.Area / Tiny.Column). Hover or arrow keys show one value.
  */
-function TinyChart({ type, data = [], height = 48, color, smooth = false, tooltip, className, style, 'aria-label': ariaLabel }) {
+function TinyChart({ type, data = [], height = 48, color, smooth = false, tooltip, yAxis, className, style, 'aria-label': ariaLabel }) {
   const [ref, width] = useWidth();
   const [active, setActive] = useState(null);
+  const clipId = `chart-clip${useId().replace(/[^\w-]/g, '')}`;
   const values = (Array.isArray(data) ? data : []).map(toNumber);
   const nums = values.filter((v) => v != null);
   const fill = colorAt(0, color);
@@ -23,8 +25,13 @@ function TinyChart({ type, data = [], height = 48, color, smooth = false, toolti
   let at = null;
   if (width > 0 && nums.length) {
     // lines show the shape (min..max); columns start at 0 so their lengths stay honest
-    const lo = type === 'column' ? Math.min(0, ...nums) : Math.min(...nums);
-    const hi = type === 'column' ? Math.max(0, ...nums) : Math.max(...nums);
+    // a set yAxis min / max fixes that end (columns keep 0 on the axis); values outside are clipped
+    const ax = axisOptions(yAxis);
+    let lo = type === 'column' ? Math.min(0, ...nums) : Math.min(...nums);
+    let hi = type === 'column' ? Math.max(0, ...nums) : Math.max(...nums);
+    if (ax.min != null) lo = type === 'column' ? Math.min(0, ax.min) : ax.min;
+    if (ax.max != null) hi = type === 'column' ? Math.max(0, ax.max) : ax.max;
+    if (lo > hi) [lo, hi] = [hi, lo];
     const y = (v) => PAD + (height - 2 * PAD) * (hi === lo ? 0.5 : 1 - (v - lo) / (hi - lo));
     if (type === 'column') {
       const band = width / n;
@@ -84,8 +91,15 @@ function TinyChart({ type, data = [], height = 48, color, smooth = false, toolti
     >
       {width > 0 && (
         <svg width={width} height={height} className="block overflow-visible" aria-hidden="true">
-          {body}
-          {point && type !== 'column' && <circle cx={point[0]} cy={point[1]} r={4} style={{ fill }} strokeWidth={2} className="stroke-surface dark:stroke-surface-dark" />}
+          <defs>
+            <clipPath id={clipId}>
+              <rect x={-PAD} y={-PAD} width={width + PAD * 2} height={height + PAD * 2} />
+            </clipPath>
+          </defs>
+          <g clipPath={`url(#${clipId})`}>
+            {body}
+            {point && type !== 'column' && <circle cx={point[0]} cy={point[1]} r={4} style={{ fill }} strokeWidth={2} className="stroke-surface dark:stroke-surface-dark" />}
+          </g>
         </svg>
       )}
       {point && tooltip !== false && (
@@ -108,6 +122,8 @@ function TinyChart({ type, data = [], height = 48, color, smooth = false, toolti
  * @param {string} color            default: the first chart color
  * @param {boolean} smooth          Line / Area: monotone curve
  * @param {false|{formatter}} tooltip   value shown on hover; false hides it
+ * @param {{min, max}} yAxis        fixed value range, e.g. { min: 0, max: 100 } to compare tiles on one
+ *                                  scale. Lines fit their data by default; columns always keep 0.
  * @param {string} aria-label       default: the chart type and its last value
  */
 const Tiny = {

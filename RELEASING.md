@@ -83,9 +83,10 @@ the docs and the changelog under **Deprecated**, then remove it in the next majo
    npm run pack:lib     # builds lib/ and creates klaveriuzent-essential-ui-X.Y.Z.tgz
    tar -tzf klaveriuzent-essential-ui-*.tgz
    ```
-   The archive should hold only `package/package.json`, `package/README*`, `package/CHANGELOG.md`
-   (when listed in `files`) and `package/lib/**` (`essential-ui.js`, `style.css`, `tailwind.css`,
-   `theme.css`, source maps). No `src/`, `tests/`, `node_modules/` or `.env`.
+   The archive should hold only `package/package.json`, `package/README*`, `package/LICENSE`,
+   `package/THIRD_PARTY_NOTICES.md`, `package/types/**` and `package/lib/**` (`essential-ui.js`, one
+   module per component, `style.css`, `tailwind.css`, `theme.css`). No source maps, `src/`, `tests/`,
+   `node_modules/` or `.env`.
    Try it in a scratch app: `npm install ../path/to/klaveriuzent-essential-ui-X.Y.Z.tgz`, import a few
    components and the CSS, and run it.
 6. **Tag:** `git tag vX.Y.Z && git push origin main --tags`.

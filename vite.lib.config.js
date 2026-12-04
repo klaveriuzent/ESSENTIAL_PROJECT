@@ -101,7 +101,8 @@ export default defineConfig({
   build: {
     outDir: 'lib',
     emptyOutDir: true,
-    sourcemap: true,
+    // no source maps in the package: apps do not need them, and they doubled its size
+    sourcemap: false,
     // Keep readable code: apps minify it again in their own build.
     minify: false,
     cssMinify: true,

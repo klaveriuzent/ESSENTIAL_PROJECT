@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
-import { Axes, ChartFrame, ChartTooltip, DataTable, Legend, cartesianLayout, fieldMeta, keyboardProps, legendPosition, useHidden } from './ChartFrame.jsx';
-import { barPath, colorAt, extent, formatNumber, groupSeries, stackSegments, textWidth } from './chartUtils.js';
+import { useId, useMemo, useState } from 'react';
+import { Axes, ChartFrame, ChartTooltip, DataTable, Legend, PlotClip, cartesianLayout, fieldMeta, keyboardProps, legendPosition, useHidden } from './ChartFrame.jsx';
+import { clampTo, valueAxis } from './chartAxis.js';
+import { barPath, colorAt, formatNumber, groupSeries, stackSegments, textWidth } from './chartUtils.js';
 
 const GAP = 2; // surface gap between touching columns and stacked segments
 
@@ -17,6 +18,9 @@ const GAP = 2; // surface gap between touching columns and stacked segments
  * @param {false|{position}} legend   'top' (default) | 'bottom'; shown for 2+ series
  * @param {boolean} label          value above each column (or each stack's total) when it fits
  * @param {object} meta            { [field]: { alias, formatter } }: display name and number format
+ * @param {object} yAxis           value axis range { min, max, nice }. The axis always keeps 0 so column
+ *                                 lengths stay honest: min / max can only widen it (min <= 0 <= max) and
+ *                                 zero: false is ignored. Values past a set max are clipped at the plot edge.
  * @param {number} maxColumnWidth  default 24
  * @param {boolean} loading
  */
@@ -32,6 +36,7 @@ export default function Column({
   legend,
   label = false,
   meta,
+  yAxis,
   maxColumnWidth = 24,
   loading = false,
   className,
@@ -52,7 +57,9 @@ export default function Column({
   const all = series.map((s, i) => ({ ...s, name: field ? s.name : y.name, color: colorAt(i, color) }));
   const visible = all.filter((s) => !hidden.has(s.name));
   const stacked = stack ? stackSegments(visible.map((s) => s.values)) : null;
-  const domain = stacked ? extent(stacked.flat().flatMap((seg) => (seg ? [seg.lo, seg.hi] : []))) : extent(visible.flatMap((s) => s.values));
+  const plotted = stacked ? stacked.flat().flatMap((seg) => (seg ? [seg.lo, seg.hi] : [])) : visible.flatMap((s) => s.values);
+  const axis = valueAxis(plotted, yAxis, { baseline: true });
+  const clipId = `chart-clip${useId().replace(/[^\w-]/g, '')}`;
   const totals = categories.map((_, i) => visible.reduce((sum, s) => sum + (s.values[i] ?? 0), 0));
 
   const position = all.length > 1 ? legendPosition(legend) : null;
@@ -61,7 +68,7 @@ export default function Column({
   );
 
   const draw = (width) => {
-    const layout = cartesianLayout({ width, height, domain, categories, format: y.format, xLabel });
+    const layout = cartesianLayout({ width, height, axis, categories, format: y.format, xLabel });
     const { left, top, plotH, plotW, y: py } = layout;
     const n = categories.length;
     const band = plotW / n;
@@ -141,10 +148,11 @@ export default function Column({
             <rect x={left + band * active} y={top} width={band} height={plotH} className="fill-ink/5 dark:fill-ink-dark/10" />
           )}
           <Axes layout={layout} categories={categories} xAt={xAt} xLabel={xLabel} />
-          <g>{bars}</g>
+          <PlotClip id={clipId} width={width} top={top} plotH={plotH} />
+          <g clipPath={`url(#${clipId})`}>{bars}</g>
           <g className="text-[12px]">
             {labels.map((l) => (
-              <text key={l.key} x={l.x} y={l.v < 0 ? py(l.v) + 14 : py(l.v) - 6} textAnchor="middle" className="fill-ink/70 tabular-nums dark:fill-ink-dark/70">
+              <text key={l.key} x={l.x} y={l.v < 0 ? Math.min(top + plotH - 4, py(clampTo(axis, l.v)) + 14) : Math.max(top, py(clampTo(axis, l.v)) - 6)} textAnchor="middle" className="fill-ink/70 tabular-nums dark:fill-ink-dark/70">
                 {fmt(l.v)}
               </text>
             ))}

@@ -38,6 +38,24 @@ export function positionOf(items, key, { rowKey = 'key', field = 'column', laneF
   return laneField ? { column: item[field], lane, index } : { column: item[field], index };
 }
 
+/**
+ * What a key press on a focused card does (arrow keys are handled apart):
+ * - not held: Enter opens the card when the board has onItemClick ('open'), else picks it up;
+ *   Space always picks it up ('pick')
+ * - held: Space / Enter drop it ('drop'), Escape puts it back ('cancel')
+ * Returns null for other keys.
+ */
+export function cardKeyAction(key, { held = false, clickable = false } = {}) {
+  if (held) {
+    if (key === ' ' || key === 'Enter') return 'drop';
+    if (key === 'Escape') return 'cancel';
+    return null;
+  }
+  if (key === 'Enter') return clickable ? 'open' : 'pick';
+  if (key === ' ') return 'pick';
+  return null;
+}
+
 /** Share of a work-in-progress limit used, 0..n (1 = full), and its tone. */
 export function wipLevel(count, limit) {
   if (!limit) return null;

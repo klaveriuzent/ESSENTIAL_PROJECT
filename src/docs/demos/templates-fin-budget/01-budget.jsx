@@ -88,46 +88,38 @@ export default function Demo() {
 
           <Col xs={24} xl={14}>
             <Card title="Budget vs realisasi per departemen" className="h-full">
-              <div className="relative overflow-hidden">
-                <Column data={byDept} xField="department" yField="value" colorField="type" height={280} meta={{ value: { alias: 'Nilai', formatter: shortRupiah }, department: { alias: 'Departemen' } }} aria-label="Budget dan realisasi per departemen" />
-              </div>
+              <Column data={byDept} xField="department" yField="value" colorField="type" height={280} meta={{ value: { alias: 'Nilai', formatter: shortRupiah }, department: { alias: 'Departemen' } }} aria-label="Budget dan realisasi per departemen" />
             </Card>
           </Col>
           <Col xs={24} xl={10}>
             <Card title="Kategori biaya terbesar" className="h-full">
-              <div className="relative overflow-hidden">
-                <Bar data={categories} xField="value" yField="category" meta={{ value: { alias: 'Realisasi', formatter: juta }, category: { alias: 'Kategori' } }} aria-label="Realisasi per kategori biaya" />
-              </div>
+              <Bar data={categories} xField="value" yField="category" meta={{ value: { alias: 'Realisasi', formatter: juta }, category: { alias: 'Kategori' } }} aria-label="Realisasi per kategori biaya" />
             </Card>
           </Col>
 
           <Col xs={24} xl={12}>
             <Card title="Tren realisasi bulanan" className="h-full">
-              <div className="relative overflow-hidden">
-                <DualAxes
-                  data={trend}
-                  xField="bulan"
-                  yField={['realisasi', 'serapan']}
-                  height={280}
-                  meta={{ realisasi: { alias: 'Realisasi (Rp jt)', formatter: juta }, serapan: { alias: 'Serapan kumulatif (%)', formatter: (v) => `${v.toLocaleString('id-ID')}%` }, bulan: { alias: 'Bulan' } }}
-                  aria-label="Realisasi per bulan dan serapan kumulatif budget 2026"
-                />
-              </div>
+              <DualAxes
+                data={trend}
+                xField="bulan"
+                yField={['realisasi', 'serapan']}
+                height={280}
+                meta={{ realisasi: { alias: 'Realisasi (Rp jt)', formatter: juta }, serapan: { alias: 'Serapan kumulatif (%)', formatter: (v) => `${v.toLocaleString('id-ID')}%` }, bulan: { alias: 'Bulan' } }}
+                aria-label="Realisasi per bulan dan serapan kumulatif budget 2026"
+              />
             </Card>
           </Col>
           <Col xs={24} xl={12}>
             <Card title="Dari budget ke sisa anggaran" className="h-full">
-              <div className="relative overflow-hidden">
-                <Waterfall
-                  data={walk}
-                  xField="pos"
-                  yField="nilai"
-                  height={280}
-                  meta={{ pos: { alias: 'Pos' }, nilai: { alias: 'Nilai', formatter: juta } }}
-                  locale={{ increase: 'Naik', decrease: 'Turun', total: 'Total', runningTotal: 'Jumlah berjalan' }}
-                  aria-label="Budget awal, revisi, realisasi per kelompok biaya, komitmen, dan sisa anggaran"
-                />
-              </div>
+              <Waterfall
+                data={walk}
+                xField="pos"
+                yField="nilai"
+                height={280}
+                meta={{ pos: { alias: 'Pos' }, nilai: { alias: 'Nilai', formatter: juta } }}
+                locale={{ increase: 'Naik', decrease: 'Turun', total: 'Total', runningTotal: 'Jumlah berjalan' }}
+                aria-label="Budget awal, revisi, realisasi per kelompok biaya, komitmen, dan sisa anggaran"
+              />
             </Card>
           </Col>
 
@@ -174,9 +166,7 @@ export default function Demo() {
 
           <Col xs={24} xl={8}>
             <Card title="Menunggu persetujuan" className="h-full">
-              <div className="relative overflow-hidden">
-                <Pie data={pendingByType} angleField="value" colorField="type" innerRadius={0.6} height={260} legend={{ position: 'bottom' }} meta={{ value: { alias: 'Nilai', formatter: shortRupiah } }} aria-label="Nilai yang menunggu persetujuan per jenis dokumen" />
-              </div>
+              <Pie data={pendingByType} angleField="value" colorField="type" innerRadius={0.6} height={260} legend={{ position: 'bottom' }} meta={{ value: { alias: 'Nilai', formatter: shortRupiah } }} aria-label="Nilai yang menunggu persetujuan per jenis dokumen" />
             </Card>
           </Col>
           <Col xs={24} xl={16}>

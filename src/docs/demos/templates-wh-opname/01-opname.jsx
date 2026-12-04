@@ -1,8 +1,8 @@
 /**
  * title: Stock opname
  * title.en: Stock count
- * description: Halaman stock opname siap salin: kepala dokumen dengan status dan tahapan (Steps), kotak ringkasan progres hitung dan nilai selisih, lalu lembar hitung di EditableGrid. Petugas mengetik qty fisik per barang, atau menempel satu kolom dari spreadsheet (Ctrl+V) dan mengisi ke bawah (Ctrl+D). Selisih dan nilainya dihitung otomatis; baris yang berselisih wajib diberi alasan (sel Selisih bersudut merah selama alasan kosong). Daftar selisih di bawah menandai lebih dan kurang dengan warna, dan Ajukan approval aktif setelah semua barang dihitung tanpa masalah, lalu rantai persetujuan berjalan di ApprovalFlow.
- * description.en: A ready-to-copy stock count page: a document header with status and stages (Steps), summary tiles for counting progress and variance value, then the count sheet in an EditableGrid. Staff type the physical quantity per item, or paste a column from a spreadsheet (Ctrl+V) and fill down (Ctrl+D). The difference and its value are computed automatically; every line with a difference needs a reason (the Difference cell has a red corner while the reason is empty). The variance list below colors surpluses and shortages, and Submit for approval turns on once every item is counted without problems, after which the approval chain runs in ApprovalFlow.
+ * description: Halaman stock opname siap salin: kepala dokumen dengan status dan tahapan (Steps), kotak ringkasan progres hitung dan nilai selisih, lalu lembar hitung di EditableGrid. Petugas mengetik qty fisik per barang, atau menempel satu kolom dari spreadsheet (Ctrl+V) dan mengisi ke bawah (Ctrl+D). Selisih dan nilainya dihitung otomatis dan diwarnai lewat cellStatus (hijau lebih, merah kurang); baris yang berselisih wajib diberi alasan lewat required berupa fungsi, jadi sel Alasan yang kosong bersudut merah. Daftar selisih di bawah menandai lebih dan kurang dengan warna, dan Ajukan approval aktif setelah semua barang dihitung tanpa masalah, lalu rantai persetujuan berjalan di ApprovalFlow.
+ * description.en: A ready-to-copy stock count page: a document header with status and stages (Steps), summary tiles for counting progress and variance value, then the count sheet in an EditableGrid. Staff type the physical quantity per item, or paste a column from a spreadsheet (Ctrl+V) and fill down (Ctrl+D). The difference and its value are computed automatically and colored through cellStatus (green surplus, red shortage); every line with a difference needs a reason through a function in required, so an empty Reason cell gets a red corner. The variance list below colors surpluses and shortages, and Submit for approval turns on once every item is counted without problems, after which the approval chain runs in ApprovalFlow.
  * iframe: 1100
  */
 import { useMemo, useState } from 'react';
@@ -42,6 +42,9 @@ const FIRST_ROWS = ITEMS.filter((i) => i.rack === 'GP-A' || i.rack === 'GP-B')
     })
   );
 
+/** Surplus green, shortage red; the sign in the text says the same for people who do not see the color. */
+const diffStatus = (v) => (v > 0 ? 'success' : v < 0 ? 'error' : undefined);
+
 const columns = [
   { key: 'code', title: 'Kode', width: 100, readOnly: true },
   { key: 'name', title: 'Nama barang', width: 160, readOnly: true },
@@ -49,10 +52,10 @@ const columns = [
   { key: 'unit', title: 'Sat.', width: 60, readOnly: true },
   { key: 'system', title: 'Qty sistem', type: 'number', width: 100, readOnly: true, summary: 'sum' },
   { key: 'physical', title: 'Qty fisik', type: 'number', width: 100, min: 0, precision: 0, summary: 'sum' },
-  // the check sits on Selisih: an empty Alasan cell is never validated, Selisih always has a value once counted
-  { key: 'diff', title: 'Selisih', type: 'number', width: 90, readOnly: true, format: signed, summary: 'sum', validate: (v, row) => (v && !row.reason ? 'Selisih ini perlu alasan' : null) },
-  { key: 'reason', title: 'Alasan selisih', type: 'select', width: 150, options: REASONS },
-  { key: 'value', title: 'Nilai selisih', type: 'currency', width: 140, readOnly: true, format: rupiah, summary: 'sum' },
+  { key: 'diff', title: 'Selisih', type: 'number', width: 90, readOnly: true, format: signed, summary: 'sum', cellStatus: diffStatus },
+  // required as a function: the empty Alasan cell itself is flagged while its line has a difference
+  { key: 'reason', title: 'Alasan selisih', type: 'select', width: 150, options: REASONS, required: (row) => (row.diff ? 'Selisih ini perlu alasan' : false) },
+  { key: 'value', title: 'Nilai selisih', type: 'currency', width: 140, readOnly: true, format: rupiah, summary: 'sum', cellStatus: diffStatus },
   { key: 'note', title: 'Catatan', width: 180 },
 ];
 
@@ -171,7 +174,7 @@ export default function Demo() {
             </Button>
           }
         >
-          <p className="mb-3 text-sm text-ink/65 dark:text-ink-dark/65">Ketik qty fisik, atau salin satu kolom dari spreadsheet lalu klik sel Qty fisik pertama dan tekan Ctrl+V. Baris yang berselisih wajib diberi alasan; sel Selisih bersudut merah selama alasannya kosong.</p>
+          <p className="mb-3 text-sm text-ink/65 dark:text-ink-dark/65">Ketik qty fisik, atau salin satu kolom dari spreadsheet lalu klik sel Qty fisik pertama dan tekan Ctrl+V. Baris yang berselisih wajib diberi alasan; sel Alasan bersudut merah selama masih kosong.</p>
           <EditableGrid columns={columns} value={rows} onChange={change} allowAddRow={false} allowDeleteRow={false} readOnly={submitted} height={420} size="small" aria-label={`Lembar hitung ${DOC.number}`} />
         </Card>
 
