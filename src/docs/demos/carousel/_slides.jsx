@@ -1,0 +1,60 @@
+/** Announcement banners shared by the Carousel demos. */
+import { CalendarIcon, CircleCheckIcon, ClockIcon, InfoIcon } from '@/components';
+
+export const SLIDES = [
+  {
+    tag: 'Keuangan',
+    title: 'Periode tutup buku Desember',
+    text: 'PR untuk bulan ini diterima paling lambat tanggal 25. PR setelahnya masuk periode Januari.',
+    action: 'Lihat jadwal',
+    icon: CalendarIcon,
+    tone: 'from-blue-700 via-primary to-sky-500',
+  },
+  {
+    tag: 'Vendor',
+    title: '12 vendor baru lolos verifikasi',
+    text: 'Vendor alat berat dan sparepart sudah bisa dipilih di RFQ mulai hari ini.',
+    action: 'Lihat vendor',
+    icon: CircleCheckIcon,
+    tone: 'from-emerald-700 via-emerald-600 to-teal-500',
+  },
+  {
+    tag: 'Approval',
+    title: '8 PO menunggu lebih dari 3 hari',
+    text: 'Mohon approver meninjau PO yang tertunda agar pengiriman tidak mundur.',
+    action: 'Buka antrean',
+    icon: ClockIcon,
+    tone: 'from-orange-600 via-amber-500 to-yellow-500',
+  },
+  {
+    tag: 'Sistem',
+    title: 'Pemeliharaan Sabtu malam',
+    text: 'Aplikasi tidak bisa diakses Sabtu pukul 22.00–24.00 WIB. Simpan draf sebelum jam tersebut.',
+    action: 'Detail',
+    icon: InfoIcon,
+    tone: 'from-rose-700 via-rose-600 to-pink-500',
+  },
+];
+
+/** One banner: label, title, text and an action on the left, a large icon on the right. */
+export function Slide({ tag, title, text, action, icon: Icon, tone }) {
+  return (
+    <div className={`relative flex h-52 items-center gap-6 overflow-hidden bg-linear-to-br px-14 pb-4 text-white ${tone}`}>
+      {/* soft circles for depth */}
+      <span className="pointer-events-none absolute -top-16 -right-10 size-56 rounded-full bg-white/10" />
+      <span className="pointer-events-none absolute -bottom-24 right-32 size-44 rounded-full bg-white/[0.07]" />
+
+      <div className="relative min-w-0 flex-1">
+        <span className="inline-block rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-medium tracking-wide">{tag}</span>
+        <h3 className="mt-2 text-xl leading-snug font-semibold">{title}</h3>
+        <p className="mt-1 max-w-md text-sm text-white/85">{text}</p>
+        <button type="button" className="mt-3 cursor-pointer rounded-md bg-white px-3 py-1.5 text-sm font-medium text-ink shadow-sm transition-colors hover:bg-white/90">
+          {action} →
+        </button>
+      </div>
+      <div className="relative hidden size-24 shrink-0 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/25 sm:flex">
+        <Icon size={44} strokeWidth={1.5} />
+      </div>
+    </div>
+  );
+}

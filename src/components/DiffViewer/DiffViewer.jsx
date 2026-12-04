@@ -1,0 +1,346 @@
+import { Fragment, useMemo, useState } from 'react';
+import { cx } from '../../lib/cx.js';
+import { countChanges, diffFields, diffRows, foldRows, wordDiff } from './diffUtils.js';
+
+const DEFAULT_LOCALE = {
+  before: 'Before',
+  after: 'After',
+  field: 'Field',
+  noChanges: 'No changes',
+  unchanged: (n) => `${n} unchanged ${n === 1 ? 'line' : 'lines'}`,
+  unchangedFields: (n) => `${n} unchanged ${n === 1 ? 'field' : 'fields'}`,
+  added: 'added',
+  removed: 'removed',
+  changed: 'changed',
+};
+
+const isRecord = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+// colors per side; the sign column keeps the meaning readable without color
+const TONE = {
+  remove: { row: 'bg-danger/10', gutter: 'bg-danger/15 text-danger/80 dark:text-danger-light/80', mark: 'rounded-sm bg-danger/25 dark:bg-danger/40', sign: '−' },
+  add: { row: 'bg-success/10', gutter: 'bg-success/15 text-success/90 dark:text-success-light/80', mark: 'rounded-sm bg-success/25 dark:bg-success/40', sign: '+' },
+  equal: { row: '', gutter: 'text-ink/35 dark:text-ink-dark/35', mark: '', sign: '' },
+};
+
+/** Line text, with the changed words wrapped in <del> / <ins>. */
+function Text({ line, side }) {
+  if (!line) return null;
+  if (!line.parts) return line.text === '' ? '​' : line.text;
+  const Tag = side === 'remove' ? 'del' : 'ins';
+  return line.parts.map((p, i) =>
+    p.changed ? (
+      <Tag key={i} className={cx('no-underline', TONE[side].mark)}>
+        {p.text}
+      </Tag>
+    ) : (
+      <Fragment key={i}>{p.text}</Fragment>
+    )
+  );
+}
+
+const numCell = 'w-[1%] min-w-10 px-2 text-right align-top whitespace-nowrap select-none tabular-nums';
+const signCell = 'w-4 pl-1 align-top select-none';
+const textCell = 'px-2 align-top whitespace-pre-wrap [overflow-wrap:anywhere]';
+
+/**
+ * Shows what changed between two versions: two texts line by line (with the changed words
+ * marked), or two records field by field (e.g. a purchase order and its revision).
+ *
+ * @param {string|object} oldValue
+ * @param {string|object} newValue
+ * @param {{ key, label?, render?, isEqual? }[]} fields   record mode: rows to compare, in order
+ * @param {boolean} splitView       text mode: old and new side by side (default) or in one column
+ * @param {number} context          unchanged lines kept around each change (default 3; Infinity = all)
+ * @param {boolean} hideUnchanged   record mode: list only the changed fields
+ * @param {boolean} ignoreWhitespace
+ * @param {boolean} showLineNumbers
+ * @param {React.ReactNode} oldTitle / newTitle   column headings
+ * @param {object} locale
+ */
+export default function DiffViewer({
+  oldValue,
+  newValue,
+  fields,
+  splitView = true,
+  context = 3,
+  hideUnchanged = false,
+  ignoreWhitespace = false,
+  showLineNumbers = true,
+  wordDiff: words = true,
+  oldTitle,
+  newTitle,
+  locale: localeProp,
+  className,
+  style,
+  'aria-label': ariaLabel,
+}) {
+  const locale = { ...DEFAULT_LOCALE, ...localeProp };
+  const recordMode = isRecord(oldValue) || isRecord(newValue) || !!fields;
+
+  const box = cx('overflow-hidden rounded-lg border border-line bg-surface text-ink dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark', className);
+
+  return recordMode ? (
+    <FieldDiff {...{ oldValue, newValue, fields, hideUnchanged, oldTitle, newTitle, locale, box, style, ariaLabel, words }} />
+  ) : (
+    <TextDiff {...{ oldValue, newValue, splitView, context, ignoreWhitespace, showLineNumbers, words, oldTitle, newTitle, locale, box, style, ariaLabel }} />
+  );
+}
+
+/** "+3 −2" summary, colored and spelled out for screen readers. */
+function Summary({ added, removed, locale }) {
+  return (
+    <span className="ml-auto flex shrink-0 items-center gap-2 font-mono text-xs tabular-nums">
+      <span className="text-success dark:text-success-light" title={`${added} ${locale.added}`}>
+        +{added}
+        <span className="sr-only"> {locale.added}</span>
+      </span>
+      <span className="text-danger dark:text-danger-light" title={`${removed} ${locale.removed}`}>
+        −{removed}
+        <span className="sr-only"> {locale.removed}</span>
+      </span>
+    </span>
+  );
+}
+
+const headerBase = 'border-b border-line bg-page py-2 text-sm font-medium dark:border-line-dark dark:bg-page-dark';
+
+function TextDiff({ oldValue, newValue, splitView, context, ignoreWhitespace, showLineNumbers, words, oldTitle, newTitle, locale, box, style, ariaLabel }) {
+  const rows = useMemo(() => diffRows(oldValue, newValue, { ignoreWhitespace, words }), [oldValue, newValue, ignoreWhitespace, words]);
+  const parts = useMemo(() => foldRows(rows, context), [rows, context]);
+  const { added, removed } = countChanges(rows);
+  const [opened, setOpened] = useState(() => new Set()); // fold starts the user expanded
+  const cols = splitView ? (showLineNumbers ? 6 : 4) : showLineNumbers ? 4 : 2;
+
+  const sideCells = (line, type, keyPrefix) => {
+    const tone = TONE[line ? type : 'equal'];
+    const empty = !line;
+    return [
+      showLineNumbers && (
+        <td key={`${keyPrefix}n`} className={cx(numCell, empty ? 'bg-page dark:bg-page-dark' : tone.gutter)}>
+          {line?.num}
+        </td>
+      ),
+      <td key={`${keyPrefix}s`} className={cx(signCell, empty ? 'bg-page dark:bg-page-dark' : cx(tone.row, type === 'remove' ? 'text-danger' : 'text-success'))} aria-hidden="true">
+        {line && tone.sign}
+      </td>,
+      <td key={`${keyPrefix}t`} className={cx(textCell, empty ? 'bg-page dark:bg-page-dark' : tone.row, splitView && keyPrefix === 'o' && 'border-r border-line dark:border-line-dark')}>
+        <Text line={line} side={type} />
+      </td>,
+    ];
+  };
+
+  const splitRow = (r, i) => {
+    const oldType = r.type === 'equal' ? 'equal' : 'remove';
+    const newType = r.type === 'equal' ? 'equal' : 'add';
+    return (
+      <tr key={i}>
+        {sideCells(r.old, r.old ? oldType : 'equal', 'o')}
+        {sideCells(r.new, r.new ? newType : 'equal', 'n')}
+      </tr>
+    );
+  };
+
+  // one column: each change block shows its removed lines, then its added lines
+  const unifiedRows = (list) => {
+    const out = [];
+    let block = [];
+    const line = (type, l, key) => {
+      const tone = TONE[type];
+      out.push(
+        <tr key={key}>
+          {showLineNumbers && <td className={cx(numCell, tone.gutter)}>{type !== 'add' ? l.old.num : ''}</td>}
+          {showLineNumbers && <td className={cx(numCell, tone.gutter)}>{type !== 'remove' ? l.new.num : ''}</td>}
+          <td className={cx(signCell, tone.row, type === 'remove' ? 'text-danger' : 'text-success')} aria-hidden="true">
+            {tone.sign}
+          </td>
+          <td className={cx(textCell, tone.row)}>
+            <Text line={type === 'remove' ? l.old : type === 'add' ? l.new : l.old} side={type} />
+          </td>
+        </tr>
+      );
+    };
+    const flush = () => {
+      block.filter((r) => r.old).forEach((r) => line('remove', r, `r${r.old.num}`));
+      block.filter((r) => r.new).forEach((r) => line('add', r, `a${r.new.num}`));
+      block = [];
+    };
+    for (const r of list) {
+      if (r.type === 'equal') {
+        flush();
+        line('equal', r, `e${r.old.num}`);
+      } else block.push(r);
+    }
+    flush();
+    return out;
+  };
+
+  return (
+    <div className={box} style={style}>
+      {(oldTitle || newTitle || rows.length > 0) && (
+        <div className={cx(headerBase, splitView ? 'grid grid-cols-2' : 'flex items-center gap-3 px-3')}>
+          {splitView ? (
+            <>
+              <span className="truncate border-r border-line px-3 dark:border-line-dark">{oldTitle ?? locale.before}</span>
+              <span className="flex min-w-0 items-center gap-3 px-3">
+                <span className="truncate">{newTitle ?? locale.after}</span>
+                <Summary added={added} removed={removed} locale={locale} />
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="truncate">
+                {oldTitle ?? locale.before} → {newTitle ?? locale.after}
+              </span>
+              <Summary added={added} removed={removed} locale={locale} />
+            </>
+          )}
+        </div>
+      )}
+      <div className="overflow-x-auto">
+        <table className="w-full table-fixed border-collapse font-mono text-[13px] leading-5" aria-label={ariaLabel}>
+          {splitView && (
+            <colgroup>
+              {showLineNumbers && <col className="w-12" />}
+              <col className="w-5" />
+              <col />
+              {showLineNumbers && <col className="w-12" />}
+              <col className="w-5" />
+              <col />
+            </colgroup>
+          )}
+          {!splitView && (
+            <colgroup>
+              {showLineNumbers && <col className="w-12" />}
+              {showLineNumbers && <col className="w-12" />}
+              <col className="w-5" />
+              <col />
+            </colgroup>
+          )}
+          <tbody>
+            {added === 0 && removed === 0 ? (
+              <tr>
+                <td colSpan={cols} className="px-3 py-6 text-center font-sans text-sm text-ink/50 dark:text-ink-dark/50">
+                  {locale.noChanges}
+                </td>
+              </tr>
+            ) : (
+              parts.map((p, pi) => {
+                if (p.fold && !opened.has(p.start)) {
+                  return (
+                    <tr key={`f${p.start}`}>
+                      <td colSpan={cols} className="p-0">
+                        <button
+                          type="button"
+                          onClick={() => setOpened((s) => new Set(s).add(p.start))}
+                          className="flex w-full cursor-pointer items-center justify-center gap-2 border-y border-line bg-primary/[0.06] py-1 font-sans text-xs text-primary transition-colors hover:bg-primary/[0.12] focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none focus-visible:ring-inset dark:border-line-dark dark:text-primary-light"
+                        >
+                          <span aria-hidden="true">↕</span>
+                          {locale.unchanged(p.rows.length)}
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                }
+                return <Fragment key={pi}>{splitView ? p.rows.map((r, i) => splitRow(r, `${pi}-${i}`)) : unifiedRows(p.rows)}</Fragment>;
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+const show = (v, render) => {
+  if (v === undefined || v === null || v === '') return null;
+  if (render) return render(v);
+  if (typeof v === 'object') return JSON.stringify(v);
+  return String(v);
+};
+
+/** "+2" / "−1.500": how much a number went up or down, in the field's own format. */
+function Delta({ from, to, render }) {
+  if (typeof from !== 'number' || typeof to !== 'number' || from === to) return null;
+  const d = to - from;
+  return (
+    <span className="ml-2 rounded bg-black/[0.05] px-1.5 py-px text-xs whitespace-nowrap text-ink/60 tabular-nums dark:bg-white/10 dark:text-ink-dark/60">
+      {d > 0 ? '+' : '−'}
+      {show(Math.abs(d), render)}
+    </span>
+  );
+}
+
+function FieldDiff({ oldValue, newValue, fields, hideUnchanged, oldTitle, newTitle, locale, box, style, ariaLabel, words }) {
+  const all = useMemo(() => diffFields(oldValue, newValue, fields), [oldValue, newValue, fields]);
+  const changed = all.filter((f) => f.changed);
+  const list = hideUnchanged ? changed : all;
+  const hidden = all.length - list.length;
+  const empty = <span className="text-ink/30 dark:text-ink-dark/30">—</span>;
+
+  const cell = (f, side) => {
+    const v = side === 'old' ? f.old : f.new;
+    const shown = show(v, f.render);
+    if (!f.changed) return shown ?? empty;
+    if (shown === null) return empty;
+    // plain text on both sides: mark only the changed words
+    const a = show(f.old, f.render);
+    const b = show(f.new, f.render);
+    // numbers change as a whole ("Rp 12.450.000" -> "Rp 12.200.000"), so only text gets word marks
+    const numeric = typeof f.old === 'number' || typeof f.new === 'number';
+    if (words && !numeric && typeof a === 'string' && typeof b === 'string') {
+      const parts = wordDiff(a, b)[side];
+      return <Text line={{ text: shown, parts }} side={side === 'old' ? 'remove' : 'add'} />;
+    }
+    return <Text line={{ text: shown, parts: [{ text: shown, changed: true }] }} side={side === 'old' ? 'remove' : 'add'} />;
+  };
+
+  return (
+    <div className={box} style={style}>
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-sm" aria-label={ariaLabel}>
+          <thead>
+            <tr className="border-b border-line bg-page text-left font-medium dark:border-line-dark dark:bg-page-dark">
+              <th className="w-[1%] px-3 py-2 font-medium whitespace-nowrap">{locale.field}</th>
+              <th className="px-3 py-2 font-medium">{oldTitle ?? locale.before}</th>
+              <th className="px-3 py-2 font-medium">
+                <span className="flex items-center gap-3">
+                  {newTitle ?? locale.after}
+                  <span className="ml-auto text-xs font-normal text-ink/50 dark:text-ink-dark/50">
+                    {changed.length} {locale.changed}
+                  </span>
+                </span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {list.length === 0 && (
+              <tr>
+                <td colSpan={3} className="px-3 py-6 text-center text-ink/50 dark:text-ink-dark/50">
+                  {locale.noChanges}
+                </td>
+              </tr>
+            )}
+            {list.map((f) => (
+              <tr key={f.key} className="border-b border-line last:border-b-0 dark:border-line-dark">
+                <th scope="row" className={cx('px-3 py-2 text-left align-top font-normal whitespace-nowrap', f.changed ? 'font-medium' : 'text-ink/60 dark:text-ink-dark/60')}>
+                  <span className="flex items-center gap-2">
+                    <span className={cx('size-1.5 shrink-0 rounded-full', f.changed ? 'bg-warning' : 'bg-transparent')} aria-hidden="true" />
+                    {f.label}
+                    {f.changed && <span className="sr-only"> ({locale.changed})</span>}
+                  </span>
+                </th>
+                <td className={cx('px-3 py-2 align-top break-words', f.changed && f.old != null && f.old !== '' && 'bg-danger/[0.07]')}>{cell(f, 'old')}</td>
+                <td className={cx('px-3 py-2 align-top break-words', f.changed && f.new != null && f.new !== '' && 'bg-success/[0.07]')}>
+                  {cell(f, 'new')}
+                  {f.changed && <Delta from={f.old} to={f.new} render={f.render} />}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {hidden > 0 && <div className="border-t border-line px-3 py-1.5 text-xs text-ink/50 dark:border-line-dark dark:text-ink-dark/50">{locale.unchangedFields(hidden)}</div>}
+    </div>
+  );
+}
