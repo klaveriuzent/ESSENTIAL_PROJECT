@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal } from '../ConfigProvider/portal.jsx';
 import { cx } from '../../lib/cx.js';
 import { ChevronDown, ChevronLeft, ChevronRight, Clock, Plus } from '../../lib/icons.jsx';
 import Avatar from '../Avatar/Avatar.jsx';
 import Tag from '../Tag/Tag.jsx';
 import { useControlled } from '../Form/context.js';
 import { itemsOf, moveItem, positionOf, wipLevel } from './kanban.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const THEME = ['primary', 'secondary', 'success', 'danger', 'warning', 'info'];
 const colorVar = (c) => (THEME.includes(c) ? `var(--color-${c})` : c);
@@ -106,7 +107,7 @@ export default function KanbanBoard({
   locale: localeProp,
   className,
 }) {
-  const locale = { ...DEFAULT_LOCALE, ...localeProp };
+  const locale = useComponentLocale('KanbanBoard', DEFAULT_LOCALE, localeProp);
   const small = size === 'small';
   const laned = Array.isArray(lanes) && lanes.length > 0;
   // the list layout ignores lanes: cards group per column only, and a move keeps the item's lane

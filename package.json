@@ -4,11 +4,16 @@
   "private": true,
   "type": "module",
   "files": [
-    "lib"
+    "lib",
+    "types"
   ],
   "module": "./lib/essential-ui.js",
+  "types": "./types/index.d.ts",
   "exports": {
-    ".": "./lib/essential-ui.js",
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./lib/essential-ui.js"
+    },
     "./style.css": "./lib/style.css",
     "./tailwind.css": "./lib/tailwind.css",
     "./theme.css": "./lib/theme.css"
@@ -25,7 +30,12 @@
     "test": "node --test \"tests/**/*.test.js\"",
     "lint": "oxlint",
     "check": "npm run lint && npm test && npm run build",
-    "mcp": "node mcp/server.js"
+    "mcp": "node mcp/server.js",
+    "visual": "node scripts/visual.mjs",
+    "visual:update": "node scripts/visual.mjs --update",
+    "a11y": "node scripts/a11y.mjs",
+    "gen:types": "node scripts/gen-types.mjs",
+    "gen:locale": "node scripts/gen-locale-en.mjs"
   },
   "peerDependencies": {
     "react": "^19.0.0",

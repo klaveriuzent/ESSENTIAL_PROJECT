@@ -5,6 +5,7 @@ import { formatDuration, fullTime } from '../../lib/time.js';
 import { useNow } from '../../lib/useNow.js';
 import Tag from '../Tag/Tag.jsx';
 import { slaState } from './sla.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const DEFAULT_LOCALE = {
   left: (d) => `${d} left`,
@@ -37,7 +38,7 @@ const BAR = { ok: 'bg-primary', warn: 'bg-warning', over: 'bg-danger', done: 'bg
  * @param {object} locale                   texts: left(d), overdue(d), doneEarly(d), doneOnTime, doneLate(d), due, units, lang
  */
 export default function SlaBadge({ deadline, start, warnAt, warnBefore, doneAt, variant = 'tag', format, onExpire, locale: localeProp, className }) {
-  const locale = { ...DEFAULT_LOCALE, ...localeProp };
+  const locale = useComponentLocale('SlaBadge', DEFAULT_LOCALE, localeProp);
   // tick every second in the last hour, otherwise every 30 seconds; no ticking once done
   const peek = slaState({ deadline, start, warnAt, warnBefore, doneAt });
   const now = useNow(Math.abs(peek.remaining) < 36e5 ? 1000 : 30000, !doneAt);

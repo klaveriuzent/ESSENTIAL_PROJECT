@@ -1,5 +1,6 @@
 import { MARGIN_Y, cx, unless } from '../../lib/cx.js';
 import { Inbox } from '../../lib/icons.jsx';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 /** Default picture: an empty tray in a soft grey square (the kit's icon-tile look). */
 function DefaultImage() {
@@ -22,6 +23,8 @@ function SimpleImage() {
 const PRESENTED_IMAGE_DEFAULT = <DefaultImage />;
 const PRESENTED_IMAGE_SIMPLE = <SimpleImage />;
 
+const DEFAULT_LOCALE = { description: 'No data' };
+
 /**
  * Empty state: "no data yet", optionally with an action below.
  *
@@ -30,7 +33,9 @@ const PRESENTED_IMAGE_SIMPLE = <SimpleImage />;
  * @param {React.ReactNode|false} description   default 'No data'; false hides it
  * @param {React.ReactNode} children       footer, e.g. a button
  */
-export default function Empty({ image = PRESENTED_IMAGE_DEFAULT, imageStyle, description = 'No data', className, style, children }) {
+export default function Empty({ locale: localeProp, image = PRESENTED_IMAGE_DEFAULT, imageStyle, description: descriptionProp, className, style, children }) {
+  const locale = useComponentLocale('Empty', DEFAULT_LOCALE, localeProp);
+  const description = descriptionProp === undefined ? locale.description : descriptionProp;
   const simple = image === PRESENTED_IMAGE_SIMPLE;
   return (
     <div className={cx('flex flex-col items-center px-2 text-center text-sm', unless(className, simple ? 'my-2' : 'my-8', MARGIN_Y), className)} style={style}>

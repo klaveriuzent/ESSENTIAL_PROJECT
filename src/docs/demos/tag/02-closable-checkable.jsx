@@ -32,7 +32,7 @@ export default function Demo() {
         </Tag>
       </div>
       <div className="flex flex-wrap items-center gap-1">
-        <span className="me-2 text-sm text-ink/60 dark:text-ink-dark/60">Category:</span>
+        <span className="me-2 text-sm text-ink/65 dark:text-ink-dark/60">Category:</span>
         {categories.map((cat) => (
           <Tag.CheckableTag key={cat} checked={selected.includes(cat)} onChange={(checked) => toggle(cat, checked)}>
             {cat}

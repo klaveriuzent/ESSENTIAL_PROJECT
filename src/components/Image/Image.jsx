@@ -1,9 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal } from '../ConfigProvider/portal.jsx';
 import { ChevronLeft, ChevronRight, Download, Eye, Image as ImageIcon, RotateCcw, X, createIcon } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 import { useOverlay, usePresence } from '../../lib/overlay.js';
 import { clampOffset, rotatedSize, stepIndex, stepScale, transformOf, zoomAt } from './imageUtils.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const ZoomIn = createIcon('ZoomIn', [['circle', { cx: 11, cy: 11, r: 8 }], ['path', { d: 'm21 21-4.35-4.35' }], ['path', { d: 'M11 8v6' }], ['path', { d: 'M8 11h6' }]]);
 const ZoomOut = createIcon('ZoomOut', [['circle', { cx: 11, cy: 11, r: 8 }], ['path', { d: 'm21 21-4.35-4.35' }], ['path', { d: 'M8 11h6' }]]);
@@ -273,7 +274,7 @@ function useMaybeControlled(value, initial, onChange) {
  * @param {object} locale
  */
 export default function Image({ src, alt = '', width, height, fallback, placeholder = true, preview = true, locale: localeProp, className, style, rootClassName, rootStyle, onError, onLoad, ...imgProps }) {
-  const locale = { ...DEFAULT_LOCALE, ...localeProp };
+  const locale = useComponentLocale('Image', DEFAULT_LOCALE, localeProp);
   const group = useContext(GroupContext);
   const [current, setCurrent] = useState(src);
   const [status, setStatus] = useState('loading');
@@ -378,7 +379,7 @@ export default function Image({ src, alt = '', width, height, fallback, placehol
  * @param {object} locale
  */
 function PreviewGroup({ items: itemsProp, preview = {}, locale: localeProp, children }) {
-  const locale = { ...DEFAULT_LOCALE, ...localeProp };
+  const locale = useComponentLocale('Image', DEFAULT_LOCALE, localeProp);
   const registry = useRef(new Map()); // id -> { src, alt }, in mount order
   const [, bump] = useState(0);
   const [open, setOpen] = useMaybeControlled(preview.open, false, preview.onOpenChange);

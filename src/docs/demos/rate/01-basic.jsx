@@ -10,7 +10,7 @@ import { Rate } from '@/components';
 
 const HINTS = ['Buruk', 'Kurang', 'Cukup', 'Baik', 'Sangat baik'];
 const row = 'flex flex-wrap items-center gap-3';
-const label = 'w-28 shrink-0 text-sm text-ink/60 dark:text-ink-dark/60';
+const label = 'w-28 shrink-0 text-sm text-ink/65 dark:text-ink-dark/60';
 
 export default function Demo({ size = 'middle' }) {
   const [value, setValue] = useState(3);

@@ -7,7 +7,7 @@
 import { Splitter } from '@/components';
 
 const box = 'flex h-full flex-col p-4 text-sm';
-const label = 'text-xs font-medium tracking-wide text-ink/50 uppercase dark:text-ink-dark/50';
+const label = 'text-xs font-medium tracking-wide text-ink/65 uppercase dark:text-ink-dark/60';
 
 export default function Demo() {
   return (

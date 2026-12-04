@@ -73,7 +73,7 @@ function NotificationItem({ store, item, move }) {
       {closable && (
         <button
           type="button"
-          aria-label="Close"
+          aria-label={store.getConfig().locale?.close ?? 'Close'}
           onClick={(e) => {
             e.stopPropagation();
             store.close(item.key);

@@ -21,7 +21,7 @@ export default function Demo() {
   return (
     <>
       <Tabs items={items} activeKey={active} onChange={setActive} />
-      <p className="mt-4 text-sm text-ink/60">activeKey: {active}</p>
+      <p className="mt-4 text-sm text-ink/65">activeKey: {active}</p>
     </>
   );
 }

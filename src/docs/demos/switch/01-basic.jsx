@@ -17,7 +17,7 @@ export default function Demo() {
       <Switch size="small" defaultChecked />
       <Switch loading defaultChecked />
       <Switch disabled />
-      <span className="text-sm text-ink/60">checked: {String(on)}</span>
+      <span className="text-sm text-ink/65">checked: {String(on)}</span>
     </div>
   );
 }

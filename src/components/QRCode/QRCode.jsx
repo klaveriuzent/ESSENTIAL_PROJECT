@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { CircleCheck, Loader2, RotateCcw } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 import { encodeQR, modulesToPath } from './qrUtils.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const DEFAULT_LOCALE = {
   label: 'QR code',
@@ -45,7 +46,7 @@ export default function QRCode({
   style,
   'aria-label': ariaLabel,
 }) {
-  const locale = { ...DEFAULT_LOCALE, ...localeProp };
+  const locale = useComponentLocale('QRCode', DEFAULT_LOCALE, localeProp);
   const level = errorLevel ?? (icon ? 'H' : 'M');
   const qr = useMemo(() => {
     try {

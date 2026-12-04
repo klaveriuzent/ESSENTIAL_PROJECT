@@ -34,6 +34,8 @@ export default function UsingWithAI() {
           ],
           [<C>search_docs</C>, <>Finds components by keyword in Indonesian or English, e.g. <C>signature</C>, <C>approval</C>, <C>upload</C>.</>],
           [<C>get_guide</C>, <>A guide page: <C>getting-started</C>, <C>introduction</C>, or <C>ai-mcp</C> (this page).</>],
+          [<C>scaffold_page</C>, <>Writes a complete page (<C>list</C>, <C>detail</C>, <C>form</C>, <C>dashboard</C>, <C>approval</C>) from the entity name and its fields, e.g. &quot;Make a Purchase Order approval page with vendor, total and status fields&quot;.</>],
+          [<><C>list_patterns</C> / <C>get_pattern</C></>, <>Recipes for common screens, including AI summary, plain-words search and filling fields from a document.</>],
         ]}
       />
       <P>

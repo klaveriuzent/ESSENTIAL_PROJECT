@@ -27,7 +27,7 @@ export default function Demo() {
             ))}
           </ul>
         )}
-        {clicked && <p className="mt-2 text-xs text-ink/50 dark:text-ink-dark/50">onEventClick: {clicked}</p>}
+        {clicked && <p className="mt-2 text-xs text-ink/65 dark:text-ink-dark/60">onEventClick: {clicked}</p>}
       </div>
     </div>
   );

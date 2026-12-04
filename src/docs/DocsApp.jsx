@@ -302,10 +302,14 @@ export default function DocsApp() {
                     ) : (
                       <DemoPlaceholders count={demoIdsFor(sec.id).length} />
                     )}
-                    <h3 className={cx('mt-10 mb-4 font-semibold text-gray-900 dark:text-gray-100', combined ? 'text-xl' : 'text-2xl')}>API</h3>
-                    {sec.api.map((tbl) => (
-                      <ApiTable key={tbl.name} {...tbl} />
-                    ))}
+                    {sec.api?.length > 0 && (
+                      <>
+                        <h3 className={cx('mt-10 mb-4 font-semibold text-gray-900 dark:text-gray-100', combined ? 'text-xl' : 'text-2xl')}>API</h3>
+                        {sec.api.map((tbl) => (
+                          <ApiTable key={tbl.name} {...tbl} />
+                        ))}
+                      </>
+                    )}
                   </section>
                 ))}
               </>

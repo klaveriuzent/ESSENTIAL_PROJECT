@@ -5,6 +5,7 @@ import { useControlled } from '../Form/context.js';
 import Input from '../Input/Input.jsx';
 import Select from '../Select/Select.jsx';
 import { pageItems } from './pageItems.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const DEFAULT_LOCALE = {
   itemsPerPage: '/ page',
@@ -75,7 +76,7 @@ export default function Pagination({
   locale: localeProp,
   className,
 }) {
-  const locale = { ...DEFAULT_LOCALE, ...localeProp };
+  const locale = useComponentLocale('Pagination', DEFAULT_LOCALE, localeProp);
   const [pageSize, setPageSize] = useControlled(pageSizeProp, defaultPageSize);
   const [rawCurrent, setCurrent] = useControlled(currentProp, defaultCurrent);
   const count = Math.max(1, Math.ceil(total / pageSize));

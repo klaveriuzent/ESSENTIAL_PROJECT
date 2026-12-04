@@ -18,8 +18,8 @@ export default function Demo() {
           <Button size={size} icon={<Download />}>
             Export
           </Button>
-          <Button size={size} icon={<Search />} />
-          <Button type="primary" size={size} shape="circle" icon={<Search />} />
+          <Button size={size} icon={<Search />} aria-label="Search" />
+          <Button type="primary" size={size} shape="circle" icon={<Search />} aria-label="Search" />
           <Button size={size} shape="round">
             Round
           </Button>

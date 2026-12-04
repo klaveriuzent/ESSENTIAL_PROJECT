@@ -29,7 +29,7 @@ export default function Demo() {
         </div>
       </div>
       <Checkbox.Group options={[{ label: 'Enabled', value: 'a' }, { label: 'Disabled', value: 'b', disabled: true }]} defaultValue={['b']} />
-      <p className="text-sm text-ink/60">value: {JSON.stringify(checked)}</p>
+      <p className="text-sm text-ink/65">value: {JSON.stringify(checked)}</p>
     </div>
   );
 }

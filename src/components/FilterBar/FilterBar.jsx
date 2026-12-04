@@ -10,6 +10,7 @@ import InputNumber from '../InputNumber/InputNumber.jsx';
 import { FloatingTrigger } from '../Popover/Popover.jsx';
 import Select from '../Select/Select.jsx';
 import { describeValue, isComplete, operatorsOf } from './filters.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const DEFAULT_LOCALE = {
   search: 'Search…',
@@ -355,7 +356,7 @@ export default function FilterBar({
   locale: localeProp,
   className,
 }) {
-  const locale = { ...DEFAULT_LOCALE, ...localeProp, ops: { ...DEFAULT_LOCALE.ops, ...localeProp?.ops } };
+  const locale = useComponentLocale('FilterBar', DEFAULT_LOCALE, localeProp);
   const [filters, setFilters] = useControlled(valueProp, defaultValue);
   const [text, setText] = useControlled(searchProp, defaultSearchValue);
   const list = filters ?? [];

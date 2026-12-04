@@ -2,6 +2,7 @@ import { cloneElement, isValidElement, useEffect, useId, useRef, useState } from
 import { CircleAlert, Eye, FileText, Image as ImageIcon, Loader2, Trash2 } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 import { fullWidthUnless, useFieldProps } from '../Form/context.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 /** Return this from beforeUpload to drop the file completely (Upload.LIST_IGNORE). */
 const LIST_IGNORE = Symbol('LIST_IGNORE');
@@ -46,7 +47,7 @@ function ProgressBar({ percent }) {
 const iconButton =
   'flex size-6 shrink-0 cursor-pointer items-center justify-center rounded text-ink/45 dark:text-ink-dark/45 transition-colors hover:bg-black/5 hover:text-ink dark:hover:text-ink-dark dark:hover:bg-white/10 [&_svg]:size-4';
 
-function ListItem({ file, listType, onRemove, onPreview, disabled }) {
+function ListItem({ file, listType, onRemove, onPreview, disabled, locale }) {
   const error = file.status === 'error';
   const uploading = file.status === 'uploading';
   const thumb = file.thumbUrl ?? file.url;
@@ -79,12 +80,12 @@ function ListItem({ file, listType, onRemove, onPreview, disabled }) {
         {(!uploading || !disabled) && (
           <div className="absolute inset-1.5 flex items-center justify-center gap-1 rounded bg-black/50 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
             {!uploading && (file.url || thumb) && (
-              <button type="button" aria-label={`Preview ${file.name}`} onClick={() => onPreview?.(file)} className={cx(iconButton, 'text-white/85 hover:bg-white/20 hover:text-white')}>
+              <button type="button" aria-label={locale.preview(file.name)} onClick={() => onPreview?.(file)} className={cx(iconButton, 'text-white/85 hover:bg-white/20 hover:text-white')}>
                 <Eye />
               </button>
             )}
             {!disabled && (
-              <button type="button" aria-label={`Remove ${file.name}`} onClick={() => onRemove(file)} className={cx(iconButton, 'text-white/85 hover:bg-white/20 hover:text-white')}>
+              <button type="button" aria-label={locale.remove(file.name)} onClick={() => onRemove(file)} className={cx(iconButton, 'text-white/85 hover:bg-white/20 hover:text-white')}>
                 <Trash2 />
               </button>
             )}
@@ -133,7 +134,7 @@ function ListItem({ file, listType, onRemove, onPreview, disabled }) {
       {!disabled && (
         <button
           type="button"
-          aria-label={`Remove ${file.name}`}
+          aria-label={locale.remove(file.name)}
           onClick={() => onRemove(file)}
           className={cx(iconButton, !picture && 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100')}
         >
@@ -143,6 +144,8 @@ function ListItem({ file, listType, onRemove, onPreview, disabled }) {
     </li>
   );
 }
+
+const DEFAULT_LOCALE = { remove: (name) => `Remove ${name}`, preview: (name) => `Preview ${name}` };
 
 /**
  * File upload.
@@ -165,6 +168,7 @@ function ListItem({ file, listType, onRemove, onPreview, disabled }) {
  * @param {boolean} disabled
  */
 export default function Upload({
+  locale: localeProp,
   action,
   method = 'post',
   name = 'file',
@@ -188,6 +192,7 @@ export default function Upload({
   children,
   _dragger = false,
 }) {
+  const locale = useComponentLocale('Upload', DEFAULT_LOCALE, localeProp);
   const { disabled, id } = useFieldProps({ disabled: disabledProp });
   const [innerList, setInnerList] = useState(defaultFileList);
   const list = fileListProp ?? innerList;
@@ -390,7 +395,7 @@ export default function Upload({
   }
 
   const items = showUploadList
-    ? list.map((f) => <ListItem key={f.uid} file={f} listType={listType} onRemove={remove} onPreview={onPreview} disabled={disabled} />)
+    ? list.map((f) => <ListItem key={f.uid} file={f} listType={listType} onRemove={remove} onPreview={onPreview} disabled={disabled} locale={locale} />)
     : null;
 
   if (listType === 'picture-card') {

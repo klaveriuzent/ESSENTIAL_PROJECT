@@ -4,6 +4,9 @@ import { getFocusable } from '../../lib/focus.js';
 import { lockScroll, unlockScroll, useEscapeLayer } from '../../lib/overlay.js';
 import Breadcrumb from '../Breadcrumb/Breadcrumb.jsx';
 import LoadingBar from '../LoadingBar/LoadingBar.jsx';
+import { useComponentLocale } from '../ConfigProvider/context.js';
+
+const DEFAULT_LOCALE = { skipLink: 'Skip to main content' };
 
 // Below Tailwind's `lg` breakpoint (1024px) the sidebar becomes off-canvas
 // (floating over the content).
@@ -76,10 +79,13 @@ export default function AdminLayout({
   collapsed: collapsedProp,
   defaultCollapsed = false,
   onCollapse,
-  skipLink = 'Skip to main content',
+  skipLink: skipLinkProp,
   loading = false,
+  locale: localeProp,
   children,
 }) {
+  const locale = useComponentLocale('AdminLayout', DEFAULT_LOCALE, localeProp);
+  const skipLink = skipLinkProp === undefined ? locale.skipLink : skipLinkProp;
   const mainId = useId();
   const isMobile = useMediaQuery(MOBILE_QUERY);
   const [innerCollapsed, setInnerCollapsed] = useState(defaultCollapsed);

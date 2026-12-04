@@ -2,6 +2,9 @@ import { Check, Clock, MinusCircle, RotateCcw, X } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 import Avatar, { initialsOf } from '../Avatar/Avatar.jsx';
 import Tag from '../Tag/Tag.jsx';
+import { useComponentLocale } from '../ConfigProvider/context.js';
+
+const DEFAULT_LOCALE = { approved: 'Approved', rejected: 'Rejected', revision: 'Revision requested', pending: 'Waiting for approval', waiting: 'Not yet', skipped: 'Skipped' };
 
 /** Per status: badge color + icon on the avatar, Tag color, and the default label. */
 const STATUS = {
@@ -27,7 +30,8 @@ const STATUS = {
  * @param {'vertical'|'horizontal'} orientation
  * @param {object} locale   status labels: { approved, rejected, revision, pending, waiting, skipped }
  */
-export default function ApprovalFlow({ items = [], orientation = 'vertical', locale, className }) {
+export default function ApprovalFlow({ items = [], orientation = 'vertical', locale: localeProp, className }) {
+  const locale = useComponentLocale('ApprovalFlow', DEFAULT_LOCALE, localeProp);
   // fill in missing statuses: decided levels keep theirs, the first open one is pending
   let open = false;
   const list = items.map((item) => {

@@ -6,6 +6,7 @@ import InputNumber from '../InputNumber/InputNumber.jsx';
 import { FloatingTrigger } from '../Popover/Popover.jsx';
 import Radio from '../Radio/Radio.jsx';
 import { formatColor, hsvToRgb, parseColor, rgbToHsv, sameColor, toCss, withChannel } from './colorUtils.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const DEFAULT_LOCALE = {
   picker: 'Choose color',
@@ -316,7 +317,7 @@ export default function ColorPicker({
   children,
   'aria-label': ariaLabel,
 }) {
-  const locale = { ...DEFAULT_LOCALE, ...localeProp };
+  const locale = useComponentLocale('ColorPicker', DEFAULT_LOCALE, localeProp);
   const { size, disabled, status, id } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp });
   const [value, setValue] = useControlled(valueProp, defaultValue);
   const [format, setFormatState] = useControlled(formatProp, defaultFormat);

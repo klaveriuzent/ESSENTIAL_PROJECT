@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { components, demosOf, findComponent, getComponent, getGuide, listComponents, searchDocs } from '../mcp/docs.js';
+import { KINDS, buildPage } from '../mcp/scaffold.js';
 import { handle, tools } from '../mcp/server.js';
 import { pages } from '../src/docs/pages.js';
 
@@ -65,6 +66,40 @@ describe('MCP server', () => {
     assert.throws(() => handle('tools/call', { name: 'nope' }), { code: -32602 });
     assert.throws(() => handle('nope'), { code: -32601 });
     assert.equal(handle('notifications/initialized'), undefined);
+  });
+
+  it('scaffolds every page kind with the components it uses imported', () => {
+    const fields = [
+      { name: 'title', label: 'Judul', required: true },
+      { name: 'status', label: 'Status', type: 'select', options: ['Draft', 'Pending', 'Approved'] },
+      { name: 'amount', label: 'Nilai', type: 'money' },
+      { name: 'neededBy', label: 'Dibutuhkan', type: 'date' },
+      { name: 'urgent', label: 'Mendesak', type: 'boolean' },
+    ];
+    for (const kind of KINDS) {
+      const { name, code } = buildPage({ kind, entity: 'Purchase Request', fields, import_from: 'repo' });
+      assert.match(name, /^PurchaseRequest\w+Page$/);
+      assert.match(code, new RegExp(`export default function ${name}`));
+      const imported = code.match(/import \{ ([^}]+) \} from '@\/components';/)[1].split(', ');
+      // every imported name is used, and every component tag used is imported
+      for (const n of imported) assert.ok(new RegExp(`\\b${n}\\b`).test(code.split('\n').slice(2).join('\n')), `${kind}: ${n} imported but unused`);
+      const tags = [...code.matchAll(/<([A-Z]\w*)/g)].map((m) => m[1]);
+      for (const tag of tags) assert.ok(imported.includes(tag), `${kind}: <${tag}> not imported`);
+      // brackets balance
+      for (const [open, close] of ['()', '{}', '[]']) assert.equal(code.split(open).length, code.split(close).length, `${kind}: ${open}${close} unbalanced`);
+    }
+    assert.throws(() => buildPage({ kind: 'nope', entity: 'X', fields }), /Unknown page kind/);
+  });
+
+  it('runs scaffold_page and the pattern tools', () => {
+    const res = handle('tools/call', { name: 'scaffold_page', arguments: { kind: 'form', entity: 'Vendor', fields: [{ name: 'email', type: 'email' }] } });
+    assert.equal(res.isError, false);
+    assert.match(res.content[0].text, /from 'essential-project'/);
+    assert.match(res.content[0].text, /type: 'email'/);
+    assert.match(handle('tools/call', { name: 'list_patterns', arguments: {} }).content[0].text, /`approval-page`/);
+    const pattern = handle('tools/call', { name: 'get_pattern', arguments: { id: 'smart-search', import_from: 'repo' } });
+    assert.match(pattern.content[0].text, /from '@\/components'/);
+    assert.equal(handle('tools/call', { name: 'get_pattern', arguments: { id: 'nope' } }).isError, true);
   });
 
   it('talks JSON-RPC over stdio, one message per line', async () => {

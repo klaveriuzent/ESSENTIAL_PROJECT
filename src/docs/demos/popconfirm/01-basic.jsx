@@ -31,7 +31,7 @@ export default function Demo() {
         <Button type="primary">Send (async)</Button>
       </Popconfirm>
 
-      <span className="text-sm text-ink/60">result: {log}</span>
+      <span className="text-sm text-ink/65">result: {log}</span>
     </div>
   );
 }

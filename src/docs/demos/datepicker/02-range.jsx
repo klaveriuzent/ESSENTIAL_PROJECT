@@ -24,7 +24,7 @@ export default function Demo() {
   return (
     <div className="grid max-w-sm gap-3">
       <RangePicker presets value={range} onChange={setRange} />
-      <p className="text-sm text-ink/60 dark:text-ink-dark/60">value: {JSON.stringify(range)}</p>
+      <p className="text-sm text-ink/65 dark:text-ink-dark/60">value: {JSON.stringify(range)}</p>
       <RangePicker presets={fiscal} placeholder={['From', 'Until']} />
       <RangePicker min="2026-12-01" max="2027-01-31" placeholder={['Dec 2026', 'Jan 2027 only']} />
     </div>

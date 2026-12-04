@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal } from '../ConfigProvider/portal.jsx';
 import { Check, ChevronDown, CircleX, Loader2, Search, X } from '../../lib/icons.jsx';
 import { HEIGHT, ROUNDED, cx, unless } from '../../lib/cx.js';
 import { useEscapeLayer } from '../../lib/overlay.js';
 import { FIELD_SIZES, fieldBox, fullWidthUnless, useControlled, useFieldProps } from '../Form/context.js';
 import { getValue } from '../Table/tableUtils.js';
 import { textOf } from './textOf.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const defaultFilter = (input, option) => textOf(option.label).toLowerCase().includes(input.toLowerCase());
 /** With columns, typing searches the label and every column's value (e.g. code, name, unit). */
@@ -14,6 +15,8 @@ const columnFilter = (columns) => (input, option) => {
   return [option.label, ...columns.map((c) => getValue(option, c.dataIndex))].some((v) => textOf(v ?? '').toLowerCase().includes(q));
 };
 const cellValue = (option, col, i) => (col.render ? col.render(getValue(option, col.dataIndex), option, i) : getValue(option, col.dataIndex));
+
+const DEFAULT_LOCALE = { notFound: 'No data', clear: 'Clear', remove: (label) => `Remove ${label}` };
 
 /**
  * Dropdown select.
@@ -36,6 +39,7 @@ const cellValue = (option, col, i) => (col.render ? col.render(getValue(option, 
  * @param {number} popupWidth        dropdown width in px (with columns default: the columns' widths, at least the field's)
  */
 export default function Select({
+  locale: localeProp,
   options = [],
   value: valueProp,
   defaultValue,
@@ -46,7 +50,7 @@ export default function Select({
   allowClear = false,
   loading = false,
   placeholder,
-  notFoundContent = 'No data',
+  notFoundContent: notFoundContentProp,
   listHeight = 256,
   columns,
   popupWidth,
@@ -57,6 +61,8 @@ export default function Select({
   variant: variantProp,
   className,
 }) {
+  const locale = useComponentLocale('Select', DEFAULT_LOCALE, localeProp);
+  const notFoundContent = notFoundContentProp ?? locale.notFound;
   const multiple = mode === 'multiple';
   const searchable = showSearch || multiple;
   const { size, disabled, status, id, variant } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
@@ -233,7 +239,7 @@ export default function Select({
             <span key={String(v)} className="flex h-6 max-w-full items-center gap-1 rounded bg-black/5 pr-1 pl-2 text-sm dark:bg-white/10">
               <span className="truncate">{labelOf(v)}</span>
               {!disabled && (
-                <button type="button" aria-label={`Remove ${labelOf(v)}`} onClick={(e) => removeTag(v, e)} className="cursor-pointer text-ink/45 hover:text-ink dark:text-ink-dark/45 dark:hover:text-ink-dark">
+                <button type="button" aria-label={locale.remove(labelOf(v))} onClick={(e) => removeTag(v, e)} className="cursor-pointer text-ink/45 hover:text-ink dark:text-ink-dark/45 dark:hover:text-ink-dark">
                   <X className="size-3" />
                 </button>
               )}
@@ -275,7 +281,7 @@ export default function Select({
         {allowClear && hasValue && !disabled && (
           <button
             type="button"
-            aria-label="Clear"
+            aria-label={locale.clear}
             onClick={clear}
             className="absolute top-1/2 right-2.5 flex -translate-y-1/2 cursor-pointer bg-surface text-ink/40 dark:text-ink-dark/40 opacity-0 group-hover/field:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 hover:text-ink/70 dark:hover:text-ink-dark/70 dark:bg-surface-dark [&_svg]:size-4"
           >

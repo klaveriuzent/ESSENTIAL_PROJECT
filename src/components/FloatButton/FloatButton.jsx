@@ -5,6 +5,7 @@ import { useEscapeLayer } from '../../lib/overlay.js';
 import Badge from '../Badge/Badge.jsx';
 import Tooltip from '../Tooltip/Tooltip.jsx';
 import { GROUP_DIRECTION, GROUP_HIDDEN_SHIFT, scrollAt } from './floatButtonUtils.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const ArrowUpToLine = createIcon('ArrowUpToLine', [['path', { d: 'M5 3h14' }], ['path', { d: 'm18 13-6-6-6 6' }], ['path', { d: 'M12 7v14' }]]);
 
@@ -146,7 +147,7 @@ function Group({
   children,
   'aria-label': ariaLabel,
 }) {
-  const locale = { ...DEFAULT_LOCALE, ...localeProp };
+  const locale = useComponentLocale('FloatButton', DEFAULT_LOCALE, localeProp);
   const [inner, setInner] = useState(false);
   const open = openProp ?? inner;
   const rootRef = useRef(null);
@@ -255,7 +256,7 @@ function Group({
  * @param {number} duration            ms of the smooth scroll (default 450; instant with reduced motion)
  */
 function BackTop({ visibilityHeight = 400, target, duration = 450, onClick, icon, tooltip, locale: localeProp, position = 'fixed', className, style, ...rest }) {
-  const locale = { ...DEFAULT_LOCALE, ...localeProp };
+  const locale = useComponentLocale('FloatButton', DEFAULT_LOCALE, localeProp);
   const group = useContext(GroupContext);
   const [visible, setVisible] = useState(false);
   const frame = useRef(0);

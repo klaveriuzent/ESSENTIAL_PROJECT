@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal } from '../ConfigProvider/portal.jsx';
 import { Calendar, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, CircleX } from '../../lib/icons.jsx';
 import { HEIGHT, ROUNDED, cx, unless } from '../../lib/cx.js';
 import { computePosition } from '../../lib/floating.js';
 import { useEscapeLayer } from '../../lib/overlay.js';
 import { FIELD_SIZES, fieldBox, fullWidthUnless, innerInput, useControlled, useFieldProps } from '../Form/context.js';
 import { DEFAULT_PRESETS, addDays, addMonths, isPreset, monthGrid, orderRange, parseISO, presetRange, startOfToday, toISO } from './dates.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const DEFAULT_LOCALE = {
   startPlaceholder: 'Start date',
+  clear: 'Clear',
   endPlaceholder: 'End date',
   prevYear: 'Previous year',
   prevMonth: 'Previous month',
@@ -69,7 +71,7 @@ export default function RangePicker({
   locale: localeProp,
   ...rest
 }) {
-  const locale = { ...DEFAULT_LOCALE, ...localeProp, presets: { ...DEFAULT_LOCALE.presets, ...localeProp?.presets } };
+  const locale = useComponentLocale('RangePicker', DEFAULT_LOCALE, localeProp);
   const field = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
   const { size, status, disabled, variant, id } = field;
   const s = FIELD_SIZES[size];
@@ -378,7 +380,7 @@ export default function RangePicker({
         {clearable && (
           <button
             type="button"
-            aria-label="Clear"
+            aria-label={locale.clear}
             onMouseDown={(e) => e.preventDefault()}
             onClick={(e) => {
               e.stopPropagation();

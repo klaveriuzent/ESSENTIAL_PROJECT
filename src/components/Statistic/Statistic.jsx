@@ -1,6 +1,7 @@
 import { ArrowDownRight, ArrowUpRight, Minus } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 import Countdown from './Countdown.jsx';
+import { useFormatLocale } from '../ConfigProvider/context.js';
 
 const THEME = ['primary', 'secondary', 'success', 'danger', 'warning', 'info'];
 const colorVar = (c) => (THEME.includes(c) ? `var(--color-${c})` : c);
@@ -46,8 +47,8 @@ function Statistic({
   prefix,
   suffix,
   precision,
-  groupSeparator = ',',
-  decimalSeparator = '.',
+  groupSeparator: groupProp,
+  decimalSeparator: decimalProp,
   valueStyle,
   formatter,
   loading = false,
@@ -57,6 +58,9 @@ function Statistic({
   trend,
   className,
 }) {
+  const fmt = useFormatLocale();
+  const groupSeparator = groupProp ?? fmt.groupSeparator ?? ',';
+  const decimalSeparator = decimalProp ?? fmt.decimalSeparator ?? '.';
   const { int, decimal } = formatValue(value, precision, groupSeparator, decimalSeparator);
   const body = (
     <>

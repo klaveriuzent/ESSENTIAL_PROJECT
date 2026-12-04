@@ -26,7 +26,7 @@ export default function Demo() {
         <Radio.Group options={options} value={value} onChange={(e) => setValue(e.target.value)} optionType="button" buttonStyle="solid" />
       </div>
       <Radio.Group options={[...options, { label: 'Yearly (disabled)', value: 'yearly', disabled: true }]} defaultValue="daily" />
-      <p className="text-sm text-ink/60">value: {JSON.stringify(value)}</p>
+      <p className="text-sm text-ink/65">value: {JSON.stringify(value)}</p>
     </div>
   );
 }

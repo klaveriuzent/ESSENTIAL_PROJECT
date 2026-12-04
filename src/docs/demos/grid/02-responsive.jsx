@@ -15,7 +15,7 @@ const stats = [
 ];
 
 const Box = ({ children, className = '' }) => (
-  <div className={`rounded bg-primary/70 px-3 py-2 text-center text-sm text-white ${className}`}>{children}</div>
+  <div className={`rounded bg-primary px-3 py-2 text-center text-sm text-white ${className}`}>{children}</div>
 );
 
 export default function Demo() {
@@ -33,7 +33,7 @@ export default function Demo() {
           </Col>
         ))}
       </Row>
-      <p className="text-sm text-ink/60 dark:text-ink-dark/60">Grid.useBreakpoint(): {active.join(', ')}</p>
+      <p className="text-sm text-ink/65 dark:text-ink-dark/60">Grid.useBreakpoint(): {active.join(', ')}</p>
 
       <Row gutter={16}>
         <Col span={8}><Box>col-8</Box></Col>

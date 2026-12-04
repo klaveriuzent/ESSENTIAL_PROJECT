@@ -2,12 +2,15 @@ import { Fragment } from 'react';
 import { ChevronDown, ChevronRight } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 import Dropdown from '../Dropdown/Dropdown.jsx';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 // the current (last) item: full text color and a heavier weight, not the muted link color
 const currentClass = 'inline-flex items-center gap-1 font-medium text-ink dark:text-ink-dark [&_svg]:size-4';
 
 const linkClass =
   'inline-flex items-center gap-1 rounded px-1 -mx-1 text-ink/55 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/55 dark:hover:bg-white/10 dark:hover:text-ink-dark [&_svg]:size-4';
+
+const DEFAULT_LOCALE = { label: 'Breadcrumb' };
 
 /**
  * Breadcrumb trail.
@@ -18,11 +21,12 @@ const linkClass =
  * @param {(item, params, items, paths) => React.ReactNode} itemRender  custom rendering, e.g. router links
  * @param {object} params        passed to itemRender
  */
-export default function Breadcrumb({ items = [], separator = <ChevronRight />, itemRender, params = {}, className }) {
+export default function Breadcrumb({ locale: localeProp, items = [], separator = <ChevronRight />, itemRender, params = {}, className }) {
+  const locale = useComponentLocale('Breadcrumb', DEFAULT_LOCALE, localeProp);
   const paths = [];
 
   return (
-    <nav aria-label="Breadcrumb" className={cx('text-sm', className)}>
+    <nav aria-label={locale.label} className={cx('text-sm', className)}>
       <ol className="flex flex-wrap items-center gap-y-1">
         {items.map((item, i) => {
           const last = i === items.length - 1;

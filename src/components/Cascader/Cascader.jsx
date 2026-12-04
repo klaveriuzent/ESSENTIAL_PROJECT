@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal } from '../ConfigProvider/portal.jsx';
 import { ChevronDown, ChevronRight, CircleX, Loader2, Search } from '../../lib/icons.jsx';
 import { HEIGHT, ROUNDED, cx, unless } from '../../lib/cx.js';
 import { useEscapeLayer } from '../../lib/overlay.js';
@@ -8,6 +8,7 @@ import { textOf } from '../Select/textOf.js';
 import { Highlight } from '../AutoComplete/AutoComplete.jsx';
 import { nextEnabled } from '../AutoComplete/autoCompleteUtils.js';
 import { columnsOf, findPath, hasChildren, searchPaths } from './cascaderUtils.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const EMPTY = [];
 
@@ -57,7 +58,7 @@ export default function Cascader({
   className,
   'aria-label': ariaLabel,
 }) {
-  const locale = { ...DEFAULT_LOCALE, ...localeProp };
+  const locale = useComponentLocale('Cascader', DEFAULT_LOCALE, localeProp);
   const { size, disabled, status, id, variant } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
   const [rawValue, setValue] = useControlled(valueProp, defaultValue);
   const value = Array.isArray(rawValue) ? rawValue : EMPTY;

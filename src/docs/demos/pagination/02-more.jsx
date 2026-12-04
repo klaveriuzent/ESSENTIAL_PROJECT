@@ -26,7 +26,7 @@ export default function Demo() {
         showTotal={(total, [from, to]) => `${from}-${to} of ${total} items`}
         align="start"
       />
-      <p className="text-sm text-ink/60">
+      <p className="text-sm text-ink/65">
         page: {page}, pageSize: {size}
       </p>
       <Pagination total={85} align="center" />

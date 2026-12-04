@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CircleAlert, CircleCheck, CircleX, Info, X } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 // box: default look; solid: full-color look (text color included); strip: accent stripe color
 const TYPES = {
@@ -28,7 +29,9 @@ const TYPES = {
  *                                       stripe on the left; soft = tinted box with a thin border (default for
  *                                       banner); solid = full-color box with light text
  */
-export default function Alert({
+const DEFAULT_LOCALE = { close: 'Close' };
+
+export default function Alert({ locale: localeProp,
   type: typeProp,
   message,
   title,
@@ -44,6 +47,7 @@ export default function Alert({
   variant: variantProp,
   className,
 }) {
+  const locale = useComponentLocale('Alert', DEFAULT_LOCALE, localeProp);
   const variant = variantProp ?? (banner ? 'soft' : 'accent');
   const [closing, setClosing] = useState(false);
   const [closed, setClosed] = useState(false);
@@ -107,7 +111,7 @@ export default function Alert({
           {(closable || closeIcon) && (
             <button
               type="button"
-              aria-label="Close"
+              aria-label={locale.close}
               onClick={close}
               className={cx(
                 'flex shrink-0 cursor-pointer items-center rounded transition-colors [&_svg]:size-4',

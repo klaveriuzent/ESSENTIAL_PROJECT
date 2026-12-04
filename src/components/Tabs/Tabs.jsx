@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Plus, X } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 import { useControlled } from '../Form/context.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const SIZES = {
   small: 'px-3 py-1.5 text-sm',
@@ -33,7 +34,9 @@ const BOX_SIZES = {
  * @param {boolean} hideAdd                  editable-card: hide the + button
  * @param {boolean} destroyOnHidden          unmount inactive panes (by default visited panes stay mounted)
  */
-export default function Tabs({
+const DEFAULT_LOCALE = { close: (label) => `Close ${label}`, tab: 'tab', add: 'Add tab' };
+
+export default function Tabs({ locale: localeProp,
   items = [],
   activeKey: activeKeyProp,
   defaultActiveKey,
@@ -49,6 +52,7 @@ export default function Tabs({
   destroyInactiveTabPane,
   className,
 }) {
+  const locale = useComponentLocale('Tabs', DEFAULT_LOCALE, localeProp);
   const firstKey = items.find((i) => !i.disabled)?.key;
   const [current, setCurrent] = useControlled(activeKeyProp, defaultActiveKey ?? firstKey);
   const activeKey = items.some((i) => i.key === current) ? current : firstKey;
@@ -238,7 +242,7 @@ export default function Tabs({
               {closable && (
                 <button
                   type="button"
-                  aria-label={`Close ${typeof item.label === 'string' ? item.label : 'tab'}`}
+                  aria-label={locale.close(typeof item.label === 'string' ? item.label : locale.tab)}
                   onClick={() => remove(item.key)}
                   className="mr-2 flex size-5 cursor-pointer items-center justify-center rounded text-ink/45 dark:text-ink-dark/45 hover:bg-black/5 hover:text-ink dark:hover:text-ink-dark dark:hover:bg-white/10"
                 >
@@ -262,7 +266,7 @@ export default function Tabs({
       {type === 'editable-card' && !hideAdd && (
         <button
           type="button"
-          aria-label="Add tab"
+          aria-label={locale.add}
           onClick={() => onEdit?.(undefined, 'add')}
           className={cx(
             'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md border border-line bg-page text-ink/60 dark:text-ink-dark/60 hover:text-primary dark:hover:text-primary-light dark:border-line-dark dark:bg-page-dark',

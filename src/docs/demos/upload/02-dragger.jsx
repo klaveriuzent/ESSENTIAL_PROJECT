@@ -17,7 +17,7 @@ export default function Demo() {
       <p className="font-medium">
         Drop files here or <span className="text-primary dark:text-primary-light">browse</span>
       </p>
-      <p className="mt-1 text-sm text-ink/55 dark:text-ink-dark/55">PDF or Excel only. You can upload several files at once.</p>
+      <p className="mt-1 text-sm text-ink/65 dark:text-ink-dark/60">PDF or Excel only. You can upload several files at once.</p>
     </Upload.Dragger>
   );
 }

@@ -3,6 +3,7 @@ import { CircleX, Eye, EyeOff, Loader2, Search as SearchIcon } from '../../lib/i
 import { HEIGHT, ROUNDED, cx, unless } from '../../lib/cx.js';
 import { FIELD_SIZES, addonClass, fakeEvent, fieldBox, fullWidthUnless, innerInput, useControlled, useFieldProps } from '../Form/context.js';
 import InputOTP from '../InputOTP/InputOTP.jsx';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const iconSlot = 'flex shrink-0 items-center text-ink/45 dark:text-ink-dark/45 [&_svg]:size-4';
 
@@ -22,11 +23,14 @@ function withAddons(box, addonBefore, addonAfter, size) {
 const radiusFor = (before, after) =>
   before && after ? 'rounded-none' : before ? 'rounded-r-md' : after ? 'rounded-l-md' : 'rounded-md';
 
+const DEFAULT_LOCALE = { clear: 'Clear', search: 'Search', showPassword: 'Show password', hidePassword: 'Hide password' };
+
 /**
  * Text input.
  * onChange receives the native event: e.target.value.
  */
 export default function Input({
+  locale: localeProp,
   value: valueProp,
   defaultValue = '',
   onChange,
@@ -48,6 +52,7 @@ export default function Input({
   className,
   ...rest
 }) {
+  const locale = useComponentLocale('Input', DEFAULT_LOCALE, localeProp);
   const { size, disabled, status, id, variant } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
   const [value, setValue] = useControlled(valueProp, defaultValue);
   const text = value ?? '';
@@ -92,7 +97,7 @@ export default function Input({
         {...rest}
       />
       {allowClear && text !== '' && !disabled && (
-        <button type="button" aria-label="Clear" onClick={clear} className={cx(iconSlot, 'cursor-pointer hover:text-ink/70 dark:hover:text-ink-dark/70')}>
+        <button type="button" aria-label={locale.clear} onClick={clear} className={cx(iconSlot, 'cursor-pointer hover:text-ink/70 dark:hover:text-ink-dark/70')}>
           <CircleX />
         </button>
       )}
@@ -235,7 +240,8 @@ function TextArea({
 }
 
 /** Input with a search button. enterButton = true or custom content shows a primary button. */
-function Search({ onSearch, enterButton = false, loading = false, size: sizeProp, ...props }) {
+function Search({ locale: localeProp, onSearch, enterButton = false, loading = false, size: sizeProp, ...props }) {
+  const locale = useComponentLocale('Input', DEFAULT_LOCALE, localeProp);
   const { size, disabled } = useFieldProps({ size: sizeProp, disabled: props.disabled });
   const [value, setValue] = useControlled(props.value, props.defaultValue ?? '');
   const search = (e) => onSearch?.(value ?? '', e);
@@ -254,7 +260,7 @@ function Search({ onSearch, enterButton = false, loading = false, size: sizeProp
       onPressEnter={search}
       suffix={
         !enterButton && (
-          <button type="button" aria-label="Search" disabled={disabled} onClick={search} className="flex cursor-pointer hover:text-primary dark:hover:text-primary-light">
+          <button type="button" aria-label={locale.search} disabled={disabled} onClick={search} className="flex cursor-pointer hover:text-primary dark:hover:text-primary-light">
             {icon}
           </button>
         )

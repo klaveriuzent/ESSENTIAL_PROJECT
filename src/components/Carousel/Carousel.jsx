@@ -2,6 +2,7 @@ import { Children, useEffect, useImperativeHandle, useRef, useState } from 'reac
 import { ChevronLeft, ChevronRight } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 import { plan, restPos, swipeDirection, wrap } from './carouselUtils.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const REDUCE = '(prefers-reduced-motion: reduce)';
 
@@ -29,6 +30,8 @@ function usePageHidden() {
   return hidden;
 }
 
+const DEFAULT_LOCALE = { label: 'Carousel', prev: 'Previous slide', next: 'Next slide', slide: (n) => `Slide ${n}` };
+
 /**
  * Slides shown one at a time: announcements, photos, featured items. Each child is one slide.
  *
@@ -49,6 +52,7 @@ function usePageHidden() {
  * @param ref                    { goTo(index, dontAnimate?), next(), prev() }
  */
 export default function Carousel({
+  locale: localeProp,
   children,
   autoplay = false,
   autoplaySpeed = 3000,
@@ -65,8 +69,10 @@ export default function Carousel({
   ref,
   className,
   style,
-  'aria-label': ariaLabel = 'Carousel',
+  'aria-label': ariaLabelProp,
 }) {
+  const locale = useComponentLocale('Carousel', DEFAULT_LOCALE, localeProp);
+  const ariaLabel = ariaLabelProp ?? locale.label;
   const slides = Children.toArray(children);
   const count = slides.length;
   const fade = effect === 'fade';
@@ -310,7 +316,7 @@ export default function Carousel({
           <button
             type="button"
             data-carousel-nav="prev"
-            aria-label="Previous slide"
+            aria-label={locale.prev}
             disabled={!canPrev}
             onClick={() => go(active - 1)}
             className={cx(navButton, 'absolute top-1/2 left-2 z-10 -translate-y-1/2')}
@@ -320,7 +326,7 @@ export default function Carousel({
           <button
             type="button"
             data-carousel-nav="next"
-            aria-label="Next slide"
+            aria-label={locale.next}
             disabled={!canNext}
             onClick={() => go(active + 1)}
             className={cx(navButton, 'absolute top-1/2 right-2 z-10 -translate-y-1/2')}
@@ -339,7 +345,7 @@ export default function Carousel({
                 key={i}
                 type="button"
                 data-carousel-nav="dot"
-                aria-label={`Slide ${i + 1}`}
+                aria-label={locale.slide(i + 1)}
                 aria-current={on || undefined}
                 onClick={() => go(i)}
                 className="group/dot flex cursor-pointer items-center px-0.5 py-2 focus-visible:outline-none"

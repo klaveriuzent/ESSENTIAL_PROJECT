@@ -13,13 +13,18 @@ export const getValue = (record, dataIndex) =>
 export const columnKey = (col, i) => col.key ?? (col.dataIndex !== undefined ? [].concat(col.dataIndex).join('.') : `col-${i}`);
 
 /** Default comparison for `sorter: true`: numbers numerically, everything else as text. */
+// one collator for every comparison: building one per call (localeCompare with options) makes
+// sorting tens of thousands of rows take seconds
+let COLLATOR;
+const collator = () => (COLLATOR ??= new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }));
+
 export function defaultCompare(a, b) {
   if (a === b) return 0;
   if (a === null || a === undefined || a === '') return 1;
   if (b === null || b === undefined || b === '') return -1;
   if (typeof a === 'number' && typeof b === 'number') return a - b;
   if (typeof a === 'boolean' && typeof b === 'boolean') return Number(a) - Number(b);
-  return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
+  return collator().compare(String(a), String(b));
 }
 
 /** Filter row matching, per column filterType. */
@@ -120,6 +125,31 @@ export const exportColumns = (columns) => columns.filter((c) => c.exportable !==
 
 /** A column's title as plain text (for export / print / the column chooser). */
 export const titleText = (c) => (typeof c.title === 'string' || typeof c.title === 'number' ? String(c.title) : (c.exportTitle ?? c.key ?? [].concat(c.dataIndex ?? '').join('.')));
+
+/**
+ * A sheet for writeXlsx (src/lib/xlsx): a bold title row, then one row per record. Numbers, booleans
+ * and dates keep their type (so the spreadsheet can sum and sort them); column.exportNumFmt sets a
+ * number format (e.g. '#,##0'), and a pixel column.width becomes a character width.
+ */
+export function toXlsxSheet(columns, rows, name = 'Sheet1') {
+  const cols = exportColumns(columns);
+  const cell = (record, c, i) => {
+    const raw = getValue(record, c.dataIndex);
+    const v = c.exportValue ? c.exportValue(raw, record, i) : raw;
+    if (v === null || v === undefined) return null;
+    if (v instanceof Date || typeof v === 'number' || typeof v === 'boolean') return v;
+    return typeof v === 'object' ? null : String(v);
+  };
+  return {
+    name,
+    header: true,
+    columns: cols.map((c) => ({
+      width: typeof c.width === 'number' ? Math.round(c.width / 7) : Math.min(40, Math.max(10, (c.exportTitle ?? titleText(c)).length + 4)),
+      numFmt: c.exportNumFmt,
+    })),
+    rows: [cols.map((c) => c.exportTitle ?? titleText(c)), ...rows.map((r, i) => cols.map((c) => cell(r, c, i)))],
+  };
+}
 
 /**
  * CSV text (RFC 4180 quoting) of rows: a header line of titles, then one line per row.

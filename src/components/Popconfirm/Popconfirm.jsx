@@ -3,6 +3,9 @@ import { CircleAlert } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 import Button from '../Button/Button.jsx';
 import { FloatingTrigger } from '../Popover/Popover.jsx';
+import { useComponentLocale } from '../ConfigProvider/context.js';
+
+const DEFAULT_LOCALE = { okText: 'OK', cancelText: 'Cancel' };
 
 /**
  * Small confirmation bubble next to a button. Opens on click.
@@ -21,12 +24,13 @@ import { FloatingTrigger } from '../Popover/Popover.jsx';
  * @param {boolean} disabled              clicking the child does nothing
  */
 export default function Popconfirm({
+  locale: localeProp,
   title,
   description,
   onConfirm,
   onCancel,
-  okText = 'OK',
-  cancelText = 'Cancel',
+  okText: okTextProp,
+  cancelText: cancelTextProp,
   okType = 'primary',
   okButtonProps,
   cancelButtonProps,
@@ -38,6 +42,9 @@ export default function Popconfirm({
   disabled = false,
   children,
 }) {
+  const locale = useComponentLocale('Popconfirm', DEFAULT_LOCALE, localeProp);
+  const okText = okTextProp ?? locale.okText;
+  const cancelText = cancelTextProp ?? locale.cancelText;
   const [innerOpen, setInnerOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const open = openProp ?? innerOpen;

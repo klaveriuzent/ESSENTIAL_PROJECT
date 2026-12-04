@@ -6,6 +6,7 @@ import Button from '../Button/Button.jsx';
 import { FormItemContext, useControlled, useFieldProps } from '../Form/context.js';
 import Input from '../Input/Input.jsx';
 import { filterItems, moveKeys, selectionState, splitLists } from './transferUtils.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const DEFAULT_LOCALE = {
   items: (n) => `${n} ${n === 1 ? 'item' : 'items'}`,
@@ -55,7 +56,7 @@ export default function Transfer({
   className,
   style,
 }) {
-  const locale = { ...DEFAULT_LOCALE, ...localeProp };
+  const locale = useComponentLocale('Transfer', DEFAULT_LOCALE, localeProp);
   const field = useFieldProps({ disabled: disabledProp, status: statusProp, id: idProp });
   const disabled = field.disabled;
   const [targetKeys, setTarget] = useControlled(targetProp, defaultTargetKeys);

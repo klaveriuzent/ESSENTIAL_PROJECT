@@ -16,7 +16,7 @@ export default function Demo() {
       <Input.TextArea placeholder="autoSize: type several lines..." autoSize rows={2} />
       <Input.Search placeholder="Search PO" onSearch={setSearched} />
       <Input.Search placeholder="Search vendor" enterButton="Search" onSearch={setSearched} />
-      <p className="text-sm text-ink/60">onSearch: {searched || '-'}</p>
+      <p className="text-sm text-ink/65">onSearch: {searched || '-'}</p>
     </div>
   );
 }

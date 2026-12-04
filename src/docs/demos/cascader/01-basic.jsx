@@ -16,7 +16,7 @@ export default function Demo({ expandTrigger = 'click' }) {
     <div className="mx-auto grid max-w-md gap-2">
       <span className="text-sm font-medium">Lokasi penerimaan barang</span>
       <Cascader options={LOCATIONS} value={path} onChange={setPath} expandTrigger={expandTrigger} allowClear placeholder="Pilih perusahaan / plant / gudang" aria-label="Lokasi penerimaan barang" />
-      <p className="text-sm text-ink/60 dark:text-ink-dark/60">value: {JSON.stringify(path)}</p>
+      <p className="text-sm text-ink/65 dark:text-ink-dark/60">value: {JSON.stringify(path)}</p>
     </div>
   );
 }

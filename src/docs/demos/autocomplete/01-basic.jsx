@@ -35,7 +35,7 @@ export default function Demo({ backfill = false }) {
         locale={{ notFound: 'Vendor baru, belum terdaftar' }}
         aria-label="Nama vendor"
       />
-      <p className="text-sm text-ink/60 dark:text-ink-dark/60">
+      <p className="text-sm text-ink/65 dark:text-ink-dark/60">
         value: {JSON.stringify(vendor)} · onSelect: {JSON.stringify(picked)}
       </p>
     </div>

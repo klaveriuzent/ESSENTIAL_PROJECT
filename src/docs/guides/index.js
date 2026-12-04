@@ -3,7 +3,9 @@ import GettingStarted from './GettingStarted.jsx';
 import Introduction from './Introduction.jsx';
 import Memulai from './Memulai.jsx';
 import PakaiDenganAI from './PakaiDenganAI.jsx';
+import PembuatTema from './PembuatTema.jsx';
 import Pengantar from './Pengantar.jsx';
+import ThemeBuilder from './ThemeBuilder.jsx';
 import UsingWithAI from './UsingWithAI.jsx';
 
-export const guides = { GettingStarted, Introduction, Memulai, PakaiDenganAI, Pengantar, UsingWithAI };
+export const guides = { GettingStarted, Introduction, Memulai, PakaiDenganAI, PembuatTema, Pengantar, ThemeBuilder, UsingWithAI };

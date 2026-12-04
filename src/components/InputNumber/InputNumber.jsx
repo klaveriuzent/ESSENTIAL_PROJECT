@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp, Minus, Plus } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 import { toNumber } from './toNumber.js';
 import { FIELD_SIZES, addonClass, fieldBox, fullWidthUnless, innerInput, useControlled, useFieldProps } from '../Form/context.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const toText = (n, precision) => (n === null || n === undefined || Number.isNaN(n) ? '' : precision !== undefined ? n.toFixed(precision) : String(n));
 
@@ -20,7 +21,9 @@ const toText = (n, precision) => (n === null || n === undefined || Number.isNaN(
  * @param {'sides'|'stacked'} controlsLayout   sides (default): − and + buttons always visible at both
  *                             ends, the number centered; stacked: small ▲ / ▼ at the right, shown on hover
  */
-export default function InputNumber({
+const DEFAULT_LOCALE = { increase: 'Increase', decrease: 'Decrease' };
+
+export default function InputNumber({ locale: localeProp,
   value: valueProp,
   defaultValue = null,
   onChange,
@@ -45,6 +48,7 @@ export default function InputNumber({
   onKeyDown,
   ...rest
 }) {
+  const locale = useComponentLocale('InputNumber', DEFAULT_LOCALE, localeProp);
   const { size, disabled, status, id, variant } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
   const [rawValue, setValue] = useControlled(valueProp, defaultValue);
   const value = toNumber(rawValue);
@@ -102,7 +106,7 @@ export default function InputNumber({
       <button
         type="button"
         tabIndex={-1}
-        aria-label={dir > 0 ? 'Increase' : 'Decrease'}
+        aria-label={dir > 0 ? locale.increase : locale.decrease}
         disabled={atLimit}
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => stepBy(dir)}
@@ -163,8 +167,8 @@ export default function InputNumber({
       {stacked && (
         <span className="flex h-full w-6 shrink-0 flex-col border-l border-line opacity-0 transition-opacity group-hover/field:opacity-100 group-focus-within/field:opacity-100 dark:border-line-dark [@media(hover:none)]:opacity-100">
           {[
-            [1, ChevronUp, 'Increase'],
-            [-1, ChevronDown, 'Decrease'],
+            [1, ChevronUp, locale.increase],
+            [-1, ChevronDown, locale.decrease],
           ].map(([dir, Icon, label]) => (
             <button
               key={label}

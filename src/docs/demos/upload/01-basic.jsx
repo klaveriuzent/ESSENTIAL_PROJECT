@@ -22,7 +22,7 @@ export default function Demo() {
       >
         <Button icon={<UploadIcon />}>Upload files</Button>
       </Upload>
-      <p className="mt-3 text-sm text-ink/60">last change: {last}</p>
+      <p className="mt-3 text-sm text-ink/65">last change: {last}</p>
     </div>
   );
 }

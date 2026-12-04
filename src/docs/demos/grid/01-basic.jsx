@@ -7,7 +7,7 @@
 import { Col, Row } from '@/components';
 
 const Box = ({ children, dark }) => (
-  <div className={`rounded px-3 py-2 text-center text-sm text-white ${dark ? 'bg-primary' : 'bg-primary/70'}`}>{children}</div>
+  <div className={`rounded px-3 py-2 text-center text-sm text-white ${dark ? 'bg-blue-800' : 'bg-primary'}`}>{children}</div>
 );
 
 export default function Demo() {

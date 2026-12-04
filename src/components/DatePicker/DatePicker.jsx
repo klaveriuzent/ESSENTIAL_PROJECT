@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal } from '../ConfigProvider/portal.jsx';
 import { Calendar, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, CircleX } from '../../lib/icons.jsx';
 import { HEIGHT, ROUNDED, cx, unless } from '../../lib/cx.js';
 import { computePosition } from '../../lib/floating.js';
@@ -7,6 +7,7 @@ import { useEscapeLayer } from '../../lib/overlay.js';
 import { FIELD_SIZES, fieldBox, fullWidthUnless, innerInput, useControlled, useFieldProps } from '../Form/context.js';
 import { addDays, addMonths, monthGrid, parseISO, startOfToday, toISO } from './dates.js';
 import RangePicker from './RangePicker.jsx';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const INPUT_TYPES = { date: 'date', week: 'week', month: 'month', time: 'time' };
 
@@ -59,6 +60,7 @@ function DatePicker({
 }) {
   const field = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
   const [value, setValue] = useControlled(valueProp, defaultValue);
+  const texts = useComponentLocale('DatePicker', DEFAULT_LOCALE, locale);
 
   const change = (v) => {
     const next = v === '' ? null : v;
@@ -66,19 +68,19 @@ function DatePicker({
     onChange?.(next, v);
   };
 
-  const shared = { value, change, min, max, allowClear, placeholder, className, ...field, rest };
+  const shared = { value, change, min, max, allowClear, placeholder, className, clearLabel: texts.clear, ...field, rest };
   return picker === 'date' && !showTime ? (
-    <CalendarPicker {...shared} locale={{ ...DEFAULT_LOCALE, ...locale }} />
+    <CalendarPicker {...shared} locale={texts} />
   ) : (
     <NativePicker {...shared} type={showTime && picker === 'date' ? 'datetime-local' : (INPUT_TYPES[picker] ?? 'date')} />
   );
 }
 
-function ClearButton({ onClick, className }) {
+function ClearButton({ onClick, className, label = 'Clear' }) {
   return (
     <button
       type="button"
-      aria-label="Clear"
+      aria-label={label}
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
       className={cx('shrink-0 cursor-pointer text-ink/40 hover:text-ink/70 dark:text-ink-dark/40 dark:hover:text-ink-dark/70 [&_svg]:size-4', className)}
@@ -89,7 +91,7 @@ function ClearButton({ onClick, className }) {
 }
 
 /** week / month / time / showTime: the browser's own input. */
-function NativePicker({ value, change, min, max, allowClear, placeholder, size, status, disabled, variant, id, className, type, rest }) {
+function NativePicker({ value, change, min, max, allowClear, clearLabel, placeholder, size, status, disabled, variant, id, className, type, rest }) {
   const s = FIELD_SIZES[size];
   return (
     <span className={cx('group/field flex items-center gap-2', fullWidthUnless(className), unless(className, s.h, HEIGHT), s.px, s.text, fieldBox({ status, disabled, variant, rounded: unless(className, 'rounded-md', ROUNDED) }), className)}>
@@ -106,13 +108,13 @@ function NativePicker({ value, change, min, max, allowClear, placeholder, size, 
         className={cx(innerInput, '[color-scheme:light] dark:[color-scheme:dark]', !value && 'text-ink/45 dark:text-ink-dark/45')}
         {...rest}
       />
-      {allowClear && value && !disabled && <ClearButton onClick={() => change('')} className="flex opacity-0 group-hover/field:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100" />}
+      {allowClear && value && !disabled && <ClearButton label={clearLabel} onClick={() => change('')} className="flex opacity-0 group-hover/field:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100" />}
     </span>
   );
 }
 
 /** picker="date": text input (type YYYY-MM-DD) + calendar panel. */
-function CalendarPicker({ value, change, min, max, allowClear, placeholder, size, status, disabled, variant, id, className, locale, rest: allRest }) {
+function CalendarPicker({ value, change, min, max, allowClear, clearLabel: _clearLabel, placeholder, size, status, disabled, variant, id, className, locale, rest: allRest }) {
   const { onKeyDown: onKeyDownProp, onBlur: onBlurProp, ...rest } = allRest;
   const s = FIELD_SIZES[size];
   const [open, setOpen] = useState(false);
@@ -296,6 +298,7 @@ function CalendarPicker({ value, change, min, max, allowClear, placeholder, size
         <Calendar className={cx('size-4 shrink-0 text-ink/40 dark:text-ink-dark/40', clearable && 'group-hover/field:hidden')} />
         {clearable && (
           <ClearButton
+            label={locale.clear}
             onClick={(e) => {
               e.stopPropagation();
               clear();

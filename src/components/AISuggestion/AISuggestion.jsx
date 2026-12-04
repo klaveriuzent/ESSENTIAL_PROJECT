@@ -1,0 +1,304 @@
+import { useEffect, useRef, useState } from 'react';
+import { Check, Info, WandSparkles, X } from '../../lib/icons.jsx';
+import { cx } from '../../lib/cx.js';
+import Button from '../Button/Button.jsx';
+import { useComponentLocale } from '../ConfigProvider/context.js';
+import Popover from '../Popover/Popover.jsx';
+import { acceptsOnTab, percent, remaining } from './aiSuggestionUtils.js';
+
+const DEFAULT_LOCALE = {
+  suggestion: 'Suggestion',
+  accept: 'Accept',
+  dismiss: 'Dismiss',
+  why: 'Why?',
+  whyTitle: 'Why this suggestion',
+  confidence: 'Confidence',
+  source: 'Based on',
+  tabHint: 'Tab to accept',
+  suggestions: (n) => `${n} ${n === 1 ? 'suggestion' : 'suggestions'}`,
+  acceptAll: 'Accept all',
+  dismissAll: 'Dismiss all',
+  allDone: 'All suggestions handled.',
+};
+
+const show = (v) => (v == null ? '' : String(v));
+
+/** Reason, source and confidence in the "Why?" popover. */
+function WhyContent({ reason, source, confidence, locale }) {
+  return (
+    <div className="space-y-2 text-sm">
+      {reason && <p>{reason}</p>}
+      {(source || confidence != null) && (
+        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs text-ink/60 dark:text-ink-dark/60">
+          {confidence != null && (
+            <>
+              <dt>{locale.confidence}</dt>
+              <dd className="font-medium text-ink/80 tabular-nums dark:text-ink-dark/80">{percent(confidence)}</dd>
+            </>
+          )}
+          {source && (
+            <>
+              <dt>{locale.source}</dt>
+              <dd className="text-ink/80 dark:text-ink-dark/80">{source}</dd>
+            </>
+          )}
+        </dl>
+      )}
+    </div>
+  );
+}
+
+const chipButton =
+  'inline-flex h-6 cursor-pointer items-center gap-1 rounded-md px-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none';
+
+/** The suggested value, or "current → suggested" for a correction. */
+function Value({ current, label }) {
+  if (current == null || current === '') return <span className="font-medium text-ink dark:text-ink-dark">{label}</span>;
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1">
+      <del className="text-ink/45 decoration-danger/60 dark:text-ink-dark/45">{show(current)}</del>
+      <span aria-hidden="true" className="text-ink/40 dark:text-ink-dark/40">
+        →
+      </span>
+      <ins className="font-medium text-ink no-underline dark:text-ink-dark">{label}</ins>
+    </span>
+  );
+}
+
+/**
+ * A value suggested by an AI or rules service of your app, next to the field or row it is for:
+ * accept it, dismiss it, or read why. The component only shows what you give it.
+ *
+ * With `for` (the id of an input), Tab in that input accepts the suggestion while the input is empty
+ * or holds the start of it, and Escape dismisses it; the hint "Tab to accept" shows while focused.
+ *
+ * @param {*} value                 the suggested value, passed to onAccept
+ * @param {React.ReactNode} label   how to show it (default: the value as text)
+ * @param {*} current               the field's current value: shows a correction "current → suggested"
+ * @param {React.ReactNode} reason  why, shown in the "Why?" popover
+ * @param {React.ReactNode} source  where it comes from, e.g. "12 similar POs"
+ * @param {number} confidence       0–1
+ * @param {(value) => void} onAccept
+ * @param {() => void} onDismiss
+ * @param {'inline'|'callout'} variant   inline: a slim line under a field; callout: a box with a title
+ * @param {React.ReactNode} title   callout heading
+ * @param {string} for              id of the input to bind Tab / Escape to
+ * @param {boolean} open            controlled visibility (default: hides itself after accept / dismiss)
+ */
+export default function AISuggestion({
+  value,
+  label,
+  current,
+  reason,
+  source,
+  confidence,
+  onAccept,
+  onDismiss,
+  variant = 'inline',
+  title,
+  for: forId,
+  open: openProp,
+  locale: localeProp,
+  className,
+  style,
+}) {
+  const locale = useComponentLocale('AISuggestion', DEFAULT_LOCALE, localeProp);
+  const [closed, setClosed] = useState(false);
+  const [fieldFocused, setFieldFocused] = useState(false);
+  const open = openProp ?? !closed;
+  const handlers = useRef({});
+
+  const accept = () => {
+    setClosed(true);
+    onAccept?.(value);
+  };
+  const dismiss = () => {
+    setClosed(true);
+    onDismiss?.();
+  };
+  handlers.current = { accept, dismiss, value, open };
+
+  // Tab / Escape in the bound input
+  useEffect(() => {
+    if (!forId) return undefined;
+    const el = document.getElementById(forId);
+    if (!el) return undefined;
+    const onKey = (e) => {
+      const h = handlers.current;
+      if (!h.open) return;
+      if (acceptsOnTab(e, el.value, h.value)) {
+        e.preventDefault();
+        h.accept();
+      } else if (e.key === 'Escape') h.dismiss();
+    };
+    const onFocus = () => setFieldFocused(true);
+    const onBlur = () => setFieldFocused(false);
+    el.addEventListener('keydown', onKey);
+    el.addEventListener('focus', onFocus);
+    el.addEventListener('blur', onBlur);
+    if (document.activeElement === el) setFieldFocused(true);
+    return () => {
+      el.removeEventListener('keydown', onKey);
+      el.removeEventListener('focus', onFocus);
+      el.removeEventListener('blur', onBlur);
+    };
+  }, [forId]);
+
+  if (!open) return null;
+  const shown = label ?? show(value);
+  const hasWhy = reason || source || confidence != null;
+
+  const actions = (
+    <span className="inline-flex items-center gap-0.5">
+      <button type="button" onClick={accept} className={cx(chipButton, 'text-primary hover:bg-primary/10 dark:text-primary-light')}>
+        <Check className="size-3.5" />
+        {locale.accept}
+      </button>
+      {hasWhy && (
+        <Popover trigger="click" placement="bottomLeft" title={locale.whyTitle} content={<WhyContent reason={reason} source={source} confidence={confidence} locale={locale} />}>
+          <button type="button" className={cx(chipButton, 'text-ink/60 hover:bg-black/5 hover:text-ink dark:text-ink-dark/60 dark:hover:bg-white/10 dark:hover:text-ink-dark')}>
+            <Info className="size-3.5" />
+            {locale.why}
+          </button>
+        </Popover>
+      )}
+      <button type="button" onClick={dismiss} aria-label={locale.dismiss} title={locale.dismiss} className={cx(chipButton, 'px-1 text-ink/45 hover:bg-black/5 hover:text-ink dark:text-ink-dark/45 dark:hover:bg-white/10 dark:hover:text-ink-dark')}>
+        <X className="size-3.5" />
+      </button>
+    </span>
+  );
+
+  if (variant === 'callout') {
+    return (
+      <div
+        role="status"
+        className={cx('flex items-start gap-3 rounded-lg border border-primary/25 bg-primary/[0.05] px-3 py-2.5 text-sm dark:border-primary/30 dark:bg-primary/10', className)}
+        style={style}
+      >
+        <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary dark:text-primary-light">
+          <WandSparkles className="size-3.5" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-medium text-primary dark:text-primary-light">
+            {title ?? locale.suggestion}
+            {confidence != null && <span className="ml-1.5 font-normal text-ink/50 tabular-nums dark:text-ink-dark/50">{percent(confidence)}</span>}
+          </p>
+          <p className="mt-0.5">
+            <Value current={current} label={shown} />
+          </p>
+          {reason && <p className="mt-1 text-xs text-ink/60 dark:text-ink-dark/60">{reason}</p>}
+          <div className="mt-1.5 -ml-1.5">{actions}</div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div role="status" className={cx('mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-ink/65 dark:text-ink-dark/65', className)} style={style}>
+      <WandSparkles className="size-3.5 shrink-0 text-primary dark:text-primary-light" aria-hidden="true" />
+      <span>{locale.suggestion}:</span>
+      <Value current={current} label={shown} />
+      {confidence != null && <span className="text-ink/45 tabular-nums dark:text-ink-dark/45">{percent(confidence)}</span>}
+      {actions}
+      {forId && fieldFocused && <kbd className="rounded border border-line px-1 font-sans text-[10px] text-ink/50 dark:border-line-dark dark:text-ink-dark/50">{locale.tabHint}</kbd>}
+    </div>
+  );
+}
+
+/**
+ * Several suggestions together, e.g. for the rows of a PR or the fields of a form, with accept all.
+ *
+ * @param {{ key, title, value, label?, current?, reason?, source?, confidence? }[]} items
+ * @param {(item) => void} onAccept / onDismiss
+ * @param {(items) => void} onAcceptAll     defaults to calling onAccept for each
+ * @param {React.ReactNode} title
+ */
+function Group({ items = [], onAccept, onDismiss, onAcceptAll, title, locale: localeProp, className, style }) {
+  const locale = useComponentLocale('AISuggestion', DEFAULT_LOCALE, localeProp);
+  const [decided, setDecided] = useState({});
+  const left = remaining(items, decided);
+  const mark = (item, how) => setDecided((d) => ({ ...d, [item.key]: how }));
+
+  return (
+    <section className={cx('overflow-hidden rounded-lg border border-primary/25 bg-surface text-sm dark:border-primary/30 dark:bg-surface-dark', className)} style={style}>
+      <header className="flex flex-wrap items-center gap-2 border-b border-line bg-primary/[0.05] px-4 py-2.5 dark:border-line-dark dark:bg-primary/10">
+        <WandSparkles className="size-4 text-primary dark:text-primary-light" aria-hidden="true" />
+        <h3 className="font-semibold">{title ?? locale.suggestions(items.length)}</h3>
+        {left.length > 0 && (
+          <span className="ml-auto flex items-center gap-1.5">
+            <Button
+              size="small"
+              onClick={() => {
+                left.forEach((item) => mark(item, 'dismissed'));
+                left.forEach((item) => onDismiss?.(item));
+              }}
+            >
+              {locale.dismissAll}
+            </Button>
+            <Button
+              size="small"
+              type="primary"
+              icon={<Check />}
+              onClick={() => {
+                left.forEach((item) => mark(item, 'accepted'));
+                if (onAcceptAll) onAcceptAll(left);
+                else left.forEach((item) => onAccept?.(item));
+              }}
+            >
+              {locale.acceptAll}
+            </Button>
+          </span>
+        )}
+      </header>
+      {left.length === 0 ? (
+        <p className="px-4 py-4 text-center text-ink/55 dark:text-ink-dark/55">{locale.allDone}</p>
+      ) : (
+        <ul className="divide-y divide-line dark:divide-line-dark">
+          {left.map((item) => (
+            <li key={item.key} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.03]">
+              <span className="w-full min-w-0 text-xs text-ink/55 sm:w-40 sm:shrink-0 dark:text-ink-dark/55">{item.title}</span>
+              <span className="min-w-0 flex-1">
+                <Value current={item.current} label={item.label ?? show(item.value)} />
+                {item.confidence != null && <span className="ml-2 text-xs text-ink/45 tabular-nums dark:text-ink-dark/45">{percent(item.confidence)}</span>}
+              </span>
+              <span className="inline-flex items-center gap-0.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    mark(item, 'accepted');
+                    onAccept?.(item);
+                  }}
+                  className={cx(chipButton, 'text-primary hover:bg-primary/10 dark:text-primary-light')}
+                >
+                  <Check className="size-3.5" />
+                  {locale.accept}
+                </button>
+                {(item.reason || item.source) && (
+                  <Popover trigger="click" placement="bottomRight" title={locale.whyTitle} content={<WhyContent reason={item.reason} source={item.source} confidence={item.confidence} locale={locale} />}>
+                    <button type="button" aria-label={`${locale.why} ${item.title ?? ''}`} className={cx(chipButton, 'px-1 text-ink/55 hover:bg-black/5 hover:text-ink dark:text-ink-dark/55 dark:hover:bg-white/10 dark:hover:text-ink-dark')}>
+                      <Info className="size-3.5" />
+                    </button>
+                  </Popover>
+                )}
+                <button
+                  type="button"
+                  aria-label={`${locale.dismiss} ${item.title ?? ''}`}
+                  title={locale.dismiss}
+                  onClick={() => {
+                    mark(item, 'dismissed');
+                    onDismiss?.(item);
+                  }}
+                  className={cx(chipButton, 'px-1 text-ink/45 hover:bg-black/5 hover:text-ink dark:text-ink-dark/45 dark:hover:bg-white/10 dark:hover:text-ink-dark')}
+                >
+                  <X className="size-3.5" />
+                </button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+AISuggestion.Group = Group;

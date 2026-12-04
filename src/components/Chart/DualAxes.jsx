@@ -1,0 +1,248 @@
+import { useMemo, useState } from 'react';
+import { cx } from '../../lib/cx.js';
+import { useFormatLocale } from '../ConfigProvider/context.js';
+import { ChartFrame, ChartTooltip, DataTable, fieldMeta, keyboardProps, useHidden } from './ChartFrame.jsx';
+import { dualTicks, formatLocaleNumber } from './chartLayouts.js';
+import { barPath, colorAt, extent, groupSeries, labelStep, linePath, textWidth } from './chartUtils.js';
+
+/**
+ * Columns on the left axis and a line on the right axis, for two related measures of a different
+ * kind over the same categories (e.g. PO value in Rp and the number of POs per month). Each axis is
+ * captioned with its series' swatch. When the two measures are unrelated, two charts read better.
+ *
+ * @param {object[]} data
+ * @param {string} xField                 category field
+ * @param {[string, string]} yField       [column field (left axis), line field (right axis)]
+ * @param {[string, string]} color        colors of the columns and the line (default: palette slots 1 and 2)
+ * @param {boolean} smooth                curved line
+ * @param {boolean} legend               the legend doubles as the axis captions (column series over the left
+ *                                       axis, line over the right) and toggles them; false keeps the captions only
+ * @param {object} meta                   { [field]: { alias, formatter } }
+ * @param {number} height                 default 300
+ */
+export default function DualAxes({
+  data = [],
+  xField,
+  yField = [],
+  color,
+  smooth = false,
+  legend,
+  meta,
+  maxColumnWidth = 28,
+  height = 300,
+  loading = false,
+  className,
+  style,
+  'aria-label': ariaLabel = 'Dual axes chart',
+}) {
+  const [leftField, rightField] = yField;
+  const { numberLocale } = useFormatLocale();
+  const left = useMemo(() => groupSeries(data, xField, leftField), [data, xField, leftField]);
+  const right = useMemo(() => groupSeries(data, xField, rightField), [data, xField, rightField]);
+  const categories = left.categories.length >= right.categories.length ? left.categories : right.categories;
+  const leftValues = categories.map((c) => left.series[0]?.values[left.categories.indexOf(c)] ?? null);
+  const rightValues = categories.map((c) => right.series[0]?.values[right.categories.indexOf(c)] ?? null);
+  const [hidden, toggle] = useHidden();
+  const [active, setActive] = useState(null);
+  const [pointerY, setPointerY] = useState(null);
+
+  const lm = fieldMeta(meta, leftField);
+  const rm = fieldMeta(meta, rightField);
+  const xm = fieldMeta(meta, xField);
+  const colLeft = colorAt(0, color);
+  const colRight = colorAt(1, color);
+  const fmtL = (v) => (v == null ? '' : lm.format ? lm.format(v) : formatLocaleNumber(v, numberLocale));
+  const fmtR = (v) => (v == null ? '' : rm.format ? rm.format(v) : formatLocaleNumber(v, numberLocale));
+  const showL = !hidden.has(lm.name);
+  const showR = !hidden.has(rm.name);
+  const position = legend !== false;
+
+  const draw = (width) => {
+    const { left: lt, right: rt } = dualTicks(extent(leftValues), extent(rightValues));
+    const compactL = Math.max(...lt.map(Math.abs)) >= 10000;
+    const compactR = Math.max(...rt.map(Math.abs)) >= 10000;
+    const tickL = (v) => (lm.format ? String(lm.format(v)) : formatLocaleNumber(v, numberLocale, compactL));
+    const tickR = (v) => (rm.format ? String(rm.format(v)) : formatLocaleNumber(v, numberLocale, compactR));
+    const padL = Math.ceil(Math.max(...lt.map((t) => textWidth(tickL(t))))) + 12;
+    const padR = Math.ceil(Math.max(...rt.map((t) => textWidth(tickR(t))))) + 12;
+    const top = 10;
+    const bottom = 28;
+    const plotW = Math.max(0, width - padL - padR);
+    const plotH = Math.max(0, height - top - bottom);
+    const scale = (ticks) => (v) => top + plotH - ((v - ticks[0]) / (ticks[ticks.length - 1] - ticks[0] || 1)) * plotH;
+    const pyL = scale(lt);
+    const pyR = scale(rt);
+    const n = categories.length;
+    const band = plotW / n;
+    const xAt = (i) => padL + band * (i + 0.5);
+    const w = Math.max(2, Math.min(maxColumnWidth, band * 0.6));
+    const step = labelStep(n, plotW, Math.max(0, ...categories.map((c) => textWidth(c))));
+    const pts = rightValues.map((v, i) => (v == null ? null : [xAt(i), pyR(v)]));
+    const runs = [];
+    let run = null;
+    pts.forEach((p) => {
+      if (!p) run = null;
+      else {
+        if (!run) runs.push((run = []));
+        run.push(p);
+      }
+    });
+
+    const tip =
+      active != null && active < n
+        ? {
+            x: xAt(active),
+            y: pointerY ?? top + plotH / 3,
+            title: categories[active],
+            rows: [
+              ...(showL && leftValues[active] != null ? [{ name: lm.name, color: colLeft, value: fmtL(leftValues[active]) }] : []),
+              ...(showR && rightValues[active] != null ? [{ name: rm.name, color: colRight, value: fmtR(rightValues[active]) }] : []),
+            ],
+          }
+        : null;
+
+    return (
+      <>
+        <svg width={width} height={height} className="block" aria-hidden="true">
+          {active != null && active < n && <rect x={padL + band * active} y={top} width={band} height={plotH} className="fill-ink/5 dark:fill-ink-dark/10" />}
+          <g className="text-[12px]">
+            {lt.map((t, k) => (
+              <g key={k}>
+                <line
+                  x1={padL}
+                  x2={padL + plotW}
+                  y1={pyL(t)}
+                  y2={pyL(t)}
+                  strokeWidth={1}
+                  shapeRendering="crispEdges"
+                  className={t === 0 ? 'stroke-ink/30 dark:stroke-ink-dark/30' : 'stroke-line dark:stroke-line-dark'}
+                />
+                {showL && (
+                  <text x={padL - 8} y={pyL(t)} dy="0.32em" textAnchor="end" className="fill-ink/60 tabular-nums dark:fill-ink-dark/60">
+                    {tickL(t)}
+                  </text>
+                )}
+                {showR && (
+                  <text x={padL + plotW + 8} y={pyL(t)} dy="0.32em" className="fill-ink/60 tabular-nums dark:fill-ink-dark/60">
+                    {tickR(rt[k])}
+                  </text>
+                )}
+              </g>
+            ))}
+            {categories.map((c, i) =>
+              i % step ? null : (
+                <text key={c} x={xAt(i)} y={top + plotH + 18} textAnchor="middle" className="fill-ink/60 dark:fill-ink-dark/60">
+                  {c}
+                </text>
+              )
+            )}
+          </g>
+          {showL &&
+            leftValues.map((v, i) => {
+              if (v == null) return null;
+              const zero = pyL(0);
+              const neg = v < 0;
+              const y0 = neg ? zero : pyL(v);
+              const h = Math.abs(pyL(v) - zero);
+              if (h <= 0) return null;
+              return (
+                <path
+                  key={i}
+                  d={barPath(xAt(i) - w / 2, y0, w, h, 4, neg)}
+                  style={{ fill: colLeft }}
+                  className={cx('transition-opacity', active != null && active !== i && 'opacity-60')}
+                />
+              );
+            })}
+          {showR && (
+            <g>
+              {runs.map((r, k) => (
+                <path key={k} d={linePath(r, smooth)} fill="none" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" style={{ stroke: colRight }} />
+              ))}
+              {pts.map((p, i) =>
+                p ? (
+                  <circle key={i} cx={p[0]} cy={p[1]} r={active === i ? 5 : 3.5} strokeWidth={2} style={{ fill: colRight }} className="stroke-surface dark:stroke-surface-dark" />
+                ) : null
+              )}
+            </g>
+          )}
+          {categories.map((_, i) => (
+            <rect
+              key={`h${i}`}
+              x={padL + band * i}
+              y={top}
+              width={band}
+              height={plotH}
+              fill="transparent"
+              onPointerEnter={() => setActive(i)}
+              onPointerMove={(e) => setPointerY(e.clientY - e.currentTarget.ownerSVGElement.getBoundingClientRect().top)}
+            />
+          ))}
+        </svg>
+        {tip && tip.rows.length > 0 && <ChartTooltip {...tip} width={width} height={height} />}
+      </>
+    );
+  };
+
+  // the legend doubles as the axis captions: the column series over the left axis, the line over the right
+  const item = (name, swatch) => {
+    const off = hidden.has(name);
+    if (!position)
+      return (
+        <li key={name} className="inline-flex items-center gap-1.5 px-0.5 text-ink/70 dark:text-ink-dark/70">
+          {swatch}
+          {name}
+        </li>
+      );
+    return (
+      <li key={name}>
+        <button
+          type="button"
+          aria-pressed={!off}
+          onClick={() => toggle(name)}
+          className={cx(
+            'inline-flex items-center gap-1.5 rounded px-0.5 text-ink/70 hover:text-ink focus-visible:outline-2 focus-visible:outline-primary dark:text-ink-dark/70 dark:hover:text-ink-dark',
+            off && 'opacity-40'
+          )}
+        >
+          {swatch}
+          <span className={cx(off && 'line-through')}>{name}</span>
+        </button>
+      </li>
+    );
+  };
+  const legendNode = (
+    <ul className="mb-2 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs">
+      {item(`${lm.name}`, <span aria-hidden="true" className="size-2.5 shrink-0 rounded-sm" style={{ background: colLeft }} />)}
+      {item(`${rm.name}`, <span aria-hidden="true" className="h-0.5 w-3 shrink-0 rounded-full" style={{ background: colRight }} />)}
+    </ul>
+  );
+
+  return (
+    <ChartFrame
+      className={className}
+      style={style}
+      height={height}
+      loading={loading}
+      empty={!categories.length}
+      legend={{ position: 'top', node: legendNode }}
+      frameProps={{
+        role: 'group',
+        'aria-label': ariaLabel,
+        'aria-roledescription': 'chart',
+        className: 'relative rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+        onPointerLeave: () => {
+          setActive(null);
+          setPointerY(null);
+        },
+        ...keyboardProps(categories.length, active, (i) => {
+          setPointerY(null);
+          setActive(i);
+        }),
+      }}
+      table={<DataTable caption={ariaLabel} head={[xm.name, lm.name, rm.name]} rows={categories.map((c, i) => [c, fmtL(leftValues[i]), fmtR(rightValues[i])])} />}
+    >
+      {draw}
+    </ChartFrame>
+  );
+}

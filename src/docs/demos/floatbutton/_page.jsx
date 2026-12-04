@@ -7,7 +7,7 @@ export function FakePage({ children, title = 'Daftar Purchase Request', classNam
         {['PR-2026-0311', 'PR-2026-0312', 'PR-2026-0313', 'PR-2026-0314'].map((no, i) => (
           <div key={no} className="flex items-center gap-3 rounded-md bg-surface px-3 py-2 text-sm shadow-sm dark:bg-surface-dark">
             <span className="font-medium">{no}</span>
-            <span className="text-ink/60 dark:text-ink-dark/60">{['Laptop kerja', 'Helm safety', 'Printer laser', 'Paket ATK'][i]}</span>
+            <span className="text-ink/65 dark:text-ink-dark/60">{['Laptop kerja', 'Helm safety', 'Printer laser', 'Paket ATK'][i]}</span>
             <span className="ml-auto h-2 w-16 rounded-full bg-black/[0.06] dark:bg-white/10" />
           </div>
         ))}

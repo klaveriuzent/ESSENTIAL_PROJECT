@@ -23,7 +23,7 @@ export default function Demo() {
         defaultFileList={[{ uid: 'p1', name: 'warehouse.png', status: 'done', url: sample, type: 'image/png' }]}
         onPreview={(file) => window.open(file.url ?? file.thumbUrl, '_blank')}
       >
-        <Plus className="size-5 text-ink/55" />
+        <Plus className="size-5 text-ink/65" />
         <span className="text-ink/70">Upload</span>
       </Upload>
       <Upload listType="picture" accept="image/*" customRequest={fakeRequest} className="max-w-md">

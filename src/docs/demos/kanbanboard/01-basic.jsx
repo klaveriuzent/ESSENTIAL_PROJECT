@@ -47,7 +47,7 @@ export default function Demo() {
       columnExtra={(col, list) => rupiah(list.reduce((sum, it) => sum + it.amount, 0))}
       itemRender={(it) => (
         <>
-          <div className="flex items-center justify-between gap-2 text-xs text-ink/55 dark:text-ink-dark/55">
+          <div className="flex items-center justify-between gap-2 text-xs text-ink/65 dark:text-ink-dark/60">
             <span className="font-medium">{it.key}</span>
             {it.urgent && (
               <Tag color="error" variant="dot">
@@ -57,7 +57,7 @@ export default function Demo() {
           </div>
           <div className="mt-1 font-medium">{it.title}</div>
           <div className="mt-3 flex items-center justify-between gap-2">
-            <span className="flex min-w-0 items-center gap-1.5 text-xs text-ink/60 dark:text-ink-dark/60">
+            <span className="flex min-w-0 items-center gap-1.5 text-xs text-ink/65 dark:text-ink-dark/60">
               <Avatar size={20} variant="gradient" seed={it.requester}>
                 {it.requester
                   .split(' ')

@@ -4,8 +4,11 @@ import { cx } from '../../lib/cx.js';
 import { getFocusable, moveFocus } from '../../lib/focus.js';
 import { useAdminLayout } from '../AdminLayout/AdminLayout.jsx';
 import { containsKey, findParentKeys } from './menuUtils.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const px = (v) => (typeof v === 'number' ? `${v}px` : v);
+
+const DEFAULT_LOCALE = { menu: 'Main menu' };
 
 /**
  * Sidebar (sider + inline menu). Must be used inside AdminLayout.
@@ -30,6 +33,7 @@ const px = (v) => (typeof v === 'number' ? `${v}px` : v);
  * @param {number|string} collapsedWidth width when collapsed on desktop; 0 hides the sidebar completely
  */
 export default function AppSidebar({
+  locale: localeProp,
   title,
   logo,
   href = '#',
@@ -45,6 +49,7 @@ export default function AppSidebar({
   width = 250,
   collapsedWidth = 72,
 }) {
+  const locale = useComponentLocale('AppSidebar', DEFAULT_LOCALE, localeProp);
   const { mobileOpen, isMobile, collapsed, animate, open: openSider, closeMobile } = useAdminLayout();
   const [innerSelected, setInnerSelected] = useState(defaultSelectedKeys);
   const selectedKeys = selectedKeysProp ?? innerSelected;
@@ -236,7 +241,7 @@ export default function AppSidebar({
         <span className={cx('text-xl font-light text-ink/85 dark:text-ink-dark/85', fade)}>{title}</span>
       </a>
 
-      <nav className="flex-1 overflow-x-hidden overflow-y-auto px-2 py-2" aria-label="Main menu" onKeyDown={onNavKeyDown}>
+      <nav className="flex-1 overflow-x-hidden overflow-y-auto px-2 py-2" aria-label={locale.menu} onKeyDown={onNavKeyDown}>
         <ul>{renderItems(items, 0)}</ul>
       </nav>
     </aside>

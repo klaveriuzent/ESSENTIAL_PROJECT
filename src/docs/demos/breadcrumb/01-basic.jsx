@@ -13,7 +13,7 @@ export default function Demo() {
       <Breadcrumb items={[{ title: 'Home', href: '#' }, { title: 'Purchase Order', href: '#' }, { title: 'PO-2026-0012' }]} />
       <Breadcrumb
         items={[
-          { title: <House />, href: '#' },
+          { title: <><House /><span className="sr-only">Home</span></>, href: '#' },
           {
             title: (
               <>

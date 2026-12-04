@@ -1,5 +1,6 @@
 import { createContext, useContext, useState } from 'react';
 import { cx } from '../../lib/cx.js';
+import { ConfigContext } from '../ConfigProvider/context.js';
 
 /** Form-wide settings (Form size / disabled / variant are inherited by every field). */
 export const FormConfigContext = createContext({});
@@ -7,14 +8,15 @@ export const FormConfigContext = createContext({});
 /** Per Form.Item: validation status and the id that links the label to the control. */
 export const FormItemContext = createContext({});
 
-/** Merges a field's own props with what Form / Form.Item provide. */
+/** Merges a field's own props with what Form / Form.Item and ConfigProvider provide. */
 export function useFieldProps({ size, disabled, status, id, variant }) {
   const form = useContext(FormConfigContext);
   const item = useContext(FormItemContext);
+  const config = useContext(ConfigContext);
   return {
-    size: size ?? form.size ?? 'middle',
-    disabled: disabled ?? form.disabled ?? false,
-    variant: variant ?? form.variant ?? 'outlined',
+    size: size ?? form.size ?? config.componentSize ?? 'middle',
+    disabled: disabled ?? form.disabled ?? config.componentDisabled ?? false,
+    variant: variant ?? form.variant ?? config.variant ?? 'outlined',
     status: status ?? item.status,
     id: id ?? item.id,
   };

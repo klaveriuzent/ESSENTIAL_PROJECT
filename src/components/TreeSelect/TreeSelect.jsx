@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal } from '../ConfigProvider/portal.jsx';
 import { ChevronDown, CircleX, Search, X } from '../../lib/icons.jsx';
 import { HEIGHT, ROUNDED, cx, unless } from '../../lib/cx.js';
 import { useEscapeLayer } from '../../lib/overlay.js';
 import { FIELD_SIZES, fieldBox, fullWidthUnless, useControlled, useFieldProps } from '../Form/context.js';
 import Tree from '../Tree/Tree.jsx';
 import { conductCheck, indexTree, parentKeys, summarizeChecked, textOfTitle, toggleCheck } from '../Tree/treeUtils.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const DEFAULT_LOCALE = { empty: 'No data', clear: 'Clear', remove: (label) => `Remove ${label}`, more: (n) => `+${n}` };
 
@@ -57,7 +58,7 @@ export default function TreeSelect({
   className,
   'aria-label': ariaLabel,
 }) {
-  const locale = { ...DEFAULT_LOCALE, ...localeProp };
+  const locale = useComponentLocale('TreeSelect', DEFAULT_LOCALE, localeProp);
   const multiple = multipleProp || treeCheckable;
   const searchable = showSearch || multiple;
   const { size, disabled, status, id, variant } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });

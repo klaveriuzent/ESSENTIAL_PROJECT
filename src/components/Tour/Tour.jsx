@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal } from '../ConfigProvider/portal.jsx';
 import { X } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 import { arrowStyle, computePosition } from '../../lib/floating.js';
 import { useOverlay, usePresence } from '../../lib/overlay.js';
 import { centered, clampStep, resolveTarget, spotlightRect } from './tourUtils.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const DEFAULT_LOCALE = {
   next: 'Next',
@@ -61,7 +62,7 @@ export default function Tour({
   locale: localeProp,
   className,
 }) {
-  const locale = { ...DEFAULT_LOCALE, ...localeProp };
+  const locale = useComponentLocale('Tour', DEFAULT_LOCALE, localeProp);
   const count = steps.length;
   const [inner, setInner] = useState(defaultCurrent);
   const current = clampStep(currentProp ?? inner, count);

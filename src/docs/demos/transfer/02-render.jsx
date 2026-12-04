@@ -38,17 +38,17 @@ export default function Demo() {
           <span className="flex min-w-0 items-center gap-3">
             <span className="min-w-0 flex-1">
               <span className="block truncate">{m.title}</span>
-              <span className="block font-mono text-xs text-ink/50 dark:text-ink-dark/50">{m.key}</span>
+              <span className="block font-mono text-xs text-ink/65 dark:text-ink-dark/60">{m.key}</span>
             </span>
             <span className="shrink-0 text-right text-xs text-ink/70 tabular-nums dark:text-ink-dark/70">
               {rupiah(m.price)}
-              <span className="block text-ink/45 dark:text-ink-dark/45">/ {m.unit}</span>
+              <span className="block text-ink/65 dark:text-ink-dark/60">/ {m.unit}</span>
             </span>
           </span>
         )}
         locale={{ items: (n) => `${n} material`, selected: (n, total) => `${n}/${total} material`, notFound: 'Kosong' }}
       />
-      <p className="h-5 text-sm text-ink/60 dark:text-ink-dark/60">{log}</p>
+      <p className="h-5 text-sm text-ink/65 dark:text-ink-dark/60">{log}</p>
     </div>
   );
 }

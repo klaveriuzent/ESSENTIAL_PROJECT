@@ -22,15 +22,15 @@ export default function Demo({ content = 'rahasia' }) {
       <div className="p-6">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs tracking-wide text-ink/50 uppercase dark:text-ink-dark/50">Purchase Order</p>
+            <p className="text-xs tracking-wide text-ink/65 uppercase dark:text-ink-dark/60">Purchase Order</p>
             <h3 className="text-lg font-semibold">PO-2026-000123</h3>
-            <p className="text-sm text-ink/60 dark:text-ink-dark/60">PT Sinar Komputindo · 04 Desember 2026</p>
+            <p className="text-sm text-ink/65 dark:text-ink-dark/60">PT Sinar Komputindo · 04 Desember 2026</p>
           </div>
           <Tag color="warning">Menunggu approval</Tag>
         </div>
         <table className="mt-5 w-full text-sm">
           <thead>
-            <tr className="border-b border-line text-left text-ink/60 dark:border-line-dark dark:text-ink-dark/60">
+            <tr className="border-b border-line text-left text-ink/65 dark:border-line-dark dark:text-ink-dark/60">
               <th className="py-2 font-medium">Barang</th>
               <th className="py-2 text-right font-medium">Qty</th>
               <th className="py-2 text-right font-medium">Harga</th>

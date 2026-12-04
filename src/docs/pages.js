@@ -18,7 +18,9 @@ export const groups = {
   navigation: { id: 'Navigasi', en: 'Navigation' },
   dataEntry: { id: 'Input Data', en: 'Data Entry' },
   dataDisplay: { id: 'Tampilan Data', en: 'Data Display' },
+  business: { id: 'Bisnis', en: 'Business' },
   feedback: { id: 'Umpan Balik', en: 'Feedback' },
+  templates: { id: 'Template Halaman', en: 'Page Templates' },
 };
 
 const THEME_COLORS = "'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info'";
@@ -151,6 +153,7 @@ const entries = [
           ['variant', { id: 'Tampilan semua field di dalam form', en: 'Look of every field in the form' }, "'outlined' | 'filled' | 'underlined' | 'borderless'", "'outlined'"],
           ['requiredMark', { id: 'Tampilkan * merah di belakang label field wajib', en: 'Show a red * after the label of required fields' }, 'boolean', 'true'],
           ['colon', { id: 'Tampilkan ":" setelah label (horizontal)', en: 'Show ":" after labels (horizontal)' }, 'boolean', 'false'],
+          ['locale', { id: 'Teks komponen ini; bisa juga diatur untuk semua lewat ConfigProvider', en: "This component's texts; can also be set for all of them through ConfigProvider" }, '{ field, required, email, url, number, len, min, max, pattern }', '-'],
         ],
       },
       {
@@ -226,6 +229,7 @@ const entries = [
           ['allowClear', { id: 'Tombol hapus isi', en: 'Clear button' }, 'boolean', 'false'],
           ['maxLength / showCount', { id: 'Batas & hitungan karakter', en: 'Character limit & count' }, 'number / boolean', '-'],
           ['disabled', { id: 'Nonaktif', en: 'Disabled' }, 'boolean', 'false'],
+          ['locale', { id: 'Teks komponen ini; bisa juga diatur untuk semua lewat ConfigProvider', en: "This component's texts; can also be set for all of them through ConfigProvider" }, '{ clear, search, showPassword, hidePassword }', '-'],
         ],
       },
       {
@@ -289,6 +293,7 @@ const entries = [
           ['prefix', { id: 'Teks/ikon di dalam kotak', en: 'Text/icon inside the box' }, 'ReactNode', '-'],
           ['addonBefore / addonAfter', { id: 'Kotak abu-abu di luar', en: 'Grey boxes outside' }, 'ReactNode', '-'],
           ['size / status / disabled', { id: 'Sama seperti Input', en: 'Same as Input' }, '-', '-'],
+          ['locale', { id: 'Teks komponen ini; bisa juga diatur untuk semua lewat ConfigProvider', en: "This component's texts; can also be set for all of them through ConfigProvider" }, '{ increase, decrease }', '-'],
         ],
       },
     ],
@@ -378,6 +383,7 @@ const entries = [
           ],
           ['popupWidth', { id: 'Lebar daftar dalam px', en: 'List width in px' }, 'number', { id: 'lebar field; dengan columns: jumlah lebar kolom', en: "the field's width; with columns: the columns' widths" }],
           ['size / status / disabled', { id: 'Sama seperti Input', en: 'Same as Input' }, '-', '-'],
+          ['locale', { id: 'Teks komponen ini; bisa juga diatur untuk semua lewat ConfigProvider', en: "This component's texts; can also be set for all of them through ConfigProvider" }, '{ notFound, clear, remove }', '-'],
         ],
       },
     ],
@@ -472,6 +478,7 @@ const entries = [
             "'pill'",
           ],
           ['disabled', { id: 'Nonaktif', en: 'Disabled' }, 'boolean', 'false'],
+          ['locale', { id: 'Teks komponen ini; bisa juga diatur untuk semua lewat ConfigProvider', en: "This component's texts; can also be set for all of them through ConfigProvider" }, '{ on, off }', '-'],
         ],
       },
     ],
@@ -650,6 +657,7 @@ const entries = [
           ['bordered', { id: 'Prop lama (true = outlined, false = filled); variant menang bila keduanya diisi', en: 'Older prop (true = outlined, false = filled); variant wins when both are given' }, 'boolean', '-'],
           ['closable / closeIcon', { id: 'Tombol tutup', en: 'Close button' }, 'boolean / ReactNode', 'false'],
           ['onClose', { id: 'Saat ditutup; e.preventDefault() membatalkan', en: 'On close; e.preventDefault() cancels it' }, '(e) => void', '-'],
+          ['locale', { id: 'Teks komponen ini; bisa juga diatur untuk semua lewat ConfigProvider', en: "This component's texts; can also be set for all of them through ConfigProvider" }, '{ close }', '-'],
         ],
       },
       {
@@ -1324,6 +1332,7 @@ const entries = [
             "{ x?: number | 'max-content', y?: number }",
             '-',
           ],
+          ['virtual', { id: 'Gambar hanya baris yang terlihat (ditambah overscan di atas dan bawah), untuk puluhan ribu baris. Perlu scroll.y (480 bila kosong). Tinggi baris diukur saat pertama tampil, jadi baris expand dan judul grup boleh lebih tinggi; rowHeight memberi perkiraan awal', en: 'Draw only the rows in view (plus overscan above and below), for tens of thousands of rows. Needs scroll.y (480 when missing). Row heights are measured when first shown, so expanded rows and group headers may be taller; rowHeight gives the first guess' }, 'boolean | { rowHeight?: number, overscan?: number }', 'false'],
           ['size', { id: 'Kerapatan baris', en: 'Row density' }, "'large' | 'middle' | 'small'", "'large'"],
           ['bordered', { id: 'Garis di semua sisi sel; selalu aktif bila ada kolom resizable', en: 'Borders around every cell; always on when a column is resizable' }, 'boolean', 'false'],
           ['striped', { id: 'Baris selang-seling berwarna', en: 'Every other row shaded' }, 'boolean', 'false'],
@@ -1339,15 +1348,7 @@ const entries = [
           ['groupRender', { id: 'Teks judul grup', en: 'Group header text' }, '(key, rows) => ReactNode', { id: 'nilai grup', en: 'the group value' }],
           ['columnChooser', { id: 'Tombol untuk menyembunyikan / menampilkan kolom', en: 'Button to hide / show columns' }, 'boolean', 'false'],
           ['onHiddenColumnsChange', { id: 'Saat kolom disembunyikan / ditampilkan', en: 'When columns are hidden / shown' }, '(hiddenKeys) => void', '-'],
-          [
-            'exportable',
-            {
-              id: "Tombol unduh CSV berisi semua baris yang tersaring dan terurut. separator ';' untuk Excel berbahasa Indonesia",
-              en: "Button that downloads every filtered, sorted row as CSV. separator ';' for Excel set to Indonesian",
-            },
-            'boolean | { filename?, separator? }',
-            'false',
-          ],
+          ['exportable', { id: "Tombol unduh semua baris yang tersaring dan terurut. formats: ['csv'] (bawaan), ['xlsx'], atau keduanya (jadi menu). Excel menyimpan angka dan tanggal sebagai angka dan tanggal sungguhan, header tebal dan dibekukan; sheetName memberi nama sheet. separator ';' untuk CSV di Excel berbahasa Indonesia", en: "Button that downloads every filtered, sorted row. formats: ['csv'] (default), ['xlsx'], or both (a menu). Excel keeps numbers and dates as real numbers and dates, with a bold, frozen header; sheetName names the sheet. separator ';' for CSV in Excel set to Indonesian" }, "boolean | { filename?, formats?: ('csv' | 'xlsx')[], sheetName?, separator? }", 'false'],
           ['printable', { id: 'Tombol cetak baris yang sama sebagai tabel polos', en: 'Button that prints the same rows as a plain table' }, 'boolean | { title? }', 'false'],
           [
             'variant',
@@ -1419,7 +1420,8 @@ const entries = [
             '-',
           ],
           ['aggregateRender', { id: 'Format nilai subtotal', en: 'Formats the subtotal value' }, '(value, rows) => ReactNode', '-'],
-          ['exportValue', { id: 'Nilai polos untuk CSV / cetak (bawaan: nilai mentah dataIndex)', en: 'Plain value for CSV / print (default: the raw dataIndex value)' }, '(value, record, index) => string | number', '-'],
+          ['exportValue', { id: 'Nilai polos untuk CSV / Excel / cetak (bawaan: nilai mentah dataIndex). Angka, tanggal, dan boolean tetap bertipe di Excel', en: 'Plain value for CSV / Excel / print (default: the raw dataIndex value). Numbers, dates and booleans keep their type in Excel' }, '(value, record, index) => string | number | boolean | Date', '-'],
+          ['exportNumFmt', { id: "Format angka kolom ini di file Excel, mis. '#,##0' atau '0.00%'", en: "Number format of this column in the Excel file, e.g. '#,##0' or '0.00%'" }, 'string', '-'],
           ['exportable', { id: 'false = tidak ikut diekspor / dicetak', en: 'false = left out of export / print' }, 'boolean', 'true'],
           [
             'sorter',
@@ -1561,6 +1563,7 @@ const entries = [
             "'sectioned' | 'classic'",
             "'sectioned'",
           ],
+          ['locale', { id: 'Teks komponen ini; bisa juga diatur untuk semua lewat ConfigProvider', en: "This component's texts; can also be set for all of them through ConfigProvider" }, '{ okText, cancelText, close }', '-'],
         ],
       },
       {
@@ -1605,6 +1608,7 @@ const entries = [
           ['destroyOnHidden', { id: 'Hapus isi saat tertutup (destroyOnClose juga bisa)', en: 'Unmount content when closed (destroyOnClose works too)' }, 'boolean', 'false'],
           ['afterOpenChange', { id: 'Setelah animasi buka/tutup selesai', en: 'After the open/close animation' }, '(open) => void', '-'],
           ['zIndex', { id: 'Lapisan tampilan', en: 'Stacking order' }, 'number', '1000'],
+          ['locale', { id: 'Teks komponen ini; bisa juga diatur untuk semua lewat ConfigProvider', en: "This component's texts; can also be set for all of them through ConfigProvider" }, '{ close }', '-'],
         ],
       },
     ],
@@ -1649,6 +1653,7 @@ const entries = [
             'false',
           ],
           ['children', { id: 'Isi halaman', en: 'Page content' }, 'ReactNode', '-'],
+          ['locale', { id: 'Teks komponen ini; bisa juga diatur untuk semua lewat ConfigProvider', en: "This component's texts; can also be set for all of them through ConfigProvider" }, '{ skipLink }', '-'],
         ],
       },
       {
@@ -1698,6 +1703,7 @@ const entries = [
           ['theme', { id: 'dark = selalu gelap, light = ikut tema halaman', en: 'dark = always dark, light = follows the page theme' }, "'dark' | 'light'", "'dark'"],
           ['width', { id: 'Lebar sidebar', en: 'Sidebar width' }, 'number | string', '250'],
           ['collapsedWidth', { id: 'Lebar saat tertutup di desktop; 0 = hilang sepenuhnya', en: 'Width when collapsed on desktop; 0 = fully hidden' }, 'number | string', '72'],
+          ['locale', { id: 'Teks komponen ini; bisa juga diatur untuk semua lewat ConfigProvider', en: "This component's texts; can also be set for all of them through ConfigProvider" }, '{ menu }', '-'],
         ],
       },
       {
@@ -1744,6 +1750,7 @@ const entries = [
             '-',
           ],
           ['children', { id: 'Isi bebas di kanan sebelum actions, mis. kotak pencarian', en: 'Free content on the right before the actions, e.g. a search box' }, 'ReactNode', '-'],
+          ['locale', { id: 'Teks komponen ini; bisa juga diatur untuk semua lewat ConfigProvider', en: "This component's texts; can also be set for all of them through ConfigProvider" }, '{ toggleSidebar, toggleFullscreen }', '-'],
         ],
       },
       {
@@ -1801,6 +1808,7 @@ const entries = [
           ['onEdit', { id: 'editable-card: tombol + atau × diklik', en: 'editable-card: + or × clicked' }, "(key, 'add' | 'remove') => void", '-'],
           ['hideAdd', { id: 'Sembunyikan tombol +', en: 'Hide the + button' }, 'boolean', 'false'],
           ['destroyOnHidden', { id: 'Hapus isi tab yang tidak aktif (default: tab yang pernah dibuka tetap tersimpan)', en: 'Unmount inactive panes (default: visited panes stay mounted)' }, 'boolean', 'false'],
+          ['locale', { id: 'Teks komponen ini; bisa juga diatur untuk semua lewat ConfigProvider', en: "This component's texts; can also be set for all of them through ConfigProvider" }, '{ close, tab, add }', '-'],
         ],
       },
       {
@@ -1878,6 +1886,7 @@ const entries = [
           ['separator', { id: 'Tanda pemisah', en: 'Divider' }, 'ReactNode', { id: 'chevron kecil (›)', en: 'small chevron (›)' }],
           ['itemRender', { id: 'Tampilan item kustom, mis. link router', en: 'Custom item rendering, e.g. router links' }, '(item, params, items, paths) => ReactNode', '-'],
           ['params', { id: 'Diteruskan ke itemRender', en: 'Passed to itemRender' }, 'object', '{}'],
+          ['locale', { id: 'Teks komponen ini; bisa juga diatur untuk semua lewat ConfigProvider', en: "This component's texts; can also be set for all of them through ConfigProvider" }, '{ label }', '-'],
         ],
       },
       {
@@ -1999,6 +2008,7 @@ const entries = [
           ['placement', { id: 'Posisi', en: 'Placement' }, 'string', "'top'"],
           ['open / onOpenChange', { id: 'Status terbuka (controlled)', en: 'Open state (controlled)' }, 'boolean / (open) => void', '-'],
           ['disabled', { id: 'Klik tidak membuka konfirmasi', en: 'Clicking does not open it' }, 'boolean', 'false'],
+          ['locale', { id: 'Teks komponen ini; bisa juga diatur untuk semua lewat ConfigProvider', en: "This component's texts; can also be set for all of them through ConfigProvider" }, '{ okText, cancelText }', '-'],
         ],
       },
     ],
@@ -2034,6 +2044,7 @@ const entries = [
           ['onPreview', { id: 'Klik nama / tombol pratinjau', en: 'Name or preview button clicked' }, '(file) => void', '-'],
           ['name / data / headers / withCredentials', { id: 'Pengaturan request bawaan', en: 'Built-in request settings' }, '-', "name: 'file'"],
           ['disabled', { id: 'Nonaktif', en: 'Disabled' }, 'boolean', 'false'],
+          ['locale', { id: 'Teks komponen ini; bisa juga diatur untuk semua lewat ConfigProvider', en: "This component's texts; can also be set for all of them through ConfigProvider" }, '{ remove, preview }', '-'],
         ],
       },
       {
@@ -2134,6 +2145,7 @@ const entries = [
           ['ref', { id: 'Kendali dari luar', en: 'Control from outside' }, '{ goTo(index, dontAnimate?), next(), prev() }', '-'],
           ['aria-label', { id: 'Nama untuk pembaca layar', en: 'Name for screen readers' }, 'string', "'Carousel'"],
           ['className / style', { id: 'Class / style tambahan, mis. rounded-lg', en: 'Extra class / style, e.g. rounded-lg' }, 'string / object', '-'],
+          ['locale', { id: 'Teks komponen ini; bisa juga diatur untuk semua lewat ConfigProvider', en: "This component's texts; can also be set for all of them through ConfigProvider" }, '{ label, prev, next, slide }', '-'],
         ],
       },
     ],
@@ -2309,6 +2321,7 @@ const entries = [
             "'accent' | 'soft' | 'solid'",
             { id: "'accent'; 'soft' untuk banner", en: "'accent'; 'soft' for banner" },
           ],
+          ['locale', { id: 'Teks komponen ini; bisa juga diatur untuk semua lewat ConfigProvider', en: "This component's texts; can also be set for all of them through ConfigProvider" }, '{ close }', '-'],
         ],
       },
     ],
@@ -2591,6 +2604,7 @@ const entries = [
           ['indicator', { id: 'Indikator kustom', en: 'Custom indicator' }, 'ReactNode', '-'],
           ['fullscreen', { id: 'Lapisan gelap di seluruh halaman', en: 'Dark overlay over the whole page' }, 'boolean', 'false'],
           ['children', { id: 'Konten yang ditutupi selama memuat', en: 'Content covered while loading' }, 'ReactNode', '-'],
+          ['locale', { id: 'Teks komponen ini; bisa juga diatur untuk semua lewat ConfigProvider', en: "This component's texts; can also be set for all of them through ConfigProvider" }, '{ loading }', '-'],
         ],
       },
     ],
@@ -2661,6 +2675,7 @@ const entries = [
           ['imageStyle', { id: 'Gaya wadah gambar, mis. { marginBottom: 4 }', en: 'Style of the picture box, e.g. { marginBottom: 4 }' }, 'object', '-'],
           ['description', { id: 'Teks; false menyembunyikan', en: 'Text; false hides it' }, 'ReactNode | false', "'No data'"],
           ['children', { id: 'Aksi di bawah teks', en: 'Action below the text' }, 'ReactNode', '-'],
+          ['locale', { id: 'Teks komponen ini; bisa juga diatur untuk semua lewat ConfigProvider', en: "This component's texts; can also be set for all of them through ConfigProvider" }, '{ description }', '-'],
         ],
       },
     ],
@@ -3408,6 +3423,857 @@ const entries = [
       },
     ],
   },
+  {
+    id: 'theme-builder',
+    group: 'guides',
+    title: { id: 'Pembuat Tema', en: 'Theme Builder' },
+    description: {
+      id: 'Pilih warna brand dan huruf, lihat hasilnya langsung di komponen (terang dan gelap), lalu salin CSS atau kode ConfigProvider-nya.',
+      en: 'Pick brand colors and a font, see them on the components right away (light and dark), then copy the CSS or the ConfigProvider code.',
+    },
+    guide: { id: 'PembuatTema', en: 'ThemeBuilder' },
+  },
+  {
+    id: 'configprovider',
+    group: 'layout',
+    title: 'ConfigProvider',
+    description: {
+      id: 'Pengaturan untuk semua komponen di dalamnya: bahasa teks (idID / enUS), format angka dan uang, ukuran dan tampilan field, serta warna tema.',
+      en: 'Settings for every component inside: text language (idID / enUS), number and money format, field size and look, and theme colors.',
+    },
+    api: [
+      {
+        name: 'ConfigProvider',
+        props: [
+          [
+            'locale',
+            {
+              id: 'Teks semua komponen, mis. idID atau enUS. Objek sebagian juga bisa: { Table: { emptyText } } hanya mengganti teks itu. global mengatur format angka dan uang (currencySymbol, groupSeparator, decimalSeparator)',
+              en: 'Texts of every component, e.g. idID or enUS. A partial object works too: { Table: { emptyText } } changes only that text. global sets the number and money format (currencySymbol, groupSeparator, decimalSeparator)',
+            },
+            '{ global?, [ComponentName]: texts }',
+            '-',
+          ],
+          ['componentSize', { id: 'Ukuran bawaan semua field; size milik Form atau field tetap menang', en: "Default size of every field; a Form's or field's own size still wins" }, "'small' | 'middle' | 'large'", "'middle'"],
+          ['componentDisabled', { id: 'Nonaktifkan semua field di dalamnya', en: 'Disable every field inside' }, 'boolean', 'false'],
+          ['variant', { id: 'Tampilan bawaan semua field', en: 'Default look of every field' }, "'outlined' | 'filled' | 'underlined' | 'borderless'", "'outlined'"],
+          [
+            'theme',
+            {
+              id: 'Warna tema sebagai nilai CSS: primary, success, warning, danger, info, secondary, versi *Light untuk mode gelap (dihitung otomatis bila kosong), page, surface, line, ink (+ *Dark), fontFamily. Berlaku juga di popup yang dibuka dari dalam',
+              en: 'Theme colors as CSS values: primary, success, warning, danger, info, secondary, *Light shades for dark mode (worked out when left out), page, surface, line, ink (+ *Dark), fontFamily. Popups opened from inside follow them too',
+            },
+            'ThemeConfig',
+            '-',
+          ],
+          ['children', { id: 'Isi', en: 'Content' }, 'ReactNode', '-'],
+        ],
+      },
+      {
+        name: 'Hooks',
+        props: [
+          ['useConfig()', { id: 'Pengaturan ConfigProvider terdekat', en: 'Settings of the nearest ConfigProvider' }, '() => { locale, componentSize, componentDisabled, variant, theme }', '-'],
+          [
+            'useComponentLocale(name, defaults, own)',
+            { id: 'Teks komponen buatan sendiri: default, lalu locale[name] dari ConfigProvider, lalu prop locale komponennya', en: "Texts for your own component: defaults, then locale[name] from ConfigProvider, then the component's locale prop" },
+            '(name, defaults, own?) => texts',
+            '-',
+          ],
+          ['useFormatLocale()', { id: 'Format angka dan uang dari locale.global', en: 'Number and money format from locale.global' }, '() => { lang, numberLocale, currency, currencySymbol, groupSeparator, decimalSeparator }', '-'],
+          ['themeVars(theme)', { id: 'Variabel CSS dari objek tema, mis. untuk style di luar React', en: 'CSS variables of a theme object, e.g. for styles outside React' }, '(theme) => Record<string, string>', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'documentheader',
+    group: 'business',
+    title: 'DocumentHeader',
+    description: {
+      id: 'Kepala halaman dokumen (PR, PO, invoice): jenis, nomor, status, fakta penting, dan aksi yang tampil sesuai status dan izin. Aksi yang tidak muat masuk menu; di layar sempit hanya aksi utama yang tetap tombol.',
+      en: 'The top of a document page (PR, PO, invoice): type, number, status, key facts, and actions shown per status and permission. Actions that do not fit go into a menu; on narrow screens only the main action stays a button.',
+    },
+    api: [
+      {
+        name: 'DocumentHeader',
+        props: [
+          ['type / number / title', { id: 'Jenis dokumen, nomor, dan baris keterangan di bawah nomor', en: 'Document type, number, and a line under the number' }, 'ReactNode', '-'],
+          ['status', { id: 'Kunci status saat ini, dipakai untuk memilih aksi', en: 'Current status key, used to pick the actions' }, 'string', '-'],
+          ['statusTag', { id: 'Tampilan status: { label, color } (warna preset Tag) atau elemen sendiri', en: 'How the status shows: { label, color } (Tag color presets) or your own element' }, '{ label, color } | ReactNode', '-'],
+          ['meta', { id: 'Fakta penting: pembuat, tanggal, vendor, nilai...', en: 'Key facts: creator, dates, vendor, amount...' }, '{ label, value }[]', '[]'],
+          [
+            'actions',
+            {
+              id: 'Aksi. statuses: hanya tampil pada status itu; can: false / (status) => boolean untuk izin; overflow: selalu di menu; type primary didahulukan jadi tombol',
+              en: 'Actions. statuses: shown only in those statuses; can: false / (status) => boolean for permissions; overflow: always in the menu; primary ones get a button first',
+            },
+            '{ key, label, icon?, type?, danger?, onClick?, disabled?, loading?, statuses?, can?, hidden?, overflow? }[]',
+            '[]',
+          ],
+          ['maxActions', { id: 'Jumlah tombol sebelum sisanya masuk menu', en: 'Buttons shown before the rest go into the menu' }, 'number', '3'],
+          ['collapseBelow', { id: 'Lebar header (px) di bawahnya aksi dilipat jadi satu tombol + menu', en: 'Header width (px) below which actions fold into one button + menu' }, 'number', '640'],
+          ['onBack', { id: 'Menampilkan tombol kembali', en: 'Shows a back button' }, '() => void', '-'],
+          ['breadcrumb / extra', { id: 'Isi di atas judul / di kanan judul sebelum aksi', en: 'Content above the title / right of the title before the actions' }, 'ReactNode', '-'],
+          ['sticky / stickyTop', { id: 'Menempel di atas saat digulir (dengan bayangan begitu menempel), dan jaraknya dari atas', en: 'Sticks to the top while scrolling (with a shadow once stuck), and its offset' }, 'boolean / number | string', 'false / 0'],
+          ['children', { id: 'Isi di bawah meta, mis. Alert atau Steps', en: 'Content under the meta, e.g. an Alert or Steps' }, 'ReactNode', '-'],
+          ['locale', { id: 'Teks: back, more, actions', en: 'Texts: back, more, actions' }, 'object', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'approvalinbox',
+    group: 'business',
+    title: 'ApprovalInbox',
+    description: {
+      id: 'Kotak masuk dokumen yang menunggu persetujuan: tab Semua / Mendesak / Didelegasikan, pencarian, sisa waktu SLA, pilih beberapa lalu setujui atau tolak sekaligus (tolak meminta alasan), dan banner saat approver mendelegasikan.',
+      en: 'Inbox of documents waiting for approval: All / Urgent / Delegated tabs, search, SLA time left, pick several and approve or reject at once (reject asks for a reason), and a banner while the approver has delegated.',
+    },
+    api: [
+      {
+        name: 'ApprovalInbox',
+        props: [
+          ['items', { id: 'Dokumen. urgent atau tenggat ≤ 24 jam = mendesak; delegatedFrom = didelegasikan', en: 'Documents. urgent or a deadline within 24 hours = urgent; delegatedFrom = delegated' }, '{ key, number, type?, title?, requester?, amount?, submittedAt?, deadline?, urgent?, delegatedFrom? }[]', '[]'],
+          ['onApprove', { id: 'Setujui satu atau beberapa dokumen; boleh mengembalikan Promise (tombol loading)', en: 'Approve one or more documents; may return a Promise (loading button)' }, '(keys) => void | Promise', '-'],
+          ['onReject', { id: 'Tolak dengan alasan dari dialog', en: 'Reject with the reason from the dialog' }, '(keys, reason, detail) => void | Promise', '-'],
+          ['onOpen', { id: 'Klik atau Enter pada baris', en: 'Click or Enter on a row' }, '(item) => void', '-'],
+          ['rejectReasons', { id: 'Alasan cepat di dialog tolak', en: 'Quick reasons in the reject dialog' }, 'string[]', '[]'],
+          ['delegation', { id: 'Menampilkan banner sedang cuti dengan tujuan delegasi', en: 'Shows the out-of-office banner with the delegate' }, '{ to, until?, onEnd? }', '-'],
+          ['formatter', { id: 'Format nilai uang', en: 'Amount format' }, '(value, item) => string', '-'],
+          ['searchable / defaultTab', { id: 'Kotak pencarian / tab awal', en: 'Search box / first tab' }, "boolean / 'all' | 'urgent' | 'delegated'", "true / 'all'"],
+          ['maxHeight', { id: 'Daftar digulir di dalam tinggi ini', en: 'The list scrolls inside this height' }, 'number | string', '-'],
+          [
+            'locale',
+            { id: 'Teks daftar, plus sla (teks SlaBadge) dan reasonModal (teks dialog tolak)', en: 'List texts, plus sla (SlaBadge texts) and reasonModal (reject dialog texts)' },
+            'object',
+            '-',
+          ],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'budgetmeter',
+    group: 'business',
+    title: 'BudgetMeter',
+    description: {
+      id: 'Budget cost center dalam satu bar: terpakai, komitmen PO terbuka, permintaan yang sedang diajukan, dan sisa; memberi peringatan saat hampir habis dan menandai bagian yang melewati budget.',
+      en: "A cost center's budget in one bar: spent, committed in open POs, the request being asked, and what remains; warns near the limit and marks the part past the budget.",
+    },
+    api: [
+      {
+        name: 'BudgetMeter',
+        props: [
+          ['budget / actual / committed / request', { id: 'Budget, terpakai, komitmen PO, dan permintaan ini', en: 'Budget, spent, committed in POs, and this request' }, 'number', '-'],
+          ['title / description', { id: 'Mis. kode dan nama cost center', en: 'E.g. the cost center code and name' }, 'ReactNode', '-'],
+          ['warnAt', { id: 'Porsi budget yang dianggap hampir habis', en: 'Share of the budget that counts as near the limit' }, 'number', '0.9'],
+          ['formatter', { id: 'Format uang; bawaan dari locale ConfigProvider', en: 'Money format; default from the ConfigProvider locale' }, '(value) => string', '-'],
+          ['size', { id: 'small: bar tipis satu baris untuk sel tabel', en: 'small: a thin one-line bar for table cells' }, "'default' | 'small'", "'default'"],
+          ['showLegend', { id: 'Legenda nilai dan persen', en: 'Legend with amounts and percentages' }, 'boolean', 'true'],
+          ['locale', { id: 'Teks: budget, actual, committed, request, remaining, over, overBy(a), nearLimit, used(p), total', en: 'Texts: budget, actual, committed, request, remaining, over, overBy(a), nearLimit, used(p), total' }, 'object', '-'],
+        ],
+      },
+      {
+        name: 'BudgetMeter.List',
+        props: [
+          ['items', { id: 'Cost center', en: 'Cost centers' }, '{ key, title, description?, budget, actual, committed, request }[]', '[]'],
+          ['columns', { id: 'Kartu per baris mulai layar sedang', en: 'Cards per row from medium screens up' }, '1 | 2 | 3 | 4', '2'],
+          ['showTotal', { id: 'Ringkasan semua cost center di atas', en: 'A summary of all cost centers on top' }, 'boolean', 'false'],
+          ['warnAt / formatter / locale', { id: 'Sama seperti BudgetMeter', en: 'Same as BudgetMeter' }, '-', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'threewaymatch',
+    group: 'business',
+    title: 'ThreeWayMatch',
+    description: {
+      id: 'Mencocokkan PO, Good Receive, dan invoice per baris barang: qty diterima dan ditagih, harga invoice terhadap harga PO, dengan toleransi. Selisih ditandai di sel, setiap baris diberi status, dan ada ringkasan serta total dokumen.',
+      en: 'Matches the PO, goods receipt, and invoice per line item: quantities received and billed, invoice price against PO price, with tolerances. Differences are marked in the cells, every line gets a status, with a summary and document totals.',
+    },
+    api: [
+      {
+        name: 'ThreeWayMatch',
+        props: [
+          ['lines', { id: 'Baris barang; GR hanya qty (dinilai dengan harga PO)', en: 'Line items; the GR only has quantities (valued at the PO price)' }, '{ key, item, code?, uom?, po: {qty, price}, gr?: {qty}, invoice?: {qty, price} }[]', '[]'],
+          ['tolerance', { id: 'Selisih yang masih boleh: qty %, harga % atau nominal (mana yang lebih besar)', en: 'Allowed differences: qty %, price % or amount (whichever is larger)' }, '{ qtyPercent?, pricePercent?, priceAbsolute? }', '{}'],
+          ['view', { id: 'expanded: semua nilai di kolom sendiri; compact: qty dan harga diringkas', en: 'expanded: every value in its own column; compact: quantities and prices summed up' }, "'expanded' | 'compact'", "'expanded'"],
+          ['acceptedKeys / onAccept', { id: 'Baris yang selisihnya diterima, dan tombol untuk menerimanya', en: 'Lines whose variance was accepted, and the button to accept one' }, 'string[] / (key, line, result) => void', '[] / -'],
+          ['actions', { id: 'Isi sendiri untuk kolom terakhir', en: 'Your own content for the last column' }, '(line, result) => ReactNode', '-'],
+          ['formatter', { id: 'Format harga dan nilai', en: 'Price and amount format' }, '(value) => string', '-'],
+          ['title', { id: 'Judul di atas tabel, mis. nomor PO dan vendor', en: 'Title above the table, e.g. PO number and vendor' }, 'ReactNode', '-'],
+          ['locale', { id: 'Teks kolom, statuses (per status), summary(counts, n), toleranceNote(t)', en: 'Column texts, statuses (per status), summary(counts, n), toleranceNote(t)' }, 'object', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'vendorscorecard',
+    group: 'business',
+    title: 'VendorScorecard',
+    description: {
+      id: 'Rapor vendor: skor per kriteria dengan bobot menjadi skor 0–100 dan nilai A–D, tren per periode, dan perbandingan beberapa vendor dengan nilai terbaik per kriteria ditandai.',
+      en: 'Vendor scorecard: weighted scores per criterion make a 0–100 score and an A–D grade, a trend per period, and a comparison of several vendors with the best value per criterion marked.',
+    },
+    api: [
+      {
+        name: 'VendorScorecard',
+        props: [
+          ['vendor', { id: 'Vendor dan skornya per kriteria', en: 'The vendor and its score per criterion' }, '{ name, description?, scores, history?: ({period, score} | number)[] }', '-'],
+          ['criteria', { id: 'Kriteria dan bobotnya (dinormalkan); kriteria tanpa skor tidak dihitung', en: 'Criteria and their weights (normalized); criteria without a score are left out' }, '{ key, label?, weight? }[]', '[]'],
+          ['max', { id: 'Nilai tertinggi skala kriteria', en: 'Top of the criterion scale' }, 'number', '5'],
+          ['grades', { id: 'Pasangan [skor minimum, nilai]', en: '[minimum score, grade] pairs' }, '[number, string][]', 'A ≥ 85, B ≥ 70, C ≥ 55, D'],
+          ['extra', { id: 'Isi di kanan header', en: 'Content on the right of the header' }, 'ReactNode', '-'],
+          ['locale', { id: 'Teks: score, grade, weight, trend, vendor, rank, overall, notScored, best, change(d)', en: 'Texts: score, grade, weight, trend, vendor, rank, overall, notScored, best, change(d)' }, 'object', '-'],
+        ],
+      },
+      {
+        name: 'VendorScorecard.Compare',
+        props: [
+          ['vendors', { id: 'Vendor yang dibandingkan; diurutkan dari skor tertinggi', en: 'Vendors to compare; sorted from the highest score' }, '{ key, name, scores, history? }[]', '[]'],
+          ['criteria / max / grades / locale', { id: 'Sama seperti VendorScorecard', en: 'Same as VendorScorecard' }, '-', '-'],
+          ['onSelect', { id: 'Membuat baris bisa diklik / Enter', en: 'Makes rows clickable / Enter' }, '(vendor) => void', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'printlayout',
+    group: 'business',
+    title: 'PrintLayout',
+    description: {
+      id: 'Lembar dokumen siap cetak (A4, A5, Letter): kop perusahaan, judul dan nomor, isi, kotak tanda tangan, dan nomor halaman di kertas. Tombol Cetak hanya mencetak lembar ini; header tabel diulang di setiap halaman.',
+      en: 'A print-ready document sheet (A4, A5, Letter): letterhead, title and number, content, signature boxes, and page numbers on paper. The Print button prints only this sheet; table headers repeat on every page.',
+    },
+    api: [
+      {
+        name: 'PrintLayout',
+        props: [
+          ['company', { id: 'Kop: nama, logo (URL atau elemen), alamat, kontak', en: 'Letterhead: name, logo (URL or element), address, contact' }, '{ name, logo?, address?, contact? }', '{}'],
+          ['title / number / meta', { id: 'Judul dan nomor dokumen, dan fakta di kanan kop', en: 'Document title and number, and facts on the right of the letterhead' }, 'ReactNode / ReactNode / { label, value }[]', '-'],
+          ['signatures', { id: 'Kotak tanda tangan', en: 'Signature boxes' }, '{ role, name?, title?, date?, signature? }[]', '[]'],
+          ['footer / footerNote', { id: 'Catatan di bawah lembar / teks pendek di margin kiri bawah setiap halaman cetak', en: 'Note at the bottom of the sheet / short text in the bottom left margin of every printed page' }, 'ReactNode / string', '-'],
+          ['size / orientation / margin', { id: 'Ukuran kertas, arah, dan tepi (di layar dan saat dicetak)', en: 'Paper size, orientation, and margin (on screen and printed)' }, "'A4' | 'A5' | 'Letter' | 'Legal' / 'portrait' | 'landscape' / string", "'A4' / 'portrait' / '14mm'"],
+          ['toolbar / toolbarExtra', { id: 'Tombol Cetak di atas lembar, dan isi tambahan di sampingnya', en: 'The Print button above the sheet, and extra content next to it' }, 'boolean / ReactNode', 'true / -'],
+          ['onBeforePrint / onAfterPrint', { id: 'Sebelum / sesudah dialog cetak', en: 'Before / after the print dialog' }, '() => void', '-'],
+          ['locale', { id: 'Teks: print, pageText(page, pages) → potongan teks, hint, signedBy, date', en: 'Texts: print, pageText(page, pages) → text parts, hint, signedBy, date' }, 'object', '-'],
+        ],
+      },
+      {
+        name: 'PrintLayout.Table',
+        props: [
+          ['columns', { id: 'Kolom; render untuk isi sendiri', en: 'Columns; render for your own content' }, "{ key, title, align?: 'left' | 'right' | 'center', width?, render?(value, row, i) }[]", '[]'],
+          ['data / summary', { id: 'Baris, dan baris ringkasan di bawah (label + nilai)', en: 'Rows, and summary rows at the foot (label + value)' }, 'object[] / { label, value, strong? }[]', '[]'],
+        ],
+      },
+      {
+        name: 'PrintLayout.print(element, options?)',
+        props: [['element', { id: 'Cetak elemen lembar mana pun lewat kode', en: 'Print any sheet element from code' }, '(HTMLElement, { onBeforePrint?, onAfterPrint? }) => void', '-']],
+      },
+    ],
+  },
+  {
+    id: 'editablegrid',
+    group: 'dataEntry',
+    title: 'EditableGrid',
+    description: {
+      id: 'Grid yang diisi seperti spreadsheet: pindah dengan keyboard, ketik untuk mengisi, salin-tempel blok sel dari dan ke Excel, isi ke bawah, undo/redo, validasi per sel, penanda sel yang diubah, dan baris total. Mis. mengisi banyak baris PR sekaligus.',
+      en: 'A grid you fill in like a spreadsheet: move with the keyboard, type to fill, copy and paste blocks of cells to and from a spreadsheet, fill down, undo / redo, per-cell validation, edited-cell markers and a totals row. E.g. entering many purchase request lines at once.',
+    },
+    api: [
+      {
+        name: 'EditableGrid',
+        props: [
+          ['columns', { id: 'Kolom grid (lihat tabel Column)', en: 'Grid columns (see the Column table)' }, 'Column[]', '[]'],
+          ['value / defaultValue', { id: 'Baris (objek dengan key sesuai kolom)', en: 'Rows (objects keyed by column key)' }, 'object[]', '[]'],
+          [
+            'onChange',
+            { id: 'Setiap perubahan; info.errors berisi masalah per sel (Map "baris:key" → masalah)', en: 'Every change; info.errors holds the problems per cell (Map "row:key" → problem)' },
+            '(rows, info: { errors }) => void',
+            '-',
+          ],
+          ['rowKey', { id: 'Field pengenal baris; baris baru mendapatkannya dari createRow', en: 'Field that identifies a row; new rows get one from createRow' }, 'string', "'key'"],
+          ['createRow', { id: 'Baris kosong baru (Tambah baris, atau tempelan yang melewati baris terakhir)', en: 'A new empty row (Add row, or a paste past the last row)' }, '() => object', '-'],
+          [
+            'originalRows',
+            { id: 'Baris pembanding untuk penanda sel yang diubah (bawaan: value pertama). Baris yang tidak ada di sini ditandai sebagai baris baru', en: 'Rows to compare with for edited-cell markers (default: the first value). Rows not in here are marked as new' },
+            'object[]',
+            '-',
+          ],
+          ['height', { id: 'Tinggi gulir badan grid', en: 'Scroll height of the grid body' }, 'number | string', '360'],
+          ['showRowNumbers', { id: 'Kolom nomor baris (tombol hapus muncul saat disorot)', en: 'Row number column (a delete button shows on hover)' }, 'boolean', 'true'],
+          ['allowAddRow / allowDeleteRow', { id: 'Tombol tambah baris / hapus baris', en: 'Add row / delete row buttons' }, 'boolean', 'true'],
+          ['readOnly', { id: 'Hanya berpindah dan menyalin; ikut Form disabled', en: 'Only move and copy; follows a disabled Form' }, 'boolean', 'false'],
+          ['size', { id: 'Tinggi baris', en: 'Row height' }, "'middle' | 'small'", "'middle'"],
+          [
+            'locale',
+            { id: 'Teks: addRow, deleteRow, undo, redo, total, errors(n), noErrors, required, number, date, option, min(v), max(v), cellLabel(row, column), edited, newRow, hint. Juga dari ConfigProvider locale.EditableGrid', en: 'Texts: addRow, deleteRow, undo, redo, total, errors(n), noErrors, required, number, date, option, min(v), max(v), cellLabel(row, column), edited, newRow, hint. Also from ConfigProvider locale.EditableGrid' },
+            'object',
+            '-',
+          ],
+          ['aria-label / className / style', { id: 'Nama grid untuk pembaca layar, class / style tambahan', en: 'Grid name for screen readers, extra class / style' }, 'string / string / object', '-'],
+        ],
+      },
+      {
+        name: 'Column',
+        props: [
+          ['key / title', { id: 'Field di baris dan judul kolom', en: 'Field in the row and column title' }, 'string / ReactNode', '-'],
+          [
+            'type',
+            { id: "Cara membaca dan menampilkan nilai: number dan currency membaca 1.250.000,5 maupun 1,250,000.5; date membaca 04/12/2026 atau 2026-12-04 (disimpan 'YYYY-MM-DD'); select mencocokkan nilai atau label", en: "How values are read and shown: number and currency read 1.250.000,5 as well as 1,250,000.5; date reads 04/12/2026 or 2026-12-04 (stored as 'YYYY-MM-DD'); select matches a value or a label" },
+            "'text' | 'number' | 'currency' | 'select' | 'date'",
+            "'text'",
+          ],
+          ['width', { id: 'Lebar kolom (px)', en: 'Column width (px)' }, 'number', '-'],
+          ['options', { id: 'Pilihan kolom select', en: 'Options of a select column' }, '(string | { value, label })[]', '-'],
+          ['required / min / max', { id: 'Wajib diisi, batas angka', en: 'Required, number limits' }, 'boolean / number', '-'],
+          ['validate', { id: 'Aturan sendiri; kembalikan pesan bila salah', en: 'Your own rule; return a message when wrong' }, '(value, row) => string | null', '-'],
+          ['readOnly', { id: 'Tidak bisa diubah (mis. kolom hitungan)', en: 'Cannot be edited (e.g. a computed column)' }, 'boolean', 'false'],
+          ['precision', { id: 'Jumlah desimal yang ditampilkan', en: 'Decimals shown' }, 'number', '-'],
+          ['summary', { id: 'Nilai di baris total', en: 'Value in the totals row' }, "'sum' | 'avg' | 'min' | 'max' | 'count' | (values, rows) => any", '-'],
+          ['format / parse / render', { id: 'Teks tampilan sendiri, cara membaca teks sendiri, isi sel sendiri', en: 'Your own display text, your own text reader, your own cell content' }, '(value) => string / (text) => any / (value, row, index) => ReactNode', '-'],
+          ['align', { id: 'Perataan; angka rata kanan', en: 'Alignment; numbers align right' }, "'left' | 'right' | 'center'", '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'importwizard',
+    group: 'dataEntry',
+    title: 'ImportWizard',
+    description: {
+      id: 'Impor master data dari file Excel atau CSV dalam empat langkah: unggah, petakan kolom (otomatis lewat nama header dan sinonim), periksa dan perbaiki baris bermasalah langsung di grid, lalu impor baris yang benar. Termasuk template .xlsx yang bisa diunduh.',
+      en: 'Import master data from an Excel or CSV file in four steps: upload, map columns (automatically by header name and synonyms), review and fix rows with problems right in a grid, then import the correct rows. Includes a downloadable .xlsx template.',
+    },
+    api: [
+      {
+        name: 'ImportWizard',
+        props: [
+          [
+            'fields',
+            {
+              id: 'Field tujuan: seperti kolom EditableGrid (type, options, required, min, max, validate), plus synonyms (nama header lain yang dicocokkan) dan unique (duplikat di file ditandai)',
+              en: 'Target fields: like EditableGrid columns (type, options, required, min, max, validate), plus synonyms (other header names to match) and unique (duplicates in the file are marked)',
+            },
+            '{ key, title, required?, unique?, type?, options?, synonyms?, validate?, min?, max?, width? }[]',
+            '[]',
+          ],
+          [
+            'onImport',
+            { id: 'Menerima baris tanpa masalah; promise yang ditolak menampilkan pesannya', en: 'Receives the rows without problems; a rejected promise shows its message' },
+            '(rows, info: { total, skipped, fileName }) => void | Promise',
+            '-',
+          ],
+          ['templateRows / templateName', { id: 'Contoh baris dan nama file template .xlsx', en: 'Sample rows and file name of the .xlsx template' }, 'object[] / string', "- / 'import-template'"],
+          ['accept', { id: 'Jenis file yang diterima', en: 'Accepted file types' }, 'string', "'.xlsx,.csv'"],
+          ['gridHeight', { id: 'Tinggi grid di langkah Periksa', en: 'Height of the grid in the Review step' }, 'number', '340'],
+          [
+            'locale',
+            { id: 'Teks langkah, tombol, dan pesan; locale.grid diteruskan ke EditableGrid. Juga dari ConfigProvider locale.ImportWizard', en: 'Step, button and message texts; locale.grid goes to the EditableGrid. Also from ConfigProvider locale.ImportWizard' },
+            'object',
+            '-',
+          ],
+          ['className / style', { id: 'Class / style tambahan', en: 'Extra class / style' }, 'string / object', '-'],
+        ],
+      },
+      {
+        name: 'readXlsx / writeXlsx / readCsv / downloadBytes',
+        props: [
+          ['readXlsx(bytes, { sheet })', { id: 'Baris satu sheet: angka tetap angka, sel bertanggal menjadi Date', en: 'Rows of one sheet: numbers stay numbers, date cells become Date' }, 'Promise<{ sheetNames, sheet, rows }>', '-'],
+          ['writeXlsx(sheets)', { id: 'File .xlsx dari [{ name, rows, columns: [{ width, numFmt }], header }]', en: 'An .xlsx file from [{ name, rows, columns: [{ width, numFmt }], header }]' }, 'Promise<Uint8Array>', '-'],
+          ['readCsv(text, { separator })', { id: 'Baris CSV; pemisah ditebak (koma, titik koma, tab)', en: 'CSV rows; the separator is guessed (comma, semicolon, tab)' }, 'string[][]', '-'],
+          ['downloadBytes(bytes, filename, type)', { id: 'Simpan sebagai file unduhan di browser', en: 'Save as a file download in the browser' }, 'void', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'funnel',
+    group: 'dataDisplay',
+    title: 'Funnel',
+    description: {
+      id: 'Berapa banyak yang sampai di tiap tahap sebuah proses (mis. PR → PO → GR → Invoice), lengkap dengan konversi dari tahap sebelumnya. Tahap berurutan, jadi warnanya satu hue bertingkat.',
+      en: 'How many reach each stage of a process (e.g. PR → PO → GR → Invoice), with the conversion from the previous stage. Stages are ordered, so they take one hue in steps.',
+    },
+    api: [
+      {
+        name: 'Funnel',
+        props: [
+          ['data', { id: 'Baris data, satu per tahap (urutan data = urutan tahap)', en: 'Data rows, one per stage (data order = stage order)' }, 'object[]', '[]'],
+          ['xField', { id: 'Field nama tahap', en: 'Stage name field' }, 'string', '-'],
+          ['yField', { id: 'Field nilai', en: 'Value field' }, 'string', '-'],
+          ['compareField', { id: 'Nilai kedua per tahap (mis. periode lalu), digambar sebagai garis putus-putus', en: 'A second value per stage (e.g. last period), drawn as a dashed outline' }, 'string', '-'],
+          ['layout', { id: 'vertical: tahap dari atas ke bawah; horizontal: dari kiri ke kanan', en: 'vertical: stages top to bottom; horizontal: left to right' }, "'vertical' | 'horizontal'", "'vertical'"],
+          ['conversion', { id: 'Tampilkan % konversi antar tahap', en: 'Show the conversion % between stages' }, 'boolean', 'true'],
+          ['color', { id: 'Satu warna untuk semua tahap, sebagai ganti biru bertingkat', en: 'One color for every stage instead of the blue steps' }, 'string', '-'],
+          ['height', { id: 'Tinggi grafik (px)', en: 'Chart height (px)' }, 'number', '300'],
+          ['meta', { id: 'Nama tampilan dan format angka per field', en: 'Display name and number format per field' }, '{ [field]: { alias?, formatter? } }', '-'],
+          ['locale', { id: 'Teks: conversion, ofFirst, stage', en: 'Texts: conversion, ofFirst, stage' }, 'object', '-'],
+          ['loading / aria-label / className', { id: 'Sama seperti grafik lain', en: 'Same as the other charts' }, '-', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'waterfall',
+    group: 'dataDisplay',
+    title: 'Waterfall',
+    description: {
+      id: 'Bagaimana nilai awal menjadi nilai akhir lewat kenaikan dan penurunan, mis. budget → kenaikan harga, hemat negosiasi, selisih kurs → realisasi.',
+      en: 'How a starting amount becomes an end amount through increases and decreases, e.g. budget → price changes, negotiation savings, exchange rate → realization.',
+    },
+    api: [
+      {
+        name: 'Waterfall',
+        props: [
+          ['data', { id: 'Baris data, berurutan', en: 'Data rows, in order' }, 'object[]', '[]'],
+          ['xField', { id: 'Field nama langkah', en: 'Step name field' }, 'string', '-'],
+          ['yField', { id: 'Field perubahan (atau jumlah, untuk baris total)', en: 'Change field (or the amount, for a total row)' }, 'string', '-'],
+          [
+            'typeField',
+            {
+              id: "Field berisi 'total' / 'subtotal'. Total dengan nilai memulai jumlah berjalan; total / subtotal tanpa nilai menampilkan jumlah sejauh ini",
+              en: "Field holding 'total' / 'subtotal'. A total with a value starts the running sum; a total / subtotal without one shows the sum so far",
+            },
+            'string',
+            "'type'",
+          ],
+          ['color', { id: 'Warna CSS sebagai ganti biru (naik) / merah (turun) / abu (total)', en: 'CSS colors instead of blue (up) / red (down) / grey (total)' }, '{ rising?, falling?, total? }', '-'],
+          ['label', { id: 'Nilai di atas / bawah batang bila muat', en: 'Value above / below each bar when it fits' }, 'boolean', 'true'],
+          ['maxColumnWidth', { id: 'Lebar batang maksimum (px)', en: 'Maximum bar width (px)' }, 'number', '40'],
+          ['height', { id: 'Tinggi grafik (px)', en: 'Chart height (px)' }, 'number', '300'],
+          ['meta', { id: 'Nama tampilan dan format angka per field', en: 'Display name and number format per field' }, '{ [field]: { alias?, formatter? } }', '-'],
+          ['locale', { id: 'Teks: increase, decrease, total, runningTotal', en: 'Texts: increase, decrease, total, runningTotal' }, 'object', '-'],
+          ['loading / aria-label / className', { id: 'Sama seperti grafik lain', en: 'Same as the other charts' }, '-', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'gauge',
+    group: 'dataDisplay',
+    title: 'Gauge',
+    description: {
+      id: 'Satu nilai terhadap rentangnya, mis. persentase budget yang sudah terpakai. Pita berwarna (aman / waspada / lewat) memberi status, yang selalu tampil dengan label, bukan warna saja.',
+      en: 'One value against its range, e.g. the share of a budget already used. Colored bands (safe / watch / over) give it a state, always shown with a label, not color alone.',
+    },
+    api: [
+      {
+        name: 'Gauge',
+        props: [
+          ['value', { id: 'Nilai', en: 'Value' }, 'number', '-'],
+          ['min / max', { id: 'Rentang', en: 'Range' }, 'number', '0 / 100'],
+          [
+            'ranges',
+            {
+              id: "Pita sampai tiap batas to; color: 'success' | 'warning' | 'danger' | 'info' | 'primary' atau warna CSS; label tampil di bawah nilai",
+              en: "Bands up to each `to`; color: 'success' | 'warning' | 'danger' | 'info' | 'primary' or a CSS color; the label shows under the value",
+            },
+            '{ to, color?, label? }[]',
+            '-',
+          ],
+          ['target', { id: 'Penanda di busur, mis. target', en: 'Marker on the arc, e.g. a target' }, 'number', '-'],
+          ['formatter', { id: 'Teks nilai di tengah', en: 'Center value text' }, '(value) => ReactNode', '-'],
+          ['title', { id: 'Teks di bawah nilai', en: 'Text under the value' }, 'ReactNode', '-'],
+          ['size', { id: 'default 220px, small 140px', en: 'default 220px, small 140px' }, "'default' | 'small'", "'default'"],
+          ['height', { id: 'Tinggi, menggantikan size', en: 'Height, overrides size' }, 'number', '-'],
+          ['color', { id: 'Warna busur nilai tanpa ranges', en: 'Value arc color without ranges' }, 'string', "'var(--color-primary)'"],
+          ['locale', { id: 'Teks: target', en: 'Texts: target' }, 'object', '-'],
+          ['loading / aria-label / className', { id: 'Sama seperti grafik lain (role="meter")', en: 'Same as the other charts (role="meter")' }, '-', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'heatmap',
+    group: 'dataDisplay',
+    title: 'Heatmap',
+    description: {
+      id: 'Nilai untuk setiap pasangan dua kategori (mis. hari × jam pengajuan PR) dalam satu hue dari terang ke gelap; dengan calendar, satu sel per hari dalam tampilan setahun.',
+      en: 'A value for every pair of two categories (e.g. weekday × hour of PR submissions) in one hue from light to dark; with calendar, one cell per day in a year view.',
+    },
+    api: [
+      {
+        name: 'Heatmap',
+        props: [
+          ['data', { id: 'Baris data', en: 'Data rows' }, 'object[]', '[]'],
+          ['xField', { id: 'Kategori kolom; dengan calendar: field tanggal', en: 'Column category; with calendar: the date field' }, 'string', '-'],
+          ['yField', { id: 'Kategori baris (mode grid)', en: 'Row category (grid mode)' }, 'string', '-'],
+          ['valueField', { id: 'Field nilai; colorField juga diterima', en: 'Value field; colorField is accepted too' }, 'string', '-'],
+          ['xCategories / yCategories', { id: 'Urutan kolom / baris (bawaan: urutan muncul)', en: 'Column / row order (default: first seen)' }, 'string[]', '-'],
+          ['domain', { id: 'Rentang nilai untuk tingkat warna', en: 'Value range for the color steps' }, '[number, number]', { id: 'min..max data', en: 'data min..max' }],
+          ['calendar', { id: 'Mode kalender: minggu ke samping, hari ke bawah', en: 'Calendar mode: weeks across, weekdays down' }, 'boolean', 'false'],
+          ['range', { id: 'Mode kalender: hari pertama dan terakhir', en: 'Calendar mode: first and last day' }, '[date, date]', { id: 'setahun sampai tanggal terakhir', en: 'the year up to the last date' }],
+          ['firstDayOfWeek', { id: 'Mode kalender: 1 = Senin di baris pertama, 0 = Minggu', en: 'Calendar mode: 1 = Monday first row, 0 = Sunday' }, '0 | 1', '1'],
+          ['cellSize', { id: 'Mode kalender: ukuran sel (px)', en: 'Calendar mode: cell size (px)' }, 'number', '13'],
+          ['legend', { id: 'Skala Sedikit → Banyak di bawah', en: 'The Less → More scale below' }, 'boolean', 'true'],
+          ['height', { id: 'Tinggi (mode grid); mode kalender menghitung sendiri', en: 'Height (grid mode); calendar mode sizes itself' }, 'number', '300'],
+          ['meta', { id: 'Nama tampilan dan format angka per field', en: 'Display name and number format per field' }, '{ [field]: { alias?, formatter? } }', '-'],
+          ['locale', { id: 'Teks: less, more, noData', en: 'Texts: less, more, noData' }, 'object', '-'],
+          ['loading / aria-label / className', { id: 'Sama seperti grafik lain; keempat panah berpindah sel', en: 'Same as the other charts; all four arrows move between cells' }, '-', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'dualaxes',
+    group: 'dataDisplay',
+    title: 'DualAxes',
+    description: {
+      id: 'Kolom di sumbu kiri dan garis di sumbu kanan untuk dua ukuran yang berkaitan tetapi beda satuan (mis. nilai PO dan jumlah PO per bulan). Bila tidak berkaitan, dua grafik terpisah lebih mudah dibaca.',
+      en: 'Columns on the left axis and a line on the right for two related measures in different units (e.g. PO value and PO count per month). When they are unrelated, two separate charts read better.',
+    },
+    api: [
+      {
+        name: 'DualAxes',
+        props: [
+          ['data', { id: 'Baris data', en: 'Data rows' }, 'object[]', '[]'],
+          ['xField', { id: 'Field kategori', en: 'Category field' }, 'string', '-'],
+          ['yField', { id: '[field kolom (sumbu kiri), field garis (sumbu kanan)]', en: '[column field (left axis), line field (right axis)]' }, '[string, string]', '-'],
+          ['color', { id: 'Warna kolom dan garis', en: 'Column and line colors' }, '[string, string]', { id: 'palet slot 1 dan 2', en: 'palette slots 1 and 2' }],
+          ['smooth', { id: 'Garis melengkung', en: 'Curved line' }, 'boolean', 'false'],
+          ['legend', { id: 'Legenda sekaligus keterangan sumbu (kiri / kanan) yang bisa diklik untuk menyembunyikan seri; false = keterangan saja', en: 'The legend doubles as the left / right axis captions and hides a series on click; false = captions only' }, 'boolean', 'true'],
+          ['maxColumnWidth', { id: 'Lebar kolom maksimum (px)', en: 'Maximum column width (px)' }, 'number', '28'],
+          ['height', { id: 'Tinggi grafik (px)', en: 'Chart height (px)' }, 'number', '300'],
+          ['meta', { id: 'Nama tampilan dan format angka per field', en: 'Display name and number format per field' }, '{ [field]: { alias?, formatter? } }', '-'],
+          ['loading / aria-label / className', { id: 'Sama seperti grafik lain', en: 'Same as the other charts' }, '-', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'gantt',
+    group: 'dataDisplay',
+    title: 'Gantt',
+    description: {
+      id: 'Pekerjaan di atas garis waktu, mis. proyek pengadaan atau jadwal pengiriman: grup yang bisa dilipat dengan batang ringkasan, progres, panah ketergantungan, milestone, garis hari ini, dan zoom hari / minggu / bulan.',
+      en: 'Tasks on a timeline, e.g. a procurement project or a delivery schedule: collapsible groups with a summary bar, progress, dependency arrows, milestones, a today line, and day / week / month zoom.',
+    },
+    api: [
+      {
+        name: 'Gantt',
+        props: [
+          [
+            'tasks',
+            {
+              id: "Pekerjaan. start / end: 'YYYY-MM-DD' atau Date, end ikut dihitung; progress 0..1 atau 0..100; dependencies: id pekerjaan sebelumnya (selesai → mulai); tanpa end atau milestone: true = milestone",
+              en: "Tasks. start / end: 'YYYY-MM-DD' or Date, end inclusive; progress 0..1 or 0..100; dependencies: ids of earlier tasks (finish → start); no end or milestone: true = a milestone",
+            },
+            '{ id, name, start, end?, progress?, group?, dependencies?, milestone?, color? }[]',
+            '[]',
+          ],
+          ['scale / defaultScale', { id: 'Zoom (terkendali / awal)', en: 'Zoom (controlled / initial)' }, "'day' | 'week' | 'month'", "'week'"],
+          ['onScaleChange', { id: 'Saat zoom diganti', en: 'When the zoom changes' }, '(scale) => void', '-'],
+          ['zoomControl', { id: 'Tombol Hari / Minggu / Bulan dan Hari ini', en: 'Day / Week / Month and Today buttons' }, 'boolean', 'true'],
+          ['today', { id: 'Garis hari ini; false menyembunyikan', en: 'Today line; false hides it' }, 'Date | string | false', { id: 'tanggal sekarang', en: 'the current date' }],
+          ['rowHeight', { id: 'Tinggi baris (px)', en: 'Row height (px)' }, 'number', '36'],
+          ['listWidth', { id: 'Lebar daftar pekerjaan di kiri (px)', en: 'Width of the task list on the left (px)' }, 'number', '220'],
+          ['onTaskClick', { id: 'Saat batang atau nama pekerjaan diklik (atau Enter)', en: 'When a task bar or name is clicked (or Enter)' }, '(task) => void', '-'],
+          [
+            'locale',
+            { id: 'Teks: task, day, week, month, today, start, end, duration(n), progress, milestone, after, zoom, expand, collapse', en: 'Texts: task, day, week, month, today, start, end, duration(n), progress, milestone, after, zoom, expand, collapse' },
+            'object',
+            '-',
+          ],
+          ['aria-label / className / style', { id: 'Nama untuk pembaca layar; panah atas/bawah berpindah pekerjaan, kiri/kanan membuka/melipat grup', en: 'Name for screen readers; up / down arrows move between tasks, left / right fold groups' }, 'string / string / object', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'smartfilter',
+    group: 'dataDisplay',
+    title: 'SmartFilter',
+    description: {
+      id: 'Kotak pencarian yang membaca kalimat menjadi filter, mis. "PO di atas 100 juta bulan ini status menunggu" → Nilai > 100.000.000, Tanggal bulan ini, Status = Pending. Hasilnya berformat sama dengan FilterBar.',
+      en: 'A search box that reads a sentence into filters, e.g. "orders over 100m this month, pending" → Amount > 100,000,000, Date this month, Status = Pending. The result has FilterBar\'s format.',
+    },
+    api: [
+      {
+        name: 'SmartFilter',
+        props: [
+          [
+            'fields',
+            {
+              id: 'Definisi field FilterBar. Field dan opsi boleh diberi synonyms (kata lain yang dikenali); smartDefault: true menandai field yang menerima nilai tanpa nama field (mis. angka uang tanpa "nilai")',
+              en: 'FilterBar field definitions. Fields and options may carry synonyms (other words to recognize); smartDefault: true marks the field that takes values given without a field name (e.g. an amount without "amount")',
+            },
+            '{ key, label, type, options?, synonyms?, smartDefault? }[]',
+            '[]',
+          ],
+          ['onApply', { id: 'Enter atau Terapkan: filter yang dikenali (tanpa yang dihapus pengguna), kata sisa untuk pencarian, dan teksnya', en: 'Enter or Apply: the recognized filters (minus those the user removed), the leftover words for the search, and the text' }, '({ filters, search, text }) => void', '-'],
+          [
+            'parse',
+            {
+              id: 'Pembaca milik aplikasi (mis. model AI lewat server Anda), dipanggil setelah jeda mengetik dengan hasil bawaan (builtIn). Mengembalikan { filters, search?, parts? }; bila gagal, hasil bawaan tetap dipakai. Komponen tidak pernah memanggil layanan sendiri',
+              en: "The app's own reader (e.g. an AI model through your server), called after a typing pause with the built-in result (builtIn). Returns { filters, search?, parts? }; if it fails the built-in result stays. The component never calls a service itself",
+            },
+            '(text, { fields, now, builtIn }) => Promise<{ filters, search?, parts? }>',
+            '-',
+          ],
+          ['parseDelay', { id: 'Jeda mengetik sebelum parse dipanggil (ms)', en: 'Typing pause before parse runs (ms)' }, 'number', '600'],
+          ['examples', { id: 'Contoh kalimat yang bisa diklik saat kotak kosong', en: 'Clickable example sentences while the box is empty' }, 'string[]', '-'],
+          ['value / defaultValue / onChange', { id: 'Teks yang diketik', en: 'The typed text' }, 'string / string / (text) => void', "'' "],
+          ['now', { id: '"Hari ini" untuk tanggal relatif (bulan ini, minggu lalu)', en: '"Today" for relative dates (this month, last week)' }, 'Date', { id: 'saat dibuka', en: 'when opened' }],
+          ['lang', { id: 'Bahasa angka: id = "M" berarti miliar, en = million. Bawaan: ditebak dari teks', en: 'Number language: id = "M" means billion (miliar), en = million. Default: guessed from the text' }, "'id' | 'en'", '-'],
+          ['stopWords', { id: 'Kata tambahan yang diabaikan, mis. ["po", "pesanan"]', en: 'Extra words to ignore, e.g. ["po", "orders"]' }, 'string[]', '-'],
+          ['placeholder / size / disabled', { id: 'Seperti Input; size dan disabled ikut Form / ConfigProvider', en: 'Like Input; size and disabled follow Form / ConfigProvider' }, '-', '-'],
+          ['locale', { id: 'Teks: placeholder, understood, search, apply, examples, nothing, reading, parseError, remove, ariaLabel, ops', en: 'Texts: placeholder, understood, search, apply, examples, nothing, reading, parseError, remove, ariaLabel, ops' }, 'object', '-'],
+        ],
+      },
+      {
+        name: 'parseQuery(text, fields, options) / mergeFilters(current, next, mode)',
+        props: [
+          [
+            'parseQuery',
+            {
+              id: 'Pembacaan bawaan tanpa komponen, mis. di server atau untuk tes. options: { now, lang, stopWords }. parts: potongan teks beserta indeks filternya',
+              en: 'The built-in reading without the component, e.g. on a server or in tests. options: { now, lang, stopWords }. parts: pieces of the text with their filter index',
+            },
+            '=> { filters, search, parts }',
+            '-',
+          ],
+          ['mergeFilters', { id: "Gabungkan dengan filter yang sudah ada: field yang sama diganti (mode 'merge'), atau semuanya diganti ('replace')", en: "Combine with the filters already set: the same field is replaced ('merge'), or everything is ('replace')" }, "(current, next, 'merge' | 'replace') => filters", "'merge'"],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'aisummary',
+    group: 'dataDisplay',
+    title: 'AISummary',
+    description: {
+      id: 'Panel ringkasan dokumen yang dibuat AI milik aplikasi: teks tampil sambil mengalir, bisa dihentikan, disalin, dibuat ulang, dan diberi penilaian.',
+      en: "A document summary panel filled by the app's AI: the text shows as it streams, and can be stopped, copied, regenerated and rated.",
+    },
+    api: [
+      {
+        name: 'AISummary',
+        props: [
+          [
+            'onGenerate',
+            {
+              id: 'Fungsi aplikasi yang membuat ringkasan, menerima { signal } untuk Stop. Boleh mengembalikan string, Promise, async iterable potongan teks, atau ReadableStream (fetch(...).body). Teks mendukung ## judul, - / 1. daftar, **tebal**',
+              en: "The app's function that makes the summary; gets { signal } for Stop. May return a string, a Promise, an async iterable of text chunks, or a ReadableStream (fetch(...).body). Text supports ## headings, - / 1. lists, **bold**",
+            },
+            '({ signal }) => string | Promise<string> | AsyncIterable<string> | ReadableStream',
+            '-',
+          ],
+          ['autoGenerate', { id: 'Langsung membuat ringkasan saat tampil', en: 'Make the summary as soon as it shows' }, 'boolean', 'false'],
+          ['defaultText', { id: 'Ringkasan yang sudah ada, tampil sebagai selesai', en: 'A summary made earlier, shown as done' }, 'string', '-'],
+          ['title', { id: 'Judul panel', en: 'Panel title' }, 'ReactNode', "'Summary'"],
+          ['onFeedback', { id: 'Menampilkan tombol jempol; dipanggil dengan penilaian dan teksnya', en: 'Shows the thumbs; called with the rating and the text' }, "(value: 'up' | 'down', text) => void", '-'],
+          ['onDone', { id: 'Setelah ringkasan lengkap', en: 'After a complete summary' }, '(text) => void', '-'],
+          ['disclaimer', { id: 'Catatan di bawah ringkasan; false menyembunyikannya', en: 'Note under the summary; false hides it' }, 'boolean | ReactNode', 'true'],
+          ['locale', { id: 'Teks: title, aiGenerated, intro, generate, regenerate, stop, stopped, copy, copied, good, bad, thanks, error, retry, writing, disclaimer', en: 'Texts: title, aiGenerated, intro, generate, regenerate, stop, stopped, copy, copied, good, bad, thanks, error, retry, writing, disclaimer' }, 'object', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'extractreview',
+    group: 'dataDisplay',
+    title: 'ExtractReview',
+    description: {
+      id: 'Memeriksa field yang terisi otomatis dari dokumen (mis. surat penawaran vendor): dokumen dengan kotak sumber di kiri, field dengan tingkat keyakinan di kanan untuk diterima, diubah, atau ditolak.',
+      en: 'Checking fields filled automatically from a document (e.g. a vendor quotation): the document with source boxes on the left, the fields with their confidence on the right to accept, edit or reject.',
+    },
+    api: [
+      {
+        name: 'ExtractReview',
+        props: [
+          ['document', { id: 'Gambar halaman (kotak pas persis) atau PDF dalam frame', en: 'A page image (boxes line up exactly) or a PDF in a frame' }, "{ src, type?: 'image' | 'pdf', alt? }", '-'],
+          ['preview', { id: 'Pratinjau sendiri sebagai ganti document; kotak ditaruh di atasnya', en: 'Your own preview instead of document; boxes are placed over it' }, 'ReactNode', '-'],
+          [
+            'fields',
+            {
+              id: 'Hasil baca layanan OCR/AI aplikasi: nilai, keyakinan 0–1, bbox sumber dalam persen halaman, type untuk mengubah (number/money membaca 1.250.000), render untuk tampilan',
+              en: "What the app's OCR / AI service read: value, a 0–1 confidence, the source bbox in percent of the page, type for editing (number / money read 1,250,000), render for display",
+            },
+            "{ key, label, value, confidence, bbox?: { x, y, w, h }, type?: 'text' | 'number' | 'money' | 'date', render? }[]",
+            '[]',
+          ],
+          ['value / defaultValue / onChange', { id: 'Keputusan per field', en: 'Decision per field' }, "{ [key]: { status: 'accepted' | 'edited' | 'rejected', value? } }", '{}'],
+          ['threshold', { id: 'Batas keyakinan untuk "terima semua" dan level tinggi', en: 'Confidence for "accept all" and the high level' }, 'number', '0.85'],
+          ['onSubmit', { id: 'Nilai field yang diterima dan diubah', en: 'Values of the accepted and edited fields' }, '(values, decisions) => void', '-'],
+          ['previewHeight', { id: 'Tinggi area dokumen', en: 'Height of the document area' }, 'number | string', '520'],
+          ['title / locale', { id: 'Judul panel; teks: title, document, reviewed(done, total), acceptAbove(n, pct), accept, edit, reject, undo, save, cancel, submit(n), status, level, was, empty, noSource', en: 'Panel title; texts: title, document, reviewed(done, total), acceptAbove(n, pct), accept, edit, reject, undo, save, cancel, submit(n), status, level, was, empty, noSource' }, 'ReactNode / object', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'aisuggestion',
+    group: 'dataDisplay',
+    title: 'AISuggestion',
+    description: {
+      id: 'Saran nilai dari layanan aplikasi di bawah field atau untuk baris, dengan Terima, Abaikan, dan alasannya; Tab di field menerima saran. AISuggestion.Group untuk banyak saran sekaligus.',
+      en: "A suggested value from the app's service under a field or for a row, with Accept, Dismiss and the reason; Tab in the field accepts it. AISuggestion.Group for many at once.",
+    },
+    api: [
+      {
+        name: 'AISuggestion',
+        props: [
+          ['value / label', { id: 'Nilai yang disarankan (dikirim ke onAccept) dan cara menampilkannya', en: 'The suggested value (passed to onAccept) and how to show it' }, 'any / ReactNode', '-'],
+          ['current', { id: 'Nilai sekarang: tampil sebagai koreksi "lama → baru"', en: 'The current value: shown as a correction "old → new"' }, 'any', '-'],
+          ['reason / source / confidence', { id: 'Isi popover Kenapa?: alasan, sumber, keyakinan 0–1', en: 'Content of the Why? popover: reason, source, 0–1 confidence' }, 'ReactNode / ReactNode / number', '-'],
+          ['onAccept / onDismiss', { id: 'Saat diterima / diabaikan; saran lalu tersembunyi', en: 'When accepted / dismissed; the suggestion then hides' }, '(value) => void / () => void', '-'],
+          ['variant / title', { id: 'inline: baris tipis di bawah field; callout: kotak dengan judul', en: 'inline: a slim line under a field; callout: a box with a title' }, "'inline' | 'callout' / ReactNode", "'inline'"],
+          ['for', { id: 'id input: Tab menerima saran selama input kosong atau berisi awal saran, Escape mengabaikan', en: 'Input id: Tab accepts while the input is empty or holds its start, Escape dismisses' }, 'string', '-'],
+          ['open', { id: 'Kendali tampil dari luar', en: 'Controlled visibility' }, 'boolean', '-'],
+          ['locale', { id: 'Teks: suggestion, accept, dismiss, why, whyTitle, confidence, source, tabHint, suggestions(n), acceptAll, dismissAll, allDone', en: 'Texts: suggestion, accept, dismiss, why, whyTitle, confidence, source, tabHint, suggestions(n), acceptAll, dismissAll, allDone' }, 'object', '-'],
+        ],
+      },
+      {
+        name: 'AISuggestion.Group',
+        props: [
+          ['items', { id: 'Saran per field atau baris', en: 'Suggestions per field or row' }, '{ key, title, value, label?, current?, reason?, source?, confidence? }[]', '[]'],
+          ['onAccept / onDismiss', { id: 'Per item', en: 'Per item' }, '(item) => void', '-'],
+          ['onAcceptAll', { id: 'Terima semua sekaligus; tanpa ini onAccept dipanggil per item', en: 'Accept all at once; without it onAccept runs per item' }, '(items) => void', '-'],
+          ['title', { id: 'Judul kotak', en: 'Box title' }, 'ReactNode', { id: "'n suggestions'", en: "'n suggestions'" }],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'swipeaction',
+    group: 'dataDisplay',
+    title: 'SwipeAction',
+    description: {
+      id: 'Baris atau kartu yang digeser ke samping untuk memunculkan aksi, mis. geser kanan untuk menyetujui dan kiri untuk menolak. Geser jauh langsung menjalankan aksi terluar; juga bisa dengan mouse dan keyboard.',
+      en: 'A row or card that slides sideways to uncover actions, e.g. swipe right to approve and left to reject. A long swipe runs the outer action straight away; mouse and keyboard work too.',
+    },
+    api: [
+      {
+        name: 'SwipeAction',
+        props: [
+          ['leftActions', { id: 'Aksi yang muncul saat digeser ke kanan; yang pertama adalah aksi terluar', en: 'Actions uncovered by swiping right; the first one is the outer action' }, '{ key, text, icon?, color?, onClick? }[]', '[]'],
+          ['rightActions', { id: 'Aksi yang muncul saat digeser ke kiri; yang terakhir adalah aksi terluar', en: 'Actions uncovered by swiping left; the last one is the outer action' }, '{ key, text, icon?, color?, onClick? }[]', '[]'],
+          [
+            'color (aksi)',
+            { id: "Warna aksi: nama warna tema atau warna CSS apa pun", en: 'Action color: a theme color name or any CSS color' },
+            "'success' | 'danger' | 'warning' | 'primary' | 'info' | 'default' | string",
+            "'default'",
+          ],
+          ['fullSwipe', { id: 'Geser jauh menjalankan aksi terluar tanpa perlu mengetuk; bisa dibatasi ke satu sisi', en: 'A long swipe runs the outer action without a tap; can be limited to one side' }, "boolean | 'left' | 'right'", 'true'],
+          ['fullRatio', { id: 'Bagian lebar baris yang dibutuhkan untuk geser jauh', en: 'Share of the row width a long swipe needs' }, 'number', '0.6'],
+          ['closeOnAction', { id: 'Baris kembali menutup setelah aksi dijalankan', en: 'The row closes after an action ran' }, 'boolean', 'true'],
+          ['onAction', { id: 'Dipanggil saat aksi dijalankan (diketuk atau geser jauh)', en: 'Called when an action runs (tapped or long swipe)' }, '(action, side) => void', '-'],
+          ['onOpenChange', { id: 'Sisi yang terbuka berubah', en: 'The uncovered side changed' }, "(side: 'left' | 'right' | null) => void", '-'],
+          ['disabled', { id: 'Tidak bisa digeser', en: 'Cannot be swiped' }, 'boolean', 'false'],
+          ['ref', { id: 'Kendali dari luar', en: 'Control from outside' }, "{ open(side), close() }", '-'],
+          ['locale', { id: 'Teks: actions (nama grup aksi untuk pembaca layar)', en: 'Texts: actions (name of the action group for screen readers)' }, 'object', '-'],
+          ['className / style', { id: 'Class / style tambahan, mis. rounded-2xl untuk kartu', en: 'Extra class / style, e.g. rounded-2xl for a card' }, 'string / object', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'bottomsheet',
+    group: 'dataDisplay',
+    title: 'BottomSheet',
+    description: {
+      id: 'Panel yang naik dari bawah layar dan berhenti di titik tertentu, mis. 45% dan 92%. Seret untuk mengubah tinggi, lempar ke bawah untuk menutup; isinya bisa digulir saat sheet di titik tertinggi.',
+      en: 'A panel that rises from the bottom of the screen and rests at snap points, e.g. 45% and 92%. Drag to resize, fling down to close; the content scrolls once the sheet is at its highest point.',
+    },
+    api: [
+      {
+        name: 'BottomSheet',
+        props: [
+          ['open', { id: 'Terbuka', en: 'Open' }, 'boolean', 'false'],
+          ['onClose', { id: 'Tarikan ke bawah, klik mask, tombol ×, dan Esc', en: 'Downward drag, mask click, the × button, and Esc' }, '(e?) => void', '-'],
+          ['snapPoints', { id: 'Titik henti: bagian tinggi layar (0.4), persen (\'60%\') atau piksel (320)', en: "Snap points: share of the height (0.4), a percentage ('60%') or pixels (320)" }, '(number | string)[]', '[0.5, 0.92]'],
+          ['defaultSnap', { id: 'Indeks titik saat dibuka', en: 'Snap index it opens at' }, 'number', '0'],
+          ['activeSnap / onSnapChange', { id: 'Titik terkendali', en: 'Controlled snap index' }, 'number / (index) => void', '-'],
+          ['title / footer', { id: 'Judul (bisa diseret) dan bagian bawah yang selalu terlihat', en: 'Title (draggable) and a bottom part that always shows' }, 'ReactNode', '-'],
+          ['dismissible', { id: 'Bisa ditutup dengan tarikan, mask, dan Esc', en: 'Closes by dragging down, the mask, and Esc' }, 'boolean', 'true'],
+          ['handle', { id: 'Pegangan di atas; juga tombol (klik / panah atas-bawah) untuk pindah titik', en: 'Handle on top; also a button (click / up-down arrows) to change point' }, 'boolean', 'true'],
+          ['mask / maskClosable / keyboard / closable', { id: 'Latar gelap, tutup saat klik latar, Esc, tombol ×', en: 'Dark backdrop, close on backdrop click, Esc, the × button' }, 'boolean', 'true'],
+          ['getContainer', { id: 'Tempat render: bawaan document.body; false = di tempat, mengisi induk yang berposisi (mis. bingkai HP)', en: 'Where it renders: default document.body; false = in place, filling the positioned parent (e.g. a phone frame)' }, '() => HTMLElement | false', '-'],
+          ['zIndex', { id: 'z-index lapisan', en: 'Layer z-index' }, 'number', '1000'],
+          ['locale', { id: 'Teks: close, resize, dialog', en: 'Texts: close, resize, dialog' }, 'object', '-'],
+          ['className', { id: 'Class panel', en: 'Panel class' }, 'string', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'pulltorefresh',
+    group: 'dataDisplay',
+    title: 'PullToRefresh',
+    description: {
+      id: 'Area gulir yang memuat ulang saat ditarik ke bawah dari posisi paling atas, mis. daftar approval. Indikatornya menunjukkan tarik, lepas, memuat, dan selesai; pengguna keyboard mendapat tombol Muat ulang.',
+      en: 'A scroll area that refreshes when pulled down from the very top, e.g. a list of approvals. The indicator shows pull, release, refreshing, and done; keyboard users get a Refresh button.',
+    },
+    api: [
+      {
+        name: 'PullToRefresh',
+        props: [
+          ['onRefresh', { id: 'Dipanggil saat dilepas melewati batas; indikator berputar sampai Promise selesai', en: 'Called when released past the threshold; the indicator spins until the Promise settles' }, '() => Promise | void', '-'],
+          ['threshold', { id: 'Jarak tarik yang memicu muat ulang (px)', en: 'Pull distance that triggers a refresh (px)' }, 'number', '64'],
+          ['maxPull', { id: 'Jarak tarik terjauh (px)', en: 'Farthest pull (px)' }, 'number', '120'],
+          ['completeDelay', { id: 'Lama status selesai tampil (ms)', en: 'How long the done state shows (ms)' }, 'number', '600'],
+          ['mouse', { id: 'Juga bisa ditarik dengan mouse (desktop)', en: 'Also pull with a mouse drag (desktop)' }, 'boolean', 'false'],
+          ['disabled', { id: 'Matikan tarikan dan tombol muat ulang', en: 'Turn off pulling and the refresh button' }, 'boolean', 'false'],
+          ['indicator', { id: 'Gambar indikator sendiri', en: 'Draw your own indicator' }, "(state: 'pull' | 'release' | 'refreshing' | 'done', { distance, progress }) => ReactNode", '-'],
+          ['height', { id: 'Tinggi area gulir (atau atur lewat className)', en: 'Height of the scroll area (or set it with className)' }, 'number | string', '-'],
+          ['locale', { id: 'Teks: pull, release, refreshing, done, refresh', en: 'Texts: pull, release, refreshing, done, refresh' }, 'object', '-'],
+          ['className / style', { id: 'Class / style area gulir', en: 'Scroll area class / style' }, 'string / object', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'templates-pr-list',
+    group: 'templates',
+    title: { id: 'Daftar PR', en: 'Request list' },
+    description: {
+      id: 'Halaman daftar: tab status dengan jumlah, FilterBar, Table dengan pilihan baris dan aksi massal (setujui, tolak dengan alasan, ekspor), sisa SLA, dan menu aksi per baris.',
+      en: 'List page: status tabs with counts, FilterBar, Table with row selection and bulk actions (approve, reject with a reason, export), the SLA left, and a per-row action menu.',
+    },
+    api: [],
+  },
+  {
+    id: 'templates-pr-detail',
+    group: 'templates',
+    title: { id: 'Detail PR', en: 'Request detail' },
+    description: {
+      id: 'Halaman detail: kepala dokumen dengan status, SLA, dan tombol keputusan; Descriptions, LineItems mode baca, CommentThread, ApprovalFlow, dan Timeline.',
+      en: 'Detail page: a document header with status, SLA and decision buttons; Descriptions, read-only LineItems, CommentThread, ApprovalFlow, and Timeline.',
+    },
+    api: [],
+  },
+  {
+    id: 'templates-pr-form',
+    group: 'templates',
+    title: { id: 'Form PR', en: 'Request form' },
+    description: {
+      id: 'Halaman form: isian per Card, validasi Form (termasuk minimal satu barang lengkap), lampiran Upload.Dragger, dan bilah aksi menempel di bawah dengan total.',
+      en: 'Form page: fields grouped in Cards, Form validation (including at least one complete item line), Upload.Dragger attachments, and a sticky action bar with the total.',
+    },
+    api: [],
+  },
+  {
+    id: 'templates-dashboard',
+    group: 'templates',
+    title: { id: 'Dashboard', en: 'Dashboard' },
+    description: {
+      id: 'Dashboard purchasing: kotak KPI dengan tren, grafik Column, Pie, dan Line, pemakaian budget per departemen, dan antrean approval terdekat SLA.',
+      en: 'Purchasing dashboard: KPI tiles with trends, Column, Pie and Line charts, budget use per department, and the approval queue closest to its SLA.',
+    },
+    api: [],
+  },
+  {
+    id: 'templates-settings',
+    group: 'templates',
+    title: { id: 'Pengaturan', en: 'Settings' },
+    description: {
+      id: 'Halaman pengaturan: Tabs di samping untuk profil, notifikasi, aturan approval, dan keamanan; tiap tab satu Form dengan Simpan yang aktif hanya bila ada perubahan.',
+      en: 'Settings page: side Tabs for profile, notifications, approval rules and security; each tab is a Form whose Save turns on only after a change.',
+    },
+    api: [],
+  },
 ];
 
 /*
@@ -3426,7 +4292,10 @@ const page = (id, group, title, description, ids, aliases = []) => ({ id, group,
 export const pages = [
   byId.introduction,
   byId['getting-started'],
+  byId['theme-builder'],
   byId['ai-mcp'],
+
+  page('configprovider', 'layout', 'ConfigProvider', byId.configprovider.description, ['configprovider']),
 
   page(
     'admin-layout',
@@ -3486,10 +4355,10 @@ export const pages = [
     'dataEntry',
     { id: 'Form', en: 'Form' },
     {
-      id: 'Form dengan validasi (Form, Form.Item, useForm), LineItems untuk baris barang PR/PO beserta totalnya, Upload untuk melampirkan file, dan Signature untuk tanda tangan digital; semuanya bisa dipakai di dalam form.',
-      en: 'Forms with validation (Form, Form.Item, useForm), LineItems for purchase request / order lines with their totals, Upload for attaching files, and Signature for a digital signature; all of them work inside forms.',
+      id: 'Form dengan validasi (Form, Form.Item, useForm), LineItems untuk baris barang PR/PO beserta totalnya, Upload untuk melampirkan file, ImportWizard untuk mengimpor master data dari file Excel / CSV (petakan kolom, periksa, perbaiki, impor), dan Signature untuk tanda tangan digital.',
+      en: 'Forms with validation (Form, Form.Item, useForm), LineItems for purchase request / order lines with their totals, Upload for attaching files, ImportWizard for importing master data from Excel / CSV files (map columns, review, fix, import), and Signature for a digital signature.',
     },
-    ['form', 'lineitems', 'upload', 'signature']
+    ['form', 'lineitems', 'upload', 'importwizard', 'signature']
   ),
   page(
     'text-input',
@@ -3527,10 +4396,10 @@ export const pages = [
     'dataDisplay',
     { id: 'Tabel & Papan', en: 'Table & Board' },
     {
-      id: 'Table untuk data berbaris: urut, filter, paging, grup dengan subtotal, pilihan kolom, ekspor CSV, dan cetak. FilterBar untuk pencarian dan chip filter di atas daftar. KanbanBoard untuk memantau status dengan kartu yang bisa diseret antar kolom. Tree untuk data bertingkat yang bisa dibuka-tutup, mis. struktur organisasi atau kategori material.',
-      en: 'Table for row data: sorting, filters, paging, groups with subtotals, a column chooser, CSV export, and print. FilterBar for search and filter chips above a list. KanbanBoard for following statuses with cards dragged between columns. Tree for nested data that opens and closes, e.g. an organization chart or material categories.',
+      id: 'Table untuk data berbaris: urut, filter, paging, grup dengan subtotal, pilihan kolom, ekspor CSV, dan cetak. FilterBar untuk pencarian dan chip filter di atas daftar. KanbanBoard untuk memantau status dengan kartu yang bisa diseret antar kolom. EditableGrid untuk mengisi banyak baris seperti di spreadsheet (salin-tempel dari Excel, isi ke bawah, undo). Tree untuk data bertingkat yang bisa dibuka-tutup, mis. struktur organisasi atau kategori material.',
+      en: 'Table for row data: sorting, filters, paging, groups with subtotals, a column chooser, CSV export, and print. FilterBar for search and filter chips above a list. KanbanBoard for following statuses with cards dragged between columns. EditableGrid for entering many rows like a spreadsheet (copy and paste from a spreadsheet, fill down, undo). Tree for nested data that opens and closes, e.g. an organization chart or material categories.',
     },
-    ['table', 'filterbar', 'kanbanboard', 'tree']
+    ['table', 'editablegrid', 'filterbar', 'kanbanboard', 'tree']
   ),
   page(
     'card-statistic',
@@ -3547,10 +4416,10 @@ export const pages = [
     'dataDisplay',
     { id: 'Grafik', en: 'Charts' },
     {
-      id: 'Grafik tanpa library tambahan, digambar dengan SVG: Column dan Bar untuk perbandingan, Line dan Area untuk tren, Pie untuk komposisi, Tiny untuk grafik mini di kotak Statistic. Warna mengikuti tema dan mode gelap; arahkan kursor atau pakai tombol panah untuk melihat nilainya.',
-      en: 'Charts with no extra library, drawn with SVG: Column and Bar for comparisons, Line and Area for trends, Pie for composition, Tiny for small charts in Statistic tiles. Colors follow the theme and dark mode; hover or use the arrow keys to read the values.',
+      id: 'Grafik tanpa library tambahan, digambar dengan SVG: Column dan Bar untuk perbandingan, Line dan Area untuk tren, DualAxes untuk dua ukuran yang berkaitan, Pie untuk komposisi, Funnel untuk tahapan proses, Waterfall untuk perubahan dari nilai awal ke akhir, Gauge untuk satu nilai terhadap batasnya, Heatmap untuk pola dua kategori atau harian, Tiny untuk grafik mini di kotak Statistic. Warna mengikuti tema dan mode gelap; arahkan kursor atau pakai tombol panah untuk melihat nilainya.',
+      en: 'Charts with no extra library, drawn with SVG: Column and Bar for comparisons, Line and Area for trends, DualAxes for two related measures, Pie for composition, Funnel for process stages, Waterfall for the steps from a start to an end amount, Gauge for one value against its limits, Heatmap for patterns over two categories or days, Tiny for small charts in Statistic tiles. Colors follow the theme and dark mode; hover or use the arrow keys to read the values.',
     },
-    ['column', 'bar', 'line', 'area', 'pie', 'tiny']
+    ['column', 'bar', 'line', 'area', 'dualaxes', 'pie', 'funnel', 'waterfall', 'gauge', 'heatmap', 'tiny']
   ),
   page(
     'descriptions-timeline',
@@ -3565,9 +4434,12 @@ export const pages = [
   page(
     'calendar',
     'dataDisplay',
-    { id: 'Kalender', en: 'Calendar' },
-    byId.calendar.description,
-    ['calendar']
+    { id: 'Kalender & Jadwal', en: 'Calendar & Schedule' },
+    {
+      id: 'Calendar untuk tampilan bulan atau tahun berisi jadwal (pengiriman, jatuh tempo invoice, cuti approver), dan Gantt untuk rencana kerja dengan durasi, progres, dan ketergantungan antar tugas.',
+      en: 'Calendar for a month or year view holding schedules (deliveries, invoice due dates, approver leave), and Gantt for work plans with durations, progress, and dependencies between tasks.',
+    },
+    ['calendar', 'gantt']
   ),
   page(
     'documents-labels',
@@ -3595,6 +4467,47 @@ export const pages = [
     { id: 'Ikon', en: 'Icons' },
     byId.icon.description,
     ['icon']
+  ),
+
+  page(
+    'approval-workspace',
+    'business',
+    { id: 'Approval', en: 'Approval' },
+    {
+      id: 'Blok siap pakai untuk alur persetujuan dokumen: DocumentHeader untuk kepala halaman dokumen dengan aksi sesuai status, ApprovalInbox untuk daftar dokumen yang menunggu persetujuan, dan BudgetMeter untuk sisa budget cost center saat menyetujui.',
+      en: 'Ready-made blocks for document approval: DocumentHeader for the top of a document page with actions per status, ApprovalInbox for the list of documents waiting for approval, and BudgetMeter for the cost center budget left while approving.',
+    },
+    ['documentheader', 'approvalinbox', 'budgetmeter']
+  ),
+  page(
+    'procurement-control',
+    'business',
+    { id: 'Kontrol Pembelian', en: 'Procurement Control' },
+    {
+      id: 'Memeriksa dan mendokumentasikan pembelian: ThreeWayMatch mencocokkan PO, Good Receive, dan invoice; VendorScorecard menilai dan membandingkan vendor; PrintLayout membuat dokumen siap cetak (PO, PR, surat jalan).',
+      en: 'Checking and documenting purchases: ThreeWayMatch matches PO, goods receipt, and invoice; VendorScorecard rates and compares vendors; PrintLayout makes print-ready documents (PO, PR, delivery note).',
+    },
+    ['threewaymatch', 'vendorscorecard', 'printlayout']
+  ),
+  page(
+    'ai',
+    'business',
+    { id: 'Fitur AI', en: 'AI Features' },
+    {
+      id: 'Komponen untuk fitur AI di aplikasi bisnis: SmartFilter mengubah kalimat jadi filter, AISummary menampilkan ringkasan dokumen yang mengalir, ExtractReview memeriksa field hasil baca dokumen, dan AISuggestion menampilkan saran nilai di field atau baris. Semuanya tidak memanggil layanan AI sendiri: aplikasi memberikan fungsi atau datanya, jadi bebas memakai model dan server apa pun.',
+      en: 'Components for AI features in business apps: SmartFilter turns a sentence into filters, AISummary shows a streaming document summary, ExtractReview checks fields read from a document, and AISuggestion shows suggested values on a field or row. None of them calls an AI service itself: the app passes its own functions or data, so any model and server can be used.',
+    },
+    ['smartfilter', 'aisummary', 'extractreview', 'aisuggestion']
+  ),
+  page(
+    'mobile',
+    'business',
+    { id: 'Seluler', en: 'Mobile' },
+    {
+      id: 'Untuk approver di HP: SwipeAction untuk menyetujui atau menolak dengan menggeser baris atau kartu, BottomSheet untuk panel dari bawah layar dengan titik henti, dan PullToRefresh untuk memuat ulang daftar dengan menariknya ke bawah. Semuanya tetap bisa dipakai dengan mouse dan keyboard.',
+      en: 'For approvers on their phones: SwipeAction to approve or reject by swiping a row or card, BottomSheet for a panel from the bottom of the screen with snap points, and PullToRefresh to reload a list by pulling it down. All of them still work with a mouse and the keyboard.',
+    },
+    ['swipeaction', 'bottomsheet', 'pulltorefresh']
   ),
 
   page(
@@ -3637,6 +4550,16 @@ export const pages = [
       en: 'Windows above the page: Modal for dialogs and confirmations in the middle of the screen, ReasonModal for confirmations that ask why (reject / revise), Drawer for panels that slide in from an edge, Tour for a step-by-step guide for new users.',
     },
     ['modal', 'reasonmodal', 'drawer', 'tour']
+  ),
+  page(
+    'templates',
+    'templates',
+    { id: 'Template Halaman', en: 'Page Templates' },
+    {
+      id: 'Halaman lengkap siap salin, dibangun hanya dari komponen ESSENTIAL UI: daftar, detail, dan form Purchase Request, dashboard purchasing, serta pengaturan. Bingkai aplikasi (AdminLayout, header, sidebar) dan data contoh ada di templates-shared, terlihat sebagai tab di Lihat kode.',
+      en: 'Complete pages ready to copy, built only from ESSENTIAL UI components: purchase request list, detail and form, a purchasing dashboard, and settings. The app frame (AdminLayout, header, sidebar) and sample data live in templates-shared, shown as tabs under Show code.',
+    },
+    ['templates-pr-list', 'templates-pr-detail', 'templates-pr-form', 'templates-dashboard', 'templates-settings']
   ),
 ];
 

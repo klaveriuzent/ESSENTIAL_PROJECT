@@ -26,7 +26,7 @@ export default function Demo() {
             children: (
               <>
                 <div className="font-medium">Budget check failed</div>
-                <div className="text-ink/60">Amount exceeds the remaining budget by Rp 4.200.000.</div>
+                <div className="text-ink/65">Amount exceeds the remaining budget by Rp 4.200.000.</div>
               </>
             ),
             dot: <CircleX />,

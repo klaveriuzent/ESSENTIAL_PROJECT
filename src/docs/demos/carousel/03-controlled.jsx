@@ -43,14 +43,14 @@ export default function Demo() {
 
       <div className="flex flex-col gap-3">
         <div>
-          <p className="text-xs text-ink/50 dark:text-ink-dark/50">{item.code}</p>
+          <p className="text-xs text-ink/65 dark:text-ink-dark/60">{item.code}</p>
           <h3 className="text-lg font-semibold">{item.name}</h3>
         </div>
         <p className="text-2xl font-semibold text-primary dark:text-primary-light">{rupiah(item.price)}</p>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
-          <dt className="text-ink/60 dark:text-ink-dark/60">Vendor</dt>
+          <dt className="text-ink/65 dark:text-ink-dark/60">Vendor</dt>
           <dd>{item.vendor}</dd>
-          <dt className="text-ink/60 dark:text-ink-dark/60">Stok</dt>
+          <dt className="text-ink/65 dark:text-ink-dark/60">Stok</dt>
           <dd className="flex items-center gap-2">
             {item.stock} unit
             {item.stock < 5 ? <Tag color="warning">Stok menipis</Tag> : <Tag color="success">Tersedia</Tag>}
@@ -60,7 +60,7 @@ export default function Demo() {
           <Button type="primary" icon={<PlusIcon />}>
             Tambah ke PR
           </Button>
-          <span className="ml-auto text-sm text-ink/50 dark:text-ink-dark/50">
+          <span className="ml-auto text-sm text-ink/65 dark:text-ink-dark/60">
             {current + 1} / {ITEMS.length}
           </span>
         </div>

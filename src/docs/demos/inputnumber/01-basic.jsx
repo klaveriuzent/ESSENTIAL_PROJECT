@@ -13,10 +13,10 @@ export default function Demo({ controlsLayout = 'sides' }) {
 
   return (
     <div className="grid max-w-xs gap-3">
-      <InputNumber controlsLayout={controlsLayout} min={1} max={10} value={qty} onChange={setQty} />
-      <p className="text-sm text-ink/60">value: {JSON.stringify(qty)}</p>
-      <InputNumber controlsLayout={controlsLayout} step={0.5} precision={2} defaultValue={1.5} />
-      <InputNumber controlsLayout={controlsLayout} disabled defaultValue={7} />
+      <InputNumber controlsLayout={controlsLayout} min={1} max={10} value={qty} onChange={setQty} aria-label="Qty" />
+      <p className="text-sm text-ink/65">value: {JSON.stringify(qty)}</p>
+      <InputNumber controlsLayout={controlsLayout} step={0.5} precision={2} defaultValue={1.5} aria-label="Weight (kg)" />
+      <InputNumber controlsLayout={controlsLayout} disabled defaultValue={7} aria-label="Locked quantity" />
     </div>
   );
 }

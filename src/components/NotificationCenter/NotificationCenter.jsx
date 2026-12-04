@@ -6,6 +6,7 @@ import { useNow } from '../../lib/useNow.js';
 import Avatar, { initialsOf } from '../Avatar/Avatar.jsx';
 import Badge from '../Badge/Badge.jsx';
 import { FloatingTrigger } from '../Popover/Popover.jsx';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const DEFAULT_LOCALE = {
   title: 'Notifications',
@@ -70,7 +71,7 @@ export default function NotificationCenter({
   className,
   children,
 }) {
-  const locale = { ...DEFAULT_LOCALE, ...localeProp };
+  const locale = useComponentLocale('NotificationCenter', DEFAULT_LOCALE, localeProp);
   const [innerOpen, setInnerOpen] = useState(false);
   const open = openProp ?? innerOpen;
   const setOpen = (v) => {

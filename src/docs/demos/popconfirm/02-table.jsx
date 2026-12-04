@@ -28,7 +28,7 @@ export default function Demo() {
       render: (_, record) => (
         <div className="flex justify-end gap-1">
           <Tooltip title="Edit">
-            <Button type="text" size="small" icon={<Pencil />} />
+            <Button type="text" size="small" icon={<Pencil />} aria-label="Edit" />
           </Tooltip>
           <Popconfirm
             title={`Delete ${record.po}?`}
@@ -38,7 +38,7 @@ export default function Demo() {
             onConfirm={() => setRows((list) => list.filter((r) => r.key !== record.key))}
           >
             <Tooltip title="Delete">
-              <Button type="text" size="small" danger icon={<Trash2 />} />
+              <Button type="text" size="small" danger icon={<Trash2 />} aria-label="Delete" />
             </Tooltip>
           </Popconfirm>
         </div>

@@ -1,10 +1,13 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal } from '../ConfigProvider/portal.jsx';
 import { createRoot } from 'react-dom/client';
 import { CircleAlert, CircleCheck, CircleX, Info, X } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 import { useOverlay, usePresence } from '../../lib/overlay.js';
 import Button from '../Button/Button.jsx';
+import { useComponentLocale } from '../ConfigProvider/context.js';
+
+const DEFAULT_LOCALE = { okText: 'OK', cancelText: 'Cancel', close: 'Close' };
 
 /**
  * Dialog window.
@@ -30,12 +33,13 @@ import Button from '../Button/Button.jsx';
  *                                         buttons in a grey footer band; classic: one plain white panel
  */
 export default function Modal({
+  locale: localeProp,
   open = false,
   title,
   onOk,
   onCancel,
-  okText = 'OK',
-  cancelText = 'Cancel',
+  okText: okTextProp,
+  cancelText: cancelTextProp,
   okType = 'primary',
   confirmLoading = false,
   footer,
@@ -54,6 +58,9 @@ export default function Modal({
   className,
   children,
 }) {
+  const locale = useComponentLocale('Modal', DEFAULT_LOCALE, localeProp);
+  const okText = okTextProp ?? locale.okText;
+  const cancelText = cancelTextProp ?? locale.cancelText;
   const classic = variant === 'classic';
   const { mounted, visible } = usePresence(open);
   const panelRef = useRef(null);
@@ -118,7 +125,7 @@ export default function Modal({
           {closable && (
             <button
               type="button"
-              aria-label="Close"
+              aria-label={locale.close}
               onClick={onCancel}
               className={cx(
                 'absolute flex cursor-pointer items-center justify-center text-ink/45 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/45 dark:hover:bg-white/10 dark:hover:text-ink-dark',

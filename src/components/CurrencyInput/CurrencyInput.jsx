@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Input from '../Input/Input.jsx';
 import { formatAmount, formatTyping, positionAfter, significantBefore } from './currency.js';
+import { useFormatLocale } from '../ConfigProvider/context.js';
 
 /**
  * Money input that formats while you type ("1.250.000") and hands back the plain number. Defaults
@@ -20,16 +21,21 @@ export default function CurrencyInput({
   value: valueProp,
   defaultValue = null,
   onChange,
-  prefix = 'Rp',
+  prefix: prefixProp,
   precision = 0,
-  groupSeparator = '.',
-  decimalSeparator = ',',
+  groupSeparator: groupProp,
+  decimalSeparator: decimalProp,
   min,
   max,
   allowNegative = false,
   onBlur,
   ...rest
 }) {
+  // defaults: the ConfigProvider locale's money format, else rupiah (Rp, 1.250.000,50)
+  const fmt = useFormatLocale();
+  const prefix = prefixProp === undefined ? (fmt.currencySymbol ?? 'Rp') : prefixProp;
+  const groupSeparator = groupProp ?? fmt.groupSeparator ?? '.';
+  const decimalSeparator = decimalProp ?? fmt.decimalSeparator ?? ',';
   const opts = { group: groupSeparator, decimal: decimalSeparator, precision, allowNegative };
   const controlled = valueProp !== undefined;
   const [inner, setInner] = useState(defaultValue);

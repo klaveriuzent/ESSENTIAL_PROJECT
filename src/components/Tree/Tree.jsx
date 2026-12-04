@@ -3,6 +3,7 @@ import { Check, ChevronRight, Minus } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 import { useControlled } from '../Form/context.js';
 import { conductCheck, indexTree, parentKeys, searchTree, textOfTitle, toggleCheck, visibleRows } from './treeUtils.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const DEFAULT_LOCALE = { empty: 'No data' };
 const INDENT = 'w-6'; // one level of indentation; guide lines sit in its middle
@@ -96,7 +97,7 @@ export default function Tree({
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledby,
 }) {
-  const locale = { ...DEFAULT_LOCALE, ...localeProp };
+  const locale = useComponentLocale('Tree', DEFAULT_LOCALE, localeProp);
   const index = useMemo(() => indexTree(treeData), [treeData]);
   const autoId = useId();
   const baseId = idProp ?? autoId;

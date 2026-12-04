@@ -13,7 +13,7 @@ export default function Demo() {
   return (
     <div className="grid max-w-xs gap-3">
       <DatePicker value={date} onChange={setDate} />
-      <p className="text-sm text-ink/60">value: {JSON.stringify(date)}</p>
+      <p className="text-sm text-ink/65">value: {JSON.stringify(date)}</p>
       <DatePicker picker="month" defaultValue="2026-11" />
       <DatePicker picker="week" />
       <DatePicker picker="time" defaultValue="08:30" />

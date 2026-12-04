@@ -29,7 +29,7 @@ export default function Demo({ checkStrictly = false }) {
       <div className="grid content-start gap-2">
         <span className="text-sm font-medium">Kategori untuk vendor ini ({checked.length})</span>
         <div className="flex flex-wrap gap-1.5">
-          {checked.length ? checked.map((k) => <Tag key={k}>{k}</Tag>) : <span className="text-sm text-ink/50 dark:text-ink-dark/50">Belum ada</span>}
+          {checked.length ? checked.map((k) => <Tag key={k}>{k}</Tag>) : <span className="text-sm text-ink/65 dark:text-ink-dark/60">Belum ada</span>}
         </div>
       </div>
     </div>

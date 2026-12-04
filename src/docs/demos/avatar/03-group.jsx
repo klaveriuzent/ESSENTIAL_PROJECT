@@ -21,7 +21,7 @@ export default function Demo({ count = '3', size = 'default', gradient = true })
           </Avatar>
         ))}
       </Avatar.Group>
-      <span className="text-sm text-ink/60 dark:text-ink-dark/60">6 approvers on PR-2026-0042</span>
+      <span className="text-sm text-ink/65 dark:text-ink-dark/60">6 approvers on PR-2026-0042</span>
     </div>
   );
 }

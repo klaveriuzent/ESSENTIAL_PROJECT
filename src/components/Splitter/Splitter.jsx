@@ -2,6 +2,7 @@ import { Children, isValidElement, useEffect, useLayoutEffect, useRef, useState 
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 import { collapse, expand, initialSizes, limitsOf, moveDivider, rescale } from './splitterUtils.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const DEFAULT_LOCALE = {
   resize: 'Resize panels',
@@ -35,7 +36,7 @@ function Panel({ children }) {
  * @param {object} locale
  */
 export default function Splitter({ layout = 'horizontal', onResizeStart, onResize, onResizeEnd, onCollapse, locale: localeProp, className, style, children }) {
-  const locale = { ...DEFAULT_LOCALE, ...localeProp };
+  const locale = useComponentLocale('Splitter', DEFAULT_LOCALE, localeProp);
   const vertical = layout === 'vertical';
   const panels = Children.toArray(children)
     .filter((c) => isValidElement(c) && c.type === Panel)

@@ -12,6 +12,8 @@
 import { createInterface } from 'node:readline';
 import { pathToFileURL } from 'node:url';
 import { LANGS, getComponent, getGuide, listComponents, searchDocs } from './docs.js';
+import { PATTERNS, getPattern, listPatterns } from './patterns.js';
+import { FIELD_TYPES, KINDS, scaffoldPage } from './scaffold.js';
 
 const SERVER = { name: 'essential-ui', version: '0.1.0' };
 const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
@@ -21,7 +23,16 @@ const INSTRUCTIONS =
   'Before writing UI code with it, look the component up: search_docs or list_components to find it, then ' +
   'get_component for its props and example code. Follow the examples: import from "@/components" inside this ' +
   'repository, or from "essential-project" in an app that installed the package. get_guide("getting-started") ' +
-  'explains installing the package, loading its CSS, theme colors and dark mode.';
+  'explains installing the package, loading its CSS, theme colors and dark mode. To start a whole page, ' +
+  'scaffold_page writes a list, detail, form, dashboard or approval page from the entity fields, and ' +
+  'list_patterns / get_pattern give recipes for common screens (including AI summary, smart search and ' +
+  'filling fields from a document).';
+
+const importFrom = {
+  type: 'string',
+  enum: ['package', 'repo'],
+  description: 'package (default): import from "essential-project" in an app; repo: import from "@/components" inside this repository.',
+};
 
 const lang = { type: 'string', enum: LANGS, description: 'Language of the text: id (Indonesian) or en (English). Default: id.' };
 
@@ -79,6 +90,65 @@ export const tools = [
     },
     annotations: { readOnlyHint: true, openWorldHint: false },
     run: (a) => getGuide(a.id, a.lang),
+  },
+  {
+    name: 'scaffold_page',
+    title: 'Scaffold page',
+    description:
+      'Writes a complete React page that uses ESSENTIAL UI components, from a page kind and the entity fields: ' +
+      'list (FilterBar + Table), detail (Card + Descriptions), form (Form with rules), dashboard (Statistic tiles, ' +
+      'Column chart, Table) or approval (details, ApprovalFlow, approve / reject with ReasonModal). Sample rows ' +
+      'stand in for the data. Labels follow lang.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        kind: { type: 'string', enum: KINDS, description: 'Page kind.' },
+        entity: { type: 'string', description: 'What the page is about, e.g. "Purchase Request".' },
+        fields: {
+          type: 'array',
+          description: 'The entity fields, in display order.',
+          items: {
+            type: 'object',
+            properties: {
+              name: { type: 'string', description: 'Field key, e.g. "amount".' },
+              label: { type: 'string', description: 'Display label.' },
+              type: { type: 'string', enum: FIELD_TYPES, description: 'money = Rupiah amount; select needs options. Default text.' },
+              options: { type: 'array', items: { type: 'string' }, description: 'Choices of a select field.' },
+              required: { type: 'boolean' },
+            },
+            required: ['name'],
+            additionalProperties: false,
+          },
+        },
+        import_from: importFrom,
+        lang,
+      },
+      required: ['kind', 'entity', 'fields'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+    run: (a) => scaffoldPage(a),
+  },
+  {
+    name: 'list_patterns',
+    title: 'List patterns',
+    description: 'Lists recipes for common business screens built with ESSENTIAL UI (list with filters, approval page, dashboard, AI summary, smart search, ...).',
+    inputSchema: { type: 'object', properties: { lang }, additionalProperties: false },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+    run: () => ({ text: listPatterns() }),
+  },
+  {
+    name: 'get_pattern',
+    title: 'Get pattern',
+    description: 'Returns one recipe from list_patterns with its full example code.',
+    inputSchema: {
+      type: 'object',
+      properties: { id: { type: 'string', enum: PATTERNS.map((p) => p.id), description: 'Pattern id.' }, import_from: importFrom, lang },
+      required: ['id'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+    run: (a) => getPattern(a.id, a.import_from),
   },
 ];
 

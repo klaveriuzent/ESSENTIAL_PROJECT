@@ -1,4 +1,4 @@
-import { createContext, Fragment, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createContext, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown, ChevronUp, Columns3, Download, Filter, Minus, Plus, Printer, X } from '../../lib/icons.jsx';
 import { PADDING_Y, cx, unless } from '../../lib/cx.js';
@@ -15,6 +15,9 @@ import Spin from '../Spin/Spin.jsx';
 import Button from '../Button/Button.jsx';
 import CheckboxField from '../Checkbox/Checkbox.jsx';
 import Popover from '../Popover/Popover.jsx';
+import { useComponentLocale } from '../ConfigProvider/context.js';
+import { downloadBytes, writeXlsx } from '../../lib/xlsx/xlsx.js';
+import { averageHeight, buildOffsets, visibleRange } from './virtualUtils.js';
 import {
   aggregate,
   columnKey,
@@ -28,6 +31,7 @@ import {
   matchesRowFilter,
   titleText,
   toCsv,
+  toXlsxSheet,
   VALUELESS,
 } from './tableUtils.js';
 
@@ -57,6 +61,8 @@ const DEFAULT_LOCALE = {
   filterClear: 'Clear',
   columns: 'Columns',
   exportCsv: 'Export',
+  exportFormatCsv: 'CSV (.csv)',
+  exportFormatXlsx: 'Excel (.xlsx)',
   print: 'Print',
   subtotal: 'Subtotal',
   expandGroup: 'Show group',
@@ -79,6 +85,9 @@ const DEFAULT_LOCALE = {
 
 /** Narrowest a resizable column can be dragged to, unless column.minWidth says otherwise. */
 const MIN_COLUMN_WIDTH = 48;
+
+/** First guess of a row's height per size, before rows are measured (virtual scrolling). */
+const ROW_ESTIMATE = { large: 47, middle: 39, small: 31 };
 
 const SIZES = {
   large: 'px-4 py-3',
@@ -434,6 +443,21 @@ function SummaryCell({ colSpan, rowSpan, align = 'left', className, children }) 
 Summary.Row = SummaryRow;
 Summary.Cell = SummaryCell;
 
+/** A virtual-window row: re-renders only when its item, position or the table's row version changes. */
+const VirtualRow = memo(
+  ({ item, n, render }) => render(item, n),
+  (a, b) => a.item === b.item && a.n === b.n && a.version === b.version
+);
+
+/** Empty row standing in for the rows above / below the virtual window. */
+function Spacer({ height, colSpan }) {
+  return (
+    <tr aria-hidden="true">
+      <td colSpan={colSpan} style={{ height, padding: 0, border: 0 }} />
+    </tr>
+  );
+}
+
 /** Square +/- button of an expandable row. */
 function ExpandIcon({ expanded, onClick, label }) {
   return (
@@ -482,8 +506,13 @@ function ExpandIcon({ expanded, onClick, label }) {
  * @param {(key, rows) => ReactNode} groupRender   group header text, default the key
  * @param {boolean} columnChooser     toolbar button to show / hide columns (column.hidden starts one hidden)
  * @param {(hiddenKeys) => void} onHiddenColumnsChange
- * @param {boolean|{filename?, separator?}} exportable   toolbar button that downloads the filtered, sorted
- *                                    rows as CSV (column.exportValue gives the plain value of a rendered column)
+ * @param {boolean|{filename?, separator?, formats?}} exportable   toolbar button that downloads the filtered,
+ *                                    sorted rows as CSV and / or Excel (formats: ['csv'] default, ['xlsx'],
+ *                                    ['csv', 'xlsx'] shows a menu). column.exportValue gives the plain value of a
+ *                                    rendered column, column.exportNumFmt a number format for Excel ('#,##0')
+ * @param {boolean|{rowHeight?, overscan?}} virtual   render only the rows in view (plus overscan), for tens of
+ *                                    thousands of rows; needs scroll.y (480 when missing). Rows may differ in
+ *                                    height (expanded rows, groups): each is measured once it has been shown
  * @param {boolean|{title?}} printable   toolbar button that prints the filtered, sorted rows as a plain table
  */
 export default function Table({
@@ -514,12 +543,10 @@ export default function Table({
   onHiddenColumnsChange,
   exportable = false,
   printable = false,
+  virtual = false,
 }) {
-  const locale = {
-    ...DEFAULT_LOCALE,
-    ...localeProp,
-    filterOperators: { ...DEFAULT_LOCALE.filterOperators, ...localeProp?.filterOperators },
-  };
+  // texts: defaults < ConfigProvider locale.Table < locale prop (filterOperators merge per operator)
+  const locale = useComponentLocale('Table', DEFAULT_LOCALE, localeProp);
   const FilterCell = filterRow === 'menu' ? FilterMenuCell : FilterRowCell;
   const pagination = paginationProp === false ? null : { ...paginationProp };
   // Without a key field, fall back to the record's position in dataSource (not on the current page),
@@ -558,6 +585,8 @@ export default function Table({
   }, [pagination?.pageSize]);
   const pageSize = innerPageSize;
   const selectedKeys = rowSelection?.selectedRowKeys ?? innerSelected;
+  // Set lookups keep selection fast with tens of thousands of rows
+  const selectedSet = useMemo(() => new Set(selectedKeys), [selectedKeys]);
 
   // --- data pipeline: filter -> sort -> page ---
   const processed = useMemo(() => {
@@ -593,30 +622,36 @@ export default function Table({
   const total = processed.length;
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const current = Math.min(pagination?.current ?? innerPage, pageCount);
-  const pageData = pagination ? processed.slice((current - 1) * pageSize, current * pageSize) : processed;
+  const paged = !!pagination;
+  const pageData = useMemo(() => (paged ? processed.slice((current - 1) * pageSize, current * pageSize) : processed), [processed, paged, current, pageSize]);
 
   // --- groups: header row per group on the page, subtotal row when a column has `aggregate` ---
   const [collapsedGroups, setCollapsedGroups] = useState([]);
   const groupMap = useMemo(() => (groupBy ? new Map(groupRows(processed, groupBy).map((g) => [g.key, g.rows])) : null), [processed, groupBy]);
   const aggCols = cols.filter((c) => c.aggregate);
-  const displayRows = [];
-  if (groupBy) {
-    let prev;
-    let started = false;
-    pageData.forEach((record, index) => {
-      const k = groupKeyOf(record, groupBy);
-      if (!started || k !== prev) {
-        if (started && aggCols.length) displayRows.push({ group: 'total', key: prev });
-        displayRows.push({ group: 'head', key: k });
-        prev = k;
-        started = true;
-      }
-      if (!collapsedGroups.includes(k)) displayRows.push({ record, index });
-    });
-    if (started && aggCols.length) displayRows.push({ group: 'total', key: prev });
-  } else {
-    pageData.forEach((record, index) => displayRows.push({ record, index }));
-  }
+  // memoized: with tens of thousands of rows these lists must not be rebuilt on every scroll frame
+  const aggCount = aggCols.length;
+  const displayRows = useMemo(() => {
+    const displayRows = [];
+    if (groupBy) {
+      let prev;
+      let started = false;
+      pageData.forEach((record, index) => {
+        const k = groupKeyOf(record, groupBy);
+        if (!started || k !== prev) {
+          if (started && aggCount) displayRows.push({ group: 'total', key: prev });
+          displayRows.push({ group: 'head', key: k });
+          prev = k;
+          started = true;
+        }
+        if (!collapsedGroups.includes(k)) displayRows.push({ record, index });
+      });
+      if (started && aggCount) displayRows.push({ group: 'total', key: prev });
+    } else {
+      pageData.forEach((record, index) => displayRows.push({ record, index }));
+    }
+    return displayRows;
+  }, [pageData, groupBy, collapsedGroups, aggCount]);
   const toggleGroup = (k) => setCollapsedGroups((list) => (list.includes(k) ? list.filter((x) => x !== k) : [...list, k]));
   const formatAggregate = (c, v, rows) =>
     c.aggregateRender ? c.aggregateRender(v, rows) : typeof v === 'number' ? (Number.isInteger(v) ? v : Math.round(v * 100) / 100).toLocaleString() : v;
@@ -628,8 +663,19 @@ export default function Table({
     setHiddenKeys(next);
     onHiddenColumnsChange?.(next);
   };
+  const exportOpt = typeof exportable === 'object' ? exportable : {};
+  const formats = exportOpt.formats?.length ? exportOpt.formats : ['csv'];
+  const downloadXlsx = async () => {
+    const bytes = await writeXlsx([toXlsxSheet(cols, processed, exportOpt.sheetName ?? 'Sheet1')]);
+    downloadBytes(bytes, `${exportOpt.filename ?? 'table'}.xlsx`);
+  };
+  const [exportOpen, setExportOpen] = useState(false);
+  const download = (format) => {
+    setExportOpen(false);
+    return format === 'xlsx' ? downloadXlsx() : downloadCsv();
+  };
   const downloadCsv = () => {
-    const opt = typeof exportable === 'object' ? exportable : {};
+    const opt = exportOpt;
     // the byte order mark makes Excel read the file as UTF-8 (accents, "Rp", ...)
     const blob = new Blob(['\ufeff' + toCsv(cols, processed, opt.separator)], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a');
@@ -700,11 +746,40 @@ export default function Table({
           </Button>
         </Popover>
       )}
-      {exportable && (
-        <Button size="small" icon={<Download />} onClick={downloadCsv}>
-          {locale.exportCsv}
-        </Button>
-      )}
+      {exportable &&
+        (formats.length > 1 ? (
+          <Popover
+            trigger="click"
+            placement="bottomRight"
+            arrow={false}
+            open={exportOpen}
+            onOpenChange={setExportOpen}
+            content={
+              <div className="-mx-2 flex flex-col" role="menu">
+                {formats.map((f) => (
+                  // the whole row is the click / hover area
+                  <button
+                    key={f}
+                    type="button"
+                    role="menuitem"
+                    onClick={() => download(f)}
+                    className="w-full cursor-pointer rounded-md px-3 py-1.5 text-left text-sm whitespace-nowrap hover:bg-black/5 focus-visible:bg-black/5 focus-visible:outline-none dark:hover:bg-white/10 dark:focus-visible:bg-white/10"
+                  >
+                    {f === 'xlsx' ? locale.exportFormatXlsx : locale.exportFormatCsv}
+                  </button>
+                ))}
+              </div>
+            }
+          >
+            <Button size="small" icon={<Download />}>
+              {locale.exportCsv}
+            </Button>
+          </Popover>
+        ) : (
+          <Button size="small" icon={<Download />} onClick={() => download(formats[0])}>
+            {locale.exportCsv}
+          </Button>
+        ))}
       {printable && (
         <Button size="small" icon={<Printer />} onClick={printRows}>
           {locale.print}
@@ -757,22 +832,34 @@ export default function Table({
   const isRadio = rowSelection?.type === 'radio';
   const setSelection = (keys) => {
     if (rowSelection?.selectedRowKeys === undefined) setInnerSelected(keys);
-    const rows = dataSource.filter((r) => keys.includes(getKey(r)));
+    const wanted = new Set(keys);
+    const rows = dataSource.filter((r) => wanted.has(getKey(r)));
     rowSelection?.onChange?.(keys, rows);
   };
-  const selectableOnPage = pageData
-    .map((r) => ({ key: getKey(r), disabled: rowSelection?.getCheckboxProps?.(r)?.disabled }))
-    .filter((r) => !r.disabled)
-    .map((r) => r.key);
-  const selectedOnPage = selectableOnPage.filter((k) => selectedKeys.includes(k)).length;
+  const getCheckboxProps = rowSelection?.getCheckboxProps;
+  const hasSelection = !!rowSelection;
+  const selectableOnPage = useMemo(
+    () =>
+      hasSelection
+        ? pageData
+            .map((r) => ({ key: getKey(r), disabled: getCheckboxProps?.(r)?.disabled }))
+            .filter((r) => !r.disabled)
+            .map((r) => r.key)
+        : [],
+    // getKey follows rowKey and dataIndex
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [pageData, hasSelection, getCheckboxProps, rowKey, dataIndex]
+  );
+  const selectedOnPage = selectableOnPage.filter((k) => selectedSet.has(k)).length;
+  const pageKeySet = useMemo(() => new Set(selectableOnPage), [selectableOnPage]);
   const toggleAll = () =>
     setSelection(
       selectedOnPage === selectableOnPage.length
-        ? selectedKeys.filter((k) => !selectableOnPage.includes(k))
+        ? selectedKeys.filter((k) => !pageKeySet.has(k))
         : [...new Set([...selectedKeys, ...selectableOnPage])]
     );
   const toggleRow = (key) =>
-    setSelection(isRadio ? [key] : selectedKeys.includes(key) ? selectedKeys.filter((k) => k !== key) : [...selectedKeys, key]);
+    setSelection(isRadio ? [key] : selectedSet.has(key) ? selectedKeys.filter((k) => k !== key) : [...selectedKeys, key]);
 
   // --- expandable rows ---
   const canExpand = !!expandable?.expandedRowRender;
@@ -910,6 +997,234 @@ export default function Table({
   const colCount = cols.length + (rowSelection ? 1 : 0) + (showExpandColumn ? 1 : 0);
   const tableMinWidth = scroll?.x === true ? 'max-content' : scroll?.x;
 
+  // --- body items: one per <tr> (group header, row, expanded content, group subtotal) ---
+  const rowExpandable = expandable?.rowExpandable;
+  const items = useMemo(() => {
+    const items = [];
+    for (const entry of displayRows) {
+      if (entry.group) {
+        items.push({ type: entry.group, key: entry.key, vkey: `${entry.group}:${String(entry.key)}` });
+        continue;
+      }
+      const key = getKey(entry.record);
+      items.push({ type: 'row', record: entry.record, index: entry.index, key, vkey: `row:${String(key)}` });
+      if (canExpand && (rowExpandable?.(entry.record) ?? true) && expandedKeys.includes(key)) {
+        items.push({ type: 'expanded', record: entry.record, index: entry.index, key, vkey: `exp:${String(key)}` });
+      }
+    }
+    return items;
+    // getKey follows rowKey and dataIndex
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [displayRows, canExpand, expandedKeys, rowExpandable, rowKey, dataIndex]);
+
+  // --- virtual scrolling: render the rows in view; each row's height is measured once shown ---
+  const virtualOpt = virtual ? (typeof virtual === 'object' ? virtual : {}) : null;
+  const isVirtual = !!virtualOpt;
+  const scrollY = scroll?.y ?? (virtualOpt ? 480 : undefined);
+  const theadRef = useRef(null);
+  const heights = useRef(new Map()); // vkey -> measured px
+  const guessRef = useRef(0); // height assumed for rows not measured yet
+  const [measured, setMeasured] = useState(0); // bumps when a measurement changes
+  const [view, setView] = useState({ top: 0, height: typeof scrollY === 'number' ? scrollY : 480, head: 0 });
+  const headerRows = filterRow ? 2 : 1;
+  const fallback = virtualOpt?.rowHeight ?? ROW_ESTIMATE[size] ?? 47;
+  const offsets = useMemo(() => {
+    if (!virtualOpt) return null;
+    const guess = virtualOpt.rowHeight ?? averageHeight(heights.current, fallback);
+    guessRef.current = guess;
+    return buildOffsets(items.map((it) => heights.current.get(it.vkey) ?? guess));
+    // items is rebuilt every render; its contents follow these inputs
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isVirtual, items, measured, fallback]);
+  const range = virtualOpt
+    ? visibleRange(offsets, view.top - view.head, view.height - view.head, virtualOpt.overscan ?? 8)
+    : { start: 0, end: items.length, top: 0, bottom: 0 };
+
+  const frame = useRef(0);
+  const readView = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const next = { top: el.scrollTop, height: el.clientHeight, head: theadRef.current?.offsetHeight ?? 0 };
+    setView((v) => (v.top === next.top && v.height === next.height && v.head === next.head ? v : next));
+  }, [setView]);
+  const onScroll = () => {
+    if (hasFixed) updatePing();
+    if (!virtualOpt) return;
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(readView);
+  };
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+  useLayoutEffect(() => {
+    if (!isVirtual) return undefined;
+    readView();
+    const ro = new ResizeObserver(readView);
+    if (scrollRef.current) ro.observe(scrollRef.current);
+    return () => ro.disconnect();
+  }, [isVirtual, readView]);
+  // measure the rows just rendered; a changed height re-lays out the window
+  useLayoutEffect(() => {
+    if (!isVirtual) return;
+    const body = theadRef.current?.parentElement?.querySelector('tbody');
+    if (!body) return;
+    let changed = false;
+    for (const tr of body.children) {
+      const k = tr.dataset.vkey;
+      if (!k) continue;
+      const h = tr.offsetHeight;
+      if (!h) continue;
+      // re-lay out only when a row is not as tall as the window assumed (same-height rows never do)
+      // (1px either way is rounding / late font metrics, not worth a new layout)
+      if (Math.abs(h - (heights.current.get(k) ?? guessRef.current)) > 1) changed = true;
+      heights.current.set(k, h);
+    }
+    if (changed) setMeasured((m) => m + 1);
+  }, [isVirtual, range.start, range.end, items.length, measured, size, cols.length]);
+  // a new data source starts the cache over (keys may point at other rows now)
+  useEffect(() => {
+    heights.current.clear();
+  }, [dataSource]);
+
+  // Rows already on screen skip re-rendering while only the scroll position changes: this object
+  // changes whenever anything a row shows could have changed (props from the parent, table state).
+  const rowVersion = useMemo(
+    () => ({}),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [dataSource, columns, rowSelection, onRow, expandable, size, bordered, striped, variant, locale, widths, ping, resized, frozen, hiddenKeys, selectedKeys, expandedKeys, collapsedGroups, groupBy, groupRender, rowKey, current, pageSize, items]
+  );
+
+  /** One body row (<tr>) of any kind. n = position among all body items (for aria-rowindex). */
+  const renderItem = (item, n) => {
+    const rowIndex = virtualOpt ? headerRows + n + 1 : undefined;
+    if (item.type === 'head') {
+      const rows = groupMap.get(item.key) ?? [];
+      const collapsed = collapsedGroups.includes(item.key);
+      return (
+        <tr key={item.vkey} data-vkey={item.vkey} aria-rowindex={rowIndex} className="bg-page/70 dark:bg-white/[0.03]">
+          <td colSpan={colCount} className={cx('border-b border-line dark:border-line-dark', pad)}>
+            <button
+              type="button"
+              aria-expanded={!collapsed}
+              aria-label={`${collapsed ? locale.expandGroup : locale.collapseGroup}: ${String(item.key ?? '')}`}
+              onClick={() => toggleGroup(item.key)}
+              className="inline-flex cursor-pointer items-center gap-2 font-semibold outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+            >
+              <ChevronDown className={cx('size-4 text-ink/50 transition-transform dark:text-ink-dark/50', collapsed && '-rotate-90')} />
+              {groupRender ? groupRender(item.key, rows) : String(item.key ?? '-')}
+              <span className="rounded-full bg-black/5 px-2 text-xs font-medium text-ink/60 dark:bg-white/10 dark:text-ink-dark/60">{rows.length}</span>
+            </button>
+          </td>
+        </tr>
+      );
+    }
+    if (item.type === 'total') {
+      // subtotal row: aggregates of the whole group, the label in the first column without one
+      const rows = groupMap.get(item.key) ?? [];
+      const labelAt = cols.findIndex((c) => !c.aggregate);
+      return (
+        <tr key={item.vkey} data-vkey={item.vkey} aria-rowindex={rowIndex} className="bg-page/40 font-semibold dark:bg-white/[0.02]">
+          {lead > 0 && <td colSpan={lead} className={cx(cellBorder, pad)} />}
+          {cols.map((c, ci) => (
+            <td key={c._key} className={cx(cellBorder, pad, alignClass[c.align ?? 'left'], 'tabular-nums')}>
+              {c.aggregate ? formatAggregate(c, aggregate(rows, c), rows) : ci === labelAt ? locale.subtotal : null}
+            </td>
+          ))}
+        </tr>
+      );
+    }
+    const { record, index: i, key } = item;
+    if (item.type === 'expanded') {
+      return (
+        <tr key={item.vkey} data-vkey={item.vkey} aria-rowindex={rowIndex}>
+          <td colSpan={colCount} className={cx(cellBorder, pad, 'bg-page/60 dark:bg-page-dark/60')}>
+            {expandable.expandedRowRender(record, i, 0, true)}
+          </td>
+        </tr>
+      );
+    }
+    const selected = selectedSet.has(key);
+    const rowProps = onRow?.(record, i) ?? {};
+    const checkboxProps = rowSelection?.getCheckboxProps?.(record) ?? {};
+    const expandableRow = canExpand && (expandable.rowExpandable?.(record) ?? true);
+    const expanded = expandableRow && expandedKeys.includes(key);
+    const byClick = expandableRow && expandable.expandRowByClick;
+    const stripe = striped && i % 2 === 1;
+    const part = selected ? 'selected' : stripe ? 'stripe' : 'body';
+    return (
+      <tr
+        key={item.vkey}
+        data-vkey={item.vkey}
+        aria-rowindex={rowIndex}
+        {...rowProps}
+        onClick={
+          byClick
+            ? (e) => {
+                rowProps.onClick?.(e);
+                toggleExpand(record, key);
+              }
+            : rowProps.onClick
+        }
+        aria-selected={rowSelection ? selected : undefined}
+        className={cx(
+          'group/row transition-colors',
+          selected
+            ? 'bg-primary/10 hover:bg-primary/15'
+            : cx(stripe && 'bg-black/[0.025] dark:bg-white/[0.03]', 'hover:bg-black/[0.04] dark:hover:bg-white/[0.05]'),
+          (rowProps.onClick || byClick) && 'cursor-pointer',
+          rowProps.className
+        )}
+      >
+        {rowSelection && (
+          <td className={cx(cellBorder, pad, 'text-center', fixedCell(selIndex, part).className)} style={fixedCell(selIndex, part).style}>
+            <Checkbox
+              type={isRadio ? 'radio' : 'checkbox'}
+              aria-label={locale.selectRow}
+              checked={selected}
+              disabled={checkboxProps.disabled}
+              onClick={(e) => e.stopPropagation()}
+              onChange={() => toggleRow(key)}
+            />
+          </td>
+        )}
+        {showExpandColumn && (
+          <td className={cx(cellBorder, pad, 'text-center', fixedCell(expIndex, part).className)} style={fixedCell(expIndex, part).style}>
+            {expandableRow && (
+              <ExpandIcon
+                expanded={expanded}
+                label={expanded ? locale.collapse : locale.expand}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  toggleExpand(record, key);
+                }}
+              />
+            )}
+          </td>
+        )}
+        {cols.map((c, ci) => {
+          const fx = fixedCell(lead + ci, part);
+          const value = getValue(record, c.dataIndex);
+          const content = c.render ? c.render(value, record, i) : value;
+          return (
+            <td
+              key={c._key}
+              title={c.ellipsis && typeof content !== 'object' ? String(content ?? '') : undefined}
+              className={cx(
+                cellBorder,
+                pad,
+                alignClass[c.align ?? 'left'],
+                // locked widths: content that cannot wrap is clipped instead of spilling over
+                c.ellipsis ? 'max-w-0 truncate' : detachedWidth && 'overflow-hidden break-words',
+                fx.className
+              )}
+              style={fx.style}
+            >
+              {content}
+            </td>
+          );
+        })}
+      </tr>
+    );
+  };
+
   return (
     // isolate: the sticky header, fixed columns and loading overlay (z-10..20) stay below a sticky page header
     <div className="isolate text-sm text-ink dark:text-ink-dark">
@@ -928,8 +1243,14 @@ export default function Table({
           bordered && !footer && 'rounded-b-md'
         )}
       >
-        <div ref={scrollRef} onScroll={hasFixed ? updatePing : undefined} className="overflow-auto" style={scroll?.y ? { maxHeight: scroll.y } : undefined}>
+        <div
+          ref={scrollRef}
+          onScroll={hasFixed || virtualOpt ? onScroll : undefined}
+          className="overflow-auto"
+          style={scrollY ? { maxHeight: scrollY } : undefined}
+        >
           <table
+            aria-rowcount={virtualOpt ? items.length + headerRows : undefined}
             className={cx('border-separate border-spacing-0', !detachedWidth && 'w-full')}
             style={
               detachedWidth
@@ -946,7 +1267,7 @@ export default function Table({
                 <col key={c._key} style={widthOf(c) ? { width: widthOf(c) } : undefined} />
               ))}
             </colgroup>
-            <thead className={cx('sticky top-0 z-10', headBg)}>
+            <thead ref={theadRef} className={cx('sticky top-0 z-10', headBg)}>
               <tr ref={headRowRef}>
                 {rowSelection && (
                   <th className={cx(cellBorder, pad, 'text-center', fixedCell(selIndex, 'head').className)} style={fixedCell(selIndex, 'head').style}>
@@ -1064,134 +1385,16 @@ export default function Table({
                     <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={locale.emptyText} />
                   </td>
                 </tr>
+              ) : virtualOpt ? (
+                <>
+                  {range.top > 0 && <Spacer height={range.top} colSpan={colCount} />}
+                  {items.slice(range.start, range.end).map((item, k) => (
+                    <VirtualRow key={item.vkey} item={item} n={range.start + k} version={rowVersion} render={renderItem} />
+                  ))}
+                  {range.bottom > 0 && <Spacer height={range.bottom} colSpan={colCount} />}
+                </>
               ) : (
-                displayRows.map((entry) => {
-                  if (entry.group) {
-                    const rows = groupMap.get(entry.key) ?? [];
-                    const collapsed = collapsedGroups.includes(entry.key);
-                    if (entry.group === 'head') {
-                      return (
-                        <tr key={`group:${String(entry.key)}`} className="bg-page/70 dark:bg-white/[0.03]">
-                          <td colSpan={colCount} className={cx('border-b border-line dark:border-line-dark', pad)}>
-                            <button
-                              type="button"
-                              aria-expanded={!collapsed}
-                              aria-label={`${collapsed ? locale.expandGroup : locale.collapseGroup}: ${String(entry.key ?? '')}`}
-                              onClick={() => toggleGroup(entry.key)}
-                              className="inline-flex cursor-pointer items-center gap-2 font-semibold outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
-                            >
-                              <ChevronDown className={cx('size-4 text-ink/50 transition-transform dark:text-ink-dark/50', collapsed && '-rotate-90')} />
-                              {groupRender ? groupRender(entry.key, rows) : String(entry.key ?? '-')}
-                              <span className="rounded-full bg-black/5 px-2 text-xs font-medium text-ink/60 dark:bg-white/10 dark:text-ink-dark/60">{rows.length}</span>
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    }
-                    // subtotal row: aggregates of the whole group, the label in the first column without one
-                    const labelAt = cols.findIndex((c) => !c.aggregate);
-                    return (
-                      <tr key={`total:${String(entry.key)}`} className="bg-page/40 font-semibold dark:bg-white/[0.02]">
-                        {lead > 0 && <td colSpan={lead} className={cx(cellBorder, pad)} />}
-                        {cols.map((c, ci) => (
-                          <td key={c._key} className={cx(cellBorder, pad, alignClass[c.align ?? 'left'], 'tabular-nums')}>
-                            {c.aggregate ? formatAggregate(c, aggregate(rows, c), rows) : ci === labelAt ? locale.subtotal : null}
-                          </td>
-                        ))}
-                      </tr>
-                    );
-                  }
-                  const { record, index: i } = entry;
-                  const key = getKey(record);
-                  const selected = selectedKeys.includes(key);
-                  const rowProps = onRow?.(record, i) ?? {};
-                  const checkboxProps = rowSelection?.getCheckboxProps?.(record) ?? {};
-                  const expandableRow = canExpand && (expandable.rowExpandable?.(record) ?? true);
-                  const expanded = expandableRow && expandedKeys.includes(key);
-                  const byClick = expandableRow && expandable.expandRowByClick;
-                  const stripe = striped && i % 2 === 1;
-                  const part = selected ? 'selected' : stripe ? 'stripe' : 'body';
-                  return (
-                    <Fragment key={key}>
-                      <tr
-                        {...rowProps}
-                        onClick={
-                          byClick
-                            ? (e) => {
-                                rowProps.onClick?.(e);
-                                toggleExpand(record, key);
-                              }
-                            : rowProps.onClick
-                        }
-                        aria-selected={rowSelection ? selected : undefined}
-                        className={cx(
-                          'group/row transition-colors',
-                          selected
-                            ? 'bg-primary/10 hover:bg-primary/15'
-                            : cx(stripe && 'bg-black/[0.025] dark:bg-white/[0.03]', 'hover:bg-black/[0.04] dark:hover:bg-white/[0.05]'),
-                          (rowProps.onClick || byClick) && 'cursor-pointer',
-                          rowProps.className
-                        )}
-                      >
-                        {rowSelection && (
-                          <td className={cx(cellBorder, pad, 'text-center', fixedCell(selIndex, part).className)} style={fixedCell(selIndex, part).style}>
-                            <Checkbox
-                              type={isRadio ? 'radio' : 'checkbox'}
-                              aria-label={locale.selectRow}
-                              checked={selected}
-                              disabled={checkboxProps.disabled}
-                              onClick={(e) => e.stopPropagation()}
-                              onChange={() => toggleRow(key)}
-                            />
-                          </td>
-                        )}
-                        {showExpandColumn && (
-                          <td className={cx(cellBorder, pad, 'text-center', fixedCell(expIndex, part).className)} style={fixedCell(expIndex, part).style}>
-                            {expandableRow && (
-                              <ExpandIcon
-                                expanded={expanded}
-                                label={expanded ? locale.collapse : locale.expand}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  toggleExpand(record, key);
-                                }}
-                              />
-                            )}
-                          </td>
-                        )}
-                        {cols.map((c, ci) => {
-                          const fx = fixedCell(lead + ci, part);
-                          const value = getValue(record, c.dataIndex);
-                          const content = c.render ? c.render(value, record, i) : value;
-                          return (
-                            <td
-                              key={c._key}
-                              title={c.ellipsis && typeof content !== 'object' ? String(content ?? '') : undefined}
-                              className={cx(
-                                cellBorder,
-                                pad,
-                                alignClass[c.align ?? 'left'],
-                                // locked widths: content that cannot wrap is clipped instead of spilling over
-                                c.ellipsis ? 'max-w-0 truncate' : detachedWidth && 'overflow-hidden break-words',
-                                fx.className
-                              )}
-                              style={fx.style}
-                            >
-                              {content}
-                            </td>
-                          );
-                        })}
-                      </tr>
-                      {expanded && (
-                        <tr>
-                          <td colSpan={colCount} className={cx(cellBorder, pad, 'bg-page/60 dark:bg-page-dark/60')}>
-                            {expandable.expandedRowRender(record, i, 0, expanded)}
-                          </td>
-                        </tr>
-                      )}
-                    </Fragment>
-                  );
-                })
+                items.map((item, k) => renderItem(item, k))
               )}
             </tbody>
             {summary && (

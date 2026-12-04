@@ -1,6 +1,9 @@
 import { Check, Loader2 } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 import { useControlled, useFieldProps } from '../Form/context.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
+
+const DEFAULT_LOCALE = { on: 'On', off: 'Off' };
 
 /**
  * On/off switch. onChange receives (checked, event).
@@ -16,6 +19,7 @@ import { useControlled, useFieldProps } from '../Form/context.js';
  *                                             side in a small box, the current one filled (e.g. ID / EN, Off / On)
  */
 export default function Switch({
+  locale: localeProp,
   checked: checkedProp,
   defaultChecked = false,
   onChange,
@@ -28,6 +32,7 @@ export default function Switch({
   id: idProp,
   className,
 }) {
+  const locale = useComponentLocale('Switch', DEFAULT_LOCALE, localeProp);
   const field = useFieldProps({ disabled: disabledProp, id: idProp });
   const [checked, setChecked] = useControlled(checkedProp, defaultChecked);
   const on = !!checked;
@@ -66,8 +71,8 @@ export default function Switch({
           className
         )}
       >
-        {side(!on, unCheckedChildren ?? 'Off')}
-        {side(on, checkedChildren ?? 'On')}
+        {side(!on, unCheckedChildren ?? locale.off)}
+        {side(on, checkedChildren ?? locale.on)}
       </button>
     );
   }

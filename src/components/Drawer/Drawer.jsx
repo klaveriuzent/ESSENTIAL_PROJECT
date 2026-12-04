@@ -1,8 +1,9 @@
 import { useEffect, useId, useRef } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal } from '../ConfigProvider/portal.jsx';
 import { X } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 import { useOverlay, usePresence } from '../../lib/overlay.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const PLACEMENT = {
   // 'start' = the same hidden look for the enter animation (CSS @starting-style)
@@ -11,6 +12,8 @@ const PLACEMENT = {
   top: { panel: 'inset-x-0 top-0', hidden: '-translate-y-full', start: 'starting:-translate-y-full', horizontal: false },
   bottom: { panel: 'inset-x-0 bottom-0', hidden: 'translate-y-full', start: 'starting:translate-y-full', horizontal: false },
 };
+
+const DEFAULT_LOCALE = { close: 'Close' };
 
 /**
  * Panel that slides in from an edge of the screen.
@@ -32,6 +35,7 @@ const PLACEMENT = {
  * @param {(open: boolean) => void} afterOpenChange
  */
 export default function Drawer({
+  locale: localeProp,
   open = false,
   title,
   onClose,
@@ -52,6 +56,7 @@ export default function Drawer({
   className,
   children,
 }) {
+  const locale = useComponentLocale('Drawer', DEFAULT_LOCALE, localeProp);
   const { mounted, visible } = usePresence(open, 300);
   const panelRef = useRef(null);
   const titleId = useId();
@@ -108,7 +113,7 @@ export default function Drawer({
             {closable && (
               <button
                 type="button"
-                aria-label="Close"
+                aria-label={locale.close}
                 onClick={onClose}
                 className="-ml-1.5 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded text-ink/45 transition-colors hover:bg-black/5 hover:text-ink dark:hover:text-ink-dark dark:text-ink-dark/45 dark:hover:bg-white/10"
               >

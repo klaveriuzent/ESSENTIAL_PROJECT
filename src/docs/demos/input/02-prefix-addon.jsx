@@ -10,11 +10,11 @@ import { Input } from '@/components';
 export default function Demo() {
   return (
     <div className="grid max-w-md gap-3">
-      <Input prefix={<User />} placeholder="Username" />
-      <Input suffix={<Mail />} placeholder="Email" />
-      <Input addonBefore="https://" addonAfter=".co.id" defaultValue="company" />
-      <Input prefix="Rp" suffix="IDR" placeholder="Amount" />
-      <Input showCount maxLength={20} placeholder="Max 20 characters" />
+      <Input prefix={<User />} placeholder="Username" aria-label="Username" />
+      <Input suffix={<Mail />} placeholder="Email" aria-label="Email" />
+      <Input addonBefore="https://" addonAfter=".co.id" defaultValue="company" aria-label="Website" />
+      <Input prefix="Rp" suffix="IDR" placeholder="Amount" aria-label="Amount" />
+      <Input showCount maxLength={20} placeholder="Max 20 characters" aria-label="Short note" />
     </div>
   );
 }

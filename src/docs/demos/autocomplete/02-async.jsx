@@ -47,7 +47,7 @@ export default function Demo() {
           value: name,
           label: (
             <span className="flex gap-2">
-              <span className="font-mono text-xs leading-5 text-ink/50 dark:text-ink-dark/50">{code}</span>
+              <span className="font-mono text-xs leading-5 text-ink/65 dark:text-ink-dark/60">{code}</span>
               {name}
             </span>
           ),

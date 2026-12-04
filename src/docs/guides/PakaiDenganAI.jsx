@@ -34,6 +34,8 @@ export default function PakaiDenganAI() {
           ],
           [<C>search_docs</C>, <>Cari komponen dengan kata kunci bahasa Indonesia atau Inggris, mis. <C>tanda tangan</C>, <C>approval</C>, <C>upload</C>.</>],
           [<C>get_guide</C>, <>Halaman panduan: <C>getting-started</C>, <C>introduction</C>, atau <C>ai-mcp</C> (halaman ini).</>],
+          [<C>scaffold_page</C>, <>Menulis halaman lengkap (<C>list</C>, <C>detail</C>, <C>form</C>, <C>dashboard</C>, <C>approval</C>) dari nama entitas dan field-nya, mis. &quot;Buatkan halaman approval Purchase Order dengan field vendor, total, status&quot;.</>],
+          [<><C>list_patterns</C> / <C>get_pattern</C></>, <>Resep layar umum, termasuk ringkasan AI, pencarian dengan kalimat, dan isi field dari dokumen.</>],
         ]}
       />
       <P>

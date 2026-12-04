@@ -1,6 +1,7 @@
 import { Fragment, useMemo, useState } from 'react';
 import { cx } from '../../lib/cx.js';
 import { countChanges, diffFields, diffRows, foldRows, wordDiff } from './diffUtils.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const DEFAULT_LOCALE = {
   before: 'Before',
@@ -75,7 +76,7 @@ export default function DiffViewer({
   style,
   'aria-label': ariaLabel,
 }) {
-  const locale = { ...DEFAULT_LOCALE, ...localeProp };
+  const locale = useComponentLocale('DiffViewer', DEFAULT_LOCALE, localeProp);
   const recordMode = isRecord(oldValue) || isRecord(newValue) || !!fields;
 
   const box = cx('overflow-hidden rounded-lg border border-line bg-surface text-ink dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark', className);

@@ -4,11 +4,13 @@ import { cx } from '../../lib/cx.js';
 import Button from '../Button/Button.jsx';
 import CurrencyInput from '../CurrencyInput/CurrencyInput.jsx';
 import { formatAmount } from '../CurrencyInput/currency.js';
+import { useFormatLocale } from '../ConfigProvider/context.js';
 import Input from '../Input/Input.jsx';
 import InputNumber from '../InputNumber/InputNumber.jsx';
 import Select from '../Select/Select.jsx';
 import Table from '../Table/Table.jsx';
 import { amountOf, newLineKey, totals } from './lineItems.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const DEFAULT_LOCALE = {
   no: 'No',
@@ -57,7 +59,7 @@ export default function LineItems({
   taxLabel,
   discount = 0,
   discountType = 'amount',
-  currency = 'Rp',
+  currency: currencyProp,
   precision = 0,
   readOnly = false,
   disabled = false,
@@ -65,7 +67,7 @@ export default function LineItems({
   locale: localeProp,
   className,
 }) {
-  const locale = { ...DEFAULT_LOCALE, ...localeProp };
+  const locale = useComponentLocale('LineItems', DEFAULT_LOCALE, localeProp);
   const [inner, setInner] = useState(() => withKeys(defaultValue ?? [{}]));
   const rows = value !== undefined ? withKeys(value) : inner;
   const set = (next) => {
@@ -76,7 +78,10 @@ export default function LineItems({
   const remove = (key) => set(rows.filter((r) => r.key !== key));
   const add = () => set([...rows, { key: newLineKey(), qty: 1 }]);
 
-  const money = (n) => `${currency ? `${currency} ` : ''}${formatAmount(n, { precision })}`;
+  const fmt = useFormatLocale();
+  const currency = currencyProp === undefined ? (fmt.currencySymbol ?? 'Rp') : currencyProp;
+  const sep = { group: fmt.groupSeparator ?? '.', decimal: fmt.decimalSeparator ?? ',' };
+  const money = (n) => `${currency ? `${currency} ` : ''}${formatAmount(n, { precision, ...sep })}`;
   const sum = totals(rows, { taxRate, discount, discountType, precision });
   const editable = !readOnly;
   useEffect(() => {
@@ -107,7 +112,7 @@ export default function LineItems({
         editable ? (
           <InputNumber value={v ?? null} min={0} controls={false} onChange={(x) => update(r.key, { qty: x })} disabled={disabled} aria-label={locale.qty} className="text-right" />
         ) : (
-          formatAmount(v ?? 0)
+          formatAmount(v ?? 0, sep)
         ),
     },
     units !== undefined || !editable

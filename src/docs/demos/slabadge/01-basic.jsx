@@ -26,7 +26,7 @@ export default function Demo({ variant = 'tag' }) {
         <li key={r.key} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
           <div className="min-w-0">
             <div className="text-sm font-medium">{r.title}</div>
-            <div className="text-xs text-ink/50 dark:text-ink-dark/50">{r.key}</div>
+            <div className="text-xs text-ink/65 dark:text-ink-dark/60">{r.key}</div>
           </div>
           <SlaBadge variant={variant} start={r.start} deadline={r.deadline} doneAt={r.doneAt} className={variant === 'bar' ? 'w-56' : undefined} />
         </li>

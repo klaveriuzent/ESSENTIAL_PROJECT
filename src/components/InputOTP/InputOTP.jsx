@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef } from 'react';
 import { cx } from '../../lib/cx.js';
 import { fieldBox, useControlled, useFieldProps } from '../Form/context.js';
 import { cleanChars, fillFrom, toCells, toValue } from './otpUtils.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const DEFAULT_LOCALE = {
   digit: (i, n) => `Character ${i} of ${n}`,
@@ -53,7 +54,7 @@ export default function InputOTP({
   style,
   'aria-label': ariaLabel,
 }) {
-  const locale = { ...DEFAULT_LOCALE, ...localeProp };
+  const locale = useComponentLocale('InputOTP', DEFAULT_LOCALE, localeProp);
   const { size, disabled, status, id, variant } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
   const [raw, setRaw] = useControlled(valueProp, defaultValue);
   const rendered = toCells(raw ?? '', length);

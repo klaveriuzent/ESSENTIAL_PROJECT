@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { X } from '../../lib/icons.jsx';
 import { NAMED_SOLID_COLORS, SOLID_COLORS, textOn } from '../../lib/colors.js';
 import { cx } from '../../lib/cx.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const NEUTRAL = ['border-line dark:border-line-dark', 'bg-page text-ink/85 dark:bg-page-dark dark:text-ink-dark/85'];
 
@@ -59,7 +60,10 @@ const base = 'inline-flex h-[22px] max-w-full items-center rounded-sm text-xs le
  * @param {React.ReactNode} closeIcon
  * @param {(e) => void} onClose   call e.preventDefault() to keep the tag visible
  */
-export default function Tag({ color = 'default', variant: variantProp, icon, bordered, closable = false, closeIcon, onClose, className, style, children, ...rest }) {
+const DEFAULT_LOCALE = { close: 'Close' };
+
+export default function Tag({ locale: localeProp, color = 'default', variant: variantProp, icon, bordered, closable = false, closeIcon, onClose, className, style, children, ...rest }) {
+  const locale = useComponentLocale('Tag', DEFAULT_LOCALE, localeProp);
   const [visible, setVisible] = useState(true);
   if (!visible) return null;
 
@@ -102,7 +106,7 @@ export default function Tag({ color = 'default', variant: variantProp, icon, bor
       {(closable || closeIcon) && (
         <button
           type="button"
-          aria-label="Close"
+          aria-label={locale.close}
           onClick={close}
           className="-me-0.5 flex cursor-pointer items-center opacity-60 transition-opacity hover:opacity-100"
         >

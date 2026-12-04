@@ -30,3 +30,6 @@ desktop.ini
 
 # Local Claude Code settings
 .claude/settings.local.json
+
+# Visual test output (baselines depend on the machine: fonts and rendering differ per OS)
+tests/visual/

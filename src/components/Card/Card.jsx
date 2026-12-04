@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ROUNDED, SHADOW, cx, unless } from '../../lib/cx.js';
 import { ChevronDown, ChevronUp, Maximize, Minimize, RotateCcw, X } from '../../lib/icons.jsx';
 import { lockScroll, unlockScroll, useEscapeLayer } from '../../lib/overlay.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const TOOL_LABELS = { collapse: 'Collapse', expand: 'Expand', maximize: 'Maximize', restore: 'Restore', reload: 'Reload', close: 'Close' };
 
@@ -51,7 +52,7 @@ export default function Card({
   children,
 }) {
   const small = size === 'small';
-  const labels = { ...TOOL_LABELS, ...toolLabels };
+  const labels = useComponentLocale('Card', TOOL_LABELS, toolLabels);
   const [innerCollapsed, setInnerCollapsed] = useState(defaultCollapsed);
   const collapsed = collapsedProp ?? innerCollapsed;
   const [maximized, setMaximized] = useState(false);

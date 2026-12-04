@@ -41,7 +41,7 @@ export default function Demo() {
           Click me <ChevronDown />
         </Button>
       </Dropdown>
-      <span className="text-sm text-ink/60">onClick: {last}</span>
+      <span className="text-sm text-ink/65">onClick: {last}</span>
     </div>
   );
 }

@@ -15,7 +15,7 @@ export default function Demo({ size = 'default' }) {
     <div className="grid max-w-md gap-5">
       <div className="flex items-center gap-4">
         <Slider size={size} value={qty} onChange={setQty} aria-label="Jumlah" />
-        <InputNumber className="w-28 shrink-0" size={size === 'small' ? 'small' : 'middle'} min={0} max={100} value={qty} onChange={(v) => setQty(v ?? 0)} />
+        <InputNumber className="w-28 shrink-0" size={size === 'small' ? 'small' : 'middle'} min={0} max={100} value={qty} onChange={(v) => setQty(v ?? 0)} aria-label="Jumlah" />
       </div>
       <Slider size={size} defaultValue={0.4} min={0} max={1} step={0.05} aria-label="Bobot" />
       <Slider size={size} defaultValue={60} disabled aria-label="Nonaktif" />

@@ -12,7 +12,7 @@ export default function Demo() {
     <Card
       className="max-w-md"
       title="Latest Vendors"
-      extra={<Button type="text" size="small" icon={<RefreshCw />} />}
+      extra={<Button type="text" size="small" icon={<RefreshCw />} aria-label="Refresh" />}
       actions={[
         <Button key="view" type="text" size="small" icon={<Eye />}>View</Button>,
         <Button key="edit" type="text" size="small" icon={<Pencil />}>Edit</Button>,

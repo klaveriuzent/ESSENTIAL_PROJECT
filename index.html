@@ -2,12 +2,30 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- installable app (PWA): manifest, home screen icon, browser bar colors for light and dark -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#212529" media="(prefers-color-scheme: dark)" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="ESSENTIAL UI" />
+    <meta name="description" content="React components for business apps: purchasing, approvals and dashboards." />
     <title>ESSENTIAL UI</title>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/docs/main.jsx"></script>
+    <!-- offline support: the service worker is registered in production builds only, never in npm run dev -->
+    <script type="module">
+      if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+        const register = () => navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {});
+        // after the page has loaded, so it never competes with the first render; the bundled script
+        // may only run after the load event, then register straight away
+        if (document.readyState === 'complete') register();
+        else window.addEventListener('load', register, { once: true });
+      }
+    </script>
   </body>
 </html>

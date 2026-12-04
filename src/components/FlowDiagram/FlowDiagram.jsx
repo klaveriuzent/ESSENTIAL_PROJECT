@@ -27,6 +27,7 @@ import {
 import Dropdown from '../Dropdown/Dropdown.jsx';
 import FlowNote from './FlowNote.jsx';
 import Minimap from './Minimap.jsx';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 import {
   arrangeGroups,
   boundsOf,
@@ -229,7 +230,7 @@ export default function FlowDiagram({
   'aria-label': ariaLabel,
   className,
 }) {
-  const locale = { ...DEFAULT_LOCALE, ...localeProp };
+  const locale = useComponentLocale('FlowDiagram', DEFAULT_LOCALE, localeProp);
   const templates = nodeTemplates?.length ? nodeTemplates : [{ title: locale.newStep }];
   const viewRef = useRef(null);
   const [data, setData] = useState({ nodes: nodesProp, edges: edgesProp, groups: groupsProp, notes: notesProp });

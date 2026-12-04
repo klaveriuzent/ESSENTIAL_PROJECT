@@ -6,6 +6,7 @@ import { useNow } from '../../lib/useNow.js';
 import Avatar, { initialsOf } from '../Avatar/Avatar.jsx';
 import Button from '../Button/Button.jsx';
 import { insertMention, matchNames, mentionQuery, mentionsIn, parseMentions } from './mentions.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const DEFAULT_LOCALE = {
   placeholder: 'Write a comment… type @ to mention someone',
@@ -212,7 +213,7 @@ function Composer({ user, names, placeholder, initial = '', autoFocus, onSubmit,
  * @param {object} locale                       texts and `lang` for relative times
  */
 export default function CommentThread({ items = [], onSubmit, users = [], currentUser, order = 'oldest', showFilter, allowReply = true, placeholder, locale: localeProp, className }) {
-  const locale = { ...DEFAULT_LOCALE, ...localeProp };
+  const locale = useComponentLocale('CommentThread', DEFAULT_LOCALE, localeProp);
   const now = useNow(60000);
   const [filter, setFilter] = useState('all');
   const [replyTo, setReplyTo] = useState(null);

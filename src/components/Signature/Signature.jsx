@@ -2,6 +2,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { cx } from '../../lib/cx.js';
 import { RotateCcw, X } from '../../lib/icons.jsx';
 import { useControlled, useFieldProps } from '../Form/context.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
+
+const DEFAULT_LOCALE = { clear: 'Clear', undo: 'Undo', label: 'Signature pad', placeholder: 'Sign here' };
 
 /** Smooth path through the points: straight segments joined by quadratic curves at their midpoints. */
 function drawStroke(ctx, points) {
@@ -43,18 +46,19 @@ export default function Signature({
   height = 160,
   penColor = '#1f2937',
   strokeWidth = 2.5,
-  placeholder = 'Sign here',
+  placeholder: placeholderProp,
   allowClear = true,
   disabled: disabledProp,
   readOnly = false,
   status: statusProp,
   id: idProp,
-  locale,
+  locale: localeProp,
   className,
 }) {
   const { disabled, status, id } = useFieldProps({ disabled: disabledProp, status: statusProp, id: idProp });
   const [value, setValue] = useControlled(valueProp, defaultValue);
-  const text = { clear: 'Clear', undo: 'Undo', label: 'Signature pad', ...locale };
+  const text = useComponentLocale('Signature', DEFAULT_LOCALE, localeProp);
+  const placeholder = placeholderProp ?? text.placeholder;
   const canvasRef = useRef(null);
   const strokes = useRef([]); // strokes drawn in this session, in CSS pixels
   const drawing = useRef(null);

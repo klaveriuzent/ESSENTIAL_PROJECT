@@ -33,7 +33,7 @@ export default function Demo({ fit = false }) {
         pagination={{ pageSize: 5 }}
         scroll={{ x: 'max-content' }}
       />
-      <p className="mt-3 text-sm text-ink/60 dark:text-ink-dark/60">onColumnResize: {last}</p>
+      <p className="mt-3 text-sm text-ink/65 dark:text-ink-dark/60">onColumnResize: {last}</p>
     </>
   );
 }

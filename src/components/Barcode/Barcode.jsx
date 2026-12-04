@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { cx } from '../../lib/cx.js';
 import { bars } from './barcodeUtils.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const DEFAULT_LOCALE = {
   label: 'Barcode',
@@ -34,7 +35,7 @@ export default function Barcode({
   style,
   'aria-label': ariaLabel,
 }) {
-  const locale = { ...DEFAULT_LOCALE, ...localeProp };
+  const locale = useComponentLocale('Barcode', DEFAULT_LOCALE, localeProp);
   const drawn = useMemo(() => {
     try {
       return bars(value, margin);

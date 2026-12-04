@@ -1,7 +1,8 @@
 import { Children, cloneElement, createContext, isValidElement, useContext, useEffect, useId, useReducer, useRef } from 'react';
 import { MARGIN_BOTTOM, cx, unless } from '../../lib/cx.js';
 import { FormConfigContext, FormItemContext } from './context.js';
-import { runRules } from './rules.js';
+import { RULE_MESSAGES, runRules } from './rules.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 /*
  * Form:
@@ -58,7 +59,7 @@ function createFormStore() {
     validateField: async (name) => {
       const run = (store.runs[name] = (store.runs[name] ?? 0) + 1);
       const field = store.fields.get(name);
-      const errors = await runRules(field?.rules, store.values[name], field?.label, store.values);
+      const errors = await runRules(field?.rules, store.values[name], field?.label, store.values, store.messages);
       // a newer validation (the user kept typing) or a reset happened meanwhile: its result counts
       if (store.runs[name] === run) {
         store.errors = { ...store.errors, [name]: errors };
@@ -133,10 +134,13 @@ function Form({
   variant,
   requiredMark = true,
   colon = false,
+  locale: localeProp,
   className,
   children,
 }) {
   const [store] = useForm(formProp);
+  // validation messages; the store reads them whenever it validates
+  store.messages = useComponentLocale('Form', RULE_MESSAGES, localeProp);
   const [, rerender] = useReducer((x) => x + 1, 0);
   // field ids are "<form name>_<field>"; unnamed forms get a unique prefix, so two forms with
   // an "email" field on one page do not share an id

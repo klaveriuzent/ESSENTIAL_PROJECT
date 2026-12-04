@@ -5,6 +5,9 @@ import { useAdminLayout } from '../AdminLayout/AdminLayout.jsx';
 import Avatar, { initialsOf } from '../Avatar/Avatar.jsx';
 import Badge from '../Badge/Badge.jsx';
 import Dropdown from '../Dropdown/Dropdown.jsx';
+import { useComponentLocale } from '../ConfigProvider/context.js';
+
+const DEFAULT_LOCALE = { toggleSidebar: 'Toggle sidebar', toggleFullscreen: 'Toggle fullscreen' };
 
 const iconButton =
   'relative inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-md text-ink/65 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark [&_svg]:size-[1.15rem]';
@@ -27,6 +30,7 @@ function HeaderAction({ icon, title, badge, href, onClick }) {
 const canFullscreen = () => typeof document !== 'undefined' && !!document.fullscreenEnabled && !!document.documentElement.requestFullscreen;
 
 function FullscreenButton() {
+  const locale = useComponentLocale('AppHeader', DEFAULT_LOCALE);
   const [isFull, setIsFull] = useState(() => typeof document !== 'undefined' && !!document.fullscreenElement);
 
   useEffect(() => {
@@ -42,7 +46,7 @@ function FullscreenButton() {
   };
 
   if (!canFullscreen()) return null;
-  return <HeaderAction icon={isFull ? <Minimize /> : <Maximize />} title="Toggle fullscreen" onClick={toggle} />;
+  return <HeaderAction icon={isFull ? <Minimize /> : <Maximize />} title={locale.toggleFullscreen} onClick={toggle} />;
 }
 
 /** User dropdown, built on Dropdown; `menu` is the Dropdown menu prop: { items, onClick }. */
@@ -104,6 +108,7 @@ function UserMenu({ user, menu }) {
  * @param children  free content on the right, before the actions (e.g. a search box)
  */
 export default function AppHeader({
+  locale: localeProp,
   menuItems = [],
   selectedKeys = [],
   actions = [],
@@ -114,13 +119,14 @@ export default function AppHeader({
   onThemeChange,
   children,
 }) {
+  const locale = useComponentLocale('AppHeader', DEFAULT_LOCALE, localeProp);
   const dark = theme === 'dark';
   const themeLabel = dark ? 'Switch to light mode' : 'Switch to dark mode';
   const { toggle } = useAdminLayout();
 
   return (
     <header className="sticky top-0 z-20 flex h-[57px] shrink-0 items-center gap-1 border-b border-line bg-surface px-2 dark:border-line-dark dark:bg-surface-dark">
-      <button type="button" className={iconButton} onClick={toggle} aria-label="Toggle sidebar">
+      <button type="button" className={iconButton} onClick={toggle} aria-label={locale.toggleSidebar}>
         <Menu className="!size-5" />
       </button>
       {menuItems.length > 0 && (
@@ -153,8 +159,8 @@ export default function AppHeader({
 
       <div className="ml-auto flex min-w-0 items-center gap-1">
         {children}
-        {actions.map((a, i) => (
-          <HeaderAction key={a.key ?? a.title ?? i} {...a} />
+        {actions.map(({ key, ...a }, i) => (
+          <HeaderAction key={key ?? a.title ?? i} {...a} />
         ))}
         {onThemeChange && (
           <button type="button" title={themeLabel} aria-label={themeLabel} onClick={() => onThemeChange(dark ? 'light' : 'dark')} className={iconButton}>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal } from '../ConfigProvider/portal.jsx';
 import { DISPLAY, cx, unless } from '../../lib/cx.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const SIZES = {
   small: { box: 'size-4', text: 'text-xs' },
@@ -31,6 +32,8 @@ function useDelayed(spinning, delay) {
   return shown;
 }
 
+const DEFAULT_LOCALE = { loading: 'Loading' };
+
 /**
  * Loading indicator. Wrap content to cover it while it loads.
  *
@@ -42,11 +45,12 @@ function useDelayed(spinning, delay) {
  * @param {boolean} fullscreen            dark overlay over the whole page
  * @param {React.ReactNode} children      content to cover while spinning
  */
-export default function Spin({ spinning = true, size = 'default', tip, delay, indicator, fullscreen = false, className, children }) {
+export default function Spin({ locale: localeProp, spinning = true, size = 'default', tip, delay, indicator, fullscreen = false, className, children }) {
+  const locale = useComponentLocale('Spin', DEFAULT_LOCALE, localeProp);
   const shown = useDelayed(spinning, delay);
   const s = SIZES[size] ?? SIZES.default;
   const icon = indicator ? <span className={cx('inline-flex', s.box, '[&_svg]:size-full')}>{indicator}</span> : <Ring size={size} />;
-  const label = typeof tip === 'string' ? tip : 'Loading';
+  const label = typeof tip === 'string' ? tip : locale.loading;
 
   const spinner = (light) => (
     <div role="status" aria-label={label} className={cx('flex flex-col items-center gap-2', light ? 'text-white' : 'text-primary dark:text-primary-light')}>

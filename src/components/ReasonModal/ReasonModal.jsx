@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import Input from '../Input/Input.jsx';
 import Modal from '../Modal/Modal.jsx';
 import Button from '../Button/Button.jsx';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const DEFAULT_LOCALE = {
   quickReasons: 'Common reasons',
@@ -43,7 +44,7 @@ export default function ReasonModal({
   maxLength = 500,
   locale: localeProp,
 }) {
-  const locale = { ...DEFAULT_LOCALE, ...localeProp };
+  const locale = useComponentLocale('ReasonModal', DEFAULT_LOCALE, localeProp);
   const [picked, setPicked] = useState([]);
   const [note, setNote] = useState('');
   const [error, setError] = useState(false);

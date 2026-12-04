@@ -20,7 +20,7 @@ export default function Demo() {
   return (
     <div className="grid max-w-xs gap-3">
       <Select options={options} value={value} onChange={setValue} />
-      <p className="text-sm text-ink/60">value: {JSON.stringify(value)}</p>
+      <p className="text-sm text-ink/65">value: {JSON.stringify(value)}</p>
       <Select options={options} placeholder="With allowClear" allowClear />
       <Select options={options} placeholder="Disabled" disabled />
       <Select options={options} placeholder="Loading" loading />

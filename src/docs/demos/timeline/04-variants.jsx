@@ -15,7 +15,7 @@ const items = [
     content: (
       <>
         <div className="font-medium">Request created</div>
-        <div className="text-ink/60 dark:text-ink-dark/60">PR-2026-0042 by Admin Demo</div>
+        <div className="text-ink/65 dark:text-ink-dark/60">PR-2026-0042 by Admin Demo</div>
       </>
     ),
   },
@@ -25,7 +25,7 @@ const items = [
     content: (
       <>
         <div className="font-medium">Approved by department head</div>
-        <div className="text-ink/60 dark:text-ink-dark/60">"Go ahead, urgent for line 2."</div>
+        <div className="text-ink/65 dark:text-ink-dark/60">"Go ahead, urgent for line 2."</div>
       </>
     ),
   },
@@ -34,7 +34,7 @@ const items = [
     content: (
       <>
         <div className="font-medium">Waiting for purchasing</div>
-        <div className="text-ink/60 dark:text-ink-dark/60">Comparing 3 quotations</div>
+        <div className="text-ink/65 dark:text-ink-dark/60">Comparing 3 quotations</div>
       </>
     ),
   },

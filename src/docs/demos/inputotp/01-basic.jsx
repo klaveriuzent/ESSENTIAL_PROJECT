@@ -16,7 +16,7 @@ export default function Demo({ size = 'middle' }) {
     <div className="mx-auto flex max-w-sm flex-col items-center gap-3 text-center">
       <div>
         <p className="font-medium">Konfirmasi approval PO-2412-018</p>
-        <p className="text-sm text-ink/60 dark:text-ink-dark/60">Masukkan 6 digit kode yang dikirim ke email Anda.</p>
+        <p className="text-sm text-ink/65 dark:text-ink-dark/60">Masukkan 6 digit kode yang dikirim ke email Anda.</p>
       </div>
       <InputOTP
         size={size}

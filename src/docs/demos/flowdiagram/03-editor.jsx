@@ -53,7 +53,7 @@ export default function Demo() {
         height={380}
         aria-label="Approval route editor"
       />
-      <p className="text-sm text-ink/60 dark:text-ink-dark/60">
+      <p className="text-sm text-ink/65 dark:text-ink-dark/60">
         {route.nodes.length} steps, {route.edges.length} links · last change: {last}
       </p>
     </div>

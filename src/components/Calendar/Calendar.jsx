@@ -6,6 +6,7 @@ import { useControlled } from '../Form/context.js';
 import { FloatingTrigger } from '../Popover/Popover.jsx';
 import Radio from '../Radio/Radio.jsx';
 import { addMonths, clampDate, inRange, monthKey, monthMatrix, moveDate, moveMonth, parseISO, splitItems, toISO, weekdayOrder } from './calendarUtils.js';
+import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const DEFAULT_LOCALE = {
   today: 'Today',
@@ -99,7 +100,7 @@ export default function Calendar({
   style,
   'aria-label': ariaLabel,
 }) {
-  const locale = { ...DEFAULT_LOCALE, ...localeProp };
+  const locale = useComponentLocale('Calendar', DEFAULT_LOCALE, localeProp);
   const [value, setValue] = useControlled(valueProp, defaultValue ?? null);
   const [mode, setMode] = useControlled(modeProp, defaultMode);
   // the highlighted (keyboard) date; the panel shows its month / year

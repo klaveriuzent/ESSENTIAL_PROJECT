@@ -39,7 +39,7 @@ export default function Demo() {
   return (
     <div className="max-w-sm space-y-3">
       <Select showSearch allowClear placeholder="Search item code or name" options={items} columns={columns} value={item} onChange={(v) => setItem(v ?? null)} />
-      <p className="text-sm text-ink/60 dark:text-ink-dark/60">value: {JSON.stringify(item)}</p>
+      <p className="text-sm text-ink/65 dark:text-ink-dark/60">value: {JSON.stringify(item)}</p>
     </div>
   );
 }

@@ -22,12 +22,12 @@ export default function Demo() {
     <div className="space-y-6">
       <Collapse
         items={items.map((i) =>
-          i.key === 'notes' ? { ...i, extra: <Button type="text" size="small" icon={<Settings />} onClick={() => alert('settings')} /> } : i
+          i.key === 'notes' ? { ...i, extra: <Button type="text" size="small" icon={<Settings />} aria-label="Note settings" onClick={() => alert('settings')} /> } : i
         )}
         activeKey={open}
         onChange={setOpen}
       />
-      <p className="text-sm text-ink/60">activeKey: {JSON.stringify(open)}</p>
+      <p className="text-sm text-ink/65">activeKey: {JSON.stringify(open)}</p>
       <div className="grid gap-6 md:grid-cols-2">
         <Collapse items={items.slice(0, 3)} expandIconPosition="end" size="small" defaultActiveKey={['items']} />
         <Collapse items={items.slice(0, 3)} ghost defaultActiveKey={['vendor']} />
