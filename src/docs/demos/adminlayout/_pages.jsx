@@ -1,34 +1,42 @@
 // Sample pages for the "Full page" Admin Shell demo: each menu item opens a page built from a
 // different mix of components, so the shell can be seen with real content.
 import { useMemo, useState } from 'react';
-import { Building2, CircleCheck, ClipboardCheck, ClipboardList, FileCheck2, GitBranch, Hourglass, Plus, Send, Truck, UserCheck, Users } from 'lucide-react';
 import {
   Alert,
   ApprovalFlow,
   Avatar,
   Bar,
+  Building2Icon,
   Button,
   Card,
+  CircleCheckIcon,
+  ClipboardCheckIcon,
+  ClipboardListIcon,
   Col,
   Column,
   CommentThread,
   DatePicker,
   Descriptions,
   Drawer,
+  FileCheck2Icon,
   FilterBar,
   FlowDiagram,
   Form,
+  GitBranchIcon,
+  HourglassIcon,
   Input,
   InputNumber,
   Line,
   LineItems,
   Modal,
   Pie,
+  PlusIcon,
   Popconfirm,
   Progress,
   Radio,
   Row,
   Select,
+  SendIcon,
   Skeleton,
   SlaBadge,
   Statistic,
@@ -39,6 +47,9 @@ import {
   Tag,
   Timeline,
   Tiny,
+  TruckIcon,
+  UserCheckIcon,
+  UsersIcon,
   applyFilters,
   initialsOf,
   message,
@@ -55,10 +66,10 @@ function Dashboard() {
   return (
     <Row gutter={[16, 16]}>
       {[
-        ['Purchase Request', 150, <ClipboardList className="text-primary dark:text-primary-light" />, undefined, weeklyRequests],
-        ['Completed PO', 53, <CircleCheck className="text-success dark:text-success-light" />, '%'],
-        ['Active Vendors', 44, <Truck className="text-warning" />],
-        ['Pending Approval', 12, <Hourglass className="text-danger dark:text-danger-light" />, undefined, weeklyLate],
+        ['Purchase Request', 150, <ClipboardListIcon className="text-primary dark:text-primary-light" />, undefined, weeklyRequests],
+        ['Completed PO', 53, <CircleCheckIcon className="text-success dark:text-success-light" />, '%'],
+        ['Active Vendors', 44, <TruckIcon className="text-warning" />],
+        ['Pending Approval', 12, <HourglassIcon className="text-danger dark:text-danger-light" />, undefined, weeklyLate],
       ].map(([title, value, icon, suffix, trend]) => (
         <Col key={title} xs={12} lg={6}>
           <Card className="h-full">
@@ -118,7 +129,7 @@ function Items() {
     <Card
       title="Items"
       extra={
-        <Button type="primary" size="small" icon={<Plus />} onClick={() => setOpen(true)}>
+        <Button type="primary" size="small" icon={<PlusIcon />} onClick={() => setOpen(true)}>
           Add item
         </Button>
       }
@@ -277,7 +288,7 @@ function PurchaseRequest() {
             const now = Date.now();
             setSubmittedAt(now);
             setComments([
-              { key: 'sent', type: 'activity', author: 'Admin Demo', content: 'submitted this request for approval', time: now, icon: <Send />, color: 'info' },
+              { key: 'sent', type: 'activity', author: 'Admin Demo', content: 'submitted this request for approval', time: now, icon: <SendIcon />, color: 'info' },
             ]);
             setStep(1);
           }}
@@ -475,13 +486,13 @@ function Reports() {
 /** Approval route shown (and editable) under Settings. */
 const APPROVAL_ROUTE = {
   nodes: [
-    { key: 'submit', title: 'Request', description: 'by the requester', icon: <Send /> },
-    { key: 'amount', title: 'Amount', description: 'over 10 jt?', icon: <GitBranch />, color: 'warning', outputs: ['yes', 'no'] },
-    { key: 'manager', title: 'Manager', description: 'department head', icon: <UserCheck /> },
-    { key: 'director', title: 'Director', description: 'final approval', icon: <Building2 />, color: 'info' },
-    { key: 'supervisor', title: 'Supervisor', description: 'team lead', icon: <Users />, color: 'secondary' },
-    { key: 'purchasing', title: 'Purchasing', description: 'quotations', icon: <ClipboardCheck />, color: 'success' },
-    { key: 'po', title: 'PO', description: 'sent to the vendor', icon: <FileCheck2 />, color: 'success' },
+    { key: 'submit', title: 'Request', description: 'by the requester', icon: <SendIcon /> },
+    { key: 'amount', title: 'Amount', description: 'over 10 jt?', icon: <GitBranchIcon />, color: 'warning', outputs: ['yes', 'no'] },
+    { key: 'manager', title: 'Manager', description: 'department head', icon: <UserCheckIcon /> },
+    { key: 'director', title: 'Director', description: 'final approval', icon: <Building2Icon />, color: 'info' },
+    { key: 'supervisor', title: 'Supervisor', description: 'team lead', icon: <UsersIcon />, color: 'secondary' },
+    { key: 'purchasing', title: 'Purchasing', description: 'quotations', icon: <ClipboardCheckIcon />, color: 'success' },
+    { key: 'po', title: 'PO', description: 'sent to the vendor', icon: <FileCheck2Icon />, color: 'success' },
   ],
   edges: [
     { from: 'submit', to: 'amount' },
@@ -494,9 +505,9 @@ const APPROVAL_ROUTE = {
   ],
 };
 const ROUTE_STEPS = [
-  { type: 'approver', title: 'Approver', description: 'one person approves', icon: <UserCheck /> },
-  { type: 'condition', title: 'Condition', description: 'splits the route', icon: <GitBranch />, color: 'warning', outputs: ['yes', 'no'] },
-  { type: 'purchasing', title: 'Purchasing', description: 'quotations', icon: <ClipboardCheck />, color: 'success' },
+  { type: 'approver', title: 'Approver', description: 'one person approves', icon: <UserCheckIcon /> },
+  { type: 'condition', title: 'Condition', description: 'splits the route', icon: <GitBranchIcon />, color: 'warning', outputs: ['yes', 'no'] },
+  { type: 'purchasing', title: 'Purchasing', description: 'quotations', icon: <ClipboardCheckIcon />, color: 'success' },
 ];
 
 /** Settings: Tabs with a profile Form, the approval route editor, and notification Switches. */

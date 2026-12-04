@@ -5,8 +5,7 @@
  * description.en: Space puts the same gap between elements without writing margins yourself. size can be small, middle, large, or a number in px; direction="vertical" stacks them; wrap lets them wrap to the next line; split puts a separator between them.
  * control: size = small | middle | large
  */
-import { Plus } from 'lucide-react';
-import { Button, Card, Space } from '@/components';
+import { Button, Card, PlusIcon, Space } from '@/components';
 
 const Divider = () => <span className="h-4 w-px bg-line dark:bg-line-dark" />;
 
@@ -14,7 +13,7 @@ export default function Demo({ size = 'small' }) {
   return (
     <Space direction="vertical" size="large" className="w-full">
       <Space size={size}>
-        <Button type="primary" icon={<Plus />}>New PR</Button>
+        <Button type="primary" icon={<PlusIcon />}>New PR</Button>
         <Button>Export</Button>
         <Button type="dashed">Import</Button>
         <Button type="link">Help</Button>

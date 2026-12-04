@@ -1,5 +1,9 @@
 import { Check, Loader2, X } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { Check, Loader2, X };
 
 // named colors plus the theme names
 const COLORS = {
@@ -52,6 +56,7 @@ const VARIANTS = {
  */
 export default function Timeline({ items = [], variant: variantProp, mode, orientation = 'vertical', pending, pendingDot, reverse = false, className }) {
   // `mode` (left / right / alternate) only exists in the classic look, so asking for it picks that look
+  const { Check, Loader2, X } = useIcons(ICONS);
   const variant = variantProp === 'default' ? 'classic' : (variantProp ?? (mode ? 'classic' : 'compact'));
   const v = VARIANTS[variant] ?? VARIANTS.classic;
   const plain = !VARIANTS[variant] || variant === 'classic';

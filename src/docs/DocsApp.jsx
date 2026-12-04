@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Moon, Sparkles, Sun } from 'lucide-react';
+import { MoonIcon, SparklesIcon, SunIcon } from '@/components';
 import { cx } from '@/lib/cx.js';
 import Demo from './Demo.jsx';
 import { guides } from './guides/index.js';
@@ -110,7 +110,7 @@ function ThemeToggle() {
       title={label}
       className={cx(ICON_BUTTON, iconButtonColors(false))}
     >
-      {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+      {dark ? <SunIcon className="size-4" /> : <MoonIcon className="size-4" />}
     </button>
   );
 }
@@ -129,7 +129,7 @@ function AiLink({ active }) {
   const label = t(UI.ai);
   return (
     <a href="#/ai-mcp" aria-label={label} title={label} aria-current={active ? 'page' : undefined} className={cx(ICON_BUTTON, iconButtonColors(active))}>
-      <Sparkles className="size-4" />
+      <SparklesIcon className="size-4" />
     </a>
   );
 }

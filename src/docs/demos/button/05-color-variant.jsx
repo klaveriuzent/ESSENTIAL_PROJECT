@@ -5,8 +5,7 @@
  * description.en: color + variant replace type + danger with a fuller set of combinations. variant="filled" gives a soft tinted background without a border (the "soft" look), good for secondary actions that still carry color. color can be default, primary, danger, success, or warning. type and danger still work.
  * control: variant = solid | outlined | dashed | filled* | text | link
  */
-import { Check, Plus, Trash2 } from 'lucide-react';
-import { Button } from '@/components';
+import { Button, CheckIcon, PlusIcon, Trash2Icon } from '@/components';
 
 export default function Demo({ variant = 'filled' }) {
   return (
@@ -14,16 +13,16 @@ export default function Demo({ variant = 'filled' }) {
       <Button variant={variant} color="default">
         Default
       </Button>
-      <Button variant={variant} color="primary" icon={<Plus />}>
+      <Button variant={variant} color="primary" icon={<PlusIcon />}>
         New request
       </Button>
-      <Button variant={variant} color="success" icon={<Check />}>
+      <Button variant={variant} color="success" icon={<CheckIcon />}>
         Approve
       </Button>
       <Button variant={variant} color="warning">
         Ask revision
       </Button>
-      <Button variant={variant} color="danger" icon={<Trash2 />}>
+      <Button variant={variant} color="danger" icon={<Trash2Icon />}>
         Delete
       </Button>
     </div>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from '../ConfigProvider/portal.jsx';
 import { ChevronDown, ChevronRight, CircleX, Loader2, Search } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { HEIGHT, ROUNDED, cx, unless } from '../../lib/cx.js';
 import { useEscapeLayer } from '../../lib/overlay.js';
 import { FIELD_SIZES, fieldBox, fullWidthUnless, nameProps, useControlled, useFieldProps } from '../Form/context.js';
@@ -9,6 +10,9 @@ import { Highlight } from '../AutoComplete/AutoComplete.jsx';
 import { nextEnabled } from '../AutoComplete/autoCompleteUtils.js';
 import { columnsOf, findPath, hasChildren, searchPaths } from './cascaderUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { ChevronDown, ChevronRight, CircleX, Loader2, Search };
 
 const EMPTY = [];
 
@@ -59,6 +63,7 @@ export default function Cascader({
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledby,
 }) {
+  const { ChevronDown, ChevronRight, CircleX, Loader2, Search } = useIcons(ICONS);
   const locale = useComponentLocale('Cascader', DEFAULT_LOCALE, localeProp);
   const { size, disabled, status, id, variant, labelId } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
   const [rawValue, setValue] = useControlled(valueProp, defaultValue);

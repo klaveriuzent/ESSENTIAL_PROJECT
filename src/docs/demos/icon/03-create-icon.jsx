@@ -6,11 +6,15 @@
  */
 import { Button, Space, createIcon } from '@/components';
 
-const TruckIcon = createIcon('Truck', [
-  ['path', { d: 'M3 6h11v10H3z' }],
-  ['path', { d: 'M14 9h4l3 3v4h-7' }],
-  ['circle', { cx: 7, cy: 17, r: 2 }],
-  ['circle', { cx: 17, cy: 17, r: 2 }],
+// a pallet with a box on it: an icon the built-in set does not have
+const PalletIcon = createIcon('Pallet', [
+  ['rect', { x: 6, y: 4, width: 12, height: 10, rx: 1 }],
+  ['path', { d: 'M10 4v4h4V4' }],
+  ['path', { d: 'M3 17h18' }],
+  ['path', { d: 'M3 21h18' }],
+  ['path', { d: 'M5 17v4' }],
+  ['path', { d: 'M12 17v4' }],
+  ['path', { d: 'M19 17v4' }],
 ]);
 
 const InvoiceIcon = createIcon('Invoice', [
@@ -23,9 +27,9 @@ const InvoiceIcon = createIcon('Invoice', [
 export default function Demo() {
   return (
     <Space size="large" align="center">
-      <TruckIcon className="text-primary dark:text-primary-light" />
+      <PalletIcon className="text-primary dark:text-primary-light" />
       <InvoiceIcon size={32} strokeWidth={1.5} />
-      <Button icon={<TruckIcon />}>Track delivery</Button>
+      <Button icon={<PalletIcon />}>Receive pallet</Button>
     </Space>
   );
 }

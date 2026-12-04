@@ -1,6 +1,5 @@
 // Sidebar menu, user and notifications of the finance app, passed to the shared Shell frame.
-import { ChartPie, FileCheck2, FilePlus2, FileText, Landmark, ReceiptText, Settings, Wallet } from 'lucide-react';
-import { Badge } from '@/components';
+import { Badge, ChartPieIcon, FileCheck2Icon, FilePlus2Icon, FileTextIcon, LandmarkIcon, ReceiptTextIcon, SettingsIcon, WalletIcon } from '@/components';
 import { NOW } from '../templates-shared/_data.js';
 
 export const FIN_APP = 'Finance Portal';
@@ -10,23 +9,23 @@ export const FIN_MENU = [
     type: 'group',
     label: 'Menu utama',
     children: [
-      { key: 'budget', label: 'Anggaran', icon: <ChartPie /> },
+      { key: 'budget', label: 'Anggaran', icon: <ChartPieIcon /> },
       {
         key: 'ap',
         label: 'Hutang usaha',
-        icon: <Landmark />,
+        icon: <LandmarkIcon />,
         children: [
           { key: 'ap-queue', label: 'Antrean pembayaran', extra: <Badge count={7} /> },
-          { key: 'ap-invoice', label: 'Invoice masuk', icon: <FileText /> },
+          { key: 'ap-invoice', label: 'Invoice masuk', icon: <FileTextIcon /> },
         ],
       },
       {
         key: 'reimburse',
         label: 'Reimbursement',
-        icon: <ReceiptText />,
+        icon: <ReceiptTextIcon />,
         children: [
-          { key: 'reimburse-new', label: 'Ajukan klaim', icon: <FilePlus2 /> },
-          { key: 'reimburse-list', label: 'Klaim saya', icon: <FileCheck2 /> },
+          { key: 'reimburse-new', label: 'Ajukan klaim', icon: <FilePlus2Icon /> },
+          { key: 'reimburse-list', label: 'Klaim saya', icon: <FileCheck2Icon /> },
         ],
       },
     ],
@@ -35,8 +34,8 @@ export const FIN_MENU = [
     type: 'group',
     label: 'Lainnya',
     children: [
-      { key: 'cash', label: 'Kas & bank', icon: <Wallet /> },
-      { key: 'settings', label: 'Pengaturan', icon: <Settings /> },
+      { key: 'cash', label: 'Kas & bank', icon: <WalletIcon /> },
+      { key: 'settings', label: 'Pengaturan', icon: <SettingsIcon /> },
     ],
   },
 ];

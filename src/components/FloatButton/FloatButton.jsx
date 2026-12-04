@@ -1,5 +1,6 @@
 import { Children, createContext, useContext, useEffect, useId, useRef, useState } from 'react';
 import { FileText, Plus, X, createIcon } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import { useEscapeLayer } from '../../lib/overlay.js';
 import Badge from '../Badge/Badge.jsx';
@@ -8,6 +9,9 @@ import { GROUP_DIRECTION, GROUP_HIDDEN_SHIFT, scrollAt } from './floatButtonUtil
 import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const ArrowUpToLine = createIcon('ArrowUpToLine', [['path', { d: 'M5 3h14' }], ['path', { d: 'm18 13-6-6-6 6' }], ['path', { d: 'M12 7v14' }]]);
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { ArrowUpToLine, FileText, Plus, X };
 
 const DEFAULT_LOCALE = {
   backTop: 'Back to top',
@@ -59,6 +63,7 @@ export default function FloatButton({
   'aria-label': ariaLabel,
   ...rest
 }) {
+  const { FileText } = useIcons(ICONS);
   const group = useContext(GroupContext);
   const shape = shapeProp ?? group?.shape ?? 'circle';
   const type = typeProp ?? group?.type ?? 'default';
@@ -147,6 +152,7 @@ function Group({
   children,
   'aria-label': ariaLabel,
 }) {
+  const { Plus, X } = useIcons(ICONS);
   const locale = useComponentLocale('FloatButton', DEFAULT_LOCALE, localeProp);
   const [inner, setInner] = useState(false);
   const open = openProp ?? inner;
@@ -256,6 +262,7 @@ function Group({
  * @param {number} duration            ms of the smooth scroll (default 450; instant with reduced motion)
  */
 function BackTop({ visibilityHeight = 400, target, duration = 450, onClick, icon, tooltip, locale: localeProp, position = 'fixed', className, style, ...rest }) {
+  const { ArrowUpToLine } = useIcons(ICONS);
   const locale = useComponentLocale('FloatButton', DEFAULT_LOCALE, localeProp);
   const group = useContext(GroupContext);
   const [visible, setVisible] = useState(false);

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Plus, Trash2, X } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import Button from '../Button/Button.jsx';
 import Checkbox from '../Checkbox/Checkbox.jsx';
@@ -12,6 +13,9 @@ import Select from '../Select/Select.jsx';
 import Tag from '../Tag/Tag.jsx';
 import TagInput from '../TagInput/TagInput.jsx';
 import { DIMENSIONS, appendBand, matchApprovalMatrix, move, newKey, normalizeMatrix, validateApprovalMatrix } from './approvalMatrix.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Plus, Trash2, X };
 
 const DEFAULT_LOCALE = {
   matrix: 'Approval matrix',
@@ -106,6 +110,7 @@ export default function ApprovalMatrix({
   className,
   'aria-label': ariaLabel,
 }) {
+  const { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Plus, Trash2, X } = useIcons(ICONS);
   const locale = useComponentLocale('ApprovalMatrix', DEFAULT_LOCALE, localeProp);
   const [inner, setInner] = useState(() => defaultValue ?? { rules: [{ key: 'r0', match: {}, bands: [{ key: 'r0-b0', from: 0, to: null, steps: [] }] }] });
   const current = value !== undefined ? value : inner;

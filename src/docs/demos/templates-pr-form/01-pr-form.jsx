@@ -6,8 +6,7 @@
  * iframe: 900
  */
 import { useState } from 'react';
-import { Save, Send } from 'lucide-react';
-import { Alert, Button, Card, Col, DatePicker, Form, Input, LineItems, Radio, Row, Select, Upload, message } from '@/components';
+import { Alert, Button, Card, Col, DatePicker, Form, Input, LineItems, Radio, Row, SaveIcon, Select, SendIcon, Upload, message } from '@/components';
 import { Shell } from '../templates-shared/_shell.jsx';
 import { DEPARTMENTS, NOW, rupiah } from '../templates-shared/_data.js';
 
@@ -104,10 +103,10 @@ export default function Demo() {
           </span>
           <span className="ml-auto flex flex-wrap gap-2">
             <Button onClick={() => form.resetFields()}>Batal</Button>
-            <Button icon={<Save />} onClick={saveDraft}>
+            <Button icon={<SaveIcon />} onClick={saveDraft}>
               Simpan draf
             </Button>
-            <Button type="primary" htmlType="submit" icon={<Send />}>
+            <Button type="primary" htmlType="submit" icon={<SendIcon />}>
               Ajukan
             </Button>
           </span>

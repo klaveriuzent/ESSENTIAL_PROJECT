@@ -1,6 +1,6 @@
 // Simple text components for the guide pages (not part of the ESSENTIAL UI library).
 import { useState } from 'react';
-import { Check, Copy } from 'lucide-react';
+import { CheckIcon, CopyIcon } from '@/components';
 import { useLang } from '../i18n.jsx';
 
 export const H2 = ({ children }) => <h2 className="mt-10 mb-3 text-2xl font-semibold text-gray-900 dark:text-gray-100">{children}</h2>;
@@ -48,7 +48,7 @@ export function CodeBlock({ children }) {
         aria-label={t({ id: 'Salin', en: 'Copy' })}
         className="absolute top-2 right-2 cursor-pointer rounded p-1.5 text-gray-400 dark:text-gray-500 opacity-0 transition group-hover:opacity-100 hover:bg-white/10 hover:text-white"
       >
-        {copied ? <Check className="size-4 text-green-400" /> : <Copy className="size-4" />}
+        {copied ? <CheckIcon className="size-4 text-green-400" /> : <CopyIcon className="size-4" />}
       </button>
     </div>
   );

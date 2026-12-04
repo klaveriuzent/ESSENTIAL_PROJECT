@@ -6,16 +6,15 @@
  * control: mode = editor* | viewer
  */
 import { useState } from 'react';
-import { Building2, FileCheck2, GitBranch, History, Pencil, Send, UserCheck, Users } from 'lucide-react';
-import { FlowDiagram, message } from '@/components';
+import { Building2Icon, FileCheck2Icon, FlowDiagram, GitBranchIcon, HistoryIcon, PencilIcon, SendIcon, UserCheckIcon, UsersIcon, message } from '@/components';
 
 const start = {
   nodes: [
-    { key: 'request', title: 'Request', description: 'by the requester', icon: <Send /> },
-    { key: 'manager', title: 'Manager', description: 'Budi Santoso', icon: <UserCheck />, kind: 'approver' },
-    { key: 'amount', title: 'Amount', description: 'over 10 jt?', icon: <GitBranch />, color: 'warning', outputs: ['yes', 'no'] },
-    { key: 'director', title: 'Director', description: 'Sari Dewi', icon: <Building2 />, color: 'info', kind: 'approver' },
-    { key: 'po', title: 'PO issued', description: 'end of the route', icon: <FileCheck2 />, color: 'success' },
+    { key: 'request', title: 'Request', description: 'by the requester', icon: <SendIcon /> },
+    { key: 'manager', title: 'Manager', description: 'Budi Santoso', icon: <UserCheckIcon />, kind: 'approver' },
+    { key: 'amount', title: 'Amount', description: 'over 10 jt?', icon: <GitBranchIcon />, color: 'warning', outputs: ['yes', 'no'] },
+    { key: 'director', title: 'Director', description: 'Sari Dewi', icon: <Building2Icon />, color: 'info', kind: 'approver' },
+    { key: 'po', title: 'PO issued', description: 'end of the route', icon: <FileCheck2Icon />, color: 'success' },
   ],
   edges: [
     { from: 'request', to: 'manager' },
@@ -39,9 +38,9 @@ export default function Demo({ mode = 'editor' }) {
       onChange={setRoute}
       nodeMenu={(node, defaultItems) => ({
         items: [
-          { key: 'edit', label: 'Edit step...', icon: <Pencil /> },
-          node.kind === 'approver' && { key: 'approvers', label: 'Change approver', icon: <Users /> },
-          { key: 'history', label: 'Approval history', icon: <History /> },
+          { key: 'edit', label: 'Edit step...', icon: <PencilIcon /> },
+          node.kind === 'approver' && { key: 'approvers', label: 'Change approver', icon: <UsersIcon /> },
+          { key: 'history', label: 'Approval history', icon: <HistoryIcon /> },
           ...(defaultItems.length ? [{ type: 'divider' }, ...defaultItems] : []),
         ].filter(Boolean),
         onClick: ({ key, node }) => message.info(`${key}: ${node.title}`),

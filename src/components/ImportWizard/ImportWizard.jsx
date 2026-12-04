@@ -1,5 +1,6 @@
 import { useId, useMemo, useRef, useState } from 'react';
 import { CircleAlert, CircleCheck, Download, FileText, RotateCcw } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import { colName, downloadBytes, readCsv, readXlsx, writeXlsx } from '../../lib/xlsx/xlsx.js';
 import Button from '../Button/Button.jsx';
@@ -10,6 +11,9 @@ import Select from '../Select/Select.jsx';
 import Steps from '../Steps/Steps.jsx';
 import Switch from '../Switch/Switch.jsx';
 import { autoMap, buildRows, decodeText, findHeaderRow, gridColumns, rowProblems, templateSheet } from './importUtils.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { CircleAlert, CircleCheck, Download, FileText, RotateCcw };
 
 const DEFAULT_LOCALE = {
   steps: ['Upload', 'Map columns', 'Review', 'Import'],
@@ -82,6 +86,7 @@ export default function ImportWizard({
   className,
   style,
 }) {
+  const { CircleAlert, CircleCheck, Download, FileText, RotateCcw } = useIcons(ICONS);
   const locale = useComponentLocale('ImportWizard', DEFAULT_LOCALE, localeProp);
   const fmt = useFormatLocale();
   const numbers = { group: fmt.groupSeparator ?? '.', decimal: fmt.decimalSeparator ?? ',' };

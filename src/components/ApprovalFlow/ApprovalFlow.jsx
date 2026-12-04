@@ -3,17 +3,21 @@ import { cx } from '../../lib/cx.js';
 import Avatar, { initialsOf } from '../Avatar/Avatar.jsx';
 import Tag from '../Tag/Tag.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { useIcons } from '../ConfigProvider/icons.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { Check, Clock, MinusCircle, RotateCcw, X };
 
 const DEFAULT_LOCALE = { approved: 'Approved', rejected: 'Rejected', revision: 'Revision requested', pending: 'Waiting for approval', waiting: 'Not yet', skipped: 'Skipped' };
 
-/** Per status: badge color + icon on the avatar, Tag color, and the default label. */
+/** Per status: badge color + icon (built-in name) on the avatar, Tag color, and the default label. */
 const STATUS = {
-  approved: { badge: 'bg-success text-white', icon: Check, tag: 'success', label: 'Approved' },
-  rejected: { badge: 'bg-danger text-white', icon: X, tag: 'error', label: 'Rejected' },
-  revision: { badge: 'bg-warning text-ink', icon: RotateCcw, tag: 'warning', label: 'Revision requested' },
-  pending: { badge: 'bg-primary text-white', icon: Clock, tag: 'processing', label: 'Waiting for approval' },
+  approved: { badge: 'bg-success text-white', icon: 'Check', tag: 'success', label: 'Approved' },
+  rejected: { badge: 'bg-danger text-white', icon: 'X', tag: 'error', label: 'Rejected' },
+  revision: { badge: 'bg-warning text-ink', icon: 'RotateCcw', tag: 'warning', label: 'Revision requested' },
+  pending: { badge: 'bg-primary text-white', icon: 'Clock', tag: 'processing', label: 'Waiting for approval' },
   waiting: { badge: null, icon: null, tag: 'default', label: 'Not yet' },
-  skipped: { badge: 'bg-secondary text-white', icon: MinusCircle, tag: 'default', label: 'Skipped' },
+  skipped: { badge: 'bg-secondary text-white', icon: 'MinusCircle', tag: 'default', label: 'Skipped' },
 };
 
 /**
@@ -32,6 +36,7 @@ const STATUS = {
  */
 export default function ApprovalFlow({ items = [], orientation = 'vertical', locale: localeProp, className }) {
   const locale = useComponentLocale('ApprovalFlow', DEFAULT_LOCALE, localeProp);
+  const icons = useIcons(ICONS);
   // fill in missing statuses: decided levels keep theirs, the first open one is pending
   let open = false;
   const list = items.map((item) => {
@@ -49,7 +54,7 @@ export default function ApprovalFlow({ items = [], orientation = 'vertical', loc
 
   const avatarOf = (item) => {
     const st = STATUS[item.status] ?? STATUS.waiting;
-    const Icon = st.icon;
+    const Icon = st.icon && icons[st.icon];
     const name = item.approver?.name ?? '';
     return (
       // self-start: in a row with a long note the wrapper must not stretch, or the badge slides down

@@ -6,8 +6,7 @@
  * iframe: 780
  */
 import { useMemo, useState } from 'react';
-import { Check, Download, Ellipsis, Eye, MessageSquare, X } from 'lucide-react';
-import { Avatar, Button, Card, Dropdown, FilterBar, ReasonModal, SlaBadge, Table, Tabs, Tag, Tooltip, applyFilters, initialsOf, message } from '@/components';
+import { Avatar, Button, Card, CheckIcon, DownloadIcon, Dropdown, EllipsisIcon, EyeIcon, FilterBar, MessageSquareIcon, ReasonModal, SlaBadge, Table, Tabs, Tag, Tooltip, XIcon, applyFilters, initialsOf, message } from '@/components';
 import { HrShell } from '../templates-hr-shared/_menu.jsx';
 import { DEPARTMENTS, LEAVES, LEAVE_TYPES, LEAVE_TYPE_OPTIONS, NOW, SLA_ID, STATUSES, formatDate, formatRange } from '../templates-hr-shared/_data.js';
 
@@ -136,10 +135,10 @@ export default function Demo() {
           {r.status === 'Menunggu' && (
             <>
               <Tooltip title={short(r) ? 'Saldo tidak cukup' : 'Setujui'}>
-                <Button variant="text" color="success" size="small" icon={<Check />} aria-label={`Setujui cuti ${r.employee}`} onClick={() => approve(r)} />
+                <Button variant="text" color="success" size="small" icon={<CheckIcon />} aria-label={`Setujui cuti ${r.employee}`} onClick={() => approve(r)} />
               </Tooltip>
               <Tooltip title="Tolak">
-                <Button type="text" size="small" danger icon={<X />} aria-label={`Tolak cuti ${r.employee}`} onClick={() => setRejecting([r.key])} />
+                <Button type="text" size="small" danger icon={<XIcon />} aria-label={`Tolak cuti ${r.employee}`} onClick={() => setRejecting([r.key])} />
               </Tooltip>
             </>
           )}
@@ -148,13 +147,13 @@ export default function Demo() {
             placement="bottomRight"
             menu={{
               items: [
-                { key: 'view', label: 'Lihat detail', icon: <Eye /> },
-                { key: 'chat', label: 'Kirim pesan ke karyawan', icon: <MessageSquare /> },
+                { key: 'view', label: 'Lihat detail', icon: <EyeIcon /> },
+                { key: 'chat', label: 'Kirim pesan ke karyawan', icon: <MessageSquareIcon /> },
               ],
               onClick: ({ key }) => message.info(`${key === 'view' ? 'Membuka' : 'Pesan untuk'} ${r.number}`),
             }}
           >
-            <Button type="text" size="small" icon={<Ellipsis />} aria-label={`Aksi lain untuk ${r.number}`} />
+            <Button type="text" size="small" icon={<EllipsisIcon />} aria-label={`Aksi lain untuk ${r.number}`} />
           </Dropdown>
         </span>
       ),
@@ -182,7 +181,7 @@ export default function Demo() {
             }))}
             className="min-w-0 flex-1"
           />
-          <Button icon={<Download />} onClick={() => message.success(`${shown.length} pengajuan diekspor`)}>
+          <Button icon={<DownloadIcon />} onClick={() => message.success(`${shown.length} pengajuan diekspor`)}>
             Ekspor
           </Button>
         </div>
@@ -198,10 +197,10 @@ export default function Demo() {
               </span>
             )}
             <span className="ml-auto flex flex-wrap gap-2">
-              <Button size="small" type="primary" icon={<Check />} disabled={!approvable.length} onClick={() => decide('Disetujui', approvable.map((r) => r.key))}>
+              <Button size="small" type="primary" icon={<CheckIcon />} disabled={!approvable.length} onClick={() => decide('Disetujui', approvable.map((r) => r.key))}>
                 Setujui
               </Button>
-              <Button size="small" danger icon={<X />} disabled={!pending.length} onClick={() => setRejecting(pending.map((r) => r.key))}>
+              <Button size="small" danger icon={<XIcon />} disabled={!pending.length} onClick={() => setRejecting(pending.map((r) => r.key))}>
                 Tolak
               </Button>
               <Button size="small" type="text" onClick={() => setSelected([])}>

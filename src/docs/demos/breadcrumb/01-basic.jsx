@@ -4,8 +4,7 @@
  * description: items berisi { title, href }; item terakhir adalah halaman sekarang dan tidak bisa diklik. title boleh berisi ikon. Pemisah bawaannya chevron kecil; separator menggantinya, misalnya dengan '/'. AdminLayout memakai komponen ini untuk prop breadcrumb.
  * description.en: items hold { title, href }; the last item is the current page and is not clickable. title can contain an icon. The default divider is a small chevron; separator replaces it, e.g. with '/'. AdminLayout uses this component for its breadcrumb prop.
  */
-import { House, ShoppingCart } from 'lucide-react';
-import { Breadcrumb } from '@/components';
+import { Breadcrumb, HouseIcon, ShoppingCartIcon } from '@/components';
 
 export default function Demo() {
   return (
@@ -13,11 +12,11 @@ export default function Demo() {
       <Breadcrumb items={[{ title: 'Home', href: '#' }, { title: 'Purchase Order', href: '#' }, { title: 'PO-2026-0012' }]} />
       <Breadcrumb
         items={[
-          { title: <><House /><span className="sr-only">Home</span></>, href: '#' },
+          { title: <><HouseIcon /><span className="sr-only">Home</span></>, href: '#' },
           {
             title: (
               <>
-                <ShoppingCart /> Transactions
+                <ShoppingCartIcon /> Transactions
               </>
             ),
             href: '#',

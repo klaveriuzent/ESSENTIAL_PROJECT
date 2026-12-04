@@ -5,8 +5,7 @@
  * description.en: Without accordion, several panels can be open at once (activeKey is an array). extra puts content on the right of the title without toggling the panel. expandIconPosition="end" moves the arrow to the right, ghost removes the background and borders, size sets the density, collapsible="disabled" locks a panel.
  */
 import { useState } from 'react';
-import { Settings } from 'lucide-react';
-import { Badge, Button, Collapse } from '@/components';
+import { Badge, Button, Collapse, SettingsIcon } from '@/components';
 
 const items = [
   { key: 'items', label: 'Items (3)', children: 'Office Paper A4 × 20, Printer Toner × 2, Safety Helmet × 10' },
@@ -22,7 +21,7 @@ export default function Demo() {
     <div className="space-y-6">
       <Collapse
         items={items.map((i) =>
-          i.key === 'notes' ? { ...i, extra: <Button type="text" size="small" icon={<Settings />} aria-label="Note settings" onClick={() => alert('settings')} /> } : i
+          i.key === 'notes' ? { ...i, extra: <Button type="text" size="small" icon={<SettingsIcon />} aria-label="Note settings" onClick={() => alert('settings')} /> } : i
         )}
         activeKey={open}
         onChange={setOpen}

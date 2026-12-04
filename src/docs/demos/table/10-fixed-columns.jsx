@@ -4,8 +4,7 @@
  * description: Untuk tabel lebar, column.fixed 'left' atau 'right' membuat kolom tetap terlihat saat tabel di-scroll ke samping (atur juga scroll.x). Kolom pilih baris ikut tetap di kiri; bayangan muncul di tepi kolom tetap selama ada isi yang tersembunyi.
  * description.en: For wide tables, column.fixed 'left' or 'right' keeps a column visible while the table scrolls sideways (set scroll.x too). The row selection column sticks to the left as well; a shadow appears at the edge of fixed columns while content is hidden.
  */
-import { Eye } from 'lucide-react';
-import { Button, Table, Tag } from '@/components';
+import { Button, EyeIcon, Table, Tag } from '@/components';
 import { formatDate, formatRupiah, orders } from './_data.js';
 
 const STATUS_COLORS = { Approved: 'success', Pending: 'warning', Rejected: 'error', Draft: 'default' };
@@ -25,7 +24,7 @@ const columns = [
     width: 90,
     fixed: 'right',
     align: 'center',
-    render: () => <Button type="link" size="small" icon={<Eye />} aria-label="View" />,
+    render: () => <Button type="link" size="small" icon={<EyeIcon />} aria-label="View" />,
   },
 ];
 

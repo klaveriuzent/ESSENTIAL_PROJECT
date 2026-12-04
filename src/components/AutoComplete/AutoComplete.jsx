@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from '../ConfigProvider/portal.jsx';
 import { CircleX, Loader2 } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { HEIGHT, ROUNDED, cx, unless } from '../../lib/cx.js';
 import { useEscapeLayer } from '../../lib/overlay.js';
 import { FIELD_SIZES, fieldBox, fullWidthUnless, innerInput, useControlled, useFieldProps } from '../Form/context.js';
 import { filterOptions, nextEnabled, normalizeOptions, splitMatch } from './autoCompleteUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { CircleX, Loader2 };
 
 const DEFAULT_LOCALE = {
   notFound: 'No matches',
@@ -77,6 +81,7 @@ export default function AutoComplete({
   name,
   'aria-label': ariaLabel,
 }) {
+  const { CircleX, Loader2 } = useIcons(ICONS);
   const locale = useComponentLocale('AutoComplete', DEFAULT_LOCALE, localeProp);
   const { size, disabled, status, id, variant } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
   const [rawValue, setValue] = useControlled(valueProp, defaultValue);

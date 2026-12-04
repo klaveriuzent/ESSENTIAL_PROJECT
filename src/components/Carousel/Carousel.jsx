@@ -1,8 +1,12 @@
 import { Children, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import { plan, restPos, swipeDirection, wrap } from './carouselUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { ChevronLeft, ChevronRight };
 
 const REDUCE = '(prefers-reduced-motion: reduce)';
 
@@ -71,6 +75,7 @@ export default function Carousel({
   style,
   'aria-label': ariaLabelProp,
 }) {
+  const { ChevronLeft, ChevronRight } = useIcons(ICONS);
   const locale = useComponentLocale('Carousel', DEFAULT_LOCALE, localeProp);
   const ariaLabel = ariaLabelProp ?? locale.label;
   const slides = Children.toArray(children);

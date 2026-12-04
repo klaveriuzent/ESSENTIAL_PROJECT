@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from '../ConfigProvider/portal.jsx';
 import { ChevronLeft, ChevronRight, Download, Eye, Image as ImageIcon, RotateCcw, X, createIcon } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import { useOverlay, usePresence } from '../../lib/overlay.js';
 import { clampOffset, rotatedSize, stepIndex, stepScale, transformOf, zoomAt } from './imageUtils.js';
@@ -25,6 +26,9 @@ const FlipVertical = createIcon('FlipVertical', [
   ['path', { d: 'M16 12h-2' }],
   ['path', { d: 'M22 12h-2' }],
 ]);
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { ChevronLeft, ChevronRight, Download, Eye, FlipHorizontal, FlipVertical, Image: ImageIcon, RotateCcw, RotateCw, X, ZoomIn, ZoomOut };
 
 const DEFAULT_LOCALE = {
   preview: 'Preview',
@@ -51,6 +55,7 @@ const GroupContext = createContext(null);
 
 /** Full-screen viewer: zoom (buttons, wheel, double-click), pan, rotate, flip, and prev / next for groups. */
 function ImagePreview({ open, onClose, items, index, onIndexChange, loop = false, download = false, locale, zIndex = 1080 }) {
+  const { ChevronLeft, ChevronRight, Download, FlipHorizontal, FlipVertical, RotateCcw, RotateCw, X, ZoomIn, ZoomOut } = useIcons(ICONS);
   const { mounted, visible } = usePresence(open);
   const panelRef = useRef(null);
   const stageRef = useRef(null);
@@ -274,6 +279,7 @@ function useMaybeControlled(value, initial, onChange) {
  * @param {object} locale
  */
 export default function Image({ src, alt = '', width, height, fallback, placeholder = true, preview = true, locale: localeProp, className, style, rootClassName, rootStyle, onError, onLoad, ...imgProps }) {
+  const { Eye, Image: ImageIcon } = useIcons(ICONS);
   const locale = useComponentLocale('Image', DEFAULT_LOCALE, localeProp);
   const group = useContext(GroupContext);
   const [current, setCurrent] = useState(src);

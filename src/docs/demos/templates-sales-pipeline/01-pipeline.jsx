@@ -6,8 +6,7 @@
  * iframe: 980
  */
 import { useMemo, useState } from 'react';
-import { CalendarClock, FileText, Plus, Search } from 'lucide-react';
-import { Avatar, Button, Card, CurrencyInput, DatePicker, Descriptions, Drawer, Form, Input, KanbanBoard, Modal, Progress, ReasonModal, Select, Statistic, Tag, initialsOf, message } from '@/components';
+import { Avatar, Button, CalendarClockIcon, Card, CurrencyInput, DatePicker, Descriptions, Drawer, FileTextIcon, Form, Input, KanbanBoard, Modal, PlusIcon, Progress, ReasonModal, SearchIcon, Select, Statistic, Tag, initialsOf, message } from '@/components';
 import { SalesShell } from '../templates-sales-shared/_menu.jsx';
 import { CUSTOMERS, DEALS, OPEN_STAGES, SALES_PEOPLE, STAGES } from '../templates-sales-shared/_data.js';
 import { NOW, formatDate, rupiah, shortRupiah } from '../templates-shared/_data.js';
@@ -45,7 +44,7 @@ function DealCard({ deal }) {
               : 'relative inline-flex items-center gap-1 py-0.5 [&_svg]:size-3'
           }
         >
-          <CalendarClock aria-hidden="true" />
+          <CalendarClockIcon aria-hidden="true" />
           <span>
             <span className="sr-only">{late ? 'Lewat tanggal closing ' : 'Perkiraan closing '}</span>
             {formatDate(deal.close)}
@@ -137,7 +136,7 @@ export default function Demo() {
       <Card>
         <div className="mb-4 flex flex-wrap items-center gap-3">
           <Input
-            prefix={<Search aria-hidden="true" />}
+            prefix={<SearchIcon aria-hidden="true" />}
             placeholder="Cari pelanggan, deal, nomor"
             aria-label="Cari deal"
             allowClear
@@ -147,7 +146,7 @@ export default function Demo() {
           />
           <Select options={OWNERS} value={owner} onChange={setOwner} aria-label="Filter sales" className="w-full sm:w-44" />
           <Select options={PERIOD_OPTIONS} value={period} onChange={setPeriod} aria-label="Perkiraan closing" className="w-full sm:w-56" />
-          <Button type="primary" icon={<Plus />} className="sm:ml-auto" onClick={() => setAdding('prospek')}>
+          <Button type="primary" icon={<PlusIcon />} className="sm:ml-auto" onClick={() => setAdding('prospek')}>
             Tambah deal
           </Button>
         </div>
@@ -183,7 +182,7 @@ export default function Demo() {
         footer={
           <div className="flex flex-wrap justify-end gap-2">
             <Button onClick={() => setOpenKey(null)}>Tutup</Button>
-            <Button type="primary" icon={<FileText />} onClick={() => message.info(`Membuat penawaran untuk ${current?.customer}`)}>
+            <Button type="primary" icon={<FileTextIcon />} onClick={() => message.info(`Membuat penawaran untuk ${current?.customer}`)}>
               Buat penawaran
             </Button>
           </div>

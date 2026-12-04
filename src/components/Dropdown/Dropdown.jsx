@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from '../ConfigProvider/portal.jsx';
 import { ChevronDown, ChevronRight } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import { arrowStyle, computePosition } from '../../lib/floating.js';
 import { inNestedPopup, useEscapeLayer } from '../../lib/overlay.js';
 import Button from '../Button/Button.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { ChevronDown, ChevronRight };
 
 const DEFAULT_LOCALE = { more: 'More actions' };
 
@@ -101,6 +105,7 @@ function MenuList({ items, menu, selectedKeys, onPick, parentKeys = [], nested =
 }
 
 function MenuEntry({ item, menu, selectedKeys, onPick, parentKeys, openSub, setOpenSub }) {
+  const { ChevronRight } = useIcons(ICONS);
   const hasChildren = item.children?.length > 0;
   const open = openSub === item.key;
   const [byKeyboard, setByKeyboard] = useState(false);
@@ -323,7 +328,9 @@ export default function Dropdown({
  * Button with an attached dropdown arrow (Dropdown.Button).
  * onClick fires for the main button; the arrow opens the menu.
  */
-function DropdownButton({ children, onClick, menu, type = 'default', danger, size, disabled, loading, icon = <ChevronDown />, trigger = ['click'], placement = 'bottomRight', locale: localeProp, ...rest }) {
+function DropdownButton({ children, onClick, menu, type = 'default', danger, size, disabled, loading, icon: iconProp, trigger = ['click'], placement = 'bottomRight', locale: localeProp, ...rest }) {
+  const { ChevronDown } = useIcons(ICONS);
+  const icon = iconProp === undefined ? <ChevronDown /> : iconProp;
   const locale = useComponentLocale('Dropdown', DEFAULT_LOCALE, localeProp);
   return (
     <span className="inline-flex [&>*:first-child]:rounded-r-none [&>*:last-child_button]:-ml-px [&>*:last-child_button]:rounded-l-none">

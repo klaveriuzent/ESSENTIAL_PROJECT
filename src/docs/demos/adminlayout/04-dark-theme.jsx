@@ -5,12 +5,11 @@
  * description.en: theme="dark" turns the whole page dark.
  * iframe: 380
  */
-import { Gauge, Settings } from 'lucide-react';
-import { AdminLayout, AppFooter, AppHeader, AppSidebar, Card } from '@/components';
+import { AdminLayout, AppFooter, AppHeader, AppSidebar, Card, GaugeIcon, SettingsIcon } from '@/components';
 
 const menu = [
-  { key: 'dashboard', label: 'Dashboard', icon: <Gauge /> },
-  { key: 'settings', label: 'Settings', icon: <Settings /> },
+  { key: 'dashboard', label: 'Dashboard', icon: <GaugeIcon /> },
+  { key: 'settings', label: 'Settings', icon: <SettingsIcon /> },
 ];
 
 export default function Demo() {

@@ -6,8 +6,7 @@
  * iframe: 640
  */
 import { useEffect, useState } from 'react';
-import { Database, FileChartColumn, Gauge, LogOut, Settings, ShoppingCart, User } from 'lucide-react';
-import { AdminLayout, AppFooter, AppHeader, AppSidebar, Badge, NotificationCenter, findItem, findParentKeys } from '@/components';
+import { AdminLayout, AppFooter, AppHeader, AppSidebar, Badge, DatabaseIcon, FileChartColumnIcon, GaugeIcon, LogOutIcon, NotificationCenter, SettingsIcon, ShoppingCartIcon, UserIcon, findItem, findParentKeys } from '@/components';
 import { PAGES, PageSkeleton } from './_pages.jsx';
 
 const menu = [
@@ -15,16 +14,16 @@ const menu = [
     type: 'group',
     label: 'Main menu',
     children: [
-      { key: 'dashboard', label: 'Dashboard', icon: <Gauge /> },
+      { key: 'dashboard', label: 'Dashboard', icon: <GaugeIcon /> },
       {
-        key: 'master', label: 'Data Master', icon: <Database />,
+        key: 'master', label: 'Data Master', icon: <DatabaseIcon />,
         children: [
           { key: 'items', label: 'Items' },
           { key: 'vendors', label: 'Vendors' },
         ],
       },
       {
-        key: 'transactions', label: 'Transactions', icon: <ShoppingCart />,
+        key: 'transactions', label: 'Transactions', icon: <ShoppingCartIcon />,
         children: [
           { key: 'pr', label: 'Purchase Request' },
           { key: 'po', label: 'Purchase Order', extra: <Badge count={3} /> },
@@ -36,8 +35,8 @@ const menu = [
     type: 'group',
     label: 'Others',
     children: [
-      { key: 'reports', label: 'Reports', icon: <FileChartColumn /> },
-      { key: 'settings', label: 'Settings', icon: <Settings /> },
+      { key: 'reports', label: 'Reports', icon: <FileChartColumnIcon /> },
+      { key: 'settings', label: 'Settings', icon: <SettingsIcon /> },
     ],
   },
 ];
@@ -85,9 +84,9 @@ export default function Demo() {
           user={{ name: 'Admin Demo', description: 'Purchasing' }}
           userMenu={{
             items: [
-              { key: 'profile', label: 'Profile', icon: <User /> },
+              { key: 'profile', label: 'Profile', icon: <UserIcon /> },
               { type: 'divider' },
-              { key: 'logout', label: 'Sign out', icon: <LogOut />, danger: true },
+              { key: 'logout', label: 'Sign out', icon: <LogOutIcon />, danger: true },
             ],
             onClick: ({ key }) => (key === 'profile' ? setSelectedKey('settings') : alert(key)),
           }}

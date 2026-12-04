@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react';
 import { ChevronDown, ChevronUp, Minus, Plus } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import { toNumber } from './toNumber.js';
 import { FIELD_SIZES, addonClass, fieldBox, fullWidthUnless, innerInput, useControlled, useFieldProps } from '../Form/context.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { ChevronDown, ChevronUp, Minus, Plus };
 
 const toText = (n, precision) => (n === null || n === undefined || Number.isNaN(n) ? '' : precision !== undefined ? n.toFixed(precision) : String(n));
 
@@ -48,6 +52,7 @@ export default function InputNumber({ locale: localeProp,
   onKeyDown,
   ...rest
 }) {
+  const { ChevronDown, ChevronUp, Minus, Plus } = useIcons(ICONS);
   const locale = useComponentLocale('InputNumber', DEFAULT_LOCALE, localeProp);
   const { size, disabled, status, id, variant } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
   const [rawValue, setValue] = useControlled(valueProp, defaultValue);

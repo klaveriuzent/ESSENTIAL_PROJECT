@@ -7,6 +7,10 @@ import Avatar, { initialsOf } from '../Avatar/Avatar.jsx';
 import Badge from '../Badge/Badge.jsx';
 import { FloatingTrigger } from '../Popover/Popover.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { useIcons } from '../ConfigProvider/icons.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { Bell, CheckCheck, CircleAlert, CircleCheck, CircleX, Inbox, Info };
 
 const DEFAULT_LOCALE = {
   title: 'Notifications',
@@ -24,13 +28,13 @@ const DEFAULT_LOCALE = {
   lang: 'en',
 };
 
-/** Icon tile per type: [icon, tint classes]. */
+/** Icon tile per type: [built-in icon name, tint classes]. */
 const TYPES = {
-  info: [Info, 'bg-info/10 text-cyan-700 dark:bg-info/15 dark:text-info'],
-  success: [CircleCheck, 'bg-success/10 text-success-strong dark:bg-success/15 dark:text-success-light'],
-  warning: [CircleAlert, 'bg-warning/15 text-amber-700 dark:text-warning'],
-  error: [CircleX, 'bg-danger/10 text-danger-strong dark:bg-danger/15 dark:text-danger-light'],
-  default: [Bell, 'bg-primary/10 text-primary-strong dark:bg-primary/15 dark:text-primary-light'],
+  info: ['Info', 'bg-info/10 text-cyan-700 dark:bg-info/15 dark:text-info'],
+  success: ['CircleCheck', 'bg-success/10 text-success-strong dark:bg-success/15 dark:text-success-light'],
+  warning: ['CircleAlert', 'bg-warning/15 text-amber-700 dark:text-warning'],
+  error: ['CircleX', 'bg-danger/10 text-danger-strong dark:bg-danger/15 dark:text-danger-light'],
+  default: ['Bell', 'bg-primary/10 text-primary-strong dark:bg-primary/15 dark:text-primary-light'],
 };
 
 const triggerButton =
@@ -72,6 +76,7 @@ export default function NotificationCenter({
   children,
 }) {
   const locale = useComponentLocale('NotificationCenter', DEFAULT_LOCALE, localeProp);
+  const icons = useIcons(ICONS);
   const [innerOpen, setInnerOpen] = useState(false);
   const open = openProp ?? innerOpen;
   const setOpen = (v) => {
@@ -99,7 +104,8 @@ export default function NotificationCenter({
 
   const row = (it) => {
     const read = isRead(it);
-    const [TypeIcon, tint] = TYPES[it.type] ?? TYPES.default;
+    const [typeIcon, tint] = TYPES[it.type] ?? TYPES.default;
+    const TypeIcon = icons[typeIcon];
     return (
       <li key={it.key}>
         <button
@@ -175,7 +181,7 @@ export default function NotificationCenter({
           disabled={!unread.length}
           className="ml-auto flex cursor-pointer items-center gap-1 rounded px-1.5 py-1 text-xs text-primary transition-colors hover:bg-primary/10 disabled:cursor-default disabled:text-ink/30 disabled:hover:bg-transparent dark:text-primary-light dark:disabled:text-ink-dark/30 [&_svg]:size-3.5"
         >
-          <CheckCheck />
+          <icons.CheckCheck />
           {locale.markAllRead}
         </button>
       </div>
@@ -200,7 +206,7 @@ export default function NotificationCenter({
       ) : (
         <div className="flex flex-col items-center gap-2 px-4 py-10 text-center text-ink/65 dark:text-ink-dark/65">
           <span className="flex size-11 items-center justify-center rounded-lg bg-black/5 text-ink/65 dark:bg-white/10 dark:text-ink-dark/65 [&_svg]:size-5">
-            <Inbox />
+            <icons.Inbox />
           </span>
           {tab === 'unread' ? locale.emptyUnread : locale.empty}
         </div>
@@ -235,7 +241,7 @@ export default function NotificationCenter({
       {children ?? (
         <button type="button" aria-label={`${locale.title}${badge ? ` (${badge})` : ''}`} aria-expanded={open} className={triggerButton}>
           <Badge count={badge} overflowCount={99}>
-            <Bell />
+            <icons.Bell />
           </Badge>
         </button>
       )}

@@ -1,12 +1,16 @@
 import { useId, useState } from 'react';
 import ChoiceBox from '../../lib/choiceBox.jsx';
 import { ChevronLeft, ChevronRight, Search, X } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import Button from '../Button/Button.jsx';
 import { FormItemContext, useControlled, useFieldProps } from '../Form/context.js';
 import Input from '../Input/Input.jsx';
 import { filterItems, moveKeys, selectionState, splitLists } from './transferUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { ChevronLeft, ChevronRight, Search, X };
 
 const DEFAULT_LOCALE = {
   items: (n) => `${n} ${n === 1 ? 'item' : 'items'}`,
@@ -56,6 +60,7 @@ export default function Transfer({
   className,
   style,
 }) {
+  const { ChevronLeft, ChevronRight, Search, X } = useIcons(ICONS);
   const locale = useComponentLocale('Transfer', DEFAULT_LOCALE, localeProp);
   const field = useFieldProps({ disabled: disabledProp, status: statusProp, id: idProp });
   const disabled = field.disabled;

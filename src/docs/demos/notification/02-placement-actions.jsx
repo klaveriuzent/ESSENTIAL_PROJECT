@@ -4,8 +4,7 @@
  * description: placement memilih pojok layar (topLeft, top, topRight, bottomLeft, bottom, bottomRight). btn menaruh tombol di bawah isi; pakai key untuk menutup notifikasi itu dari tombolnya.
  * description.en: placement picks the screen corner (topLeft, top, topRight, bottomLeft, bottom, bottomRight). btn puts buttons below the content; use a key to close that notification from its button.
  */
-import { Bell } from 'lucide-react';
-import { Button, notification } from '@/components';
+import { BellIcon, Button, notification } from '@/components';
 
 const placements = ['topLeft', 'top', 'topRight', 'bottomLeft', 'bottom', 'bottomRight'];
 
@@ -14,7 +13,7 @@ export default function Demo() {
     const key = `approval-${Date.now()}`;
     notification.open({
       key,
-      icon: <Bell className="text-primary dark:text-primary-light" />,
+      icon: <BellIcon className="text-primary dark:text-primary-light" />,
       message: 'Approval needed',
       description: 'PR-2026-0153 (Safety Helmet, 40 pcs) is waiting for your approval.',
       duration: 0,

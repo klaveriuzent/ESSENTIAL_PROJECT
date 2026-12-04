@@ -6,15 +6,14 @@
  * control: mode = editor* | viewer
  */
 import { useState } from 'react';
-import { Building2, FileCheck2, Send, UserCheck } from 'lucide-react';
-import { FlowDiagram } from '@/components';
+import { Building2Icon, FileCheck2Icon, FlowDiagram, SendIcon, UserCheckIcon } from '@/components';
 
 const start = {
   nodes: [
-    { key: 'request', title: 'Request', icon: <Send />, x: 0, y: 150 },
-    { key: 'manager', title: 'Manager', icon: <UserCheck />, x: 180, y: 150 },
-    { key: 'gm', title: 'General manager', description: 'new since Q1', icon: <Building2 />, color: 'info', x: 360, y: 150 },
-    { key: 'po', title: 'PO issued', icon: <FileCheck2 />, color: 'success', x: 540, y: 150 },
+    { key: 'request', title: 'Request', icon: <SendIcon />, x: 0, y: 150 },
+    { key: 'manager', title: 'Manager', icon: <UserCheckIcon />, x: 180, y: 150 },
+    { key: 'gm', title: 'General manager', description: 'new since Q1', icon: <Building2Icon />, color: 'info', x: 360, y: 150 },
+    { key: 'po', title: 'PO issued', icon: <FileCheck2Icon />, color: 'success', x: 540, y: 150 },
   ],
   edges: [
     { from: 'request', to: 'manager' },

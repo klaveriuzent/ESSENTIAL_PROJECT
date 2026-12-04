@@ -43,6 +43,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `ThreeWayMatch.Badge` (`MatchBadge`) for table cells; `LineItems` `layout` with a stacked layout
   on narrow containers.
 
+- Built-in icon set grows from 60 to 247 icons (exported with an `Icon` suffix); the docs and page
+  templates use only built-in icons, so copying a demo needs no icon package.
+- `ConfigProvider` `icons`: replace any icon drawn inside the components app-wide (also in popups,
+  `message`, `notification` and `Modal.confirm`); `useIcons()` lets app components follow the same map.
+
 ### Fixed
 - Form fields in the default horizontal layout collapsed to zero width on phones.
 - `KanbanBoard`: Enter on a focused card opens it (`onItemClick`); Space still picks it up.

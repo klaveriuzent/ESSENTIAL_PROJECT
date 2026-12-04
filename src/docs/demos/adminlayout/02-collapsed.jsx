@@ -5,13 +5,12 @@
  * description.en: defaultCollapsed starts with the sidebar collapsed; the icons stay visible (the width comes from collapsedWidth on AppSidebar, default 72).
  * iframe: 380
  */
-import { Database, Gauge, Settings } from 'lucide-react';
-import { AdminLayout, AppHeader, AppSidebar, Card } from '@/components';
+import { AdminLayout, AppHeader, AppSidebar, Card, DatabaseIcon, GaugeIcon, SettingsIcon } from '@/components';
 
 const menu = [
-  { key: 'dashboard', label: 'Dashboard', icon: <Gauge /> },
-  { key: 'master', label: 'Data Master', icon: <Database />, children: [{ key: 'items', label: 'Items' }] },
-  { key: 'settings', label: 'Settings', icon: <Settings /> },
+  { key: 'dashboard', label: 'Dashboard', icon: <GaugeIcon /> },
+  { key: 'master', label: 'Data Master', icon: <DatabaseIcon />, children: [{ key: 'items', label: 'Items' }] },
+  { key: 'settings', label: 'Settings', icon: <SettingsIcon /> },
 ];
 
 export default function Demo() {

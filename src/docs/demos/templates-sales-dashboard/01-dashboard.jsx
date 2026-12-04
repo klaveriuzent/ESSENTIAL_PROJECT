@@ -5,8 +5,7 @@
  * description.en: A ready-to-copy sales dashboard: four KPI tiles with trends and small charts, target achievement for the year and the current month (Gauge with an on-pace target marker), revenue and order count per month (DualAxes), stage conversion against the previous period (Funnel), a sales leaderboard with progress against target, and a top customers table. The grid restacks the tiles on narrow screens.
  * iframe: 1180
  */
-import { Handshake, Receipt, Target, Wallet } from 'lucide-react';
-import { Avatar, Card, Col, DualAxes, Funnel, Gauge, Progress, Row, Statistic, Table, Tag, Tiny, initialsOf } from '@/components';
+import { Avatar, Card, Col, DualAxes, Funnel, Gauge, HandshakeIcon, Progress, ReceiptIcon, Row, Statistic, Table, Tag, TargetIcon, Tiny, WalletIcon, initialsOf } from '@/components';
 import { SalesShell } from '../templates-sales-shared/_menu.jsx';
 import { FUNNEL, LEADERBOARD, REVENUE_BY_MONTH, TOP_CUSTOMERS, WEEKLY_DEALS, WEEKLY_REVENUE, YEAR_REVENUE, YEAR_TARGET } from '../templates-sales-shared/_data.js';
 import { formatDate, NOW, rupiah, shortRupiah } from '../templates-shared/_data.js';
@@ -36,25 +35,25 @@ export default function Demo() {
       <Row gutter={[16, 16]}>
         <Col xs={24} sm={12} xl={6}>
           <Card className="h-full">
-            <Statistic variant="tile" icon={<Wallet />} color="primary" title="Omzet tahun ini" value={(YEAR_REVENUE / 1e9).toFixed(1).replace('.', ',')} prefix="Rp" suffix="M" trend={{ value: 14, label: 'vs 2025' }} />
+            <Statistic variant="tile" icon={<WalletIcon />} color="primary" title="Omzet tahun ini" value={(YEAR_REVENUE / 1e9).toFixed(1).replace('.', ',')} prefix="Rp" suffix="M" trend={{ value: 14, label: 'vs 2025' }} />
             <Tiny.Area data={WEEKLY_REVENUE} height={32} className="mt-3" aria-label="Omzet per minggu, 12 minggu terakhir" />
           </Card>
         </Col>
         <Col xs={24} sm={12} xl={6}>
           <Card className="h-full">
-            <Statistic variant="tile" icon={<Handshake />} color="success" title="Deal menang Nov" value={71} trend={{ value: 22, label: 'vs Oktober' }} />
+            <Statistic variant="tile" icon={<HandshakeIcon />} color="success" title="Deal menang Nov" value={71} trend={{ value: 22, label: 'vs Oktober' }} />
             <Tiny.Column data={WEEKLY_DEALS} height={32} className="mt-3" aria-label="Deal menang per minggu, 12 minggu terakhir" />
           </Card>
         </Col>
         <Col xs={24} sm={12} xl={6}>
           <Card className="h-full">
-            <Statistic variant="tile" icon={<Target />} color="warning" title="Win rate" value={41} suffix="%" trend={{ value: 2.5, label: 'vs kuartal lalu' }} />
+            <Statistic variant="tile" icon={<TargetIcon />} color="warning" title="Win rate" value={41} suffix="%" trend={{ value: 2.5, label: 'vs kuartal lalu' }} />
             <Progress percent={41} showInfo={false} size="small" className="mt-4" aria-label="Win rate 41%" />
           </Card>
         </Col>
         <Col xs={24} sm={12} xl={6}>
           <Card className="h-full">
-            <Statistic variant="tile" icon={<Receipt />} color="info" title="Rata-rata nilai deal" value={41.8} precision={1} prefix="Rp" suffix="jt" trend={{ value: 3, good: 'up', label: 'vs bulan lalu' }} />
+            <Statistic variant="tile" icon={<ReceiptIcon />} color="info" title="Rata-rata nilai deal" value={41.8} precision={1} prefix="Rp" suffix="jt" trend={{ value: 3, good: 'up', label: 'vs bulan lalu' }} />
             <p className="mt-4 text-xs text-ink/65 dark:text-ink-dark/65">Siklus rata-rata 34 hari dari prospek ke menang</p>
           </Card>
         </Col>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Loader2, createIcon } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { pullDistance, pullProgress, pullState } from './pullUtils.js';
@@ -8,6 +9,9 @@ const ArrowDown = createIcon('ArrowDown', [
   ['path', { d: 'M12 5v14' }],
   ['path', { d: 'm19 12-7 7-7-7' }],
 ]);
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { ArrowDown, Check, Loader2 };
 
 const DEFAULT_LOCALE = {
   pull: 'Pull to refresh',
@@ -45,6 +49,7 @@ export default function PullToRefresh({
   style,
   children,
 }) {
+  const { ArrowDown, Check, Loader2 } = useIcons(ICONS);
   const locale = useComponentLocale('PullToRefresh', DEFAULT_LOCALE, localeProp);
   const scrollRef = useRef(null);
   const [distance, setDistance] = useState(0);

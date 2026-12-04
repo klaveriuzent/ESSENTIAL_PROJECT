@@ -1,9 +1,13 @@
 import { useRef } from 'react';
 import { cx } from '../../lib/cx.js';
 import { Printer } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import Button from '../Button/Button.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { printCss, sheetSize } from './printUtils.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { Printer };
 
 const DEFAULT_LOCALE = {
   print: 'Print',
@@ -101,6 +105,7 @@ export default function PrintLayout({
   style,
   children,
 }) {
+  const { Printer } = useIcons(ICONS);
   const locale = useComponentLocale('PrintLayout', DEFAULT_LOCALE, localeProp);
   const sheetRef = useRef(null);
   const [w, h] = sheetSize(size, orientation);

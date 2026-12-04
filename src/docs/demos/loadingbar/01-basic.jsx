@@ -6,8 +6,7 @@
  * control: duration = 0.5s | 1.5s* | 4s
  */
 import { useCallback, useEffect, useState } from 'react';
-import { RefreshCw } from 'lucide-react';
-import { Button, LoadingBar, Skeleton, Table, Tag } from '@/components';
+import { Button, LoadingBar, RefreshCwIcon, Skeleton, Table, Tag } from '@/components';
 
 const rows = [
   { key: 1, poNumber: 'PO-2026-0012', vendor: 'PT Alfa Jaya', status: 'Approved' },
@@ -37,7 +36,7 @@ export default function Demo({ duration = '1.5s' }) {
       <LoadingBar loading={loading} fixed={false} />
       <div className="flex items-center justify-between border-b border-line bg-surface px-4 py-2.5 dark:border-line-dark dark:bg-surface-dark">
         <span className="font-medium">Purchase Orders</span>
-        <Button size="small" icon={<RefreshCw />} onClick={load} disabled={loading}>
+        <Button size="small" icon={<RefreshCwIcon />} onClick={load} disabled={loading}>
           Refresh
         </Button>
       </div>

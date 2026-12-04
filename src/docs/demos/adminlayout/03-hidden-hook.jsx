@@ -6,12 +6,11 @@
  * iframe: 340
  */
 import { useState } from 'react';
-import { Gauge, Settings } from 'lucide-react';
-import { AdminLayout, AppHeader, AppSidebar, Button, Card, useAdminLayout } from '@/components';
+import { AdminLayout, AppHeader, AppSidebar, Button, Card, GaugeIcon, SettingsIcon, useAdminLayout } from '@/components';
 
 const menu = [
-  { key: 'dashboard', label: 'Dashboard', icon: <Gauge /> },
-  { key: 'settings', label: 'Settings', icon: <Settings /> },
+  { key: 'dashboard', label: 'Dashboard', icon: <GaugeIcon /> },
+  { key: 'settings', label: 'Settings', icon: <SettingsIcon /> },
 ];
 
 function SidebarStatus() {

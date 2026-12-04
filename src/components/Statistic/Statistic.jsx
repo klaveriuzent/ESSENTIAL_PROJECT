@@ -1,7 +1,11 @@
 import { ArrowDownRight, ArrowUpRight, Minus } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import Countdown from './Countdown.jsx';
 import { useFormatLocale } from '../ConfigProvider/context.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { ArrowDownRight, ArrowUpRight, Minus };
 
 const THEME = ['primary', 'secondary', 'success', 'danger', 'warning', 'info'];
 const colorVar = (c) => (THEME.includes(c) ? `var(--color-${c})` : c);
@@ -110,6 +114,7 @@ function Statistic({
 
 /** ▲ 12% vs last month: green when the change goes the good way, red when not, grey when flat. */
 function Trend({ value, suffix = '%', label, good = 'up' }) {
+  const { ArrowDownRight, ArrowUpRight, Minus } = useIcons(ICONS);
   const n = Number(value) || 0;
   const tone = n === 0 ? 'text-ink/65 dark:text-ink-dark/65' : (n > 0) === (good === 'up') ? 'text-success dark:text-success-light' : 'text-danger dark:text-danger-light';
   const Icon = n > 0 ? ArrowUpRight : n < 0 ? ArrowDownRight : Minus;

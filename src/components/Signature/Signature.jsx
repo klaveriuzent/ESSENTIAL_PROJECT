@@ -1,8 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { cx } from '../../lib/cx.js';
 import { RotateCcw, X } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { useControlled, useFieldProps } from '../Form/context.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { RotateCcw, X };
 
 const DEFAULT_LOCALE = { clear: 'Clear', undo: 'Undo', label: 'Signature pad', placeholder: 'Sign here' };
 
@@ -55,6 +59,7 @@ export default function Signature({
   locale: localeProp,
   className,
 }) {
+  const { RotateCcw, X } = useIcons(ICONS);
   const { disabled, status, id } = useFieldProps({ disabled: disabledProp, status: statusProp, id: idProp });
   const [value, setValue] = useControlled(valueProp, defaultValue);
   const text = useComponentLocale('Signature', DEFAULT_LOCALE, localeProp);

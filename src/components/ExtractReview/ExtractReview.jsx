@@ -1,10 +1,14 @@
 import { useRef, useState } from 'react';
 import { Check, Pencil, RotateCcw, WandSparkles, X } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import Button from '../Button/Button.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { useControlled } from '../Form/context.js';
 import { acceptAbove, boxStyle, confidenceLevel, countDecisions, decisionOf, parseEdited, pendingAbove, resultValues } from './extractReviewUtils.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { Check, Pencil, RotateCcw, WandSparkles, X };
 
 const DEFAULT_LOCALE = {
   title: 'Extracted fields',
@@ -83,6 +87,7 @@ export default function ExtractReview({
   className,
   style,
 }) {
+  const { Check, Pencil, RotateCcw, WandSparkles, X } = useIcons(ICONS);
   const locale = useComponentLocale('ExtractReview', DEFAULT_LOCALE, localeProp);
   const [decisions, setDecisionsState] = useControlled(valueProp, defaultValue);
   const [hot, setHot] = useState(null); // field key under the pointer or focus

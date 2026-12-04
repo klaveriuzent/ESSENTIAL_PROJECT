@@ -6,8 +6,7 @@
  * iframe: 1400
  */
 import { useEffect, useState } from 'react';
-import { CalendarClock, CalendarOff, UserCheck, Users } from 'lucide-react';
-import { Avatar, Bar, Calendar, Card, Col, Line, Progress, Row, SlaBadge, Statistic, Table, Tag, Tiny, initialsOf } from '@/components';
+import { Avatar, Bar, Calendar, CalendarClockIcon, CalendarOffIcon, Card, Col, Line, Progress, Row, SlaBadge, Statistic, Table, Tag, Tiny, UserCheckIcon, UsersIcon, initialsOf } from '@/components';
 import { HrShell } from '../templates-hr-shared/_menu.jsx';
 import {
   ATTENDANCE_BY_WEEK,
@@ -106,25 +105,25 @@ export default function Demo() {
       <Row gutter={[16, 16]}>
         <Col xs={24} sm={12} xl={6}>
           <Card className="h-full">
-            <Statistic variant="tile" icon={<Users />} color="primary" title="Jumlah karyawan" value={HEADCOUNT} trend={{ value: 1.8, label: 'vs bulan lalu' }} />
+            <Statistic variant="tile" icon={<UsersIcon />} color="primary" title="Jumlah karyawan" value={HEADCOUNT} trend={{ value: 1.8, label: 'vs bulan lalu' }} />
             <p className="mt-4 text-xs text-ink/65 dark:text-ink-dark/65">7 departemen · 3 lokasi</p>
           </Card>
         </Col>
         <Col xs={24} sm={12} xl={6}>
           <Card className="h-full">
-            <Statistic variant="tile" icon={<UserCheck />} color="success" title="Kehadiran hari ini" value={rate} precision={1} suffix="%" trend={{ value: 0.6, label: 'vs rata-rata' }} />
+            <Statistic variant="tile" icon={<UserCheckIcon />} color="success" title="Kehadiran hari ini" value={rate} precision={1} suffix="%" trend={{ value: 0.6, label: 'vs rata-rata' }} />
             <Tiny.Area data={DAILY_ATTENDANCE} height={32} className="mt-3" aria-label="Tingkat kehadiran harian, 12 hari kerja terakhir" />
           </Card>
         </Col>
         <Col xs={24} sm={12} xl={6}>
           <Card className="h-full">
-            <Statistic variant="tile" icon={<CalendarOff />} color="info" title="Cuti hari ini" value={ON_LEAVE_TODAY.length} suffix="orang" />
+            <Statistic variant="tile" icon={<CalendarOffIcon />} color="info" title="Cuti hari ini" value={ON_LEAVE_TODAY.length} suffix="orang" />
             <p className="mt-4 text-xs text-ink/65 dark:text-ink-dark/65">{onLeave(addDays(TODAY, 3)).length} orang cuti pada Senin depan</p>
           </Card>
         </Col>
         <Col xs={24} sm={12} xl={6}>
           <Card className="h-full">
-            <Statistic variant="tile" icon={<CalendarClock />} color="warning" title="Menunggu approval" value={queue.length} suffix="pengajuan" />
+            <Statistic variant="tile" icon={<CalendarClockIcon />} color="warning" title="Menunggu approval" value={queue.length} suffix="pengajuan" />
             <p className="mt-4 text-xs text-ink/65 dark:text-ink-dark/65">{overdue} melewati batas SLA 2 hari kerja</p>
           </Card>
         </Col>

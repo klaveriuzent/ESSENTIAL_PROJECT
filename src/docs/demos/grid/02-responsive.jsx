@@ -4,14 +4,13 @@
  * description: xs, sm, md, lg, xl, xxl mengatur span per lebar layar, cocok untuk kartu dashboard (ubah lebar browser untuk melihatnya). offset menggeser kolom; justify dan align mengatur posisi kolom dalam baris; flex membuat kolom mengisi sisa ruang.
  * description.en: xs, sm, md, lg, xl, xxl set the span per screen width, handy for dashboard cards (resize the browser to see it). offset shifts a column; justify and align position the columns in the row; flex lets a column fill the remaining space.
  */
-import { ClipboardList, FileCheck, Package, Truck } from 'lucide-react';
-import { Card, Col, Grid, Row, Statistic } from '@/components';
+import { Card, ClipboardListIcon, Col, FileCheckIcon, Grid, PackageIcon, Row, Statistic, TruckIcon } from '@/components';
 
 const stats = [
-  { title: 'Purchase Request', value: 150, icon: <ClipboardList /> },
-  { title: 'PO Approved', value: 82, icon: <FileCheck /> },
-  { title: 'In Delivery', value: 24, icon: <Truck /> },
-  { title: 'Received', value: 61, icon: <Package /> },
+  { title: 'Purchase Request', value: 150, icon: <ClipboardListIcon /> },
+  { title: 'PO Approved', value: 82, icon: <FileCheckIcon /> },
+  { title: 'In Delivery', value: 24, icon: <TruckIcon /> },
+  { title: 'Received', value: 61, icon: <PackageIcon /> },
 ];
 
 const Box = ({ children, className = '' }) => (

@@ -5,24 +5,23 @@
  * description.en: Click a step: inspector(node, { update, close, issues }) shows a side panel, here a form that changes the step through update (typing without a pause counts as one undo step). validate checks the route: steps with no links, outputs that lead nowhere (e.g. a "no" branch), steps that cannot be reached from the start, and a route with no end. A validate function adds your own rules, here every approver needs a name. Steps with problems get a red mark, and the number of problems shows in the corner; click it to jump to the step. Double-click a link (or right-click it and pick Edit label) to write its label. validateFlow can also be called on its own before saving.
  */
 import { useState } from 'react';
-import { Building2, FileCheck2, GitBranch, Send, UserCheck } from 'lucide-react';
-import { FlowDiagram, Input, InputNumber, Select } from '@/components';
+import { Building2Icon, FileCheck2Icon, FlowDiagram, GitBranchIcon, Input, InputNumber, Select, SendIcon, UserCheckIcon } from '@/components';
 
 const PEOPLE = ['Budi Santoso', 'Sari Dewi', 'Andi Pratama', 'Rina Wati'].map((p) => ({ label: p, value: p }));
 
 const templates = [
-  { type: 'approver', title: 'Approver', icon: <UserCheck />, kind: 'approver' },
-  { type: 'condition', title: 'Condition', icon: <GitBranch />, color: 'warning', outputs: ['yes', 'no'] },
-  { type: 'end', title: 'PO issued', icon: <FileCheck2 />, color: 'success' },
+  { type: 'approver', title: 'Approver', icon: <UserCheckIcon />, kind: 'approver' },
+  { type: 'condition', title: 'Condition', icon: <GitBranchIcon />, color: 'warning', outputs: ['yes', 'no'] },
+  { type: 'end', title: 'PO issued', icon: <FileCheck2Icon />, color: 'success' },
 ];
 
 const start = {
   nodes: [
-    { key: 'request', title: 'Request', description: 'by the requester', icon: <Send /> },
-    { key: 'manager', title: 'Manager', description: 'Budi Santoso', icon: <UserCheck />, kind: 'approver', approver: 'Budi Santoso', hours: 24 },
-    { key: 'amount', title: 'Amount', description: 'over 10 jt?', icon: <GitBranch />, color: 'warning', outputs: ['yes', 'no'] },
-    { key: 'director', title: 'Director', icon: <Building2 />, color: 'info', kind: 'approver', hours: 48 },
-    { key: 'po', title: 'PO issued', description: 'end of the route', icon: <FileCheck2 />, color: 'success' },
+    { key: 'request', title: 'Request', description: 'by the requester', icon: <SendIcon /> },
+    { key: 'manager', title: 'Manager', description: 'Budi Santoso', icon: <UserCheckIcon />, kind: 'approver', approver: 'Budi Santoso', hours: 24 },
+    { key: 'amount', title: 'Amount', description: 'over 10 jt?', icon: <GitBranchIcon />, color: 'warning', outputs: ['yes', 'no'] },
+    { key: 'director', title: 'Director', icon: <Building2Icon />, color: 'info', kind: 'approver', hours: 48 },
+    { key: 'po', title: 'PO issued', description: 'end of the route', icon: <FileCheck2Icon />, color: 'success' },
   ],
   edges: [
     { from: 'request', to: 'manager' },

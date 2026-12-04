@@ -1,9 +1,13 @@
 import { useId } from 'react';
 import { cx } from '../../lib/cx.js';
 import { CircleAlert } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
 import { formatAmount, formatPercent } from './amount.js';
 import { computeBudget, sumBudgets } from './budgetUtils.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { CircleAlert };
 
 const DEFAULT_LOCALE = {
   budget: 'Budget',
@@ -63,6 +67,7 @@ export default function BudgetMeter({
   className,
   style,
 }) {
+  const { CircleAlert } = useIcons(ICONS);
   const locale = useComponentLocale('BudgetMeter', DEFAULT_LOCALE, localeProp);
   const { format, numberLocale } = useFormatter(formatter);
   const b = computeBudget({ budget, actual, committed, request }, { warnAt });

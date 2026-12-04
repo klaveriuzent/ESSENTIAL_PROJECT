@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Info, WandSparkles, X } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import Button from '../Button/Button.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import Popover from '../Popover/Popover.jsx';
 import { acceptsOnTab, percent, remaining } from './aiSuggestionUtils.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { Check, Info, WandSparkles, X };
 
 const DEFAULT_LOCALE = {
   suggestion: 'Suggestion',
@@ -102,6 +106,7 @@ export default function AISuggestion({
   className,
   style,
 }) {
+  const { Check, Info, WandSparkles, X } = useIcons(ICONS);
   const locale = useComponentLocale('AISuggestion', DEFAULT_LOCALE, localeProp);
   const [closed, setClosed] = useState(false);
   const [fieldFocused, setFieldFocused] = useState(false);
@@ -214,6 +219,7 @@ export default function AISuggestion({
  * @param {React.ReactNode} title
  */
 function Group({ items = [], onAccept, onDismiss, onAcceptAll, title, locale: localeProp, className, style }) {
+  const { Check, Info, WandSparkles, X } = useIcons(ICONS);
   const locale = useComponentLocale('AISuggestion', DEFAULT_LOCALE, localeProp);
   const [decided, setDecided] = useState({});
   const left = remaining(items, decided);

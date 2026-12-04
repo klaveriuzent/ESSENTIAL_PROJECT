@@ -6,8 +6,7 @@
  * iframe: 960
  */
 import { useMemo, useState } from 'react';
-import { CalendarCheck, Save, Send } from 'lucide-react';
-import { Alert, ApprovalFlow, Button, Card, Col, DatePicker, Empty, Form, Input, Progress, Row, Select, Statistic, Tag, Upload, message, resolveApprovalMatrix } from '@/components';
+import { Alert, ApprovalFlow, Button, CalendarCheckIcon, Card, Col, DatePicker, Empty, Form, Input, Progress, Row, SaveIcon, Select, SendIcon, Statistic, Tag, Upload, message, resolveApprovalMatrix } from '@/components';
 import { HR_EMPLOYEE, HrShell } from '../templates-hr-shared/_menu.jsx';
 import { ANNUAL_QUOTA, EMPLOYEES, HOLIDAYS, LEAVE_MATRIX, LEAVE_TYPES, LEAVE_TYPE_OPTIONS, TODAY, addDays, datesBetween, employeeOf, formatRange, isWorkingDay, workingDays } from '../templates-hr-shared/_data.js';
 
@@ -151,7 +150,7 @@ export default function Demo() {
 
           <Col xs={24} lg={9}>
             <Card title="Saldo cuti tahunan" className="mb-4">
-              <Statistic variant="tile" icon={<CalendarCheck />} color={after < 0 ? 'danger' : 'primary'} title="Sisa setelah pengajuan ini" value={after} suffix="hari" />
+              <Statistic variant="tile" icon={<CalendarCheckIcon />} color={after < 0 ? 'danger' : 'primary'} title="Sisa setelah pengajuan ini" value={after} suffix="hari" />
               <Progress percent={Math.max(0, (after / ANNUAL_QUOTA) * 100)} showInfo={false} size="small" status={after < 0 ? 'exception' : 'normal'} className="mt-4" aria-label={`Sisa saldo ${after} dari ${ANNUAL_QUOTA} hari`} />
               <dl className="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
                 <div className="rounded-md bg-black/[0.04] px-2 py-1.5 dark:bg-white/[0.06]">
@@ -191,10 +190,10 @@ export default function Demo() {
             >
               Batal
             </Button>
-            <Button icon={<Save />} onClick={() => message.success('Draf disimpan')}>
+            <Button icon={<SaveIcon />} onClick={() => message.success('Draf disimpan')}>
               Simpan draf
             </Button>
-            <Button type="primary" htmlType="submit" icon={<Send />}>
+            <Button type="primary" htmlType="submit" icon={<SendIcon />}>
               Ajukan
             </Button>
           </span>

@@ -4,8 +4,7 @@
  * description: items berisi { children }; color memberi warna titik (blue, green, red, gray, atau warna tema). dot mengganti titik dengan ikon. pending menambah langkah terakhir yang sedang berjalan.
  * description.en: items hold { children }; color tints the dot (blue, green, red, gray, or a theme color). dot replaces the circle with an icon. pending adds a last step that is still in progress.
  */
-import { CircleCheck, CircleX } from 'lucide-react';
-import { Timeline } from '@/components';
+import { CircleCheckIcon, CircleXIcon, Timeline } from '@/components';
 
 export default function Demo() {
   return (
@@ -21,7 +20,7 @@ export default function Demo() {
       />
       <Timeline
         items={[
-          { children: 'Quotation received', dot: <CircleCheck />, color: 'green' },
+          { children: 'Quotation received', dot: <CircleCheckIcon />, color: 'green' },
           {
             children: (
               <>
@@ -29,7 +28,7 @@ export default function Demo() {
                 <div className="text-ink/65 dark:text-ink-dark/65">Amount exceeds the remaining budget by Rp 4.200.000.</div>
               </>
             ),
-            dot: <CircleX />,
+            dot: <CircleXIcon />,
             color: 'red',
           },
           { children: 'Revised quotation requested', color: 'gray' },

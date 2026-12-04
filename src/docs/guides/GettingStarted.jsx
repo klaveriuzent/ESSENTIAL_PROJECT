@@ -148,13 +148,12 @@ tests/                 ← tests for plain logic (*.test.js), run with npm test`
       <P>
         Import components through the <C>@/</C> alias (it points to the <C>src/</C> folder):
       </P>
-      <CodeBlock>{`import { Card, Statistic } from '@/components';
-import { ClipboardList } from 'lucide-react';
+      <CodeBlock>{`import { Card, ClipboardListIcon, Statistic } from '@/components';
 
 export default function Dashboard() {
   return (
     <>
-      <Card><Statistic title="Purchase Request" value={150} prefix={<ClipboardList />} /></Card>
+      <Card><Statistic title="Purchase Request" value={150} prefix={<ClipboardListIcon />} /></Card>
       <Card title="Summary">Card content</Card>
     </>
   );

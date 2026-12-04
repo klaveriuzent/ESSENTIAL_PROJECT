@@ -1,9 +1,13 @@
 import { useEffect, useId, useRef } from 'react';
 import { createPortal } from '../ConfigProvider/portal.jsx';
 import { X } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import { useOverlay, usePresence } from '../../lib/overlay.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { X };
 
 const PLACEMENT = {
   // 'start' = the same hidden look for the enter animation (CSS @starting-style)
@@ -56,6 +60,7 @@ export default function Drawer({
   className,
   children,
 }) {
+  const { X } = useIcons(ICONS);
   const locale = useComponentLocale('Drawer', DEFAULT_LOCALE, localeProp);
   const { mounted, visible } = usePresence(open, 300);
   const panelRef = useRef(null);

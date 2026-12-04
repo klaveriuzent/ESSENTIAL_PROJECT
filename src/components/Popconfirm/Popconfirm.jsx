@@ -1,9 +1,13 @@
 import { useState } from 'react';
 import { CircleAlert } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import Button from '../Button/Button.jsx';
 import { FloatingTrigger } from '../Popover/Popover.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { CircleAlert };
 
 const DEFAULT_LOCALE = { okText: 'OK', cancelText: 'Cancel' };
 
@@ -34,7 +38,7 @@ export default function Popconfirm({
   okType = 'primary',
   okButtonProps,
   cancelButtonProps,
-  icon = <CircleAlert />,
+  icon: iconProp,
   showCancel = true,
   placement = 'top',
   open: openProp,
@@ -42,6 +46,8 @@ export default function Popconfirm({
   disabled = false,
   children,
 }) {
+  const { CircleAlert } = useIcons(ICONS);
+  const icon = iconProp === undefined ? <CircleAlert /> : iconProp;
   const locale = useComponentLocale('Popconfirm', DEFAULT_LOCALE, localeProp);
   const okText = okTextProp ?? locale.okText;
   const cancelText = cancelTextProp ?? locale.cancelText;

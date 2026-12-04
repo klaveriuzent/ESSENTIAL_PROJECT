@@ -6,8 +6,7 @@
  * iframe: 980
  */
 import { useState } from 'react';
-import { ArrowRightLeft, Check, Clock, Hand, Laptop, Printer, RotateCcw, Siren } from 'lucide-react';
-import { Card, Col, CommentThread, Descriptions, DocumentHeader, Modal, ReasonModal, Row, Select, SlaBadge, Tag, Timeline, idID, message } from '@/components';
+import { ArrowRightLeftIcon, Card, CheckIcon, ClockIcon, Col, CommentThread, Descriptions, DocumentHeader, HandIcon, LaptopIcon, Modal, PrinterIcon, ReasonModal, RotateCcwIcon, Row, Select, SirenIcon, SlaBadge, Tag, Timeline, idID, message } from '@/components';
 import { ItgaShell } from '../templates-itga-shared/_menu.jsx';
 import { HOUR, ME, NOW, PRIORITIES, SLA_ID, TECHNICIANS, TICKET_STATUSES, formatDate } from '../templates-itga-shared/_data.js';
 
@@ -67,14 +66,14 @@ const FIRST_COMMENTS = [
 ];
 
 const ACTIONS = (on) => [
-  { key: 'take', label: 'Ambil tiket', type: 'primary', icon: <Hand />, statuses: ['Baru'], onClick: on.take },
-  { key: 'resolve', label: 'Selesaikan', type: 'primary', icon: <Check />, statuses: ['Dikerjakan', 'Menunggu pengguna'], onClick: on.resolve },
-  { key: 'wait', label: 'Tunggu pengguna', icon: <Clock />, statuses: ['Dikerjakan'], onClick: on.wait },
-  { key: 'work', label: 'Lanjut kerjakan', icon: <Hand />, statuses: ['Menunggu pengguna'], onClick: on.work },
-  { key: 'reassign', label: 'Tugaskan ulang', icon: <ArrowRightLeft />, statuses: ['Baru', 'Dikerjakan', 'Menunggu pengguna'], onClick: on.reassign },
-  { key: 'reopen', label: 'Buka kembali', icon: <RotateCcw />, statuses: ['Selesai'], onClick: on.reopen },
-  { key: 'escalate', label: 'Eskalasi ke vendor servis', icon: <Siren />, overflow: true, statuses: ['Dikerjakan', 'Menunggu pengguna'], onClick: on.escalate },
-  { key: 'print', label: 'Cetak', icon: <Printer />, overflow: true, onClick: () => window.print() },
+  { key: 'take', label: 'Ambil tiket', type: 'primary', icon: <HandIcon />, statuses: ['Baru'], onClick: on.take },
+  { key: 'resolve', label: 'Selesaikan', type: 'primary', icon: <CheckIcon />, statuses: ['Dikerjakan', 'Menunggu pengguna'], onClick: on.resolve },
+  { key: 'wait', label: 'Tunggu pengguna', icon: <ClockIcon />, statuses: ['Dikerjakan'], onClick: on.wait },
+  { key: 'work', label: 'Lanjut kerjakan', icon: <HandIcon />, statuses: ['Menunggu pengguna'], onClick: on.work },
+  { key: 'reassign', label: 'Tugaskan ulang', icon: <ArrowRightLeftIcon />, statuses: ['Baru', 'Dikerjakan', 'Menunggu pengguna'], onClick: on.reassign },
+  { key: 'reopen', label: 'Buka kembali', icon: <RotateCcwIcon />, statuses: ['Selesai'], onClick: on.reopen },
+  { key: 'escalate', label: 'Eskalasi ke vendor servis', icon: <SirenIcon />, overflow: true, statuses: ['Dikerjakan', 'Menunggu pengguna'], onClick: on.escalate },
+  { key: 'print', label: 'Cetak', icon: <PrinterIcon />, overflow: true, onClick: () => window.print() },
 ];
 
 export default function Demo() {
@@ -197,7 +196,7 @@ export default function Demo() {
           <Card title="Aset terkait" className="mb-4">
             <div className="flex items-start gap-3">
               <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary-strong dark:bg-primary/20 dark:text-primary-light" aria-hidden="true">
-                <Laptop className="size-5" />
+                <LaptopIcon className="size-5" />
               </span>
               <div className="min-w-0 flex-1">
                 <a href="#" className="font-medium text-primary hover:underline dark:text-primary-light">

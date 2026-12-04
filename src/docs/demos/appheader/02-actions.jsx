@@ -5,8 +5,7 @@
  * description.en: actions shows icon buttons; badge takes Badge props (count, dot, color). children can hold anything on the right, such as a search box.
  * iframe: 140
  */
-import { Bell, Mail, MessageCircle, Search } from 'lucide-react';
-import { AdminLayout, AppHeader } from '@/components';
+import { AdminLayout, AppHeader, BellIcon, MailIcon, MessageCircleIcon, SearchIcon } from '@/components';
 
 export default function Demo() {
   return (
@@ -14,14 +13,14 @@ export default function Demo() {
       header={
         <AppHeader
           actions={[
-            { key: 'chat', icon: <MessageCircle />, title: 'Chat', badge: { dot: true } },
-            { key: 'mail', icon: <Mail />, title: 'Messages', badge: { count: 3, color: 'primary' } },
-            { key: 'notif', icon: <Bell />, title: 'Notifications', badge: { count: 120 }, onClick: () => alert('Notifications') },
+            { key: 'chat', icon: <MessageCircleIcon />, title: 'Chat', badge: { dot: true } },
+            { key: 'mail', icon: <MailIcon />, title: 'Messages', badge: { count: 3, color: 'primary' } },
+            { key: 'notif', icon: <BellIcon />, title: 'Notifications', badge: { count: 120 }, onClick: () => alert('Notifications') },
           ]}
           user={{ name: 'Admin Demo' }}
         >
           <label className="hidden items-center gap-2 rounded-md border border-line px-2 sm:flex">
-            <Search className="size-4 text-ink/65 dark:text-ink-dark/65" />
+            <SearchIcon className="size-4 text-ink/65 dark:text-ink-dark/65" />
             <input type="search" placeholder="Search..." aria-label="Search" className="h-8 w-40 bg-transparent text-sm outline-none" />
           </label>
         </AppHeader>

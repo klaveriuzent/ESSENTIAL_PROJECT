@@ -263,6 +263,7 @@ const MANUAL = {
   useConfig: 'export declare function useConfig(): ConfigValue;',
   useComponentLocale: 'export declare function useComponentLocale<T extends Record<string, any>>(name: string, defaults: T, own?: Partial<T>): T;',
   useFormatLocale: 'export declare function useFormatLocale(): LocaleGlobal;',
+  useIcons: 'export declare function useIcons<T extends Record<string, React.ComponentType<any>>>(defaults: T): T;',
   createIcon: 'export declare function createIcon(name: string, shapes: [string, Record<string, string | number>][]): IconComponent;',
   message: `export declare const message: {
   open(config: MessageConfig): () => void;

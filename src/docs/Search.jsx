@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CornerDownLeft, Search as SearchIcon } from 'lucide-react';
+import { CornerDownLeftIcon, SearchIcon } from '@/components';
 import { cx } from '@/lib/cx.js';
 import { useLang } from './i18n.jsx';
 import { groups, pages } from './pages.js';
@@ -218,7 +218,7 @@ export default function Search({ currentPageId }) {
                             : `${t(groups[item.page.group] ?? '')} › ${t(item.page.title)}`}
                       </span>
                     </span>
-                    {i === active && <CornerDownLeft className="size-3.5 shrink-0 text-gray-400 dark:text-gray-500" />}
+                    {i === active && <CornerDownLeftIcon className="size-3.5 shrink-0 text-gray-400 dark:text-gray-500" />}
                   </button>
                 </li>
               );

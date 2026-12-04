@@ -6,19 +6,26 @@
  * iframe: 980
  */
 import { useMemo, useState } from 'react';
-import { CalendarClock, CircleCheck, CirclePause, Download, Ellipsis, Eye, Hourglass, Play, TriangleAlert, Wallet } from 'lucide-react';
 import {
   AmountInWords,
   Button,
+  CalendarClockIcon,
   Card,
+  CircleCheckIcon,
+  CirclePauseIcon,
   Col,
   DatePicker,
   Descriptions,
+  DownloadIcon,
   Drawer,
   Dropdown,
+  EllipsisIcon,
+  EyeIcon,
   FilterBar,
   Form,
+  HourglassIcon,
   Modal,
+  PlayIcon,
   ReasonModal,
   Row,
   Select,
@@ -29,6 +36,8 @@ import {
   Tag,
   TaxSummary,
   ThreeWayMatch,
+  TriangleAlertIcon,
+  WalletIcon,
   applyFilters,
   message,
 } from '@/components';
@@ -139,12 +148,12 @@ export default function Demo() {
           placement="bottomRight"
           menu={{
             items: [
-              { key: 'view', label: 'Lihat detail', icon: <Eye /> },
-              { key: 'ready', label: 'Tandai siap bayar', icon: <CircleCheck />, disabled: r.status !== 'verify' || !['match', 'tolerance'].includes(r.match) },
-              { key: 'schedule', label: 'Jadwalkan pembayaran', icon: <CalendarClock />, disabled: r.status !== 'ready' },
-              { key: 'release', label: 'Lepas tahanan', icon: <Play />, disabled: r.status !== 'hold' },
+              { key: 'view', label: 'Lihat detail', icon: <EyeIcon /> },
+              { key: 'ready', label: 'Tandai siap bayar', icon: <CircleCheckIcon />, disabled: r.status !== 'verify' || !['match', 'tolerance'].includes(r.match) },
+              { key: 'schedule', label: 'Jadwalkan pembayaran', icon: <CalendarClockIcon />, disabled: r.status !== 'ready' },
+              { key: 'release', label: 'Lepas tahanan', icon: <PlayIcon />, disabled: r.status !== 'hold' },
               { type: 'divider' },
-              { key: 'hold', label: 'Tahan', icon: <CirclePause />, danger: true, disabled: r.status === 'paid' || r.status === 'hold' },
+              { key: 'hold', label: 'Tahan', icon: <CirclePauseIcon />, danger: true, disabled: r.status === 'paid' || r.status === 'hold' },
             ],
             onClick: ({ key }) => {
               if (key === 'view') setOpenKey(r.key);
@@ -155,17 +164,17 @@ export default function Demo() {
             },
           }}
         >
-          <Button type="text" size="small" icon={<Ellipsis />} aria-label={`Aksi untuk ${r.number}`} />
+          <Button type="text" size="small" icon={<EllipsisIcon />} aria-label={`Aksi untuk ${r.number}`} />
         </Dropdown>
       ),
     },
   ];
 
   const tiles = [
-    { key: 'verify', icon: <Hourglass />, color: 'info', title: 'Perlu verifikasi', list: rows.filter((r) => r.status === 'verify') },
-    { key: 'ready', icon: <Wallet />, color: 'warning', title: 'Siap bayar', list: rows.filter((r) => r.status === 'ready') },
-    { key: 'overdue', icon: <TriangleAlert />, color: 'danger', title: 'Lewat jatuh tempo', list: overdue },
-    { key: 'paid', icon: <CircleCheck />, color: 'success', title: 'Sudah dibayar', list: rows.filter((r) => r.status === 'paid') },
+    { key: 'verify', icon: <HourglassIcon />, color: 'info', title: 'Perlu verifikasi', list: rows.filter((r) => r.status === 'verify') },
+    { key: 'ready', icon: <WalletIcon />, color: 'warning', title: 'Siap bayar', list: rows.filter((r) => r.status === 'ready') },
+    { key: 'overdue', icon: <TriangleAlertIcon />, color: 'danger', title: 'Lewat jatuh tempo', list: overdue },
+    { key: 'paid', icon: <CircleCheckIcon />, color: 'success', title: 'Sudah dibayar', list: rows.filter((r) => r.status === 'paid') },
   ];
 
   return (
@@ -215,26 +224,26 @@ export default function Demo() {
             </span>
             <span className="ml-auto flex flex-wrap gap-2">
               {tab === 'verify' && (
-                <Button size="small" type="primary" icon={<CircleCheck />} disabled={!verifiable.length} onClick={() => update(verifiable.map((r) => r.key), { status: 'ready' }, `${verifiable.length} invoice siap dibayar`)}>
+                <Button size="small" type="primary" icon={<CircleCheckIcon />} disabled={!verifiable.length} onClick={() => update(verifiable.map((r) => r.key), { status: 'ready' }, `${verifiable.length} invoice siap dibayar`)}>
                   Tandai siap bayar{verifiable.length < selected.length ? ` (${verifiable.length})` : ''}
                 </Button>
               )}
               {tab === 'ready' && (
-                <Button size="small" type="primary" icon={<CalendarClock />} onClick={() => setScheduling(selected)}>
+                <Button size="small" type="primary" icon={<CalendarClockIcon />} onClick={() => setScheduling(selected)}>
                   Jadwalkan pembayaran
                 </Button>
               )}
               {tab === 'hold' && (
-                <Button size="small" icon={<Play />} onClick={() => update(selected, { status: 'verify', holdReason: null }, `${selected.length} invoice kembali ke verifikasi`)}>
+                <Button size="small" icon={<PlayIcon />} onClick={() => update(selected, { status: 'verify', holdReason: null }, `${selected.length} invoice kembali ke verifikasi`)}>
                   Lepas tahanan
                 </Button>
               )}
               {(tab === 'verify' || tab === 'ready') && (
-                <Button size="small" danger icon={<CirclePause />} onClick={() => setHolding(selected)}>
+                <Button size="small" danger icon={<CirclePauseIcon />} onClick={() => setHolding(selected)}>
                   Tahan
                 </Button>
               )}
-              <Button size="small" icon={<Download />} onClick={() => message.success(`${selected.length} invoice diekspor`)}>
+              <Button size="small" icon={<DownloadIcon />} onClick={() => message.success(`${selected.length} invoice diekspor`)}>
                 Ekspor
               </Button>
               <Button size="small" type="text" onClick={() => setSelected([])}>
@@ -265,22 +274,22 @@ export default function Demo() {
           open && (
             <div className="flex flex-wrap justify-end gap-2">
               {open.status !== 'paid' && open.status !== 'hold' && (
-                <Button danger icon={<CirclePause />} onClick={() => setHolding([open.key])}>
+                <Button danger icon={<CirclePauseIcon />} onClick={() => setHolding([open.key])}>
                   Tahan
                 </Button>
               )}
               {open.status === 'hold' && (
-                <Button icon={<Play />} onClick={() => update([open.key], { status: 'verify', holdReason: null }, `${open.number} kembali ke verifikasi`)}>
+                <Button icon={<PlayIcon />} onClick={() => update([open.key], { status: 'verify', holdReason: null }, `${open.number} kembali ke verifikasi`)}>
                   Lepas tahanan
                 </Button>
               )}
               {open.status === 'verify' && (
-                <Button type="primary" icon={<CircleCheck />} disabled={!['match', 'tolerance'].includes(open.match)} onClick={() => update([open.key], { status: 'ready' }, `${open.number} siap dibayar`)}>
+                <Button type="primary" icon={<CircleCheckIcon />} disabled={!['match', 'tolerance'].includes(open.match)} onClick={() => update([open.key], { status: 'ready' }, `${open.number} siap dibayar`)}>
                   Tandai siap bayar
                 </Button>
               )}
               {open.status === 'ready' && (
-                <Button type="primary" icon={<CalendarClock />} onClick={() => setScheduling([open.key])}>
+                <Button type="primary" icon={<CalendarClockIcon />} onClick={() => setScheduling([open.key])}>
                   Jadwalkan pembayaran
                 </Button>
               )}

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import Button from '../Button/Button.jsx';
 import { useControlled } from '../Form/context.js';
@@ -7,6 +8,9 @@ import { FloatingTrigger } from '../Popover/Popover.jsx';
 import Radio from '../Radio/Radio.jsx';
 import { addMonths, clampDate, inRange, monthKey, monthMatrix, moveDate, moveMonth, parseISO, splitItems, toISO, weekdayOrder } from './calendarUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { ChevronLeft, ChevronRight };
 
 const DEFAULT_LOCALE = {
   today: 'Today',
@@ -100,6 +104,7 @@ export default function Calendar({
   style,
   'aria-label': ariaLabel,
 }) {
+  const { ChevronLeft, ChevronRight } = useIcons(ICONS);
   const locale = useComponentLocale('Calendar', DEFAULT_LOCALE, localeProp);
   const [value, setValue] = useControlled(valueProp, defaultValue ?? null);
   const [mode, setMode] = useControlled(modeProp, defaultMode);

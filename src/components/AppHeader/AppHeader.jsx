@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react';
 import { ChevronDown, Maximize, Menu, Minimize, Moon, Sun } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import { useAdminLayout } from '../AdminLayout/AdminLayout.jsx';
 import Avatar, { initialsOf } from '../Avatar/Avatar.jsx';
 import Badge from '../Badge/Badge.jsx';
 import Dropdown from '../Dropdown/Dropdown.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { ChevronDown, Maximize, Menu, Minimize, Moon, Sun };
 
 const DEFAULT_LOCALE = { toggleSidebar: 'Toggle sidebar', toggleFullscreen: 'Toggle fullscreen' };
 
@@ -30,6 +34,7 @@ function HeaderAction({ icon, title, badge, href, onClick }) {
 const canFullscreen = () => typeof document !== 'undefined' && !!document.fullscreenEnabled && !!document.documentElement.requestFullscreen;
 
 function FullscreenButton() {
+  const { Maximize, Minimize } = useIcons(ICONS);
   const locale = useComponentLocale('AppHeader', DEFAULT_LOCALE);
   const [isFull, setIsFull] = useState(() => typeof document !== 'undefined' && !!document.fullscreenElement);
 
@@ -51,6 +56,7 @@ function FullscreenButton() {
 
 /** User dropdown, built on Dropdown; `menu` is the Dropdown menu prop: { items, onClick }. */
 function UserMenu({ user, menu }) {
+  const { ChevronDown } = useIcons(ICONS);
   const [open, setOpen] = useState(false);
   const avatar = (className) => (
     <Avatar src={user.src} className={className}>
@@ -119,6 +125,7 @@ export default function AppHeader({
   onThemeChange,
   children,
 }) {
+  const { Menu, Moon, Sun } = useIcons(ICONS);
   const locale = useComponentLocale('AppHeader', DEFAULT_LOCALE, localeProp);
   const dark = theme === 'dark';
   const themeLabel = dark ? 'Switch to light mode' : 'Switch to dark mode';

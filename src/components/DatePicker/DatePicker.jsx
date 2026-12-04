@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from '../ConfigProvider/portal.jsx';
 import { Calendar, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, CircleX } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { HEIGHT, ROUNDED, cx, unless } from '../../lib/cx.js';
 import { computePosition } from '../../lib/floating.js';
 import { useEscapeLayer } from '../../lib/overlay.js';
@@ -8,6 +9,9 @@ import { FIELD_SIZES, fieldBox, fullWidthUnless, innerInput, useControlled, useF
 import { addDays, addMonths, monthGrid, parseISO, startOfToday, toISO } from './dates.js';
 import RangePicker from './RangePicker.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { Calendar, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, CircleX };
 
 const INPUT_TYPES = { date: 'date', week: 'week', month: 'month', time: 'time' };
 
@@ -77,6 +81,7 @@ function DatePicker({
 }
 
 function ClearButton({ onClick, className, label = 'Clear' }) {
+  const { CircleX } = useIcons(ICONS);
   return (
     <button
       type="button"
@@ -115,6 +120,7 @@ function NativePicker({ value, change, min, max, allowClear, clearLabel, placeho
 
 /** picker="date": text input (type YYYY-MM-DD) + calendar panel. */
 function CalendarPicker({ value, change, min, max, allowClear, clearLabel: _clearLabel, placeholder, size, status, disabled, variant, id, className, locale, rest: allRest }) {
+  const { Calendar, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } = useIcons(ICONS);
   const { onKeyDown: onKeyDownProp, onBlur: onBlurProp, ...rest } = allRest;
   const s = FIELD_SIZES[size];
   const [open, setOpen] = useState(false);

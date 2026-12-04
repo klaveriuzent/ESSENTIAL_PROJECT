@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { Clock } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { HEIGHT, ROUNDED, cx, unless } from '../../lib/cx.js';
 import { FIELD_SIZES, fieldBox, fullWidthUnless, useControlled, useFieldProps } from '../Form/context.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
@@ -7,6 +8,9 @@ import { formatTime, parseValue } from './time.js';
 import TimeInput from './TimeInput.jsx';
 import { ClearButton, clockClass } from './shared.jsx';
 import TimeRangePicker, { DEFAULT_LOCALE } from './TimeRangePicker.jsx';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { Clock };
 
 /**
  * Time-of-day picker: type a time or pick it from hour / minute (/ second, AM/PM) columns.
@@ -47,6 +51,7 @@ function TimePicker({
   locale,
   ...rest
 }) {
+  const { Clock } = useIcons(ICONS);
   const { size, status, disabled, variant, id } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
   const [value, setValue] = useControlled(valueProp, defaultValue);
   const texts = useComponentLocale('TimePicker', DEFAULT_LOCALE, locale);

@@ -1,7 +1,11 @@
 import { Check, Loader2 } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import { useControlled, useFieldProps } from '../Form/context.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { Check, Loader2 };
 
 const DEFAULT_LOCALE = { on: 'On', off: 'Off' };
 
@@ -33,6 +37,7 @@ export default function Switch({
   className,
   'aria-label': ariaLabel,
 }) {
+  const { Check, Loader2 } = useIcons(ICONS);
   const locale = useComponentLocale('Switch', DEFAULT_LOCALE, localeProp);
   const field = useFieldProps({ disabled: disabledProp, id: idProp });
   const [checked, setChecked] = useControlled(checkedProp, defaultChecked);

@@ -5,8 +5,7 @@
  * description.en: A common pattern: a delete button on every row with a Popconfirm, and Tooltips for the icon buttons. placement="left" keeps it from covering other rows.
  */
 import { useState } from 'react';
-import { Pencil, Trash2 } from 'lucide-react';
-import { Button, Popconfirm, Table, Tooltip } from '@/components';
+import { Button, PencilIcon, Popconfirm, Table, Tooltip, Trash2Icon } from '@/components';
 
 const initial = [
   { key: 1, po: 'PO-2026-0001', vendor: 'CV Echo Bersama' },
@@ -28,7 +27,7 @@ export default function Demo() {
       render: (_, record) => (
         <div className="flex justify-end gap-1">
           <Tooltip title="Edit">
-            <Button type="text" size="small" icon={<Pencil />} aria-label="Edit" />
+            <Button type="text" size="small" icon={<PencilIcon />} aria-label="Edit" />
           </Tooltip>
           <Popconfirm
             title={`Delete ${record.po}?`}
@@ -38,7 +37,7 @@ export default function Demo() {
             onConfirm={() => setRows((list) => list.filter((r) => r.key !== record.key))}
           >
             <Tooltip title="Delete">
-              <Button type="text" size="small" danger icon={<Trash2 />} aria-label="Delete" />
+              <Button type="text" size="small" danger icon={<Trash2Icon />} aria-label="Delete" />
             </Tooltip>
           </Popconfirm>
         </div>

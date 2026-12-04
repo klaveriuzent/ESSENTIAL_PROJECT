@@ -6,8 +6,7 @@
  * iframe: 820
  */
 import { useState } from 'react';
-import { Bell, KeyRound, ShieldCheck, User } from 'lucide-react';
-import { Avatar, Button, Card, Col, Form, Input, InputNumber, Row, Select, Switch, Tabs, initialsOf, message } from '@/components';
+import { Avatar, BellIcon, Button, Card, Col, Form, Input, InputNumber, KeyRoundIcon, Row, Select, ShieldCheckIcon, Switch, Tabs, UserIcon, initialsOf, message } from '@/components';
 import { Shell } from '../templates-shared/_shell.jsx';
 import { DEPARTMENTS } from '../templates-shared/_data.js';
 
@@ -75,7 +74,7 @@ export default function Demo() {
       key: 'profile',
       label: (
         <span className="flex items-center gap-2">
-          <User className="size-4" />
+          <UserIcon className="size-4" />
           Profil
         </span>
       ),
@@ -124,7 +123,7 @@ export default function Demo() {
       key: 'notifications',
       label: (
         <span className="flex items-center gap-2">
-          <Bell className="size-4" />
+          <BellIcon className="size-4" />
           Notifikasi
         </span>
       ),
@@ -144,7 +143,7 @@ export default function Demo() {
       key: 'approval',
       label: (
         <span className="flex items-center gap-2">
-          <ShieldCheck className="size-4" />
+          <ShieldCheckIcon className="size-4" />
           Aturan approval
         </span>
       ),
@@ -185,7 +184,7 @@ export default function Demo() {
       key: 'security',
       label: (
         <span className="flex items-center gap-2">
-          <KeyRound className="size-4" />
+          <KeyRoundIcon className="size-4" />
           Keamanan
         </span>
       ),

@@ -1,11 +1,15 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import { useOverlay, usePresence } from '../../lib/overlay.js';
 import { useComponentLocale, useThemeVars } from '../ConfigProvider/context.js';
 import { velocityOf } from '../SwipeAction/swipeUtils.js';
 import { dragHeight, settleSnap, snapHeights, stepSnap } from './sheetUtils.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { X };
 
 const DEFAULT_LOCALE = {
   close: 'Close',
@@ -70,6 +74,7 @@ export default function BottomSheet({
   className,
   children,
 }) {
+  const { X } = useIcons(ICONS);
   const locale = useComponentLocale('BottomSheet', DEFAULT_LOCALE, localeProp);
   const themeVars = useThemeVars();
   const inline = getContainer === false;

@@ -1,6 +1,5 @@
 // HR app frame: the shared Shell from templates-shared with the HR menu, user and notifications.
-import { CalendarDays, CalendarPlus, Clock, Gauge, Settings, Users } from 'lucide-react';
-import { Badge } from '@/components';
+import { Badge, CalendarDaysIcon, CalendarPlusIcon, ClockIcon, GaugeIcon, SettingsIcon, UsersIcon } from '@/components';
 import { Shell } from '../templates-shared/_shell.jsx';
 import { LEAVES, NOW } from './_data.js';
 
@@ -11,24 +10,24 @@ export const HR_MENU = [
     type: 'group',
     label: 'Menu utama',
     children: [
-      { key: 'hr-dashboard', label: 'Dashboard', icon: <Gauge /> },
+      { key: 'hr-dashboard', label: 'Dashboard', icon: <GaugeIcon /> },
       {
         key: 'leave',
         label: 'Cuti',
-        icon: <CalendarDays />,
+        icon: <CalendarDaysIcon />,
         children: [
           { key: 'leave-list', label: 'Pengajuan cuti', extra: <Badge count={pending} /> },
-          { key: 'leave-new', label: 'Ajukan cuti', icon: <CalendarPlus /> },
+          { key: 'leave-new', label: 'Ajukan cuti', icon: <CalendarPlusIcon /> },
         ],
       },
-      { key: 'attendance', label: 'Kehadiran', icon: <Clock /> },
-      { key: 'employees', label: 'Karyawan', icon: <Users /> },
+      { key: 'attendance', label: 'Kehadiran', icon: <ClockIcon /> },
+      { key: 'employees', label: 'Karyawan', icon: <UsersIcon /> },
     ],
   },
   {
     type: 'group',
     label: 'Lainnya',
-    children: [{ key: 'settings', label: 'Pengaturan', icon: <Settings /> }],
+    children: [{ key: 'settings', label: 'Pengaturan', icon: <SettingsIcon /> }],
   },
 ];
 

@@ -5,8 +5,7 @@
  * description.en: menuItems on the left (selectedKeys marks the current page), the fullscreen button, and the user menu on the right. userMenu takes { items, onClick }. Click the user name to open it.
  * iframe: 340
  */
-import { LogOut, Settings, User } from 'lucide-react';
-import { AdminLayout, AppHeader } from '@/components';
+import { AdminLayout, AppHeader, LogOutIcon, SettingsIcon, UserIcon } from '@/components';
 
 export default function Demo() {
   return (
@@ -22,10 +21,10 @@ export default function Demo() {
           user={{ name: 'Admin Demo', description: 'Purchasing' }}
           userMenu={{
             items: [
-              { key: 'profile', label: 'Profile', icon: <User /> },
-              { key: 'settings', label: 'Settings', icon: <Settings /> },
+              { key: 'profile', label: 'Profile', icon: <UserIcon /> },
+              { key: 'settings', label: 'Settings', icon: <SettingsIcon /> },
               { type: 'divider' },
-              { key: 'logout', label: 'Sign out', icon: <LogOut />, danger: true },
+              { key: 'logout', label: 'Sign out', icon: <LogOutIcon />, danger: true },
             ],
             onClick: ({ key }) => alert(`Clicked: ${key}`),
           }}

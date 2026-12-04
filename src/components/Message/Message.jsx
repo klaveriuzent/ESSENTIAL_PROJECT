@@ -2,14 +2,20 @@ import { useSyncExternalStore } from 'react';
 import { CircleAlert, CircleCheck, CircleX, Info, Loader2 } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 import { createToastStore, useToastLifecycle } from '../../lib/toast.js';
+import { getDetachedIcons, pickIcons } from '../ConfigProvider/icons.js';
 
-const ICONS = {
-  success: <CircleCheck className="text-success dark:text-success-light" />,
-  info: <Info className="text-primary dark:text-primary-light" />,
-  warning: <CircleAlert className="text-warning" />,
-  error: <CircleX className="text-danger dark:text-danger-light" />,
-  loading: <Loader2 className="animate-spin text-primary dark:text-primary-light" />,
-};
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { CircleAlert, CircleCheck, CircleX, Info, Loader2 };
+
+/** The icon of each message type, drawn with the given icon set. */
+function typeIcon(type, I) {
+  if (type === 'success') return <I.CircleCheck className="text-success dark:text-success-light" />;
+  if (type === 'info') return <I.Info className="text-primary dark:text-primary-light" />;
+  if (type === 'warning') return <I.CircleAlert className="text-warning" />;
+  if (type === 'error') return <I.CircleX className="text-danger dark:text-danger-light" />;
+  if (type === 'loading') return <I.Loader2 className="animate-spin text-primary dark:text-primary-light" />;
+  return undefined;
+}
 // colored stripe on the left edge, the same accent the kit uses on Alert and Card
 const STRIPE = {
   success: 'border-l-success',
@@ -35,7 +41,7 @@ function MessageItem({ store, item }) {
       )}
       style={item.style}
     >
-      {item.icon ?? ICONS[item.type]}
+      {item.icon ?? typeIcon(item.type, pickIcons(ICONS, getDetachedIcons()))}
       <span className="min-w-0 break-words">{item.content}</span>
     </div>
   );

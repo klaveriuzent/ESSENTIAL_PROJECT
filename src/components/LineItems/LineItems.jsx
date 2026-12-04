@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Plus, Trash2 } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import Button from '../Button/Button.jsx';
 import CurrencyInput from '../CurrencyInput/CurrencyInput.jsx';
@@ -12,6 +13,9 @@ import { FormItemContext } from '../Form/context.js';
 import Table from '../Table/Table.jsx';
 import { amountOf, newLineKey, totals } from './lineItems.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { Plus, Trash2 };
 
 const DEFAULT_LOCALE = {
   no: 'No',
@@ -94,6 +98,7 @@ export default function LineItems({
   locale: localeProp,
   className,
 }) {
+  const { Plus, Trash2 } = useIcons(ICONS);
   const locale = useComponentLocale('LineItems', DEFAULT_LOCALE, localeProp);
   const [inner, setInner] = useState(() => withKeys(defaultValue ?? [{}]));
   const rows = value !== undefined ? withKeys(value) : inner;

@@ -5,8 +5,7 @@
  * description.en: Put a button in children, then pick a file. action holds the server URL (multipart upload with progress); these docs use a fake customRequest. onChange receives { file, fileList } on every change. File names containing "fail" will fail.
  */
 import { useState } from 'react';
-import { Upload as UploadIcon } from 'lucide-react';
-import { Button, Upload } from '@/components';
+import { Button, Upload, UploadIcon } from '@/components';
 import { fakeRequest } from './_fakeRequest.js';
 
 export default function Demo() {

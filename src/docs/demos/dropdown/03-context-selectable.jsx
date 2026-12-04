@@ -5,8 +5,7 @@
  * description.en: trigger={['contextMenu']} opens the menu at the cursor on right click. menu.selectable marks the chosen item (selectedKeys / onSelect). popupRender wraps the menu with your own content, such as a button below it.
  */
 import { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
-import { Button, Dropdown } from '@/components';
+import { Button, ChevronDownIcon, Dropdown } from '@/components';
 
 const sortItems = [
   { key: 'newest', label: 'Newest first' },
@@ -43,7 +42,7 @@ export default function Demo() {
         )}
       >
         <Button>
-          Sort: {sortItems.find((i) => i.key === sort).label} <ChevronDown />
+          Sort: {sortItems.find((i) => i.key === sort).label} <ChevronDownIcon />
         </Button>
       </Dropdown>
     </div>

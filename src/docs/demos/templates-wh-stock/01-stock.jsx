@@ -6,8 +6,7 @@
  * iframe: 900
  */
 import { useMemo, useState } from 'react';
-import { ArrowLeftRight, Boxes, CircleSlash, PackageSearch, Printer, Search, TriangleAlert, Wallet } from 'lucide-react';
-import { Barcode, Button, Card, Col, ConfigProvider, Descriptions, Drawer, Input, QRCode, Radio, Row, Statistic, Table, Tag, Timeline, TreeSelect, idID, message } from '@/components';
+import { ArrowLeftRightIcon, Barcode, BoxesIcon, Button, Card, CircleSlashIcon, Col, ConfigProvider, Descriptions, Drawer, Input, PackageSearchIcon, PrinterIcon, QRCode, Radio, Row, SearchIcon, Statistic, Table, Tag, Timeline, TreeSelect, TriangleAlertIcon, WalletIcon, idID, message } from '@/components';
 import { Shell } from '../templates-shared/_shell.jsx';
 import { WH_APP, WH_MENU, WH_NOTIFICATIONS, WH_USER } from '../templates-wh-shared/_menu.jsx';
 import { DAY_MS, ITEMS, LEVELS, LOCATION_TREE, formatDate, qty, rupiah, stockLevel, warehouseName } from '../templates-wh-shared/_data.js';
@@ -111,22 +110,22 @@ export default function Demo() {
         <Row gutter={[16, 16]} className="mb-4">
           <Col xs={24} sm={12} xl={6}>
             <Card className="h-full">
-              <Statistic variant="tile" icon={<Boxes />} color="primary" title="Jumlah SKU" value={inLocation.length} />
+              <Statistic variant="tile" icon={<BoxesIcon />} color="primary" title="Jumlah SKU" value={inLocation.length} />
             </Card>
           </Col>
           <Col xs={24} sm={12} xl={6}>
             <Card className="h-full">
-              <Statistic variant="tile" icon={<Wallet />} color="info" title="Nilai persediaan" value={(value / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 })} prefix="Rp" suffix="jt" />
+              <Statistic variant="tile" icon={<WalletIcon />} color="info" title="Nilai persediaan" value={(value / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 })} prefix="Rp" suffix="jt" />
             </Card>
           </Col>
           <Col xs={24} sm={12} xl={6}>
             <Card className="h-full">
-              <Statistic variant="tile" icon={<TriangleAlert />} color="warning" title="Di bawah minimum" value={lowCount} />
+              <Statistic variant="tile" icon={<TriangleAlertIcon />} color="warning" title="Di bawah minimum" value={lowCount} />
             </Card>
           </Col>
           <Col xs={24} sm={12} xl={6}>
             <Card className="h-full">
-              <Statistic variant="tile" icon={<CircleSlash />} color="danger" title="Habis" value={outCount} />
+              <Statistic variant="tile" icon={<CircleSlashIcon />} color="danger" title="Habis" value={outCount} />
             </Card>
           </Col>
         </Row>
@@ -147,14 +146,14 @@ export default function Demo() {
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              prefix={<Search />}
+              prefix={<SearchIcon />}
               allowClear
               placeholder="Cari kode atau nama barang"
               aria-label="Cari kode atau nama barang"
               className="w-full sm:w-64"
             />
             <Radio.Group optionType="button" value={level} onChange={(e) => setLevel(e.target.value)} options={LEVEL_FILTERS} aria-label="Tingkat stok" />
-            <Button className="sm:ml-auto" icon={<ArrowLeftRight />} onClick={() => message.info('Buka form transfer gudang')}>
+            <Button className="sm:ml-auto" icon={<ArrowLeftRightIcon />} onClick={() => message.info('Buka form transfer gudang')}>
               Transfer
             </Button>
           </div>
@@ -181,10 +180,10 @@ export default function Demo() {
           width={420}
           footer={
             <div className="flex flex-wrap justify-end gap-2">
-              <Button icon={<ArrowLeftRight />} onClick={() => message.info(`Transfer ${open?.code}`)}>
+              <Button icon={<ArrowLeftRightIcon />} onClick={() => message.info(`Transfer ${open?.code}`)}>
                 Buat transfer
               </Button>
-              <Button type="primary" icon={<Printer />} onClick={() => message.success(`Label ${open?.code} dikirim ke printer`)}>
+              <Button type="primary" icon={<PrinterIcon />} onClick={() => message.success(`Label ${open?.code} dikirim ke printer`)}>
                 Cetak label
               </Button>
             </div>
@@ -239,7 +238,7 @@ export default function Demo() {
 
               <div>
                 <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold">
-                  <PackageSearch className="size-4" aria-hidden="true" />
+                  <PackageSearchIcon className="size-4" aria-hidden="true" />
                   Mutasi terakhir
                 </h3>
                 <Timeline items={movementsOf(open)} />

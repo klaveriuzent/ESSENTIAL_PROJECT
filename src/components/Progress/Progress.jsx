@@ -1,6 +1,10 @@
 import { useId } from 'react';
 import { Check, CircleCheck, CircleX, X } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { Check, CircleCheck, CircleX, X };
 
 const STATUS_COLOR = {
   normal: 'var(--color-primary)',
@@ -61,6 +65,7 @@ export default function Progress({
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledby,
 }) {
+  const { Check, CircleCheck, CircleX, X } = useIcons(ICONS);
   const classic = variant === 'classic';
   const gradientId = useId();
   const value = clamp(percent);

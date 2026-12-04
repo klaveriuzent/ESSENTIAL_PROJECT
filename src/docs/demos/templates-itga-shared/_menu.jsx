@@ -1,6 +1,5 @@
 // Sidebar menu, user and notifications of the IT & GA app, on top of the shared frame (templates-shared/_shell.jsx).
-import { CalendarDays, Gauge, Headset, Laptop, Settings, Ticket } from 'lucide-react';
-import { Badge } from '@/components';
+import { Badge, CalendarDaysIcon, GaugeIcon, HeadsetIcon, LaptopIcon, SettingsIcon, TicketIcon } from '@/components';
 import { Shell } from '../templates-shared/_shell.jsx';
 import { HOUR, NOW } from './_data.js';
 
@@ -9,28 +8,28 @@ export const ITGA_MENU = [
     type: 'group',
     label: 'Layanan IT',
     children: [
-      { key: 'dashboard', label: 'Ringkasan', icon: <Gauge /> },
+      { key: 'dashboard', label: 'Ringkasan', icon: <GaugeIcon /> },
       {
         key: 'tickets',
         label: 'Tiket helpdesk',
-        icon: <Headset />,
+        icon: <HeadsetIcon />,
         children: [
           { key: 'ticket-list', label: 'Semua tiket', extra: <Badge count={7} /> },
-          { key: 'ticket-mine', label: 'Tiket saya', icon: <Ticket /> },
+          { key: 'ticket-mine', label: 'Tiket saya', icon: <TicketIcon /> },
         ],
       },
-      { key: 'assets', label: 'Aset IT', icon: <Laptop /> },
+      { key: 'assets', label: 'Aset IT', icon: <LaptopIcon /> },
     ],
   },
   {
     type: 'group',
     label: 'General Affairs',
-    children: [{ key: 'booking', label: 'Booking ruang & alat', icon: <CalendarDays /> }],
+    children: [{ key: 'booking', label: 'Booking ruang & alat', icon: <CalendarDaysIcon /> }],
   },
   {
     type: 'group',
     label: 'Lainnya',
-    children: [{ key: 'settings', label: 'Pengaturan', icon: <Settings /> }],
+    children: [{ key: 'settings', label: 'Pengaturan', icon: <SettingsIcon /> }],
   },
 ];
 

@@ -1,7 +1,12 @@
 import { CircleX } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { CircleX };
 
 /** Clear button inside the field box: shown on hover / focus (always on touch screens). */
 export function ClearButton({ onClick, label }) {
+  const { CircleX } = useIcons(ICONS);
   return (
     <button
       type="button"

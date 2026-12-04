@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react';
 import { ChevronRight, Circle } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import { getFocusable, moveFocus } from '../../lib/focus.js';
 import { useAdminLayout } from '../AdminLayout/AdminLayout.jsx';
 import { containsKey, findParentKeys } from './menuUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { ChevronRight, Circle };
 
 const px = (v) => (typeof v === 'number' ? `${v}px` : v);
 
@@ -49,6 +53,7 @@ export default function AppSidebar({
   width = 250,
   collapsedWidth = 72,
 }) {
+  const { ChevronRight, Circle } = useIcons(ICONS);
   const locale = useComponentLocale('AppSidebar', DEFAULT_LOCALE, localeProp);
   const { mobileOpen, isMobile, collapsed, animate, open: openSider, closeMobile } = useAdminLayout();
   const [innerSelected, setInnerSelected] = useState(defaultSelectedKeys);

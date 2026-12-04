@@ -1,22 +1,21 @@
 // App frame shared by the page templates: AdminLayout with header, sidebar menu and footer.
 // Copy it once into your app and give each page its menu key, title and breadcrumb.
 import { useState } from 'react';
-import { ClipboardList, FilePlus2, Gauge, LogOut, Settings, User } from 'lucide-react';
-import { AdminLayout, AppFooter, AppHeader, AppSidebar, Badge, NotificationCenter } from '@/components';
+import { AdminLayout, AppFooter, AppHeader, AppSidebar, Badge, ClipboardListIcon, FilePlus2Icon, GaugeIcon, LogOutIcon, NotificationCenter, SettingsIcon, UserIcon } from '@/components';
 
 export const MENU = [
   {
     type: 'group',
     label: 'Menu utama',
     children: [
-      { key: 'dashboard', label: 'Dashboard', icon: <Gauge /> },
+      { key: 'dashboard', label: 'Dashboard', icon: <GaugeIcon /> },
       {
         key: 'pr',
         label: 'Purchase Request',
-        icon: <ClipboardList />,
+        icon: <ClipboardListIcon />,
         children: [
           { key: 'pr-list', label: 'Daftar PR', extra: <Badge count={4} /> },
-          { key: 'pr-new', label: 'Buat PR', icon: <FilePlus2 /> },
+          { key: 'pr-new', label: 'Buat PR', icon: <FilePlus2Icon /> },
         ],
       },
     ],
@@ -24,7 +23,7 @@ export const MENU = [
   {
     type: 'group',
     label: 'Lainnya',
-    children: [{ key: 'settings', label: 'Pengaturan', icon: <Settings /> }],
+    children: [{ key: 'settings', label: 'Pengaturan', icon: <SettingsIcon /> }],
   },
 ];
 
@@ -60,9 +59,9 @@ export function Shell({ active, title, breadcrumb = [], app = 'E-Procurement', m
           user={user}
           userMenu={{
             items: [
-              { key: 'profile', label: 'Profil', icon: <User /> },
+              { key: 'profile', label: 'Profil', icon: <UserIcon /> },
               { type: 'divider' },
-              { key: 'logout', label: 'Keluar', icon: <LogOut />, danger: true },
+              { key: 'logout', label: 'Keluar', icon: <LogOutIcon />, danger: true },
             ],
           }}
         >

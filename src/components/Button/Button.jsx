@@ -1,5 +1,9 @@
 import { Loader2 } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { Loader2 };
 
 /*
  * Look per color x variant. The older `type` + `danger` props map onto
@@ -100,6 +104,7 @@ export default function Button({
   children,
   ...rest // aria-label, title, data-*, ... reach the element
 }) {
+  const { Loader2 } = useIcons(ICONS);
   const s = SIZES[size] ?? SIZES.middle;
   const iconOnly = (icon || loading) && (children === undefined || children === null || children === '');
   const [typeVariant, typeColor] = TYPE_LOOK[type] ?? TYPE_LOOK.default;

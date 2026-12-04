@@ -6,8 +6,7 @@
  * iframe: 900
  */
 import { useMemo, useState } from 'react';
-import { AlarmClock, Check, CheckCheck, Ellipsis, Eye, Hand, Inbox, Plus, UserPlus, X } from 'lucide-react';
-import { Avatar, Button, Card, Dropdown, Empty, FilterBar, SlaBadge, SwipeAction, Table, Tabs, Tag, applyFilters, initialsOf, message } from '@/components';
+import { AlarmClockIcon, Avatar, Button, Card, CheckCheckIcon, CheckIcon, Dropdown, EllipsisIcon, Empty, EyeIcon, FilterBar, HandIcon, InboxIcon, PlusIcon, SlaBadge, SwipeAction, Table, Tabs, Tag, UserPlusIcon, XIcon, applyFilters, initialsOf, message } from '@/components';
 import { ItgaShell } from '../templates-itga-shared/_menu.jsx';
 import { CATEGORIES, LOCATIONS, ME, NOW, PRIORITIES, SLA_ID, TECHNICIANS, TICKETS, TICKET_STATUSES, formatDate } from '../templates-itga-shared/_data.js';
 
@@ -69,10 +68,10 @@ export default function Demo() {
 
   const openRows = rows.filter(open);
   const stats = [
-    { label: 'Tiket terbuka', value: openRows.length, icon: <Inbox />, tone: 'bg-primary/10 text-primary-strong dark:bg-primary/20 dark:text-primary-light' },
-    { label: 'Lewat SLA', value: openRows.filter((t) => t.deadline < NOW).length, icon: <AlarmClock />, tone: 'bg-danger/10 text-danger-strong dark:bg-danger/20 dark:text-danger-light' },
-    { label: 'Belum ditugaskan', value: openRows.filter((t) => !t.assignee).length, icon: <UserPlus />, tone: 'bg-warning/15 text-amber-700 dark:bg-warning/20 dark:text-warning' },
-    { label: 'Selesai hari ini', value: rows.filter((t) => t.doneAt && t.doneAt > NOW - 24 * 36e5).length, icon: <CheckCheck />, tone: 'bg-success/10 text-success-strong dark:bg-success/20 dark:text-success-light' },
+    { label: 'Tiket terbuka', value: openRows.length, icon: <InboxIcon />, tone: 'bg-primary/10 text-primary-strong dark:bg-primary/20 dark:text-primary-light' },
+    { label: 'Lewat SLA', value: openRows.filter((t) => t.deadline < NOW).length, icon: <AlarmClockIcon />, tone: 'bg-danger/10 text-danger-strong dark:bg-danger/20 dark:text-danger-light' },
+    { label: 'Belum ditugaskan', value: openRows.filter((t) => !t.assignee).length, icon: <UserPlusIcon />, tone: 'bg-warning/15 text-amber-700 dark:bg-warning/20 dark:text-warning' },
+    { label: 'Selesai hari ini', value: rows.filter((t) => t.doneAt && t.doneAt > NOW - 24 * 36e5).length, icon: <CheckCheckIcon />, tone: 'bg-success/10 text-success-strong dark:bg-success/20 dark:text-success-light' },
   ];
 
   const update = (keys, patch, text) => {
@@ -118,7 +117,7 @@ export default function Demo() {
           <Person name={name} />
         ) : (
           <Dropdown trigger={['click']} menu={techMenu((n) => assign([t.key], n))}>
-            <Button type="dashed" size="small" block icon={<UserPlus />} aria-label={`Tugaskan ${t.number}`}>
+            <Button type="dashed" size="small" block icon={<UserPlusIcon />} aria-label={`Tugaskan ${t.number}`}>
               Tugaskan
             </Button>
           </Dropdown>
@@ -147,10 +146,10 @@ export default function Demo() {
           placement="bottomRight"
           menu={{
             items: [
-              { key: 'view', label: 'Lihat detail', icon: <Eye /> },
-              { key: 'take', label: 'Ambil tiket', icon: <Hand />, disabled: t.assignee === ME || !open(t) },
+              { key: 'view', label: 'Lihat detail', icon: <EyeIcon /> },
+              { key: 'take', label: 'Ambil tiket', icon: <HandIcon />, disabled: t.assignee === ME || !open(t) },
               { type: 'divider' },
-              { key: 'close', label: 'Tutup tiket', icon: <Check />, disabled: !open(t) },
+              { key: 'close', label: 'Tutup tiket', icon: <CheckIcon />, disabled: !open(t) },
             ],
             onClick: ({ key }) => {
               if (key === 'take') assign([t.key], ME);
@@ -159,7 +158,7 @@ export default function Demo() {
             },
           }}
         >
-          <Button type="text" size="small" icon={<Ellipsis />} aria-label={`Aksi untuk ${t.number}`} />
+          <Button type="text" size="small" icon={<EllipsisIcon />} aria-label={`Aksi untuk ${t.number}`} />
         </Dropdown>
       ),
     },
@@ -200,7 +199,7 @@ export default function Demo() {
             }))}
             className="min-w-0 basis-full md:basis-0 md:flex-1"
           />
-          <Button type="primary" icon={<Plus />} className="w-full md:w-auto">
+          <Button type="primary" icon={<PlusIcon />} className="w-full md:w-auto">
             Tiket baru
           </Button>
         </div>
@@ -226,14 +225,14 @@ export default function Demo() {
             <span className="font-medium">{selected.length} tiket dipilih</span>
             <span className="ml-auto flex flex-wrap gap-2">
               <Dropdown trigger={['click']} menu={techMenu((n) => assign(selected, n))}>
-                <Button size="small" type="primary" icon={<UserPlus />}>
+                <Button size="small" type="primary" icon={<UserPlusIcon />}>
                   Tugaskan ke…
                 </Button>
               </Dropdown>
-              <Button size="small" icon={<Check />} disabled={!closable.length} onClick={() => close(closable)}>
+              <Button size="small" icon={<CheckIcon />} disabled={!closable.length} onClick={() => close(closable)}>
                 Tutup {closable.length > 0 && closable.length < selected.length ? `(${closable.length})` : ''}
               </Button>
-              <Button size="small" type="text" icon={<X />} onClick={() => setSelected([])}>
+              <Button size="small" type="text" icon={<XIcon />} onClick={() => setSelected([])}>
                 Batal pilih
               </Button>
             </span>
@@ -265,8 +264,8 @@ export default function Demo() {
                 <li key={t.key}>
                   <SwipeAction
                     disabled={!open(t)}
-                    leftActions={[{ key: 'take', text: 'Ambil', color: 'primary', icon: <Hand /> }]}
-                    rightActions={[{ key: 'close', text: 'Tutup', color: 'success', icon: <Check /> }]}
+                    leftActions={[{ key: 'take', text: 'Ambil', color: 'primary', icon: <HandIcon /> }]}
+                    rightActions={[{ key: 'close', text: 'Tutup', color: 'success', icon: <CheckIcon /> }]}
                     onAction={(a) => (a.key === 'take' ? assign([t.key], ME) : close([t.key]))}
                   >
                     <a href="#" className="block px-4 py-3" aria-label={`${t.number}: ${t.title}`}>

@@ -6,8 +6,7 @@
  * iframe: 1100
  */
 import { useMemo, useState } from 'react';
-import { Printer, Save, Send } from 'lucide-react';
-import { Alert, ApprovalFlow, AmountInWords, Card, Col, DatePicker, Descriptions, DocumentHeader, Empty, Form, Input, InputNumber, LineItems, Modal, PrintLayout, Row, Select, TaxSummary, computeTax, message, resolveApprovalMatrix } from '@/components';
+import { Alert, AmountInWords, ApprovalFlow, Card, Col, DatePicker, Descriptions, DocumentHeader, Empty, Form, Input, InputNumber, LineItems, Modal, PrintLayout, PrinterIcon, Row, SaveIcon, Select, SendIcon, TaxSummary, computeTax, message, resolveApprovalMatrix } from '@/components';
 import { SALES_USER, SalesShell } from '../templates-sales-shared/_menu.jsx';
 import { CUSTOMERS, DEALS, DISCOUNT_MATRIX, PRODUCTS } from '../templates-sales-shared/_data.js';
 import { NOW, formatDate, rupiah } from '../templates-shared/_data.js';
@@ -103,9 +102,9 @@ export default function Demo() {
   };
 
   const actions = [
-    { key: 'preview', label: 'Pratinjau cetak', icon: <Printer />, onClick: () => setPreview(true) },
-    { key: 'draft', label: 'Simpan draf', icon: <Save />, onClick: () => message.success('Draf disimpan') },
-    { key: 'send', label: needsApproval ? 'Ajukan approval' : 'Kirim ke pelanggan', type: 'primary', icon: <Send />, disabled: status !== 'draft', onClick: send },
+    { key: 'preview', label: 'Pratinjau cetak', icon: <PrinterIcon />, onClick: () => setPreview(true) },
+    { key: 'draft', label: 'Simpan draf', icon: <SaveIcon />, onClick: () => message.success('Draf disimpan') },
+    { key: 'send', label: needsApproval ? 'Ajukan approval' : 'Kirim ke pelanggan', type: 'primary', icon: <SendIcon />, disabled: status !== 'draft', onClick: send },
   ];
 
   return (

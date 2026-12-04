@@ -1,11 +1,15 @@
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import { useControlled } from '../Form/context.js';
 import Input from '../Input/Input.jsx';
 import Select from '../Select/Select.jsx';
 import { pageItems } from './pageItems.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight };
 
 const DEFAULT_LOCALE = {
   itemsPerPage: '/ page',
@@ -23,6 +27,7 @@ const DEFAULT_LOCALE = {
 
 /** Ellipsis that turns into a double arrow on hover. */
 function JumpButton({ dir, onClick, label, className, disabled }) {
+  const { ChevronsLeft, ChevronsRight } = useIcons(ICONS);
   const Icon = dir < 0 ? ChevronsLeft : ChevronsRight;
   return (
     <button type="button" title={label} aria-label={label} disabled={disabled} onClick={onClick} className={cx('group/jump', className)}>
@@ -77,6 +82,7 @@ export default function Pagination({
   locale: localeProp,
   className,
 }) {
+  const { ChevronLeft, ChevronRight } = useIcons(ICONS);
   const locale = useComponentLocale('Pagination', DEFAULT_LOCALE, localeProp);
   const [pageSize, setPageSize] = useControlled(pageSizeProp, defaultPageSize);
   const [rawCurrent, setCurrent] = useControlled(currentProp, defaultCurrent);

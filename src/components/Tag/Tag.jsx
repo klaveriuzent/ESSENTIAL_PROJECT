@@ -1,8 +1,12 @@
 import { useState } from 'react';
 import { X } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { NAMED_SOLID_COLORS, SOLID_COLORS, textOn } from '../../lib/colors.js';
 import { cx } from '../../lib/cx.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { X };
 
 const NEUTRAL = ['border-line dark:border-line-dark', 'bg-page text-ink/85 dark:bg-page-dark dark:text-ink-dark/85'];
 
@@ -63,6 +67,7 @@ const base = 'inline-flex h-[22px] max-w-full items-center rounded-sm text-xs le
 const DEFAULT_LOCALE = { close: 'Close' };
 
 export default function Tag({ locale: localeProp, color = 'default', variant: variantProp, icon, bordered, closable = false, closeIcon, onClose, className, style, children, ...rest }) {
+  const { X } = useIcons(ICONS);
   const locale = useComponentLocale('Tag', DEFAULT_LOCALE, localeProp);
   const [visible, setVisible] = useState(true);
   if (!visible) return null;

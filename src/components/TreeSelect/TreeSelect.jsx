@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from '../ConfigProvider/portal.jsx';
 import { ChevronDown, CircleX, Search, X } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { HEIGHT, ROUNDED, cx, unless } from '../../lib/cx.js';
 import { useEscapeLayer } from '../../lib/overlay.js';
 import { FIELD_SIZES, fieldBox, fullWidthUnless, nameProps, useControlled, useFieldProps } from '../Form/context.js';
 import Tree from '../Tree/Tree.jsx';
 import { conductCheck, indexTree, parentKeys, summarizeChecked, textOfTitle, toggleCheck } from '../Tree/treeUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { ChevronDown, CircleX, Search, X };
 
 const DEFAULT_LOCALE = { empty: 'No data', clear: 'Clear', remove: (label) => `Remove ${label}`, more: (n) => `+${n}` };
 
@@ -59,6 +63,7 @@ export default function TreeSelect({
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledby,
 }) {
+  const { ChevronDown, CircleX, Search, X } = useIcons(ICONS);
   const locale = useComponentLocale('TreeSelect', DEFAULT_LOCALE, localeProp);
   const multiple = multipleProp || treeCheckable;
   const searchable = showSearch || multiple;

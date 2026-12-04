@@ -1,6 +1,10 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Check, X } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { Check, X };
 
 /** Becomes true when the element is narrower than `px` (horizontal steps turn vertical below 532px). */
 function useNarrow(ref, px, enabled) {
@@ -28,6 +32,7 @@ const TITLE = {
 };
 
 function StepIcon({ status, index, icon, small, dot }) {
+  const { Check, X } = useIcons(ICONS);
   if (dot) {
     return (
       <span

@@ -1,9 +1,14 @@
 import { MARGIN_Y, cx, unless } from '../../lib/cx.js';
 import { Inbox } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { Inbox };
 
 /** Default picture: an empty tray in a soft grey square (the kit's icon-tile look). */
 function DefaultImage() {
+  const { Inbox } = useIcons(ICONS);
   return (
     <span aria-hidden="true" className="flex size-14 items-center justify-center rounded-2xl bg-black/5 text-ink/65 dark:bg-white/10 dark:text-ink-dark/65">
       <Inbox className="size-7" strokeWidth={1.75} />
@@ -13,6 +18,7 @@ function DefaultImage() {
 
 /** Small picture for tight places (tables, selects, cards). */
 function SimpleImage() {
+  const { Inbox } = useIcons(ICONS);
   return (
     <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-xl bg-black/5 text-ink/65 dark:bg-white/10 dark:text-ink-dark/65">
       <Inbox className="size-[18px]" />

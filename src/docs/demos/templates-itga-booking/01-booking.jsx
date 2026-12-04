@@ -6,8 +6,7 @@
  * iframe: 1000
  */
 import { useMemo, useRef, useState } from 'react';
-import { CalendarPlus, Clock, MapPin, Pencil, Trash2, Users } from 'lucide-react';
-import { Alert, Button, Card, Checkbox, DatePicker, Drawer, Empty, Form, Grid, Input, message, Modal, Popconfirm, Radio, Scheduler, Select, Tag, TagInput, TimePicker } from '@/components';
+import { Alert, Button, CalendarPlusIcon, Card, Checkbox, ClockIcon, DatePicker, Drawer, Empty, Form, Grid, Input, MapPinIcon, Modal, PencilIcon, Popconfirm, Radio, Scheduler, Select, Tag, TagInput, TimePicker, Trash2Icon, UsersIcon, message } from '@/components';
 import { ItgaShell } from '../templates-itga-shared/_menu.jsx';
 import { BOOKINGS, ME, RESOURCES, TODAY, conflictsOf, dayLabel, toMinutes } from '../templates-itga-shared/_data.js';
 
@@ -100,7 +99,7 @@ export default function Demo() {
             </span>
             <span className="hidden md:inline">Klik slot kosong untuk memesan.</span>
           </div>
-          <Button type="primary" icon={<CalendarPlus />} className="ml-auto" onClick={() => openForm({ resource: resources[0].key })}>
+          <Button type="primary" icon={<CalendarPlusIcon />} className="ml-auto" onClick={() => openForm({ resource: resources[0].key })}>
             Pesan {type === 'room' ? 'ruang' : 'alat'}
           </Button>
         </div>
@@ -146,7 +145,7 @@ export default function Demo() {
                     </p>
                     {(b.needs.length > 0 || b.attendees > 0) && (
                       <div className="mt-1.5 flex flex-wrap gap-1">
-                        {b.attendees > 0 && <Tag icon={<Users />}>{b.attendees} orang</Tag>}
+                        {b.attendees > 0 && <Tag icon={<UsersIcon />}>{b.attendees} orang</Tag>}
                         {b.needs.map((n) => (
                           <Tag key={n}>{n}</Tag>
                         ))}
@@ -154,7 +153,7 @@ export default function Demo() {
                     )}
                   </div>
                   <div className="flex shrink-0 flex-col gap-1">
-                    <Button size="small" type="text" icon={<Pencil />} aria-label={`Ubah ${b.title}`} onClick={() => editBooking(b)} />
+                    <Button size="small" type="text" icon={<PencilIcon />} aria-label={`Ubah ${b.title}`} onClick={() => editBooking(b)} />
                     <Popconfirm
                       title="Batalkan booking ini?"
                       description={`${r.name}, ${dayLabel(b.date)} ${b.start}`}
@@ -166,7 +165,7 @@ export default function Demo() {
                         message.success('Booking dibatalkan');
                       }}
                     >
-                      <Button size="small" type="text" danger icon={<Trash2 />} aria-label={`Batalkan ${b.title}`} />
+                      <Button size="small" type="text" danger icon={<Trash2Icon />} aria-label={`Batalkan ${b.title}`} />
                     </Popconfirm>
                   </div>
                 </li>
@@ -184,7 +183,7 @@ export default function Demo() {
           <div className="flex justify-end gap-2">
             {detail && detail.organizer === ME && !isPast(detail) && (
               <Button
-                icon={<Pencil />}
+                icon={<PencilIcon />}
                 onClick={() => {
                   editBooking(detail);
                   setDetail(null);
@@ -202,15 +201,15 @@ export default function Demo() {
         {detail && (
           <div className="grid gap-2">
             <span className="flex items-center gap-2">
-              <Clock className="size-4 shrink-0" aria-hidden="true" />
+              <ClockIcon className="size-4 shrink-0" aria-hidden="true" />
               {dayLabel(detail.date, { weekday: 'long', day: 'numeric', month: 'long' })}, {detail.start}–{detail.end}
             </span>
             <span className="flex items-center gap-2">
-              <MapPin className="size-4 shrink-0" aria-hidden="true" />
+              <MapPinIcon className="size-4 shrink-0" aria-hidden="true" />
               {byKey[detail.resource].name} · {byKey[detail.resource].where}
             </span>
             <span className="flex items-center gap-2">
-              <Users className="size-4 shrink-0" aria-hidden="true" />
+              <UsersIcon className="size-4 shrink-0" aria-hidden="true" />
               {detail.organizer}
               {detail.attendees > 0 && ` · ${detail.attendees} orang`}
             </span>

@@ -5,7 +5,11 @@ import { CircleAlert, CircleCheck, CircleX, Info, X } from '../../lib/icons.jsx'
 import { cx } from '../../lib/cx.js';
 import { useOverlay, usePresence } from '../../lib/overlay.js';
 import Button from '../Button/Button.jsx';
-import { useComponentLocale } from '../ConfigProvider/context.js';
+import { ConfigContext, useComponentLocale } from '../ConfigProvider/context.js';
+import { getDetachedIcons, useIcons } from '../ConfigProvider/icons.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { CircleAlert, CircleCheck, CircleX, Info, X };
 
 const DEFAULT_LOCALE = { okText: 'OK', cancelText: 'Cancel', close: 'Close' };
 
@@ -59,6 +63,7 @@ export default function Modal({
   children,
 }) {
   const locale = useComponentLocale('Modal', DEFAULT_LOCALE, localeProp);
+  const { X } = useIcons(ICONS);
   const okText = okTextProp ?? locale.okText;
   const cancelText = cancelTextProp ?? locale.cancelText;
   const classic = variant === 'classic';
@@ -174,13 +179,7 @@ export default function Modal({
 
 // ---- Modal.confirm / info / success / warning / error -----------------------------------------
 
-const TYPE_ICONS = {
-  confirm: <CircleAlert />,
-  warning: <CircleAlert />,
-  info: <Info />,
-  success: <CircleCheck />,
-  error: <CircleX />,
-};
+const TYPE_ICONS = { confirm: 'CircleAlert', warning: 'CircleAlert', info: 'Info', success: 'CircleCheck', error: 'CircleX' };
 /** Tinted square behind the icon per type (classic: the icon alone, colored). */
 const TYPE_TONES = {
   confirm: 'bg-warning/15 text-warning',
@@ -193,9 +192,12 @@ const TYPE_TEXT = { confirm: 'text-warning', warning: 'text-warning', info: 'tex
 
 function ConfirmDialog({ config, open, close }) {
   const [loading, setLoading] = useState(false);
+  const icons = useIcons(ICONS);
   const { type, title, content, icon, okText = 'OK', cancelText = 'Cancel', okType, okButtonProps, onOk, onCancel, width = 416, variant } = config;
   const classic = variant === 'classic';
   const withCancel = type === 'confirm' || config.okCancel;
+  const TypeIcon = icons[TYPE_ICONS[type]];
+  const typeIcon = icon ?? (TypeIcon && <TypeIcon />);
 
   const ok = async () => {
     const result = onOk?.();
@@ -237,10 +239,10 @@ function ConfirmDialog({ config, open, close }) {
     >
       <div className={cx('flex', classic ? 'gap-3 pt-3' : 'gap-4')}>
         {classic ? (
-          <span className={cx('mt-0.5 shrink-0 [&_svg]:size-[22px]', TYPE_TEXT[type])}>{icon ?? TYPE_ICONS[type]}</span>
+          <span className={cx('mt-0.5 shrink-0 [&_svg]:size-[22px]', TYPE_TEXT[type])}>{typeIcon}</span>
         ) : (
           <span aria-hidden="true" className={cx('flex size-10 shrink-0 items-center justify-center rounded-lg [&_svg]:size-5', TYPE_TONES[type] ?? TYPE_TONES.info)}>
-            {icon ?? TYPE_ICONS[type]}
+            {typeIcon}
           </span>
         )}
         <div className={cx('min-w-0', !classic && 'self-center')}>
@@ -261,7 +263,12 @@ function openStatic(type, config) {
   let open = true;
 
   const render = () =>
-    root.render(<ConfirmDialog config={{ ...current, afterClose: cleanup }} open={open} close={close} />);
+    root.render(
+      // its own root, outside any ConfigProvider: carry the app's icon replacements over
+      <ConfigContext.Provider value={{ icons: getDetachedIcons() ?? undefined }}>
+        <ConfirmDialog config={{ ...current, afterClose: cleanup }} open={open} close={close} />
+      </ConfigContext.Provider>
+    );
   function close() {
     open = false;
     render();

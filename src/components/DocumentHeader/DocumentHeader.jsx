@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { cx } from '../../lib/cx.js';
 import { ChevronDown, ChevronLeft, createIcon } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import Button from '../Button/Button.jsx';
 import Dropdown from '../Dropdown/Dropdown.jsx';
 import Tag from '../Tag/Tag.jsx';
@@ -12,6 +13,9 @@ const Ellipsis = createIcon('Ellipsis', [
   ['circle', { cx: 19, cy: 12, r: 1 }],
   ['circle', { cx: 5, cy: 12, r: 1 }],
 ]);
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { ChevronDown, ChevronLeft, Ellipsis };
 
 const DEFAULT_LOCALE = {
   back: 'Back',
@@ -89,6 +93,7 @@ export default function DocumentHeader({
   style,
   children,
 }) {
+  const { ChevronDown, ChevronLeft, Ellipsis } = useIcons(ICONS);
   const locale = useComponentLocale('DocumentHeader', DEFAULT_LOCALE, localeProp);
   const rootRef = useRef(null);
   const sentinelRef = useRef(null);

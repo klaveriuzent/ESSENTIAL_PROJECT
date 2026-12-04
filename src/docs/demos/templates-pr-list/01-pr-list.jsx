@@ -6,8 +6,7 @@
  * iframe: 760
  */
 import { useMemo, useState } from 'react';
-import { Check, Copy, Download, Ellipsis, Eye, Pencil, Plus, Trash2, X } from 'lucide-react';
-import { Avatar, Button, Card, Dropdown, FilterBar, ReasonModal, SlaBadge, Table, Tabs, Tag, applyFilters, initialsOf, message } from '@/components';
+import { Avatar, Button, Card, CheckIcon, CopyIcon, DownloadIcon, Dropdown, EllipsisIcon, EyeIcon, FilterBar, PencilIcon, PlusIcon, ReasonModal, SlaBadge, Table, Tabs, Tag, Trash2Icon, XIcon, applyFilters, initialsOf, message } from '@/components';
 import { Shell } from '../templates-shared/_shell.jsx';
 import { DEPARTMENTS, NOW, REQUESTS, STATUSES, formatDate, SLA_ID, rupiah } from '../templates-shared/_data.js';
 
@@ -85,11 +84,11 @@ export default function Demo() {
           placement="bottomRight"
           menu={{
             items: [
-              { key: 'view', label: 'Lihat detail', icon: <Eye /> },
-              { key: 'edit', label: 'Ubah', icon: <Pencil />, disabled: r.status !== 'Draft' && r.status !== 'Revisi' },
-              { key: 'copy', label: 'Duplikat', icon: <Copy /> },
+              { key: 'view', label: 'Lihat detail', icon: <EyeIcon /> },
+              { key: 'edit', label: 'Ubah', icon: <PencilIcon />, disabled: r.status !== 'Draft' && r.status !== 'Revisi' },
+              { key: 'copy', label: 'Duplikat', icon: <CopyIcon /> },
               { type: 'divider' },
-              { key: 'delete', label: 'Hapus', icon: <Trash2 />, danger: true, disabled: r.status !== 'Draft' },
+              { key: 'delete', label: 'Hapus', icon: <Trash2Icon />, danger: true, disabled: r.status !== 'Draft' },
             ],
             onClick: ({ key }) => {
               if (key === 'delete') setRows((list) => list.filter((x) => x.key !== r.key));
@@ -97,7 +96,7 @@ export default function Demo() {
             },
           }}
         >
-          <Button type="text" size="small" icon={<Ellipsis />} aria-label={`Aksi untuk ${r.number}`} />
+          <Button type="text" size="small" icon={<EllipsisIcon />} aria-label={`Aksi untuk ${r.number}`} />
         </Dropdown>
       ),
     },
@@ -124,7 +123,7 @@ export default function Demo() {
             }))}
             className="min-w-0 flex-1"
           />
-          <Button type="primary" icon={<Plus />}>
+          <Button type="primary" icon={<PlusIcon />}>
             Buat PR
           </Button>
         </div>
@@ -136,13 +135,13 @@ export default function Demo() {
             <span className="font-medium">{selected.length} PR dipilih</span>
             {decidable.length < selected.length && <span className="text-ink/65 dark:text-ink-dark/65">({decidable.length} bisa diputuskan)</span>}
             <span className="ml-auto flex flex-wrap gap-2">
-              <Button size="small" type="primary" icon={<Check />} disabled={!decidable.length} onClick={() => decide('Disetujui', decidable)}>
+              <Button size="small" type="primary" icon={<CheckIcon />} disabled={!decidable.length} onClick={() => decide('Disetujui', decidable)}>
                 Setujui
               </Button>
-              <Button size="small" danger icon={<X />} disabled={!decidable.length} onClick={() => setRejecting(true)}>
+              <Button size="small" danger icon={<XIcon />} disabled={!decidable.length} onClick={() => setRejecting(true)}>
                 Tolak
               </Button>
-              <Button size="small" icon={<Download />} onClick={() => message.success(`${selected.length} PR diekspor`)}>
+              <Button size="small" icon={<DownloadIcon />} onClick={() => message.success(`${selected.length} PR diekspor`)}>
                 Ekspor
               </Button>
               <Button size="small" type="text" onClick={() => setSelected([])}>

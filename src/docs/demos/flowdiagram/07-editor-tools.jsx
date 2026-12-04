@@ -5,23 +5,22 @@
  * description.en: Shift+click steps, or hold Shift while dragging on the canvas, to select several steps and notes (Ctrl+A selects all). Selected steps drag together, and right-clicking one of them opens a menu for all of them (copy, duplicate, put in a group, delete). Ctrl+C / Ctrl+X / Ctrl+V copy, cut and paste, with the links between them, the groups whose steps are all copied, and the selected notes, also into another diagram on the same page; Ctrl+D duplicates. Right-click the empty canvas to add a step or a note right there, paste, select all, or tidy up. The wand button (Tidy up) lays every step out again; the steps of a group stay together and groups side by side stay in line.
  */
 import { useState } from 'react';
-import { Building2, FileCheck2, GitBranch, Mail, Send, UserCheck } from 'lucide-react';
-import { FlowDiagram } from '@/components';
+import { Building2Icon, FileCheck2Icon, FlowDiagram, GitBranchIcon, MailIcon, SendIcon, UserCheckIcon } from '@/components';
 
 const templates = [
-  { type: 'approver', title: 'Approver', icon: <UserCheck /> },
-  { type: 'condition', title: 'Condition', icon: <GitBranch />, color: 'warning', outputs: ['yes', 'no'] },
-  { type: 'notify', title: 'Notify', icon: <Mail />, color: 'info' },
+  { type: 'approver', title: 'Approver', icon: <UserCheckIcon /> },
+  { type: 'condition', title: 'Condition', icon: <GitBranchIcon />, color: 'warning', outputs: ['yes', 'no'] },
+  { type: 'notify', title: 'Notify', icon: <MailIcon />, color: 'info' },
 ];
 
 // steps placed by hand (a little untidy on purpose): try Tidy up
 const start = {
   nodes: [
-    { key: 'request', title: 'Request', icon: <Send />, x: 0, y: 40 },
-    { key: 'manager', title: 'Manager', icon: <UserCheck />, x: 170, y: -30 },
-    { key: 'amount', title: 'Amount', icon: <GitBranch />, color: 'warning', outputs: ['yes', 'no'], x: 330, y: 90 },
-    { key: 'director', title: 'Director', icon: <Building2 />, color: 'info', x: 560, y: -20 },
-    { key: 'po', title: 'PO issued', icon: <FileCheck2 />, color: 'success', x: 720, y: 120 },
+    { key: 'request', title: 'Request', icon: <SendIcon />, x: 0, y: 40 },
+    { key: 'manager', title: 'Manager', icon: <UserCheckIcon />, x: 170, y: -30 },
+    { key: 'amount', title: 'Amount', icon: <GitBranchIcon />, color: 'warning', outputs: ['yes', 'no'], x: 330, y: 90 },
+    { key: 'director', title: 'Director', icon: <Building2Icon />, color: 'info', x: 560, y: -20 },
+    { key: 'po', title: 'PO issued', icon: <FileCheck2Icon />, color: 'success', x: 720, y: 120 },
   ],
   edges: [
     { from: 'request', to: 'manager' },

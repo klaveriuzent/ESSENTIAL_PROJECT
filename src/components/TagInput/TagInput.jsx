@@ -1,9 +1,13 @@
 import { useRef, useState } from 'react';
 import { X } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { ROUNDED, cx, unless } from '../../lib/cx.js';
 import { FIELD_SIZES, fieldBox, fullWidthUnless, useControlled, useFieldProps } from '../Form/context.js';
 import { addTags, hasSeparator, splitTokens } from './tagInputUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { X };
 
 const DEFAULT_LOCALE = {
   remove: (tag) => `Remove ${tag}`,
@@ -55,6 +59,7 @@ export default function TagInput({
   className,
   'aria-label': ariaLabel,
 }) {
+  const { X } = useIcons(ICONS);
   const locale = useComponentLocale('TagInput', DEFAULT_LOCALE, localeProp);
   const { size, disabled, status, id, variant } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
   const [rawTags, setTags] = useControlled(valueProp, defaultValue);

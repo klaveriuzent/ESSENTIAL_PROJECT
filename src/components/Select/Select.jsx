@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from '../ConfigProvider/portal.jsx';
 import { Check, ChevronDown, CircleX, Loader2, Search, X } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { HEIGHT, ROUNDED, cx, unless } from '../../lib/cx.js';
 import { useEscapeLayer } from '../../lib/overlay.js';
 import { FIELD_SIZES, fieldBox, fullWidthUnless, nameProps, useControlled, useFieldProps } from '../Form/context.js';
 import { getValue } from '../Table/tableUtils.js';
 import { textOf } from './textOf.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { Check, ChevronDown, CircleX, Loader2, Search, X };
 
 const defaultFilter = (input, option) => textOf(option.label).toLowerCase().includes(input.toLowerCase());
 /** With columns, typing searches the label and every column's value (e.g. code, name, unit). */
@@ -63,6 +67,7 @@ export default function Select({
   'aria-labelledby': ariaLabelledby,
   className,
 }) {
+  const { Check, ChevronDown, CircleX, Loader2, Search, X } = useIcons(ICONS);
   const locale = useComponentLocale('Select', DEFAULT_LOCALE, localeProp);
   const notFoundContent = notFoundContentProp ?? locale.notFound;
   const multiple = mode === 'multiple';

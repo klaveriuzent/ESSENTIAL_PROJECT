@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Bookmark, ChevronDown, ChevronLeft, Plus, Search, Trash2, X } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import Button from '../Button/Button.jsx';
 import Checkbox from '../Checkbox/Checkbox.jsx';
@@ -11,6 +12,9 @@ import { FloatingTrigger } from '../Popover/Popover.jsx';
 import Select from '../Select/Select.jsx';
 import { describeValue, isComplete, operatorsOf } from './filters.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { Bookmark, ChevronDown, ChevronLeft, Plus, Search, Trash2, X };
 
 const DEFAULT_LOCALE = {
   search: 'Search…',
@@ -63,6 +67,7 @@ const emptyValue = (field, op) => (op === 'between' ? [null, null] : field.type 
 
 /** Operator + value form of one filter. */
 function Editor({ field, initial, onApply, onRemove, onBack, locale, opLabel }) {
+  const { ChevronLeft, Search, Trash2 } = useIcons(ICONS);
   const ops = operatorsOf(field);
   const [op, setOp] = useState(initial?.op ?? ops[0]);
   const [value, setValue] = useState(initial?.value ?? emptyValue(field, initial?.op ?? ops[0]));
@@ -160,6 +165,7 @@ function Editor({ field, initial, onApply, onRemove, onBack, locale, opLabel }) 
 
 /** One applied filter as a chip: click to edit, × to remove. */
 function Chip({ filter, field, onChange, onRemove, locale, opLabel }) {
+  const { X } = useIcons(ICONS);
   const [open, setOpen] = useState(false);
   return (
     <span className="inline-flex h-8 items-stretch overflow-hidden rounded-md border border-primary/30 bg-primary/[0.06] text-sm dark:border-primary/40 dark:bg-primary/15">
@@ -203,6 +209,7 @@ function Chip({ filter, field, onChange, onRemove, locale, opLabel }) {
 
 /** "+ Filter": pick a field, then fill in its editor. */
 function AddFilter({ fields, onAdd, locale, opLabel }) {
+  const { Plus } = useIcons(ICONS);
   const [open, setOpen] = useState(false);
   const [field, setField] = useState(null);
   const toggle = (v) => {
@@ -249,6 +256,7 @@ function AddFilter({ fields, onAdd, locale, opLabel }) {
 
 /** Saved filter sets: apply, delete, or save the current filters under a name. */
 function SavedFilters({ saved, current, onApply, onSave, onDelete, locale }) {
+  const { Bookmark, ChevronDown, Trash2 } = useIcons(ICONS);
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -356,6 +364,7 @@ export default function FilterBar({
   locale: localeProp,
   className,
 }) {
+  const { Search } = useIcons(ICONS);
   const locale = useComponentLocale('FilterBar', DEFAULT_LOCALE, localeProp);
   const [filters, setFilters] = useControlled(valueProp, defaultValue);
   const [text, setText] = useControlled(searchProp, defaultSearchValue);

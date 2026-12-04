@@ -6,8 +6,7 @@
  * iframe: 1100
  */
 import { useState } from 'react';
-import { Download, Landmark, PiggyBank, ReceiptText, Wallet } from 'lucide-react';
-import { Bar, BudgetMeter, Button, Card, Col, Column, ConfigProvider, DualAxes, Pie, Progress, Row, Select, SlaBadge, Statistic, Table, Tag, Waterfall, message } from '@/components';
+import { Bar, BudgetMeter, Button, Card, Col, Column, ConfigProvider, DownloadIcon, DualAxes, LandmarkIcon, Pie, PiggyBankIcon, Progress, ReceiptTextIcon, Row, Select, SlaBadge, Statistic, Table, Tag, WalletIcon, Waterfall, message } from '@/components';
 import { Shell } from '../templates-shared/_shell.jsx';
 import { SLA_ID, rupiah, shortRupiah } from '../templates-shared/_data.js';
 import { FIN_APP, FIN_MENU, FIN_NOTIFICATIONS, FIN_USER } from '../templates-fin-shared/_menu.jsx';
@@ -55,10 +54,10 @@ export default function Demo() {
   const pendingByType = Object.entries(pending.reduce((acc, p) => ({ ...acc, [p.type]: (acc[p.type] ?? 0) + p.amount }), {})).map(([type, value]) => ({ type, value }));
 
   const tiles = [
-    { key: 'budget', icon: <Landmark />, color: 'primary', title: 'Budget 2026', value: total.budget, note: 'Termasuk revisi tengah tahun' },
-    { key: 'actual', icon: <ReceiptText />, color: 'info', title: 'Realisasi', value: total.actual, trend: { value: 6.2, label: 'Nov vs Okt', good: 'down' } },
-    { key: 'committed', icon: <Wallet />, color: 'warning', title: 'Komitmen PO', value: total.committed, note: 'PO terbit, belum ditagih' },
-    { key: 'remaining', icon: <PiggyBank />, color: 'success', title: 'Sisa anggaran', value: remaining, note: `${((remaining / total.budget) * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 })}% dari budget` },
+    { key: 'budget', icon: <LandmarkIcon />, color: 'primary', title: 'Budget 2026', value: total.budget, note: 'Termasuk revisi tengah tahun' },
+    { key: 'actual', icon: <ReceiptTextIcon />, color: 'info', title: 'Realisasi', value: total.actual, trend: { value: 6.2, label: 'Nov vs Okt', good: 'down' } },
+    { key: 'committed', icon: <WalletIcon />, color: 'warning', title: 'Komitmen PO', value: total.committed, note: 'PO terbit, belum ditagih' },
+    { key: 'remaining', icon: <PiggyBankIcon />, color: 'success', title: 'Sisa anggaran', value: remaining, note: `${((remaining / total.budget) * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 })}% dari budget` },
   ];
 
   return (
@@ -67,7 +66,7 @@ export default function Demo() {
         <div className="mb-4 flex flex-wrap items-center gap-3">
           <Select value={location} onChange={setLocation} options={Object.keys(LOCATION_SHARE).map((l) => ({ label: l === 'Semua' ? 'Semua lokasi' : l, value: l }))} className="w-48" aria-label="Lokasi" />
           <span className="text-sm text-ink/65 dark:text-ink-dark/65">Realisasi sampai 4 Des 2026</span>
-          <Button className="ml-auto" icon={<Download />} onClick={() => message.success('Laporan anggaran diunduh')}>
+          <Button className="ml-auto" icon={<DownloadIcon />} onClick={() => message.success('Laporan anggaran diunduh')}>
             Unduh laporan
           </Button>
         </div>

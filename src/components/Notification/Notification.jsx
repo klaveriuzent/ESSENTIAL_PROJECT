@@ -2,13 +2,11 @@ import { useState, useSyncExternalStore } from 'react';
 import { CircleAlert, CircleCheck, CircleX, Info, X } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 import { createToastStore, useToastLifecycle } from '../../lib/toast.js';
+import { getDetachedIcons, pickIcons } from '../ConfigProvider/icons.js';
 
-const ICONS = {
-  success: <CircleCheck />,
-  info: <Info />,
-  warning: <CircleAlert />,
-  error: <CircleX />,
-};
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { CircleAlert, CircleCheck, CircleX, Info, X };
+const TYPE_ICON = { success: 'CircleCheck', info: 'Info', warning: 'CircleAlert', error: 'CircleX' };
 /** Per type: the strip along the top edge and the tinted square behind the icon. */
 const TONES = {
   success: { strip: 'bg-success', tile: 'bg-success/10 text-success-strong dark:text-success-light' },
@@ -42,7 +40,9 @@ function NotificationItem({ store, item, move }) {
   useToastLifecycle(store, item, item.pauseOnHover !== false && hover);
   const title = item.message ?? item.title;
   const actions = item.btn ?? item.actions;
-  const icon = item.icon ?? ICONS[item.type];
+  const I = pickIcons(ICONS, getDetachedIcons());
+  const TypeIcon = I[TYPE_ICON[item.type]];
+  const icon = item.icon ?? (TypeIcon && <TypeIcon />);
   const tone = TONES[item.type] ?? NEUTRAL;
   const closable = item.closable !== false && item.closeIcon !== null && item.closeIcon !== false;
 
@@ -80,7 +80,7 @@ function NotificationItem({ store, item, move }) {
           }}
           className="absolute top-3 right-3 flex cursor-pointer rounded p-0.5 text-ink/65 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark [&_svg]:size-4"
         >
-          {item.closeIcon ?? <X />}
+          {item.closeIcon ?? <I.X />}
         </button>
       )}
     </div>

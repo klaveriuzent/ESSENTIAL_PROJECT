@@ -5,8 +5,7 @@
  * description.en: variant="gradient" gives a diagonal two-color background. The colors are picked from the text (or seed), so the same person always gets the same colors on every page. gradient forces one preset (ocean, sunset, forest, grape, fire, lagoon, berry, slate) or two CSS colors of your own. Icons and shape="square" work too.
  * control: size = small | default | large*
  */
-import { Building2, User } from 'lucide-react';
-import { AVATAR_GRADIENTS, Avatar, initialsOf } from '@/components';
+import { AVATAR_GRADIENTS, Avatar, Building2Icon, UserIcon, initialsOf } from '@/components';
 
 const people = ['Admin Demo', 'Budi Santoso', 'Sari Dewi', 'Andi Pratama', 'Rina Wijaya', 'Agus Setiawan'];
 
@@ -19,8 +18,8 @@ export default function Demo({ size = 'large' }) {
             {initialsOf(name)}
           </Avatar>
         ))}
-        <Avatar variant="gradient" size={size} seed="vendor" shape="square" icon={<Building2 />} />
-        <Avatar variant="gradient" size={size} gradient={['#22c55e', '#0ea5e9']} icon={<User />} />
+        <Avatar variant="gradient" size={size} seed="vendor" shape="square" icon={<Building2Icon />} />
+        <Avatar variant="gradient" size={size} gradient={['#22c55e', '#0ea5e9']} icon={<UserIcon />} />
       </div>
       <div className="flex flex-wrap items-center gap-3 text-xs text-ink/65 dark:text-ink-dark/65">
         {Object.keys(AVATAR_GRADIENTS).map((g) => (

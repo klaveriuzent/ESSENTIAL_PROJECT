@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CircleX, Eye, EyeOff, Loader2, Search as SearchIcon } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { HEIGHT, ROUNDED, cx, unless } from '../../lib/cx.js';
 import { FIELD_SIZES, addonClass, fakeEvent, fieldBox, fullWidthUnless, innerInput, useControlled, useFieldProps } from '../Form/context.js';
 import InputOTP from '../InputOTP/InputOTP.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { CircleX, Eye, EyeOff, Loader2, Search: SearchIcon };
 
 const iconSlot = 'flex shrink-0 items-center text-ink/65 dark:text-ink-dark/65 [&_svg]:size-4';
 
@@ -52,6 +56,7 @@ export default function Input({
   className,
   ...rest
 }) {
+  const { CircleX } = useIcons(ICONS);
   const locale = useComponentLocale('Input', DEFAULT_LOCALE, localeProp);
   const { size, disabled, status, id, variant } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
   const [value, setValue] = useControlled(valueProp, defaultValue);
@@ -120,6 +125,7 @@ export default function Input({
 
 /** Password input with a show/hide toggle. */
 function Password({ visibilityToggle = true, ...props }) {
+  const { Eye, EyeOff } = useIcons(ICONS);
   const [visible, setVisible] = useState(false);
   return (
     <Input
@@ -241,6 +247,7 @@ function TextArea({
 
 /** Input with a search button. enterButton = true or custom content shows a primary button. */
 function Search({ locale: localeProp, onSearch, enterButton = false, loading = false, size: sizeProp, ...props }) {
+  const { Loader2, Search: SearchIcon } = useIcons(ICONS);
   const locale = useComponentLocale('Input', DEFAULT_LOCALE, localeProp);
   const { size, disabled } = useFieldProps({ size: sizeProp, disabled: props.disabled });
   const [value, setValue] = useControlled(props.value, props.defaultValue ?? '');

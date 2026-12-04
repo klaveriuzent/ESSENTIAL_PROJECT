@@ -1,8 +1,12 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Plus, X } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import { useControlled } from '../Form/context.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { Plus, X };
 
 const SIZES = {
   small: 'px-3 py-1.5 text-sm',
@@ -52,6 +56,7 @@ export default function Tabs({ locale: localeProp,
   destroyInactiveTabPane,
   className,
 }) {
+  const { Plus, X } = useIcons(ICONS);
   const locale = useComponentLocale('Tabs', DEFAULT_LOCALE, localeProp);
   const firstKey = items.find((i) => !i.disabled)?.key;
   const [current, setCurrent] = useControlled(activeKeyProp, defaultActiveKey ?? firstKey);

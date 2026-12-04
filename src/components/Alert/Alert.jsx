@@ -1,14 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+import { createElement, useEffect, useRef, useState } from 'react';
 import { CircleAlert, CircleCheck, CircleX, Info, X } from '../../lib/icons.jsx';
 import { cx } from '../../lib/cx.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { useIcons } from '../ConfigProvider/icons.js';
 
-// box: default look; solid: full-color look (text color included); strip: accent stripe color
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { CircleAlert, CircleCheck, CircleX, Info, X };
+
+// icon: built-in icon name; box: default look; solid: full-color look (text color included); strip: accent stripe color
 const TYPES = {
-  success: { box: 'border-success/30 bg-success/10', solid: 'bg-success text-white', strip: 'var(--color-success)', icon: <CircleCheck />, color: 'text-success dark:text-success-light' },
-  info: { box: 'border-primary/30 bg-primary/10', solid: 'bg-primary text-white', strip: 'var(--color-primary)', icon: <Info />, color: 'text-primary dark:text-primary-light' },
-  warning: { box: 'border-warning/50 bg-warning/15', solid: 'bg-warning text-ink', strip: 'var(--color-warning)', icon: <CircleAlert />, color: 'text-amber-600 dark:text-warning' },
-  error: { box: 'border-danger/30 bg-danger/10', solid: 'bg-danger text-white', strip: 'var(--color-danger)', icon: <CircleX />, color: 'text-danger dark:text-danger-light' },
+  success: { box: 'border-success/30 bg-success/10', solid: 'bg-success text-white', strip: 'var(--color-success)', icon: 'CircleCheck', color: 'text-success dark:text-success-light' },
+  info: { box: 'border-primary/30 bg-primary/10', solid: 'bg-primary text-white', strip: 'var(--color-primary)', icon: 'Info', color: 'text-primary dark:text-primary-light' },
+  warning: { box: 'border-warning/50 bg-warning/15', solid: 'bg-warning text-ink', strip: 'var(--color-warning)', icon: 'CircleAlert', color: 'text-amber-600 dark:text-warning' },
+  error: { box: 'border-danger/30 bg-danger/10', solid: 'bg-danger text-white', strip: 'var(--color-danger)', icon: 'CircleX', color: 'text-danger dark:text-danger-light' },
 };
 
 /**
@@ -48,6 +52,7 @@ export default function Alert({ locale: localeProp,
   className,
 }) {
   const locale = useComponentLocale('Alert', DEFAULT_LOCALE, localeProp);
+  const icons = useIcons(ICONS);
   const variant = variantProp ?? (banner ? 'soft' : 'accent');
   const [closing, setClosing] = useState(false);
   const [closed, setClosed] = useState(false);
@@ -101,7 +106,7 @@ export default function Alert({ locale: localeProp,
           style={accent ? { borderLeftColor: t.strip } : undefined}
         >
           {showIcon && (
-            <span className={cx('flex shrink-0', !solid && t.color, big ? 'mt-0.5 [&_svg]:size-6' : '[&_svg]:size-4')}>{icon ?? t.icon}</span>
+            <span className={cx('flex shrink-0', !solid && t.color, big ? 'mt-0.5 [&_svg]:size-6' : '[&_svg]:size-4')}>{icon ?? createElement(icons[t.icon])}</span>
           )}
           <div className="min-w-0 flex-1">
             {text && <div className={cx(big && 'mb-1 text-base font-medium')}>{text}</div>}
@@ -118,7 +123,7 @@ export default function Alert({ locale: localeProp,
                 solid ? 'opacity-70 hover:opacity-100' : 'text-ink/65 hover:text-ink dark:text-ink-dark/65 dark:hover:text-ink-dark'
               )}
             >
-              {closeIcon ?? <X />}
+              {closeIcon ?? <icons.X />}
             </button>
           )}
         </div>

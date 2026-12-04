@@ -6,8 +6,7 @@
  * iframe: 900
  */
 import { useState } from 'react';
-import { Check, Printer, RotateCcw, X } from 'lucide-react';
-import { ApprovalFlow, Button, Card, Col, CommentThread, Descriptions, LineItems, ReasonModal, Row, SlaBadge, Tag, Timeline, idID, message } from '@/components';
+import { ApprovalFlow, Button, Card, CheckIcon, Col, CommentThread, Descriptions, LineItems, PrinterIcon, ReasonModal, RotateCcwIcon, Row, SlaBadge, Tag, Timeline, XIcon, idID, message } from '@/components';
 import { Shell } from '../templates-shared/_shell.jsx';
 import { NOW, STATUSES, SLA_ID, formatDate } from '../templates-shared/_data.js';
 
@@ -67,16 +66,16 @@ export default function Demo() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button icon={<Printer />} onClick={() => window.print()}>
+            <Button icon={<PrinterIcon />} onClick={() => window.print()}>
               Cetak
             </Button>
-            <Button icon={<RotateCcw />} disabled={decided} onClick={() => setReason('revise')}>
+            <Button icon={<RotateCcwIcon />} disabled={decided} onClick={() => setReason('revise')}>
               Minta revisi
             </Button>
-            <Button danger icon={<X />} disabled={decided} onClick={() => setReason('reject')}>
+            <Button danger icon={<XIcon />} disabled={decided} onClick={() => setReason('reject')}>
               Tolak
             </Button>
-            <Button type="primary" icon={<Check />} disabled={decided} onClick={() => decide('Disetujui')}>
+            <Button type="primary" icon={<CheckIcon />} disabled={decided} onClick={() => decide('Disetujui')}>
               Setujui
             </Button>
           </div>

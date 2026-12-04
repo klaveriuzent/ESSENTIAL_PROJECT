@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { cx } from '../../lib/cx.js';
 import { Check, Search, X } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import Alert from '../Alert/Alert.jsx';
 import Button from '../Button/Button.jsx';
 import Checkbox from '../Checkbox/Checkbox.jsx';
@@ -14,6 +15,9 @@ import Tooltip from '../Tooltip/Tooltip.jsx';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
 import { formatAmount } from '../BudgetMeter/amount.js';
 import { countTabs, filterInbox, isUrgent, selectionState, toggleAll } from './inboxUtils.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { Check, Search, X };
 
 const DEFAULT_LOCALE = {
   tabs: { all: 'All', urgent: 'Urgent', delegated: 'Delegated' },
@@ -75,6 +79,7 @@ export default function ApprovalInbox({
   className,
   style,
 }) {
+  const { Check, Search, X } = useIcons(ICONS);
   const locale = useComponentLocale('ApprovalInbox', DEFAULT_LOCALE, localeProp);
   const fmtLocale = useFormatLocale();
   const money = (v, item) => (formatter ? formatter(v, item) : formatAmount(v, fmtLocale));

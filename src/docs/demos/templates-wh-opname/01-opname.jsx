@@ -6,8 +6,7 @@
  * iframe: 1100
  */
 import { useMemo, useState } from 'react';
-import { ClipboardCheck, ClipboardList, CopyCheck, Printer, Save, Scale, Send, TrendingDown, TrendingUp } from 'lucide-react';
-import { Alert, ApprovalFlow, Button, Card, Col, ConfigProvider, EditableGrid, Progress, Row, Statistic, Steps, Table, Tag, idID, message } from '@/components';
+import { Alert, ApprovalFlow, Button, Card, ClipboardCheckIcon, ClipboardListIcon, Col, ConfigProvider, CopyCheckIcon, EditableGrid, PrinterIcon, Progress, Row, SaveIcon, ScaleIcon, SendIcon, Statistic, Steps, Table, Tag, TrendingDownIcon, TrendingUpIcon, idID, message } from '@/components';
 import { Shell } from '../templates-shared/_shell.jsx';
 import { WH_APP, WH_MENU, WH_NOTIFICATIONS, WH_USER } from '../templates-wh-shared/_menu.jsx';
 import { DAY_MS, ITEMS, NOW, formatDate, rupiah, signed } from '../templates-wh-shared/_data.js';
@@ -100,7 +99,7 @@ export default function Demo() {
       width: 110,
       render: (v, r) => (
         <span className={`inline-flex items-center gap-1 rounded px-1.5 font-semibold tabular-nums ${v > 0 ? 'bg-success/10 text-success-strong dark:text-success-light' : 'bg-danger/10 text-danger-strong dark:text-danger-light'}`}>
-          {v > 0 ? <TrendingUp className="size-3.5" aria-hidden="true" /> : <TrendingDown className="size-3.5" aria-hidden="true" />}
+          {v > 0 ? <TrendingUpIcon className="size-3.5" aria-hidden="true" /> : <TrendingDownIcon className="size-3.5" aria-hidden="true" />}
           {signed(v)} {r.unit}
         </span>
       ),
@@ -133,7 +132,7 @@ export default function Demo() {
                 {DOC.number} · cut-off stok {formatDate(NOW - DAY_MS)} 18.00 · penghitung {DOC.counters}
               </p>
             </div>
-            <Button icon={<Printer />} onClick={() => message.info('Lembar hitung kosong dicetak')}>
+            <Button icon={<PrinterIcon />} onClick={() => message.info('Lembar hitung kosong dicetak')}>
               Cetak lembar hitung
             </Button>
           </div>
@@ -143,24 +142,24 @@ export default function Demo() {
         <Row gutter={[16, 16]} className="mb-4">
           <Col xs={24} sm={12} xl={6}>
             <Card className="h-full">
-              <Statistic variant="tile" icon={<ClipboardList />} color="primary" title="Sudah dihitung" value={counted} suffix={`/ ${rows.length}`} />
+              <Statistic variant="tile" icon={<ClipboardListIcon />} color="primary" title="Sudah dihitung" value={counted} suffix={`/ ${rows.length}`} />
               <Progress percent={Math.round((counted / rows.length) * 100)} size="small" className="mt-3" aria-label="Progres penghitungan" />
             </Card>
           </Col>
           <Col xs={24} sm={12} xl={6}>
             <Card className="h-full">
-              <Statistic variant="tile" icon={<Scale />} color="warning" title="Barang berselisih" value={variances.length} />
+              <Statistic variant="tile" icon={<ScaleIcon />} color="warning" title="Barang berselisih" value={variances.length} />
               <p className="mt-3 text-xs text-ink/65 dark:text-ink-dark/65">Akurasi {counted ? Math.round(((counted - variances.length) / counted) * 100) : 0}% dari yang sudah dihitung</p>
             </Card>
           </Col>
           <Col xs={24} sm={12} xl={6}>
             <Card className="h-full">
-              <Statistic variant="tile" icon={<TrendingUp />} color="success" title="Selisih lebih" value={rupiah(surplus)} />
+              <Statistic variant="tile" icon={<TrendingUpIcon />} color="success" title="Selisih lebih" value={rupiah(surplus)} />
             </Card>
           </Col>
           <Col xs={24} sm={12} xl={6}>
             <Card className="h-full">
-              <Statistic variant="tile" icon={<TrendingDown />} color="danger" title="Selisih kurang" value={rupiah(shortage)} />
+              <Statistic variant="tile" icon={<TrendingDownIcon />} color="danger" title="Selisih kurang" value={rupiah(shortage)} />
             </Card>
           </Col>
         </Row>
@@ -169,7 +168,7 @@ export default function Demo() {
           className="mb-4"
           title="Lembar hitung"
           extra={
-            <Button size="small" icon={<CopyCheck />} disabled={submitted || counted === rows.length} onClick={fillBlanks}>
+            <Button size="small" icon={<CopyCheckIcon />} disabled={submitted || counted === rows.length} onClick={fillBlanks}>
               Isi yang kosong = qty sistem
             </Button>
           }
@@ -228,10 +227,10 @@ export default function Demo() {
             </span>
           )}
           <span className="ml-auto flex flex-wrap gap-2">
-            <Button icon={<Save />} disabled={submitted} onClick={() => message.success('Draf lembar hitung disimpan')}>
+            <Button icon={<SaveIcon />} disabled={submitted} onClick={() => message.success('Draf lembar hitung disimpan')}>
               Simpan draf
             </Button>
-            <Button type="primary" icon={submitted ? <ClipboardCheck /> : <Send />} disabled={submitted || !ready} onClick={submit}>
+            <Button type="primary" icon={submitted ? <ClipboardCheckIcon /> : <SendIcon />} disabled={submitted || !ready} onClick={submit}>
               {submitted ? 'Sudah diajukan' : 'Ajukan approval'}
             </Button>
           </span>

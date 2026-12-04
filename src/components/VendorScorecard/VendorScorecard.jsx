@@ -1,9 +1,13 @@
 import { useMemo } from 'react';
 import { cx } from '../../lib/cx.js';
 import { ArrowDownRight, ArrowUpRight } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import Tiny from '../Chart/Tiny.jsx';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
 import { DEFAULT_GRADES, gradeOf, rankVendors, trendOf, weightShares, weightedScore } from './scoreUtils.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { ArrowDownRight, ArrowUpRight };
 
 const DEFAULT_LOCALE = {
   score: 'Score',
@@ -82,6 +86,7 @@ function ScoreRing({ score, grade, label, numberLocale }) {
  * @param {object} locale
  */
 export default function VendorScorecard({ vendor = {}, criteria = [], max = 5, grades = DEFAULT_GRADES, extra, locale: localeProp, className, style }) {
+  const { ArrowDownRight, ArrowUpRight } = useIcons(ICONS);
   const locale = useComponentLocale('VendorScorecard', DEFAULT_LOCALE, localeProp);
   const { numberLocale } = useFormatLocale();
   const score = weightedScore(vendor.scores, criteria, max);

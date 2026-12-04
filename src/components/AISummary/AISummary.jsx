@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Check, CircleAlert, Copy, RotateCcw, WandSparkles, createIcon } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import Button from '../Button/Button.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
@@ -14,6 +15,9 @@ const ThumbsDown = createIcon('ThumbsDown', [
   ['path', { d: 'M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z' }],
 ]);
 const StopIcon = createIcon('Stop', [['rect', { x: 6, y: 6, width: 12, height: 12, rx: 2 }]]);
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { Check, CircleAlert, Copy, RotateCcw, Stop: StopIcon, ThumbsDown, ThumbsUp, WandSparkles };
 
 const DEFAULT_LOCALE = {
   title: 'Summary',
@@ -97,6 +101,7 @@ const iconButton =
  * @param {boolean|React.ReactNode} disclaimer   note under the summary (false hides it)
  */
 export default function AISummary({ onGenerate, autoGenerate = false, defaultText, title, onFeedback, onDone, disclaimer = true, locale: localeProp, className, style }) {
+  const { Check, CircleAlert, Copy, RotateCcw, Stop: StopIcon, ThumbsDown, ThumbsUp, WandSparkles } = useIcons(ICONS);
   const locale = useComponentLocale('AISummary', DEFAULT_LOCALE, localeProp);
   const [text, setText] = useState(defaultText ?? '');
   const [state, setState] = useState(defaultText ? 'done' : 'idle'); // idle | loading | streaming | done | stopped | error

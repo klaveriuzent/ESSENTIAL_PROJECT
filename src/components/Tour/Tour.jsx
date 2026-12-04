@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from '../ConfigProvider/portal.jsx';
 import { X } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import { arrowStyle, computePosition } from '../../lib/floating.js';
 import { useOverlay, usePresence } from '../../lib/overlay.js';
 import { centered, clampStep, resolveTarget, spotlightRect } from './tourUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { X };
 
 const DEFAULT_LOCALE = {
   next: 'Next',
@@ -62,6 +66,7 @@ export default function Tour({
   locale: localeProp,
   className,
 }) {
+  const { X } = useIcons(ICONS);
   const locale = useComponentLocale('Tour', DEFAULT_LOCALE, localeProp);
   const count = steps.length;
   const [inner, setInner] = useState(defaultCurrent);

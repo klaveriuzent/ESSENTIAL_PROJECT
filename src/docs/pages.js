@@ -2668,8 +2668,8 @@ const entries = [
     group: 'dataDisplay',
     title: { id: 'Ikon', en: 'Icons' },
     description: {
-      id: 'Ikon garis yang dipakai di dalam komponen, juga bisa dipakai aplikasi tanpa memasang paket ikon. Namanya berakhiran Icon (CheckIcon, SearchIcon, ...) supaya tidak bentrok dengan nama komponen. Warna mengikuti warna teks, jadi otomatis ikut mode gelap. Ikon lain bisa dibuat dengan createIcon, atau dari paket ikon pilihan aplikasi.',
-      en: 'The line icons used inside the components, also available to apps without installing an icon package. Their names end in Icon (CheckIcon, SearchIcon, ...) so they never clash with a component. They take the text color, so dark mode works on its own. Make more with createIcon, or use any icon package the app prefers.',
+      id: 'Lebih dari 240 ikon garis untuk aplikasi bisnis (navigasi, aksi, dokumen, status, orang, uang, waktu, komunikasi, grafik, perangkat, logistik, gedung). Komponen juga memakainya, jadi aplikasi tidak perlu memasang paket ikon. Namanya berakhiran Icon (CheckIcon, SearchIcon, ...) supaya tidak bentrok dengan nama komponen. Warna mengikuti warna teks, jadi otomatis ikut mode gelap. Ikon lain bisa dibuat dengan createIcon, dan aplikasi tetap bebas memakai library ikon apa pun karena setiap prop ikon menerima React node.',
+      en: 'More than 240 line icons for business apps (navigation, actions, documents, status, people, money, time, communication, charts, devices, logistics, buildings). The components use them too, so apps need no icon package. Their names end in Icon (CheckIcon, SearchIcon, ...) so they never clash with a component. They take the text color, so dark mode works on its own. Make more with createIcon; apps also stay free to use any icon library, since every icon prop takes a React node.',
     },
     api: [
       {
@@ -3520,6 +3520,7 @@ const entries = [
             'ThemeConfig',
             '-',
           ],
+          ['icons', { id: 'Pengganti ikon yang digambar di dalam komponen, per nama ikon bawaan: { ChevronDown: IkonSaya, X: IkonTutup, ... }. Tiap pengganti adalah komponen yang menerima props seperti ikon bawaan (className, size, strokeWidth, aria-hidden, atribut SVG lain); definisikan sekali di luar komponen. Provider bersarang digabung per nama, prop ikon milik komponen (suffixIcon, expandIcon, closeIcon, ...) tetap menang. Juga berlaku di popup, message, notification, dan Modal.confirm', en: "Replacements for the icons drawn inside the components, per built-in icon name: { ChevronDown: MyChevron, X: MyClose, ... }. Each is a component that takes the same props as a built-in icon (className, size, strokeWidth, aria-hidden, other SVG attributes); define them once, outside components. Nested providers merge per name, a component's own icon props (suffixIcon, expandIcon, closeIcon, ...) still win. Also applies to popups, message, notification and Modal.confirm" }, 'Record<string, ComponentType>', '-'],
           ['children', { id: 'Isi', en: 'Content' }, 'ReactNode', '-'],
         ],
       },

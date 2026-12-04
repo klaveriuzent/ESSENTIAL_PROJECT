@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Code, Copy, ExternalLink, Monitor, RotateCcw, Smartphone } from 'lucide-react';
-import { Button, Radio, Switch } from '@/components';
+import { Button, CheckIcon, CodeIcon, CopyIcon, ExternalLinkIcon, MonitorIcon, Radio, RotateCcwIcon, SmartphoneIcon, Switch } from '@/components';
 import { cx } from '@/lib/cx.js';
 import { useLang } from './i18n.jsx';
 
@@ -121,7 +120,7 @@ export default function Demo({ demo }) {
           </label>
         ))}
         <div className="ml-auto">
-          <Button size="small" icon={<RotateCcw />} onClick={() => setRunKey((k) => k + 1)}>
+          <Button size="small" icon={<RotateCcwIcon />} onClick={() => setRunKey((k) => k + 1)}>
             {t(UI.reload)}
           </Button>
         </div>
@@ -135,18 +134,18 @@ export default function Demo({ demo }) {
       <div className="flex flex-wrap justify-center gap-1 px-6 pb-3">
         {demo.iframe && (
           <>
-            <ToolButton icon={Monitor} label="Desktop" active={!mobile} onClick={() => setMobile(false)} />
-            <ToolButton icon={Smartphone} label="Mobile" active={mobile} onClick={() => setMobile(true)} />
+            <ToolButton icon={MonitorIcon} label="Desktop" active={!mobile} onClick={() => setMobile(false)} />
+            <ToolButton icon={SmartphoneIcon} label="Mobile" active={mobile} onClick={() => setMobile(true)} />
             <a href={src} target="_blank" rel="noreferrer" className={toolClass(false)}>
-              <ExternalLink className="size-4" />
+              <ExternalLinkIcon className="size-4" />
               {t(UI.newTab)}
             </a>
             <span className="mx-1 w-px bg-gray-200 dark:bg-white/15" />
           </>
         )}
-        <ToolButton icon={copied ? Check : Copy} label={t(copied ? UI.copied : UI.copy)} onClick={copy} />
+        <ToolButton icon={copied ? CheckIcon : CopyIcon} label={t(copied ? UI.copied : UI.copy)} onClick={copy} />
         <ToolButton
-          icon={Code}
+          icon={CodeIcon}
           label={t(showCode ? UI.hideCode : UI.showCode)}
           active={showCode}
           onClick={() => setShowCode((s) => !s)}

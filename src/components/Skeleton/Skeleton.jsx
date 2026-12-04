@@ -1,5 +1,9 @@
 import { ImageIcon } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { Image: ImageIcon };
 
 const block = (active, extra) => cx('bg-black/[0.06] dark:bg-white/10', active && 'skeleton-active', extra);
 const px = (v) => (typeof v === 'number' ? `${v}px` : v);
@@ -76,6 +80,7 @@ function SkeletonInput({ active, size = 'default', block: full = false, classNam
 
 /** Placeholder for an image. */
 function SkeletonImage({ active, className }) {
+  const { Image: ImageIcon } = useIcons(ICONS);
   return (
     <span className={block(active, cx('inline-flex size-24 items-center justify-center rounded-md text-ink/20 dark:text-ink-dark/20', className))}>
       <ImageIcon className="size-8" />

@@ -6,8 +6,7 @@
  * iframe: 1000
  */
 import { useState } from 'react';
-import { Camera, Plus, Save, ScanLine, Send, Trash2 } from 'lucide-react';
-import { Alert, ApprovalFlow, Avatar, Button, Card, Col, CurrencyInput, DatePicker, Descriptions, Drawer, ExtractReview, Form, Input, Radio, Row, Select, Tag, TaxSummary, Upload, initialsOf, message } from '@/components';
+import { Alert, ApprovalFlow, Avatar, Button, CameraIcon, Card, Col, CurrencyInput, DatePicker, Descriptions, Drawer, ExtractReview, Form, Input, PlusIcon, Radio, Row, SaveIcon, ScanLineIcon, Select, SendIcon, Tag, TaxSummary, Trash2Icon, Upload, initialsOf, message } from '@/components';
 import { Shell } from '../templates-shared/_shell.jsx';
 import { formatDate, rupiah } from '../templates-shared/_data.js';
 import { EMPLOYEE, FIN_APP, FIN_MENU, FIN_NOTIFICATIONS } from '../templates-fin-shared/_menu.jsx';
@@ -67,11 +66,11 @@ function ClaimLine({ line, index, showErrors, onChange, onRemove, canRemove }) {
           maxCount={1}
           accept="image/*,.pdf"
         >
-          <Button size="small" icon={<Camera />} danger={!!bad('receipt')} aria-label={`Foto struk baris ${n}`}>
+          <Button size="small" icon={<CameraIcon />} danger={!!bad('receipt')} aria-label={`Foto struk baris ${n}`}>
             {line.receipt?.length ? 'Ganti struk' : 'Foto struk'}
           </Button>
         </Upload>
-        <Button size="small" type="text" danger icon={<Trash2 />} disabled={!canRemove} onClick={onRemove} aria-label={`Hapus baris ${n}`} />
+        <Button size="small" type="text" danger icon={<Trash2Icon />} disabled={!canRemove} onClick={onRemove} aria-label={`Hapus baris ${n}`} />
       </div>
       {over && (
         <Tag color="warning" className="mt-2 whitespace-normal">
@@ -228,7 +227,7 @@ export default function Demo() {
                 title="Rincian biaya"
                 className="mb-4"
                 extra={
-                  <Button size="small" icon={<ScanLine />} onClick={() => setReading(true)}>
+                  <Button size="small" icon={<ScanLineIcon />} onClick={() => setReading(true)}>
                     Baca struk
                   </Button>
                 }
@@ -246,7 +245,7 @@ export default function Demo() {
                     />
                   ))}
                 </ol>
-                <Button type="dashed" block icon={<Plus />} className="mt-3" onClick={() => addLine()}>
+                <Button type="dashed" block icon={<PlusIcon />} className="mt-3" onClick={() => addLine()}>
                   Tambah baris
                 </Button>
               </Card>
@@ -301,10 +300,10 @@ export default function Demo() {
             Ditransfer <strong className="ml-1 text-base text-ink tabular-nums dark:text-ink-dark">{rupiah(net)}</strong>
           </span>
           <span className="ml-auto flex flex-wrap gap-2">
-            <Button icon={<Save />} onClick={() => message.success('Draf klaim disimpan')}>
+            <Button icon={<SaveIcon />} onClick={() => message.success('Draf klaim disimpan')}>
               Simpan draf
             </Button>
-            <Button type="primary" htmlType="submit" icon={<Send />} disabled={submitted} onClick={() => setTried(true)}>
+            <Button type="primary" htmlType="submit" icon={<SendIcon />} disabled={submitted} onClick={() => setTried(true)}>
               Ajukan
             </Button>
           </span>

@@ -5,8 +5,7 @@
  * description.en: strokeColor takes a color or a gradient { from, to }; trailColor changes the bar background. success adds a green segment in front, e.g. goods received out of goods ordered. Progress can also be driven by state.
  */
 import { useState } from 'react';
-import { Minus, Plus } from 'lucide-react';
-import { Button, Progress } from '@/components';
+import { Button, MinusIcon, PlusIcon, Progress } from '@/components';
 
 export default function Demo() {
   const [percent, setPercent] = useState(40);
@@ -22,8 +21,8 @@ export default function Demo() {
       <div className="flex items-center gap-4">
         <Progress type="circle" size="small" percent={percent} strokeColor={{ from: '#0d6efd', to: '#198754' }} />
         <div className="flex gap-1">
-          <Button icon={<Minus />} onClick={() => change(-10)} aria-label="Decrease" />
-          <Button icon={<Plus />} onClick={() => change(10)} aria-label="Increase" />
+          <Button icon={<MinusIcon />} onClick={() => change(-10)} aria-label="Decrease" />
+          <Button icon={<PlusIcon />} onClick={() => change(10)} aria-label="Increase" />
         </div>
       </div>
     </div>

@@ -5,8 +5,7 @@
  * description.en: A beforeUpload that returns false holds the upload, so files are sent when the form is submitted. In a Form.Item use valuePropName="fileList"; maxCount={1} makes a new file replace the old one. beforeUpload is also the place to check the file size.
  */
 import { useState } from 'react';
-import { Upload as UploadIcon } from 'lucide-react';
-import { Button, Form, Input, Modal, Upload } from '@/components';
+import { Button, Form, Input, Modal, Upload, UploadIcon } from '@/components';
 
 const MAX_MB = 2;
 

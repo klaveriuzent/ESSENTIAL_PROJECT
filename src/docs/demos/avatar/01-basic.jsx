@@ -4,8 +4,7 @@
  * description: Avatar menampilkan gambar (src), ikon (icon), atau teks (children), dengan size large, default, small, atau angka piksel. shape="square" untuk sudut kotak. initialsOf membuat inisial dari nama.
  * description.en: Avatar shows an image (src), an icon (icon), or text (children), with size large, default, small, or a pixel number. shape="square" for square corners. initialsOf builds initials from a name.
  */
-import { User } from 'lucide-react';
-import { Avatar, initialsOf } from '@/components';
+import { Avatar, UserIcon, initialsOf } from '@/components';
 
 const photo =
   'data:image/svg+xml;utf8,' +
@@ -17,10 +16,10 @@ export default function Demo() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
-        <Avatar size={64} icon={<User />} />
-        <Avatar size="large" icon={<User />} />
-        <Avatar icon={<User />} />
-        <Avatar size="small" icon={<User />} />
+        <Avatar size={64} icon={<UserIcon />} />
+        <Avatar size="large" icon={<UserIcon />} />
+        <Avatar icon={<UserIcon />} />
+        <Avatar size="small" icon={<UserIcon />} />
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <Avatar size="large" src={photo} />

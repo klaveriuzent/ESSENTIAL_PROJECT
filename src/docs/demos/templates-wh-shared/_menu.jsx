@@ -1,7 +1,6 @@
 // Sidebar menu, user and notifications of the warehouse app, handed to the shared Shell frame:
 // <Shell app={WH_APP} menu={WH_MENU} user={WH_USER} notifications={WH_NOTIFICATIONS} ...>
-import { ArrowLeftRight, Boxes, ClipboardCheck, Gauge, PackagePlus, Settings } from 'lucide-react';
-import { Badge } from '@/components';
+import { ArrowLeftRightIcon, Badge, BoxesIcon, ClipboardCheckIcon, GaugeIcon, PackagePlusIcon, SettingsIcon } from '@/components';
 import { NOW } from './_data.js';
 
 export const WH_APP = 'Inventory';
@@ -11,17 +10,17 @@ export const WH_MENU = [
     type: 'group',
     label: 'Gudang',
     children: [
-      { key: 'wh-dashboard', label: 'Dashboard', icon: <Gauge /> },
-      { key: 'wh-stock', label: 'Stok barang', icon: <Boxes />, extra: <Badge count={13} /> },
-      { key: 'wh-opname', label: 'Stock opname', icon: <ClipboardCheck /> },
-      { key: 'wh-transfer', label: 'Transfer gudang', icon: <ArrowLeftRight /> },
-      { key: 'wh-receipt', label: 'Penerimaan barang', icon: <PackagePlus /> },
+      { key: 'wh-dashboard', label: 'Dashboard', icon: <GaugeIcon /> },
+      { key: 'wh-stock', label: 'Stok barang', icon: <BoxesIcon />, extra: <Badge count={13} /> },
+      { key: 'wh-opname', label: 'Stock opname', icon: <ClipboardCheckIcon /> },
+      { key: 'wh-transfer', label: 'Transfer gudang', icon: <ArrowLeftRightIcon /> },
+      { key: 'wh-receipt', label: 'Penerimaan barang', icon: <PackagePlusIcon /> },
     ],
   },
   {
     type: 'group',
     label: 'Lainnya',
-    children: [{ key: 'wh-settings', label: 'Pengaturan', icon: <Settings /> }],
+    children: [{ key: 'wh-settings', label: 'Pengaturan', icon: <SettingsIcon /> }],
   },
 ];
 

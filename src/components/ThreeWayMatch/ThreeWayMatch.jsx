@@ -3,6 +3,10 @@ import { cx } from '../../lib/cx.js';
 import { Check, CircleAlert, CircleCheck, CircleX, Clock } from '../../lib/icons.jsx';
 import Button from '../Button/Button.jsx';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
+import { useIcons } from '../ConfigProvider/icons.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { Check, CircleAlert, CircleCheck, CircleX, Clock };
 import { formatAmount } from '../BudgetMeter/amount.js';
 import { matchDocument, matchOverview } from './matchUtils.js';
 
@@ -34,14 +38,14 @@ const DEFAULT_LOCALE = {
   toleranceNote: (t) => `Tolerance: qty ${t.qtyPercent ?? 0}%, price ${t.pricePercent ?? 0}%`,
 };
 
-// tone + icon per status, so the status never relies on color alone
+// tone + icon (built-in name) per status, so the status never relies on color alone
 const STATUS = {
-  match: { tone: 'text-success-strong dark:text-success-light bg-success/10', icon: CircleCheck },
-  accepted: { tone: 'text-success-strong dark:text-success-light bg-success/10', icon: Check },
-  tolerance: { tone: 'text-amber-800 dark:text-warning bg-warning/15', icon: CircleAlert },
-  mismatch: { tone: 'text-danger-strong dark:text-danger-light bg-danger/10', icon: CircleX },
-  'missing-gr': { tone: 'text-ink/70 dark:text-ink-dark/70 bg-black/[0.05] dark:bg-white/10', icon: Clock },
-  'missing-invoice': { tone: 'text-ink/70 dark:text-ink-dark/70 bg-black/[0.05] dark:bg-white/10', icon: Clock },
+  match: { tone: 'text-success-strong dark:text-success-light bg-success/10', icon: 'CircleCheck' },
+  accepted: { tone: 'text-success-strong dark:text-success-light bg-success/10', icon: 'Check' },
+  tolerance: { tone: 'text-amber-800 dark:text-warning bg-warning/15', icon: 'CircleAlert' },
+  mismatch: { tone: 'text-danger-strong dark:text-danger-light bg-danger/10', icon: 'CircleX' },
+  'missing-gr': { tone: 'text-ink/70 dark:text-ink-dark/70 bg-black/[0.05] dark:bg-white/10', icon: 'Clock' },
+  'missing-invoice': { tone: 'text-ink/70 dark:text-ink-dark/70 bg-black/[0.05] dark:bg-white/10', icon: 'Clock' },
 };
 
 // cell highlight for a checked value
@@ -51,8 +55,9 @@ const MARK = {
 };
 
 function StatusTag({ status, label, className, children, ...rest }) {
+  const icons = useIcons(ICONS);
   const s = STATUS[status] ?? STATUS.match;
-  const Icon = s.icon;
+  const Icon = icons[s.icon];
   return (
     <span className={cx('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap', s.tone, className)} {...rest}>
       <Icon className="size-3.5 shrink-0" aria-hidden="true" />

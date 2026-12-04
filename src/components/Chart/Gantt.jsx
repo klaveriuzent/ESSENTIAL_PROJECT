@@ -1,10 +1,14 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { cx } from '../../lib/cx.js';
 import { ChevronDown, ChevronRight } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
 import { ChartTooltip, DataTable, useWidth } from './ChartFrame.jsx';
 import { colorAt, truncate } from './chartUtils.js';
 import { SCALE_PX, dayDate, dayNumber, dependencyPath, ganttRows, headerCells, normalizeTasks, timeRange } from './ganttUtils.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { ChevronDown, ChevronRight };
 
 const DEFAULT_LOCALE = {
   task: 'Task',
@@ -56,6 +60,7 @@ export default function Gantt({
   style,
   'aria-label': ariaLabel = 'Gantt chart',
 }) {
+  const { ChevronDown, ChevronRight } = useIcons(ICONS);
   const locale = useComponentLocale('Gantt', DEFAULT_LOCALE, localeProp);
   const { lang } = useFormatLocale();
   const [innerScale, setInnerScale] = useState(defaultScale);

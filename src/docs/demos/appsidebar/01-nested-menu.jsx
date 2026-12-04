@@ -6,24 +6,23 @@
  * iframe: 440
  */
 import { useState } from 'react';
-import { Database, FileChartColumn, Gauge, LifeBuoy, ShoppingCart } from 'lucide-react';
-import { AdminLayout, AppHeader, AppSidebar, Badge, Card, findItem } from '@/components';
+import { AdminLayout, AppHeader, AppSidebar, Badge, Card, DatabaseIcon, FileChartColumnIcon, GaugeIcon, LifeBuoyIcon, ShoppingCartIcon, findItem } from '@/components';
 
 const menu = [
   {
     type: 'group',
     label: 'Main menu',
     children: [
-      { key: 'dashboard', label: 'Dashboard', icon: <Gauge /> },
+      { key: 'dashboard', label: 'Dashboard', icon: <GaugeIcon /> },
       {
-        key: 'master', label: 'Data Master', icon: <Database />,
+        key: 'master', label: 'Data Master', icon: <DatabaseIcon />,
         children: [
           { key: 'items', label: 'Items' },
           { key: 'vendors', label: 'Vendors' },
         ],
       },
       {
-        key: 'transactions', label: 'Transactions', icon: <ShoppingCart />,
+        key: 'transactions', label: 'Transactions', icon: <ShoppingCartIcon />,
         children: [
           { key: 'pr', label: 'Purchase Request' },
           { key: 'po', label: 'Purchase Order', extra: <Badge count={3} /> },
@@ -35,9 +34,9 @@ const menu = [
     type: 'group',
     label: 'Others',
     children: [
-      { key: 'reports', label: 'Reports', icon: <FileChartColumn />, extra: <Badge count="New" color="success" /> },
+      { key: 'reports', label: 'Reports', icon: <FileChartColumnIcon />, extra: <Badge count="New" color="success" /> },
       { type: 'divider' },
-      { key: 'help', label: 'Help', icon: <LifeBuoy />, disabled: true },
+      { key: 'help', label: 'Help', icon: <LifeBuoyIcon />, disabled: true },
     ],
   },
 ];

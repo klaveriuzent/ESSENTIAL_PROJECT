@@ -1,7 +1,11 @@
 import { useEffect, useId, useState } from 'react';
 import { ChevronRight } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import { useControlled } from '../Form/context.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { ChevronRight };
 
 const SIZES = {
   small: { header: 'px-3 py-1.5 text-sm', body: 'px-3 py-2 text-sm' },
@@ -55,6 +59,7 @@ export default function Collapse({
   destroyOnHidden = false,
   className,
 }) {
+  const { ChevronRight } = useIcons(ICONS);
   const [raw, setRaw] = useControlled(activeKey === undefined ? undefined : toKeys(activeKey), toKeys(defaultActiveKey));
   const open = accordion ? raw.slice(0, 1) : raw;
   const [visited, setVisited] = useState(() => new Set(open));

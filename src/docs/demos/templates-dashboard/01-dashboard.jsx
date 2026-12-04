@@ -5,8 +5,7 @@
  * description.en: A ready-to-copy dashboard: four KPI tiles (Statistic tile variant with trends and small charts), request vs order value per month (Column), request status mix (Pie), approval time (Line), budget use per department (Progress), and the approval queue closest to its SLA. The grid restacks the tiles on narrow screens.
  * iframe: 980
  */
-import { CircleCheck, ClipboardList, Hourglass, Wallet } from 'lucide-react';
-import { Card, Col, Column, Line, Pie, Progress, Row, SlaBadge, Statistic, Table, Tag, Tiny } from '@/components';
+import { Card, CircleCheckIcon, ClipboardListIcon, Col, Column, HourglassIcon, Line, Pie, Progress, Row, SlaBadge, Statistic, Table, Tag, Tiny, WalletIcon } from '@/components';
 import { Shell } from '../templates-shared/_shell.jsx';
 import { BUDGETS, MONTHS, PR_BY_STATUS, REQUESTS, SPEND_BY_MONTH, STATUSES, WEEKLY_APPROVAL_HOURS, WEEKLY_PR, SLA_ID, rupiah, shortRupiah } from '../templates-shared/_data.js';
 
@@ -21,25 +20,25 @@ export default function Demo() {
       <Row gutter={[16, 16]}>
         <Col xs={24} sm={12} xl={6}>
           <Card className="h-full">
-            <Statistic variant="tile" icon={<ClipboardList />} color="primary" title="PR bulan ini" value={125} trend={{ value: 12, label: 'vs bulan lalu' }} />
+            <Statistic variant="tile" icon={<ClipboardListIcon />} color="primary" title="PR bulan ini" value={125} trend={{ value: 12, label: 'vs bulan lalu' }} />
             <Tiny.Area data={WEEKLY_PR} height={32} className="mt-3" aria-label="PR per minggu, 12 minggu terakhir" />
           </Card>
         </Col>
         <Col xs={24} sm={12} xl={6}>
           <Card className="h-full">
-            <Statistic variant="tile" icon={<CircleCheck />} color="success" title="Disetujui" value={68.8} precision={1} suffix="%" trend={{ value: 3.4, label: 'vs bulan lalu' }} />
+            <Statistic variant="tile" icon={<CircleCheckIcon />} color="success" title="Disetujui" value={68.8} precision={1} suffix="%" trend={{ value: 3.4, label: 'vs bulan lalu' }} />
             <Progress percent={68.8} showInfo={false} size="small" className="mt-4" aria-label="Persentase PR disetujui" />
           </Card>
         </Col>
         <Col xs={24} sm={12} xl={6}>
           <Card className="h-full">
-            <Statistic variant="tile" icon={<Hourglass />} color="warning" title="Rata-rata approval" value={21} suffix="jam" trend={{ value: 12, good: 'down', label: 'vs bulan lalu' }} />
+            <Statistic variant="tile" icon={<HourglassIcon />} color="warning" title="Rata-rata approval" value={21} suffix="jam" trend={{ value: 12, good: 'down', label: 'vs bulan lalu' }} />
             <Tiny.Line data={WEEKLY_APPROVAL_HOURS} height={32} className="mt-3" aria-label="Lama approval per minggu" />
           </Card>
         </Col>
         <Col xs={24} sm={12} xl={6}>
           <Card className="h-full">
-            <Statistic variant="tile" icon={<Wallet />} color="info" title="Nilai PO terbit" value={430} prefix="Rp" suffix="jt" trend={{ value: 8, good: 'down', label: 'vs bulan lalu' }} />
+            <Statistic variant="tile" icon={<WalletIcon />} color="info" title="Nilai PO terbit" value={430} prefix="Rp" suffix="jt" trend={{ value: 8, good: 'down', label: 'vs bulan lalu' }} />
             <p className="mt-4 text-xs text-ink/65 dark:text-ink-dark/65">Desember sampai tanggal 4</p>
           </Card>
         </Col>

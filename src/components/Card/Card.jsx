@@ -1,8 +1,12 @@
 import { useEffect, useState } from 'react';
 import { ROUNDED, SHADOW, cx, unless } from '../../lib/cx.js';
 import { ChevronDown, ChevronUp, Maximize, Minimize, RotateCcw, X } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { lockScroll, unlockScroll, useEscapeLayer } from '../../lib/overlay.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { ChevronDown, ChevronUp, Maximize, Minimize, RotateCcw, X };
 
 const TOOL_LABELS = { collapse: 'Collapse', expand: 'Expand', maximize: 'Maximize', restore: 'Restore', reload: 'Reload', close: 'Close' };
 
@@ -51,6 +55,7 @@ export default function Card({
   className,
   children,
 }) {
+  const { ChevronDown, ChevronUp, Maximize, Minimize, RotateCcw, X } = useIcons(ICONS);
   const small = size === 'small';
   const labels = useComponentLocale('Card', TOOL_LABELS, toolLabels);
   const [innerCollapsed, setInnerCollapsed] = useState(defaultCollapsed);

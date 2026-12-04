@@ -6,8 +6,7 @@
  * iframe: 1500
  */
 import { useMemo, useState } from 'react';
-import { ArrowRight, PackageCheck, Save, Send, Truck } from 'lucide-react';
-import { Alert, Button, Card, Col, ConfigProvider, DatePicker, Descriptions, EditableGrid, Form, Input, PrintLayout, Row, Select, Steps, Tag, Timeline, idID, message } from '@/components';
+import { Alert, ArrowRightIcon, Button, Card, Col, ConfigProvider, DatePicker, Descriptions, EditableGrid, Form, Input, PackageCheckIcon, PrintLayout, Row, SaveIcon, Select, SendIcon, Steps, Tag, Timeline, TruckIcon, idID, message } from '@/components';
 import { Shell } from '../templates-shared/_shell.jsx';
 import { WH_APP, WH_MENU, WH_NOTIFICATIONS, WH_USER } from '../templates-wh-shared/_menu.jsx';
 import { DAY_MS, ITEMS, NOW, WAREHOUSES, formatDate, qty, warehouseName } from '../templates-wh-shared/_data.js';
@@ -100,9 +99,9 @@ export default function Demo() {
     }
   };
   const nextLabel = [
-    { text: 'Ajukan transfer', icon: <Send /> },
-    { text: 'Kirim barang', icon: <Truck /> },
-    { text: 'Konfirmasi diterima', icon: <PackageCheck /> },
+    { text: 'Ajukan transfer', icon: <SendIcon /> },
+    { text: 'Kirim barang', icon: <TruckIcon /> },
+    { text: 'Konfirmasi diterima', icon: <PackageCheckIcon /> },
   ][stage];
 
   const printLines = filled.map((l, i) => ({ key: l.key, no: i + 1, code: l.code, item: l.name ?? '-', qty: l.qty ?? 0, unit: l.unit ?? '', note: l.note ?? '' }));
@@ -131,7 +130,7 @@ export default function Demo() {
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="flex flex-wrap items-center gap-2 text-lg font-semibold">
                   {warehouseName(header.source)}
-                  <ArrowRight className="size-4 text-ink/65 dark:text-ink-dark/65" aria-label="ke" />
+                  <ArrowRightIcon className="size-4 text-ink/65 dark:text-ink-dark/65" aria-label="ke" />
                   {warehouseName(header.destination)}
                 </h2>
                 <Tag color={STAGES[stage].tag}>{STAGES[stage].label}</Tag>
@@ -141,7 +140,7 @@ export default function Demo() {
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Button icon={<Save />} disabled={locked} onClick={() => message.success('Draf transfer disimpan')}>
+              <Button icon={<SaveIcon />} disabled={locked} onClick={() => message.success('Draf transfer disimpan')}>
                 Simpan draf
               </Button>
               {nextLabel && (

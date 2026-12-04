@@ -4,19 +4,18 @@
  * description: actions berisi array elemen yang tampil sebagai baris aksi di bagian bawah, dibagi rata.
  * description.en: actions takes an array of elements shown as an action bar at the bottom, split evenly.
  */
-import { Eye, Pencil, RefreshCw, Trash2 } from 'lucide-react';
-import { Button, Card } from '@/components';
+import { Button, Card, EyeIcon, PencilIcon, RefreshCwIcon, Trash2Icon } from '@/components';
 
 export default function Demo() {
   return (
     <Card
       className="max-w-md"
       title="Latest Vendors"
-      extra={<Button type="text" size="small" icon={<RefreshCw />} aria-label="Refresh" />}
+      extra={<Button type="text" size="small" icon={<RefreshCwIcon />} aria-label="Refresh" />}
       actions={[
-        <Button key="view" type="text" size="small" icon={<Eye />}>View</Button>,
-        <Button key="edit" type="text" size="small" icon={<Pencil />}>Edit</Button>,
-        <Button key="delete" type="text" size="small" danger icon={<Trash2 />}>Delete</Button>,
+        <Button key="view" type="text" size="small" icon={<EyeIcon />}>View</Button>,
+        <Button key="edit" type="text" size="small" icon={<PencilIcon />}>Edit</Button>,
+        <Button key="delete" type="text" size="small" danger icon={<Trash2Icon />}>Delete</Button>,
       ]}
     >
       <ul className="list-inside list-disc">

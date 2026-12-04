@@ -5,8 +5,7 @@
  * description.en: disabled makes the button unclickable, loading shows a spinner and blocks clicks (useful while saving), block makes the button as wide as its container. htmlType="submit" for form submit buttons.
  */
 import { useState } from 'react';
-import { Save } from 'lucide-react';
-import { Button } from '@/components';
+import { Button, SaveIcon } from '@/components';
 
 export default function Demo() {
   const [saving, setSaving] = useState(false);
@@ -21,7 +20,7 @@ export default function Demo() {
       <div className="flex flex-wrap items-center gap-2">
         <Button type="primary" disabled>Disabled</Button>
         <Button disabled>Disabled</Button>
-        <Button type="primary" icon={<Save />} loading={saving} onClick={save}>
+        <Button type="primary" icon={<SaveIcon />} loading={saving} onClick={save}>
           {saving ? 'Saving...' : 'Click to save'}
         </Button>
       </div>

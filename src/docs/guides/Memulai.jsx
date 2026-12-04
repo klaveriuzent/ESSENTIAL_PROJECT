@@ -148,13 +148,12 @@ tests/                 ← test logika murni (*.test.js), dijalankan dengan npm 
       <P>
         Import komponen lewat alias <C>@/</C> (menunjuk ke folder <C>src/</C>):
       </P>
-      <CodeBlock>{`import { Card, Statistic } from '@/components';
-import { ClipboardList } from 'lucide-react';
+      <CodeBlock>{`import { Card, ClipboardListIcon, Statistic } from '@/components';
 
 export default function Dashboard() {
   return (
     <>
-      <Card><Statistic title="Purchase Request" value={150} prefix={<ClipboardList />} /></Card>
+      <Card><Statistic title="Purchase Request" value={150} prefix={<ClipboardListIcon />} /></Card>
       <Card title="Summary">Card content</Card>
     </>
   );

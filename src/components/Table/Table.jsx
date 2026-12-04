@@ -1,6 +1,7 @@
 import { createContext, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown, ChevronUp, Columns3, Download, Filter, Minus, Plus, Printer, X } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { PADDING_Y, cx, unless } from '../../lib/cx.js';
 import ChoiceBox from '../../lib/choiceBox.jsx';
 import { getFocusable, moveFocus, trapTab } from '../../lib/focus.js';
@@ -34,6 +35,9 @@ import {
   toXlsxSheet,
   VALUELESS,
 } from './tableUtils.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { Check, ChevronDown, ChevronUp, Columns3, Download, Filter, Minus, Plus, Printer, X };
 
 /*
  * Table (dataSource, columns, rowKey, pagination, rowSelection, ...),
@@ -230,6 +234,7 @@ const panelClass =
 
 /** Filter dropdown: checkbox list + Reset / OK. */
 function FilterDropdown({ column, value, onConfirm, locale }) {
+  const { Filter } = useIcons(ICONS);
   const [draft, setDraft] = useState(value);
   const { open, pos, close, toggle, buttonRef, panelRef } = usePopover({ onOpen: () => setDraft(value) });
   const active = value.length > 0;
@@ -312,6 +317,7 @@ function FilterRowCell({ type, filter, onChange, locale, label }) {
 
 /** filterRow="menu" cell: value input + filter button that opens an operator menu. */
 function FilterMenuCell({ type, filter, onChange, locale, label }) {
+  const { Check, Filter, X } = useIcons(ICONS);
   const operator = filter?.operator ?? defaultOperator(type);
   const value = filter?.value ?? '';
   const valueless = VALUELESS.includes(operator);
@@ -472,6 +478,7 @@ function Spacer({ height, colSpan }) {
 
 /** Square +/- button of an expandable row. */
 function ExpandIcon({ expanded, onClick, label }) {
+  const { Minus, Plus } = useIcons(ICONS);
   return (
     <button
       type="button"
@@ -564,6 +571,7 @@ export default function Table({
   'aria-labelledby': ariaLabelledby,
 }) {
   // texts: defaults < ConfigProvider locale.Table < locale prop (filterOperators merge per operator)
+  const { ChevronDown, ChevronUp, Columns3, Download, Printer } = useIcons(ICONS);
   const locale = useComponentLocale('Table', DEFAULT_LOCALE, localeProp);
   const FilterCell = filterRow === 'menu' ? FilterMenuCell : FilterRowCell;
   const pagination = paginationProp === false ? null : { ...paginationProp };

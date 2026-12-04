@@ -1,8 +1,12 @@
 import { cloneElement, isValidElement, useEffect, useId, useRef, useState } from 'react';
 import { CircleAlert, Eye, FileText, Image as ImageIcon, Loader2, Trash2 } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import { fullWidthUnless, useFieldProps } from '../Form/context.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { CircleAlert, Eye, FileText, Image: ImageIcon, Loader2, Trash2 };
 
 /** Return this from beforeUpload to drop the file completely (Upload.LIST_IGNORE). */
 const LIST_IGNORE = Symbol('LIST_IGNORE');
@@ -48,6 +52,7 @@ const iconButton =
   'flex size-6 shrink-0 cursor-pointer items-center justify-center rounded text-ink/65 dark:text-ink-dark/65 transition-colors hover:bg-black/5 hover:text-ink dark:hover:text-ink-dark dark:hover:bg-white/10 [&_svg]:size-4';
 
 function ListItem({ file, listType, onRemove, onPreview, disabled, locale }) {
+  const { CircleAlert, Eye, FileText, Image: ImageIcon, Loader2, Trash2 } = useIcons(ICONS);
   const error = file.status === 'error';
   const uploading = file.status === 'uploading';
   const thumb = file.thumbUrl ?? file.url;

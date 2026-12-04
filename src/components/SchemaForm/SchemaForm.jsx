@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useReducer } from 'react';
 import { cx } from '../../lib/cx.js';
 import { Paperclip } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import Form from '../Form/Form.jsx';
 import { useFieldProps } from '../Form/context.js';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
@@ -36,6 +37,9 @@ import {
   validateSchema,
   visibleValues,
 } from './schemaForm.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { Paperclip };
 
 const DEFAULT_LOCALE = {
   submit: 'Submit',
@@ -138,6 +142,7 @@ function SchemaForm({
   locale: localeProp,
   className,
 }) {
+  const { Paperclip } = useIcons(ICONS);
   const locale = useComponentLocale('SchemaForm', DEFAULT_LOCALE, localeProp);
   const fmt = useFormatLocale();
   const [store] = Form.useForm(formProp);

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import Button from '../Button/Button.jsx';
 import { useControlled } from '../Form/context.js';
@@ -25,6 +26,9 @@ import {
   toLocalISO,
   visibleDays,
 } from './schedulerUtils.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { ChevronLeft, ChevronRight };
 
 const DEFAULT_LOCALE = {
   today: 'Today',
@@ -133,6 +137,7 @@ export default function Scheduler({
   style,
   'aria-label': ariaLabel,
 }) {
+  const { ChevronLeft, ChevronRight } = useIcons(ICONS);
   const locale = useComponentLocale('Scheduler', DEFAULT_LOCALE, localeProp);
   const { lang } = useFormatLocale();
   const [view, setView] = useControlled(viewProp, defaultView);

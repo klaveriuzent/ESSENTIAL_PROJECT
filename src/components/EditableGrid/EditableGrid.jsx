@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Plus, Redo2, Trash2, Undo2 } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import Button from '../Button/Button.jsx';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
@@ -20,6 +21,9 @@ import {
   summarize,
   validateRows,
 } from './editableGridUtils.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { Plus, Redo2, Trash2, Undo2 };
 
 const DEFAULT_LOCALE = {
   addRow: 'Add row',
@@ -98,6 +102,7 @@ export default function EditableGrid({
   id: idProp,
   'aria-label': ariaLabel,
 }) {
+  const { Plus, Redo2, Trash2, Undo2 } = useIcons(ICONS);
   const locale = useComponentLocale('EditableGrid', DEFAULT_LOCALE, localeProp);
   const field = useFieldProps({ disabled: readOnlyProp || undefined, id: idProp });
   const readOnly = field.disabled;

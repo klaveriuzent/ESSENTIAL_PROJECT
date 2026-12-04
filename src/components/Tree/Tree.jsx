@@ -1,9 +1,13 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronRight, Minus } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import { useControlled } from '../Form/context.js';
 import { conductCheck, indexTree, parentKeys, searchTree, textOfTitle, toggleCheck, visibleRows } from './treeUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { Check, ChevronRight, Minus };
 
 const DEFAULT_LOCALE = { empty: 'No data' };
 const INDENT = 'w-6'; // one level of indentation; guide lines sit in its middle
@@ -26,6 +30,7 @@ function Highlight({ title, search }) {
 
 /** Checkbox look drawn without an input: the whole row is the control for screen readers. */
 function CheckMark({ state, disabled }) {
+  const { Check, Minus } = useIcons(ICONS);
   const on = state === true;
   const mixed = state === 'mixed';
   return (
@@ -97,6 +102,7 @@ export default function Tree({
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledby,
 }) {
+  const { ChevronRight } = useIcons(ICONS);
   const locale = useComponentLocale('Tree', DEFAULT_LOCALE, localeProp);
   const index = useMemo(() => indexTree(treeData), [treeData]);
   const autoId = useId();

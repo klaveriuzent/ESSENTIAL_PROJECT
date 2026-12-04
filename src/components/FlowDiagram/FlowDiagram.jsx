@@ -24,6 +24,7 @@ import {
   WandSparkles,
   X,
 } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import Dropdown from '../Dropdown/Dropdown.jsx';
 import FlowNote from './FlowNote.jsx';
 import Minimap from './Minimap.jsx';
@@ -54,6 +55,9 @@ import {
   validateFlow,
 } from './flow.js';
 
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { Check, CircleAlert, CircleCheck, ClipboardPaste, Clock, Copy, Group, Loader2, Maximize, Minus, Pencil, Plus, Redo2, Scissors, SquareDashed, StickyNote, Trash2, Undo2, Ungroup, Unlink, WandSparkles, X };
+
 const THEME = ['primary', 'secondary', 'success', 'danger', 'warning', 'info'];
 const colorVar = (c) => (THEME.includes(c) ? `var(--color-${c})` : c);
 const fgVar = (c) => (THEME.includes(c) ? `var(--fg-${c})` : c);
@@ -74,11 +78,12 @@ const NOTE_H = 120;
 // copied steps, shared by every diagram on the page: clip = { nodes, edges, pastes }
 const shared = { clip: null };
 
+// icon: drawn with the diagram's icon set (I)
 const STATUS = {
-  done: { badge: 'bg-success text-white', icon: <Check strokeWidth={3} />, label: 'done' },
-  running: { badge: 'bg-primary text-white', icon: <Loader2 className="animate-spin" strokeWidth={3} />, label: 'running' },
-  error: { badge: 'bg-danger text-white', icon: <X strokeWidth={3} />, label: 'failed' },
-  waiting: { badge: 'bg-gray-400 text-white dark:bg-gray-500', icon: <Clock strokeWidth={3} />, label: 'waiting' },
+  done: { badge: 'bg-success text-white', icon: (I) => <I.Check strokeWidth={3} />, label: 'done' },
+  running: { badge: 'bg-primary text-white', icon: (I) => <I.Loader2 className="animate-spin" strokeWidth={3} />, label: 'running' },
+  error: { badge: 'bg-danger text-white', icon: (I) => <I.X strokeWidth={3} />, label: 'failed' },
+  waiting: { badge: 'bg-gray-400 text-white dark:bg-gray-500', icon: (I) => <I.Clock strokeWidth={3} />, label: 'waiting' },
 };
 
 const DEFAULT_LOCALE = {
@@ -230,6 +235,7 @@ export default function FlowDiagram({
   'aria-label': ariaLabel,
   className,
 }) {
+  const { Check, CircleAlert, CircleCheck, ClipboardPaste, Clock, Copy, Group, Loader2, Maximize, Minus, Pencil, Plus, Redo2, Scissors, SquareDashed, StickyNote, Trash2, Undo2, Ungroup, Unlink, WandSparkles, X } = useIcons(ICONS);
   const locale = useComponentLocale('FlowDiagram', DEFAULT_LOCALE, localeProp);
   const templates = nodeTemplates?.length ? nodeTemplates : [{ title: locale.newStep }];
   const viewRef = useRef(null);
@@ -1395,7 +1401,7 @@ export default function FlowDiagram({
                 )}
                 {st && (
                   <span aria-hidden="true" className={cx('absolute -top-1.5 -right-1.5 flex size-[18px] items-center justify-center rounded-full ring-2 ring-page dark:ring-page-dark [&_svg]:size-2.5', st.badge)}>
-                    {st.icon}
+                    {st.icon({ Check, Clock, Loader2, X })}
                   </span>
                 )}
                 {/* input dot */}

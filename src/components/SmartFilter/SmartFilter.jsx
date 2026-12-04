@@ -1,10 +1,14 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Loader2, WandSparkles, X } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import Button from '../Button/Button.jsx';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
 import { FIELD_SIZES, fieldBox, useControlled, useFieldProps } from '../Form/context.js';
 import { parseQuery } from './smartFilterUtils.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { Loader2, WandSparkles, X };
 
 const DEFAULT_LOCALE = {
   placeholder: 'Describe what you are looking for, e.g. "orders over 100m this month, pending"',
@@ -95,6 +99,7 @@ export default function SmartFilter({
   style,
   'aria-label': ariaLabel,
 }) {
+  const { Loader2, WandSparkles, X } = useIcons(ICONS);
   const locale = useComponentLocale('SmartFilter', DEFAULT_LOCALE, localeProp);
   const fmt = useFormatLocale();
   const { size, disabled, variant } = useFieldProps({ size: sizeProp, disabled: disabledProp });

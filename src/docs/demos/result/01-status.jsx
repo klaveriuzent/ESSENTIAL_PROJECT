@@ -5,8 +5,7 @@
  * description.en: status success, info, warning, or error with a title, subTitle, and buttons in extra. children puts extra details in a grey box, such as the reasons for a rejection.
  * control: status = success | info | warning | error
  */
-import { CircleX } from 'lucide-react';
-import { Button, Result } from '@/components';
+import { Button, CircleXIcon, Result } from '@/components';
 
 const content = {
   success: {
@@ -36,8 +35,8 @@ export default function Demo({ status = 'success' }) {
       {status === 'error' && (
         <div className="space-y-2">
           <p className="font-medium">The request has these problems:</p>
-          <p className="flex items-center gap-2"><CircleX className="size-4 text-danger dark:text-danger-light" /> Item 2 has no cost center.</p>
-          <p className="flex items-center gap-2"><CircleX className="size-4 text-danger dark:text-danger-light" /> The delivery date is in the past.</p>
+          <p className="flex items-center gap-2"><CircleXIcon className="size-4 text-danger dark:text-danger-light" /> Item 2 has no cost center.</p>
+          <p className="flex items-center gap-2"><CircleXIcon className="size-4 text-danger dark:text-danger-light" /> The delivery date is in the past.</p>
         </div>
       )}
     </Result>

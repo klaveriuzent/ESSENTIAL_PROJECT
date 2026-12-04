@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { MessageSquare, Paperclip, Reply, Send } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import { fullTime, relativeTime } from '../../lib/time.js';
 import { useNow } from '../../lib/useNow.js';
@@ -7,6 +8,9 @@ import Avatar, { initialsOf } from '../Avatar/Avatar.jsx';
 import Button from '../Button/Button.jsx';
 import { insertMention, matchNames, mentionQuery, mentionsIn, parseMentions } from './mentions.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { MessageSquare, Paperclip, Reply, Send };
 
 const DEFAULT_LOCALE = {
   placeholder: 'Write a comment… type @ to mention someone',
@@ -61,6 +65,7 @@ function Content({ content, names }) {
 
 /** Text box with @mention suggestions, Ctrl+Enter to send; onSubmit may return a Promise. */
 function Composer({ user, names, placeholder, initial = '', autoFocus, onSubmit, onCancel, locale, compact }) {
+  const { Send } = useIcons(ICONS);
   const [text, setText] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [query, setQuery] = useState(null); // { start, query }
@@ -213,6 +218,7 @@ function Composer({ user, names, placeholder, initial = '', autoFocus, onSubmit,
  * @param {object} locale                       texts and `lang` for relative times
  */
 export default function CommentThread({ items = [], onSubmit, users = [], currentUser, order = 'oldest', showFilter, allowReply = true, placeholder, locale: localeProp, className }) {
+  const { MessageSquare, Paperclip, Reply } = useIcons(ICONS);
   const locale = useComponentLocale('CommentThread', DEFAULT_LOCALE, localeProp);
   const now = useNow(60000);
   const [filter, setFilter] = useState('all');

@@ -4,8 +4,7 @@
  * description: listType="picture-card" menampilkan kotak foto dengan tombol pratinjau dan hapus saat kursor diarahkan; maxCount membatasi jumlah file (tombol tambah hilang saat penuh). listType="picture" menampilkan daftar dengan thumbnail.
  * description.en: listType="picture-card" shows photo tiles with preview and remove buttons on hover; maxCount limits the number of files (the add tile disappears when full). listType="picture" shows a list with thumbnails.
  */
-import { Plus, Upload as UploadIcon } from 'lucide-react';
-import { Button, Upload } from '@/components';
+import { Button, PlusIcon, Upload, UploadIcon } from '@/components';
 import { fakeRequest } from './_fakeRequest.js';
 
 const sample =
@@ -23,7 +22,7 @@ export default function Demo() {
         defaultFileList={[{ uid: 'p1', name: 'warehouse.png', status: 'done', url: sample, type: 'image/png' }]}
         onPreview={(file) => window.open(file.url ?? file.thumbUrl, '_blank')}
       >
-        <Plus className="size-5 text-ink/65 dark:text-ink-dark/65" />
+        <PlusIcon className="size-5 text-ink/65 dark:text-ink-dark/65" />
         <span className="text-ink/70 dark:text-ink-dark/70">Upload</span>
       </Upload>
       <Upload listType="picture" accept="image/*" customRequest={fakeRequest} className="max-w-md">

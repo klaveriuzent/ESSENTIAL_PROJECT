@@ -4,17 +4,16 @@
  * description: color menerima nama status (success, processing, error, warning, default), warna tema, warna bernama seperti blue atau purple, atau warna CSS apa saja (latar solid). icon menaruh ikon di depan teks; bordered={false} menghapus garis tepi.
  * description.en: color takes a status name (success, processing, error, warning, default), a theme color, a named color such as blue or purple, or any CSS color (solid background). icon puts an icon before the text; bordered={false} removes the border.
  */
-import { CircleCheck, CircleX, Clock, Loader2 } from 'lucide-react';
-import { Tag } from '@/components';
+import { CircleCheckIcon, CircleXIcon, ClockIcon, Loader2Icon, Tag } from '@/components';
 
 export default function Demo() {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
-        <Tag color="success" icon={<CircleCheck />}>Approved</Tag>
-        <Tag color="processing" icon={<Loader2 className="animate-spin" />}>In review</Tag>
-        <Tag color="warning" icon={<Clock />}>Pending</Tag>
-        <Tag color="error" icon={<CircleX />}>Rejected</Tag>
+        <Tag color="success" icon={<CircleCheckIcon />}>Approved</Tag>
+        <Tag color="processing" icon={<Loader2Icon className="animate-spin" />}>In review</Tag>
+        <Tag color="warning" icon={<ClockIcon />}>Pending</Tag>
+        <Tag color="error" icon={<CircleXIcon />}>Rejected</Tag>
         <Tag>Draft</Tag>
       </div>
       <div className="flex flex-wrap gap-2">

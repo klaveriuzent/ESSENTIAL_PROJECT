@@ -1,8 +1,12 @@
 import { Fragment } from 'react';
 import { ChevronDown, ChevronRight } from '../../lib/icons.jsx';
+import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import Dropdown from '../Dropdown/Dropdown.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { ChevronDown, ChevronRight };
 
 // the current (last) item: full text color and a heavier weight, not the muted link color
 const currentClass = 'inline-flex items-center gap-1 font-medium text-ink dark:text-ink-dark [&_svg]:size-4';
@@ -21,7 +25,9 @@ const DEFAULT_LOCALE = { label: 'Breadcrumb' };
  * @param {(item, params, items, paths) => React.ReactNode} itemRender  custom rendering, e.g. router links
  * @param {object} params        passed to itemRender
  */
-export default function Breadcrumb({ locale: localeProp, items = [], separator = <ChevronRight />, itemRender, params = {}, className }) {
+export default function Breadcrumb({ locale: localeProp, items = [], separator: separatorProp, itemRender, params = {}, className }) {
+  const { ChevronDown, ChevronRight } = useIcons(ICONS);
+  const separator = separatorProp === undefined ? <ChevronRight /> : separatorProp;
   const locale = useComponentLocale('Breadcrumb', DEFAULT_LOCALE, localeProp);
   const paths = [];
 
