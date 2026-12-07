@@ -3,6 +3,7 @@ import notification from '../Notification/Notification.jsx';
 import { ConfigContext, ThemeVarsContext, mergeLocale } from './context.js';
 import { setDetachedIcons } from './icons.js';
 import { themeVars } from './theme.js';
+import { mergeProps } from './componentProps.js';
 
 export { themeVars };
 
@@ -24,10 +25,16 @@ export { themeVars };
  *                                     size, strokeWidth, aria-hidden, other SVG attributes). Define them
  *                                     once (module level), not inline. Nested providers merge per name;
  *                                     a component's own icon props (suffixIcon, expandIcon, ...) still win.
+ * @param {object} components          default props per component, keyed by component name:
+ *                                     { Button: { shape: 'round' }, Card: { classNames: { header: '...' } } }.
+ *                                     The props given where a component is used still win; className,
+ *                                     style, classNames and styles merge. Nested providers merge per
+ *                                     component name.
  */
-export default function ConfigProvider({ locale, componentSize, componentDisabled, variant, theme, icons: iconsProp, children }) {
+export default function ConfigProvider({ locale, componentSize, componentDisabled, variant, theme, icons: iconsProp, components: componentsProp, children }) {
   const parent = useContext(ConfigContext);
   const icons = useStableMap(iconsProp);
+  const components = useStableMap(componentsProp, 2);
   const value = useMemo(() => {
     const next = { ...parent };
     if (locale) {
@@ -39,8 +46,12 @@ export default function ConfigProvider({ locale, componentSize, componentDisable
     if (variant !== undefined) next.variant = variant;
     if (theme) next.theme = { ...parent.theme, ...theme };
     if (icons) next.icons = { ...parent.icons, ...icons };
+    if (components) {
+      next.components = { ...parent.components };
+      for (const [k, v] of Object.entries(components)) next.components[k] = mergeProps(parent.components?.[k], v);
+    }
     return next;
-  }, [parent, locale, componentSize, componentDisabled, variant, theme, icons]);
+  }, [parent, locale, componentSize, componentDisabled, variant, theme, icons, components]);
 
   // notifications render in their own root, outside this tree: hand them their texts directly
   const notificationLocale = value.locale?.Notification;
@@ -69,18 +80,22 @@ export default function ConfigProvider({ locale, componentSize, componentDisable
   );
 }
 
-/** The same object while its entries stay the same, so an inline `icons={{ X: MyClose }}` does not re-render every consumer. */
-function useStableMap(map) {
+/**
+ * The same object while its entries stay the same, so an inline `icons={{ X: MyClose }}` does not
+ * re-render every consumer. depth 2 also compares one level further down (components={{ Button: {...} }}).
+ */
+function useStableMap(map, depth = 1) {
   const ref = useRef(map);
   const prev = ref.current;
-  if (prev !== map && !shallowEqual(prev, map)) ref.current = map;
+  if (prev !== map && !shallowEqual(prev, map, depth)) ref.current = map;
   return ref.current;
 }
 
-function shallowEqual(a, b) {
-  if (!a || !b) return a === b;
+function shallowEqual(a, b, depth = 1) {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
   const ka = Object.keys(a);
-  return ka.length === Object.keys(b).length && ka.every((k) => a[k] === b[k]);
+  return ka.length === Object.keys(b).length && ka.every((k) => a[k] === b[k] || (depth > 1 && shallowEqual(a[k], b[k], depth - 1)));
 }
 
 ConfigProvider.useConfig = () => useContext(ConfigContext);

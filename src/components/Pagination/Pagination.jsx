@@ -1,12 +1,13 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
+import { cx, tw } from '../../lib/cx.js';
 import { useControlled } from '../Form/context.js';
 import Input from '../Input/Input.jsx';
 import Select from '../Select/Select.jsx';
 import { pageItems } from './pageItems.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight };
@@ -26,11 +27,11 @@ const DEFAULT_LOCALE = {
 };
 
 /** Ellipsis that turns into a double arrow on hover. */
-function JumpButton({ dir, onClick, label, className, disabled }) {
+function JumpButton({ dir, onClick, label, className, disabled, ...slotProps }) {
   const { ChevronsLeft, ChevronsRight } = useIcons(ICONS);
   const Icon = dir < 0 ? ChevronsLeft : ChevronsRight;
   return (
-    <button type="button" title={label} aria-label={label} disabled={disabled} onClick={onClick} className={cx('group/jump', className)}>
+    <button type="button" title={label} aria-label={label} disabled={disabled} onClick={onClick} {...slotProps} className={cx('group/jump', className)}>
       {/* the arrow also shows on keyboard focus, not only on hover */}
       <span className="tracking-widest text-ink/65 group-hover/jump:hidden group-focus-visible/jump:hidden dark:text-ink-dark/65">•••</span>
       <Icon className="hidden size-4 text-primary dark:text-primary-light group-hover/jump:block group-focus-visible/jump:block" />
@@ -60,8 +61,15 @@ function JumpButton({ dir, onClick, label, className, disabled }) {
  * @param {boolean} hideOnSinglePage
  * @param {boolean} disabled
  * @param {object} locale                    override texts
+ * @param {(page, type, originalElement) => ReactNode} itemRender   replace a button; type is 'page' | 'prev' |
+ *                                           'next' | 'jump-prev' | 'jump-next'; return originalElement to keep it
+ * @param {object} classNames / styles       class / style per part: root, total, prev, next, item, item-active,
+ *                                           jump, simple, page-of, size-changer, quick-jumper
+ *                                           (parts carry data-slot="pagination-<part>")
+ * Defaults can come from <ConfigProvider components={{ Pagination: {...} }}>.
  */
-export default function Pagination({
+export default function Pagination(props) {
+  const {
   current: currentProp,
   defaultCurrent = 1,
   pageSize: pageSizeProp,
@@ -80,8 +88,14 @@ export default function Pagination({
   hideOnSinglePage = false,
   disabled = false,
   locale: localeProp,
+  itemRender,
   className,
-}) {
+  style,
+  classNames,
+  styles,
+  ...rest
+  } = useComponentProps('Pagination', props);
+  const slot = slots('pagination', { className, style, classNames, styles });
   const { ChevronLeft, ChevronRight } = useIcons(ICONS);
   const locale = useComponentLocale('Pagination', DEFAULT_LOCALE, localeProp);
   const [pageSize, setPageSize] = useControlled(pageSizeProp, defaultPageSize);
@@ -130,53 +144,75 @@ export default function Pagination({
     'hover:bg-black/5 disabled:hover:bg-transparent dark:hover:bg-white/10'
   );
   const sizes = [...new Set([...pageSizeOptions, pageSize])].sort((a, b) => a - b);
+  // part props computed once per render, not per page button
+  const itemProps = slot('item', button);
+  const activeProps = slot('item', cx(buttonBase, pills ? 'bg-primary font-medium text-white' : 'border border-primary font-medium text-primary dark:text-primary-light'));
+  if (classNames?.['item-active']) activeProps.className = tw(activeProps.className, classNames['item-active']);
+  if (styles?.['item-active']) activeProps.style = { ...activeProps.style, ...styles['item-active'] };
+  const jumpProps = slot('jump', button);
+  const render = (page, type, el) => (itemRender ? itemRender(page, type, el) : el);
+  const prevButton = minimal ? (
+    <button
+      type="button"
+      aria-label={locale.prevPage}
+      disabled={disabled || current <= 1}
+      onClick={() => go(current - 1)}
+      {...slot('prev', cx(buttonBase, 'gap-1 border border-line pr-3 pl-2 hover:border-primary hover:text-primary dark:hover:text-primary-light disabled:hover:border-line disabled:hover:text-inherit dark:border-line-dark'))}
+    >
+      <ChevronLeft className="size-4" />
+      {locale.prevText}
+    </button>
+  ) : (
+    <button type="button" aria-label={locale.prevPage} disabled={disabled || current <= 1} onClick={() => go(current - 1)} {...slot('prev', button)}>
+      <ChevronLeft className="size-4" />
+    </button>
+  );
+  const nextButton = minimal ? (
+    <button
+      type="button"
+      aria-label={locale.nextPage}
+      disabled={disabled || current >= count}
+      onClick={() => go(current + 1)}
+      {...slot('next', cx(buttonBase, 'gap-1 border border-line pr-2 pl-3 hover:border-primary hover:text-primary dark:hover:text-primary-light disabled:hover:border-line disabled:hover:text-inherit dark:border-line-dark'))}
+    >
+      {locale.nextText}
+      <ChevronRight className="size-4" />
+    </button>
+  ) : (
+    <button type="button" aria-label={locale.nextPage} disabled={disabled || current >= count} onClick={() => go(current + 1)} {...slot('next', button)}>
+      <ChevronRight className="size-4" />
+    </button>
+  );
 
   return (
     <nav
       aria-label="Pagination"
-      className={cx(
-        'flex flex-wrap items-center gap-x-1.5 gap-y-2 text-ink dark:text-ink-dark',
-        { start: 'justify-start', center: 'justify-center', end: 'justify-end' }[align],
-        disabled && 'pointer-events-none opacity-50',
-        className
+      {...rest}
+      {...slot(
+        'root',
+        cx(
+          'flex flex-wrap items-center gap-x-1.5 gap-y-2 text-ink dark:text-ink-dark',
+          { start: 'justify-start', center: 'justify-center', end: 'justify-end' }[align],
+          disabled && 'pointer-events-none opacity-50'
+        )
       )}
     >
-      {showTotal && <span className="mr-2 text-sm text-ink/70 dark:text-ink-dark/70">{showTotal(total, [from, to])}</span>}
+      {showTotal && <span {...slot('total', 'mr-2 text-sm text-ink/70 dark:text-ink-dark/70')}>{showTotal(total, [from, to])}</span>}
 
       {minimal ? (
         <>
-          <button
-            type="button"
-            aria-label={locale.prevPage}
-            disabled={disabled || current <= 1}
-            onClick={() => go(current - 1)}
-            className={cx(buttonBase, 'gap-1 border border-line pr-3 pl-2 hover:border-primary hover:text-primary dark:hover:text-primary-light disabled:hover:border-line disabled:hover:text-inherit dark:border-line-dark')}
-          >
-            <ChevronLeft className="size-4" />
-            {locale.prevText}
-          </button>
-          <span className="px-2 text-sm text-ink/70 tabular-nums dark:text-ink-dark/70" aria-live="polite">
+          {render(current - 1, 'prev', prevButton)}
+          <span {...slot('page-of', 'px-2 text-sm text-ink/70 tabular-nums dark:text-ink-dark/70')} aria-live="polite">
             {locale.pageOf(current, count)}
           </span>
-          <button
-            type="button"
-            aria-label={locale.nextPage}
-            disabled={disabled || current >= count}
-            onClick={() => go(current + 1)}
-            className={cx(buttonBase, 'gap-1 border border-line pr-2 pl-3 hover:border-primary hover:text-primary dark:hover:text-primary-light disabled:hover:border-line disabled:hover:text-inherit dark:border-line-dark')}
-          >
-            {locale.nextText}
-            <ChevronRight className="size-4" />
-          </button>
+          {render(current + 1, 'next', nextButton)}
         </>
       ) : (
-        <button type="button" aria-label={locale.prevPage} disabled={disabled || current <= 1} onClick={() => go(current - 1)} className={button}>
-          <ChevronLeft className="size-4" />
-        </button>
+        render(current - 1, 'prev', prevButton)
       )}
 
       {minimal ? null : simple ? (
-        <span className="flex items-center gap-1.5 text-sm">
+        <span {...slot('simple', 'flex items-center gap-1.5 text-sm')}>
           <Input
             size={small ? 'small' : 'middle'}
             value={jump ?? String(current)}
@@ -191,40 +227,38 @@ export default function Pagination({
           <span>{count}</span>
         </span>
       ) : (
-        pageItems(current, count).map((p) =>
-          typeof p === 'number' ? (
-            <button
-              key={p}
-              type="button"
-              aria-current={p === current ? 'page' : undefined}
-              disabled={disabled}
-              onClick={() => go(p)}
-              className={
-                p === current
-                  ? cx(buttonBase, pills ? 'bg-primary font-medium text-white' : 'border border-primary font-medium text-primary dark:text-primary-light')
-                  : button
-              }
-            >
-              {p}
-            </button>
-          ) : (
-            <JumpButton
-              key={p}
-              dir={p === 'prev-more' ? -1 : 1}
-              label={p === 'prev-more' ? locale.prev5 : locale.next5}
-              disabled={disabled}
-              onClick={() => go(current + (p === 'prev-more' ? -5 : 5))}
-              className={button}
-            />
-          )
-        )
+        pageItems(current, count).map((p) => (
+          <Fragment key={p}>
+            {typeof p === 'number'
+              ? render(
+                  p,
+                  'page',
+                  <button
+                    type="button"
+                    aria-current={p === current ? 'page' : undefined}
+                    disabled={disabled}
+                    onClick={() => go(p)}
+                    {...(p === current ? activeProps : itemProps)}
+                  >
+                    {p}
+                  </button>
+                )
+              : render(
+                  Math.min(Math.max(1, current + (p === 'prev-more' ? -5 : 5)), count),
+                  p === 'prev-more' ? 'jump-prev' : 'jump-next',
+                  <JumpButton
+                    dir={p === 'prev-more' ? -1 : 1}
+                    label={p === 'prev-more' ? locale.prev5 : locale.next5}
+                    disabled={disabled}
+                    onClick={() => go(current + (p === 'prev-more' ? -5 : 5))}
+                    {...jumpProps}
+                  />
+                )}
+          </Fragment>
+        ))
       )}
 
-      {!minimal && (
-        <button type="button" aria-label={locale.nextPage} disabled={disabled || current >= count} onClick={() => go(current + 1)} className={button}>
-          <ChevronRight className="size-4" />
-        </button>
-      )}
+      {!minimal && render(current + 1, 'next', nextButton)}
 
       {!simple && (showSizeChanger ?? total > 50) && (
         <Select
@@ -234,12 +268,13 @@ export default function Pagination({
           onChange={changeSize}
           aria-label={locale.pageSize}
           options={sizes.map((s) => ({ label: `${s} ${locale.itemsPerPage}`, value: s }))}
-          className="ml-1 w-32"
+          className={slot.cls('size-changer', 'ml-1 w-32')}
+          style={slot.sty('size-changer')}
         />
       )}
 
       {!simple && showQuickJumper && (
-        <span className="ml-1 flex items-center gap-1.5 text-sm text-ink/70 dark:text-ink-dark/70">
+        <span {...slot('quick-jumper', 'ml-1 flex items-center gap-1.5 text-sm text-ink/70 dark:text-ink-dark/70')}>
           {locale.jumpTo}
           <Input
             size={small ? 'small' : 'middle'}

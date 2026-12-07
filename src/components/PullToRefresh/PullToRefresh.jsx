@@ -3,6 +3,7 @@ import { Check, Loader2, createIcon } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 import { pullDistance, pullProgress, pullState } from './pullUtils.js';
 
 const ArrowDown = createIcon('ArrowDown', [
@@ -34,8 +35,12 @@ const DEFAULT_LOCALE = {
  * @param {boolean} disabled
  * @param {(state, { distance, progress }) => ReactNode} indicator   draw your own indicator
  * @param {number|string} height      the scroll area's height (or size it with className)
+ * @param {object} classNames / styles   class / style per part: root (the scroll area), refresh (the keyboard
+ *                                       button), indicator, content (data-slot="pull-to-refresh-<part>")
+ * Defaults for every PullToRefresh can come from <ConfigProvider components={{ PullToRefresh: {...} }}>.
  */
-export default function PullToRefresh({
+export default function PullToRefresh(props) {
+  const {
   onRefresh,
   threshold = 64,
   maxPull = 120,
@@ -47,8 +52,12 @@ export default function PullToRefresh({
   locale: localeProp,
   className,
   style,
+  classNames,
+  styles,
   children,
-}) {
+  ...rest // id, aria-*, data-* reach the root element
+  } = useComponentProps('PullToRefresh', props);
+  const slot = slots('pull-to-refresh', { className, style, classNames, styles });
   const { ArrowDown, Check, Loader2 } = useIcons(ICONS);
   const locale = useComponentLocale('PullToRefresh', DEFAULT_LOCALE, localeProp);
   const scrollRef = useRef(null);
@@ -168,18 +177,17 @@ export default function PullToRefresh({
   );
 
   return (
-    <div
-      ref={scrollRef}
-      className={cx('relative overflow-y-auto overscroll-y-contain', mouse && !disabled && 'cursor-grab active:cursor-grabbing', className)}
-      style={{ height, ...style }}
-    >
+    <div ref={scrollRef} {...rest} {...slot('root', cx('relative overflow-y-auto overscroll-y-contain', mouse && !disabled && 'cursor-grab active:cursor-grabbing'), height != null ? { height } : undefined)}>
       {/* keyboard / screen reader way to refresh */}
       {!disabled && (
         <button
           type="button"
           onClick={() => refresh()}
           disabled={refreshing}
-          className="sr-only z-[2] cursor-pointer focus:not-sr-only focus:absolute focus:inset-x-3 focus:top-2 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:shadow-md"
+          {...slot(
+            'refresh',
+            'sr-only z-[2] cursor-pointer focus:not-sr-only focus:absolute focus:inset-x-3 focus:top-2 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:shadow-md'
+          )}
         >
           {locale.refresh}
         </button>
@@ -189,13 +197,12 @@ export default function PullToRefresh({
       </div>
       <div
         aria-hidden="true"
-        className={cx('pointer-events-none absolute inset-x-0 top-0 flex items-end justify-center overflow-hidden', animate && 'transition-[height] duration-300 motion-reduce:transition-none')}
-        style={{ height: distance }}
+        {...slot('indicator', cx('pointer-events-none absolute inset-x-0 top-0 flex items-end justify-center overflow-hidden', animate && 'transition-[height] duration-300 motion-reduce:transition-none'), { height: distance })}
       >
         {/* nothing drawn at rest, so no sliver of the indicator peeks out */}
         {state !== 'idle' && <div className="pb-2">{indicator ? indicator(state, { distance, progress }) : defaultIndicator}</div>}
       </div>
-      <div className={cx(animate && 'transition-transform duration-300 motion-reduce:transition-none')} style={{ transform: distance ? `translate3d(0, ${distance}px, 0)` : undefined }}>
+      <div {...slot('content', cx(animate && 'transition-transform duration-300 motion-reduce:transition-none'), distance ? { transform: `translate3d(0, ${distance}px, 0)` } : undefined)}>
         {children}
       </div>
     </div>

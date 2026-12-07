@@ -8,15 +8,37 @@ export const FormConfigContext = createContext({});
 /** Per Form.Item: validation status, the id that links the label to the control, and the label's own id. */
 export const FormItemContext = createContext({});
 
-/** Merges a field's own props with what Form / Form.Item and ConfigProvider provide. */
-export function useFieldProps({ size, disabled, status, id, variant }) {
+/**
+ * size / disabled / variant from ConfigProvider `components` presets of a field (later names win),
+ * e.g. useFieldPreset('Input', 'Input.Password'). Pass the result as `preset` to useFieldProps so a
+ * preset sits under the Form's settings instead of over them.
+ */
+export function useFieldPreset(...names) {
+  const components = useContext(ConfigContext).components;
+  const out = {};
+  for (const n of names) {
+    const p = components?.[n];
+    if (!p) continue;
+    if (p.size !== undefined) out.size = p.size;
+    if (p.disabled !== undefined) out.disabled = p.disabled;
+    if (p.variant !== undefined) out.variant = p.variant;
+  }
+  return out;
+}
+
+/**
+ * Merges a field's own props with what Form / Form.Item and ConfigProvider provide.
+ * Order (first set wins): the field's own prop > Form > `preset` (ConfigProvider components, see
+ * useFieldPreset) > ConfigProvider componentSize / componentDisabled / variant > built-in default.
+ */
+export function useFieldProps({ size, disabled, status, id, variant, preset }) {
   const form = useContext(FormConfigContext);
   const item = useContext(FormItemContext);
   const config = useContext(ConfigContext);
   return {
-    size: size ?? form.size ?? config.componentSize ?? 'middle',
-    disabled: disabled ?? form.disabled ?? config.componentDisabled ?? false,
-    variant: variant ?? form.variant ?? config.variant ?? 'outlined',
+    size: size ?? form.size ?? preset?.size ?? config.componentSize ?? 'middle',
+    disabled: disabled ?? form.disabled ?? preset?.disabled ?? config.componentDisabled ?? false,
+    variant: variant ?? form.variant ?? preset?.variant ?? config.variant ?? 'outlined',
     status: status ?? item.status,
     id: id ?? item.id,
     labelId: item.labelId,

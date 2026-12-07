@@ -7,6 +7,7 @@ import { useNow } from '../../lib/useNow.js';
 import Tag from '../Tag/Tag.jsx';
 import { slaState } from './sla.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { CircleAlert, CircleCheck, Clock };
@@ -25,6 +26,7 @@ const DEFAULT_LOCALE = {
 const TAG_COLOR = { ok: 'processing', warn: 'warning', over: 'error', done: 'success', late: 'error' };
 const FG = { ok: 'var(--fg-primary)', warn: 'var(--fg-warning)', over: 'var(--fg-danger)', done: 'var(--fg-success)', late: 'var(--fg-danger)' };
 const BAR = { ok: 'bg-primary', warn: 'bg-warning', over: 'bg-danger', done: 'bg-success', late: 'bg-danger' };
+const THEME = ['primary', 'secondary', 'success', 'danger', 'warning', 'info'];
 
 /**
  * Time left until a deadline (service level), as a tag, colored text, or a bar of the time used. It counts down by
@@ -38,10 +40,33 @@ const BAR = { ok: 'bg-primary', warn: 'bg-warning', over: 'bg-danger', done: 'bg
  * @param {Date|string|number} doneAt       the work finished: shows early / late and stops
  * @param {'tag'|'text'|'bar'} variant      default tag
  * @param {(state: {remaining, elapsed, tone}) => ReactNode} format   own text
+ * @param {{ [tone]: { label?, color?, icon? } }} statusMap   per tone ('ok' | 'warn' | 'over' | 'done' | 'late'):
+ *        label: text, or (duration, state) => text; color: theme color or CSS color; icon: own icon
  * @param {() => void} onExpire             once, when the deadline passes while shown
  * @param {object} locale                   texts: left(d), overdue(d), doneEarly(d), doneOnTime, doneLate(d), due, units, lang
+ * @param {object} classNames / styles      class / style per part: root, tag, icon, label, time, track, bar
+ *                                          (parts carry data-slot="sla-badge-<part>")
+ * Defaults for every SlaBadge can come from <ConfigProvider components={{ SlaBadge: {...} }}>.
  */
-export default function SlaBadge({ deadline, start, warnAt, warnBefore, doneAt, variant = 'tag', format, onExpire, locale: localeProp, className }) {
+export default function SlaBadge(props) {
+  const {
+    deadline,
+    start,
+    warnAt,
+    warnBefore,
+    doneAt,
+    variant = 'tag',
+    format,
+    statusMap,
+    onExpire,
+    locale: localeProp,
+    className,
+    style,
+    classNames,
+    styles,
+    ...rest
+  } = useComponentProps('SlaBadge', props);
+  const slot = slots('sla-badge', { className, style, classNames, styles });
   const { CircleAlert, CircleCheck, Clock } = useIcons(ICONS);
   const locale = useComponentLocale('SlaBadge', DEFAULT_LOCALE, localeProp);
   // tick every second in the last hour, otherwise every 30 seconds; no ticking once done
@@ -58,51 +83,68 @@ export default function SlaBadge({ deadline, start, warnAt, warnBefore, doneAt, 
   }, [remaining < 0, doneAt]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const d = formatDuration(remaining, locale.units);
+  const own = statusMap?.[tone];
   const text = format
     ? format(state)
-    : tone === 'done'
-      ? remaining < 6e4
-        ? locale.doneOnTime
-        : locale.doneEarly(d)
-      : tone === 'late'
-        ? locale.doneLate(d)
-        : tone === 'over'
-          ? locale.overdue(d)
-          : locale.left(d);
-  const icon = tone === 'done' ? <CircleCheck /> : tone === 'over' || tone === 'late' ? <CircleAlert /> : <Clock />;
+    : own?.label != null
+      ? typeof own.label === 'function'
+        ? own.label(d, state)
+        : own.label
+      : tone === 'done'
+        ? remaining < 6e4
+          ? locale.doneOnTime
+          : locale.doneEarly(d)
+        : tone === 'late'
+          ? locale.doneLate(d)
+          : tone === 'over'
+            ? locale.overdue(d)
+            : locale.left(d);
+  const iconNode = own?.icon ?? (tone === 'done' ? <CircleCheck /> : tone === 'over' || tone === 'late' ? <CircleAlert /> : <Clock />);
+  const icon = iconNode ? <span {...slot('icon', 'inline-flex shrink-0')}>{iconNode}</span> : null;
+  // own color: a theme name or any CSS color
+  const fg = own?.color ? (THEME.includes(own.color) ? `var(--fg-${own.color})` : own.color) : FG[tone];
+  const label = <span {...slot('label')}>{text}</span>;
   const title = `${locale.due}: ${fullTime(deadline, locale.lang)}`;
 
   if (variant === 'text') {
     return (
-      <span title={title} className={cx('inline-flex items-center gap-1 text-sm font-medium whitespace-nowrap tabular-nums [&_svg]:size-3.5', className)} style={{ color: FG[tone] }}>
+      <span title={title} {...rest} {...slot('root', 'inline-flex items-center gap-1 text-sm font-medium whitespace-nowrap tabular-nums [&_svg]:size-3.5', { color: fg })}>
         {icon}
-        {text}
+        {label}
       </span>
     );
   }
 
   if (variant === 'bar') {
     const used = elapsed == null ? (remaining < 0 ? 1 : 0) : Math.min(1, elapsed);
+    const barColor = own?.color ? { background: THEME.includes(own.color) ? `var(--color-${own.color})` : own.color } : {};
     return (
-      <div title={title} className={cx('min-w-40', className)}>
+      <div title={title} {...rest} {...slot('root', 'min-w-40')}>
         <div className="mb-1 flex items-center justify-between gap-3 text-xs">
-          <span className="inline-flex items-center gap-1 font-medium tabular-nums [&_svg]:size-3.5" style={{ color: FG[tone] }}>
+          <span className="inline-flex items-center gap-1 font-medium tabular-nums [&_svg]:size-3.5" style={{ color: fg }}>
             {icon}
-            {text}
+            {label}
           </span>
-          <span className="text-ink/65 tabular-nums dark:text-ink-dark/65">{fullTime(deadline, locale.lang)}</span>
+          <span {...slot('time', 'text-ink/65 tabular-nums dark:text-ink-dark/65')}>{fullTime(deadline, locale.lang)}</span>
         </div>
-        <div className="h-1.5 overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/10" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(used * 100)} aria-label={typeof text === 'string' ? text : undefined}>
-          <div className={cx('h-full rounded-full transition-[width] duration-500', BAR[tone])} style={{ width: `${used * 100}%` }} />
+        <div
+          {...slot('track', 'h-1.5 overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/10')}
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(used * 100)}
+          aria-label={typeof text === 'string' ? text : undefined}
+        >
+          <div {...slot('bar', cx('h-full rounded-full transition-[width] duration-500', BAR[tone]), { width: `${used * 100}%`, ...barColor })} />
         </div>
       </div>
     );
   }
 
   return (
-    <span title={title} className={cx('inline-flex tabular-nums', className)}>
-      <Tag color={TAG_COLOR[tone]} icon={icon}>
-        {text}
+    <span title={title} {...rest} {...slot('root', 'inline-flex tabular-nums')}>
+      <Tag color={own?.color ?? TAG_COLOR[tone]} icon={icon} className={slot.cls('tag')} style={slot.sty('tag')}>
+        {label}
       </Tag>
     </span>
   );

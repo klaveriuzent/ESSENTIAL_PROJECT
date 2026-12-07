@@ -1,8 +1,9 @@
 import { Children, cloneElement, createContext, isValidElement, useContext, useEffect, useId, useReducer, useRef } from 'react';
-import { MARGIN_BOTTOM, cx, unless } from '../../lib/cx.js';
+import { cx } from '../../lib/cx.js';
 import { FormConfigContext, FormItemContext } from './context.js';
 import { RULE_MESSAGES, runRules } from './rules.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { mergeProps, slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 /*
  * Form:
@@ -115,10 +116,19 @@ const spanClass = (col) => col?.span && 'sm:flex-none sm:basis-(--col) sm:max-w-
  * @param disabled        disables every field
  * @param variant         field look for every field: 'outlined' | 'filled' | 'borderless' | 'underlined'
  * @param labelAlign      'left' (default) | 'right', horizontal layout
- * @param requiredMark    show a red * after the label of required fields
+ * @param requiredMark    true: a red * after the label of required fields; false: no mark; 'optional': no *,
+ *                        "(optional)" after the label of fields that are not required;
+ *                        (label, { required }) => ReactNode: draws the whole label content
  * @param colon           show ":" after labels (horizontal); off by default
+ * @param labelWidth      label width in the horizontal layout (number = px, or a CSS length); replaces labelCol
+ * @param itemClassNames  classNames for every Form.Item inside (an item's own classNames win per part)
+ * @param itemStyles      styles for every Form.Item inside
+ * @param classNames / styles  class / style per part: root (data-slot="form")
+ * Defaults for every Form can come from <ConfigProvider components={{ Form: {...} }}>.
+ * Other props (id, aria-*, autoComplete, ...) reach the <form> element.
  */
-function Form({
+function Form(props) {
+  const {
   form: formProp,
   name: formName,
   initialValues,
@@ -134,10 +144,18 @@ function Form({
   variant,
   requiredMark = true,
   colon = false,
+  labelWidth,
+  itemClassNames,
+  itemStyles,
   locale: localeProp,
   className,
+  style,
+  classNames,
+  styles,
   children,
-}) {
+  ...rest
+  } = useComponentProps('Form', props);
+  const slot = slots('form', { className, style, classNames, styles });
   const [store] = useForm(formProp);
   // validation messages; the store reads them whenever it validates
   store.messages = useComponentLocale('Form', RULE_MESSAGES, localeProp);
@@ -158,8 +176,11 @@ function Form({
 
   return (
     <FormConfigContext.Provider value={{ size, disabled, variant }}>
-      <FormContext.Provider value={{ store, idPrefix, layout, labelCol, wrapperCol, labelAlign, requiredMark, colon }}>
+      <FormContext.Provider
+        value={{ store, idPrefix, layout, labelCol, wrapperCol, labelAlign, requiredMark, colon, labelWidth, itemClassNames, itemStyles, optionalText: store.messages.optional ?? RULE_MESSAGES.optional }}
+      >
         <form
+          {...rest}
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
@@ -169,7 +190,7 @@ function Form({
             e.preventDefault();
             store.resetFields();
           }}
-          className={cx(layout === 'inline' && 'flex flex-wrap items-start gap-x-4', className)}
+          {...slot('root', cx(layout === 'inline' && 'flex flex-wrap items-start gap-x-4'))}
         >
           {children}
         </form>
@@ -200,8 +221,14 @@ function valueFromEvent(e, valuePropName) {
  * @param extra          extra hint below the field
  * @param validateStatus force a status: 'error' | 'warning'
  * @param noStyle        only connect the field, no label / spacing
+ * @param labelWidth     this item's label width (horizontal layout), over the Form's labelWidth
+ * @param requiredMark   this item's mark, over the Form's requiredMark (same values)
+ * @param classNames / styles  class / style per part: root, label-col, label, required, optional, wrapper, control,
+ *                       help, extra (data-slot="form-item-<part>"); the Form's itemClassNames / itemStyles sit under them
+ * Defaults for every Form.Item can come from <ConfigProvider components={{ 'Form.Item': {...} }}>.
  */
-function Item({
+function Item(props) {
+  const {
   name,
   label,
   rules,
@@ -215,11 +242,18 @@ function Item({
   noStyle = false,
   labelCol: itemLabelCol,
   wrapperCol: itemWrapperCol,
+  labelWidth: itemLabelWidth,
+  requiredMark: itemRequiredMark,
   className,
   style,
+  classNames: ownClassNames,
+  styles: ownStyles,
   children,
-}) {
+  } = useComponentProps('Form.Item', props);
   const ctx = useContext(FormContext);
+  // the Form's itemClassNames / itemStyles under the item's own
+  const { classNames, styles } = mergeProps({ classNames: ctx?.itemClassNames, styles: ctx?.itemStyles }, { classNames: ownClassNames, styles: ownStyles });
+  const slot = slots('form-item', { className, style, classNames, styles });
   const autoId = useId();
   const store = ctx?.store;
   const id = name !== undefined && ctx ? `${ctx.idPrefix}_${name}` : autoId;
@@ -265,44 +299,76 @@ function Item({
   const labelCol = itemLabelCol ?? ctx?.labelCol;
   const wrapperCol = itemWrapperCol ?? ctx?.wrapperCol;
   const messages = help !== undefined ? [help] : errors;
+  // a fixed label width (horizontal) replaces the labelCol span
+  const labelWidth = horizontal ? (itemLabelWidth ?? ctx?.labelWidth) : undefined;
+  const hasWidth = labelWidth !== undefined && labelWidth !== null;
+  const labelColStyle = hasWidth ? { '--label-w': typeof labelWidth === 'number' ? `${labelWidth}px` : labelWidth } : horizontal ? spanStyle(labelCol) : undefined;
+  const labelColWidth = hasWidth ? 'sm:flex-none sm:w-(--label-w)' : spanClass(labelCol);
+
+  const mark = itemRequiredMark ?? ctx?.requiredMark ?? true;
+  const colonText = horizontal && ctx?.colon === true && typeof label === 'string' && ':';
+  const labelContent =
+    typeof mark === 'function' ? (
+      mark(
+        <>
+          {label}
+          {colonText}
+        </>,
+        { required: !!isRequired }
+      )
+    ) : (
+      <>
+        {label}
+        {colonText}
+        {isRequired && mark !== false && mark !== 'optional' && (
+          <span aria-hidden="true" {...slot('required', 'ml-0.5 text-danger dark:text-danger-light')}>
+            *
+          </span>
+        )}
+        {!isRequired && mark === 'optional' && <span {...slot('optional', 'ml-1 font-normal text-ink/65 dark:text-ink-dark/65')}>({ctx?.optionalText ?? RULE_MESSAGES.optional})</span>}
+      </>
+    );
 
   return (
-    <div
-      className={cx(unless(className, layout === 'inline' ? 'mb-4' : 'mb-5', MARGIN_BOTTOM), layout === 'inline' && 'flex items-start', horizontal && 'flex flex-wrap items-start', className)}
-      style={style}
-    >
+    <div {...slot('root', cx(layout === 'inline' ? 'mb-4' : 'mb-5', layout === 'inline' && 'flex items-start', horizontal && 'flex flex-wrap items-start'))}>
       {label !== undefined ? (
         <div
-          style={horizontal ? spanStyle(labelCol) : undefined}
-          className={cx(
-            horizontal ? cx('w-full min-h-8 py-1.5 sm:w-auto sm:pr-3', spanClass(labelCol)) : layout === 'inline' ? 'min-h-8 py-1.5' : 'pb-1.5',
-            horizontal && ctx?.labelAlign === 'right' && 'sm:text-right',
-            layout === 'inline' && 'pr-2'
+          {...slot(
+            'label-col',
+            cx(
+              horizontal ? cx('w-full min-h-8 py-1.5 sm:pr-3', !hasWidth && 'sm:w-auto', labelColWidth) : layout === 'inline' ? 'min-h-8 py-1.5' : 'pb-1.5',
+              horizontal && ctx?.labelAlign === 'right' && 'sm:text-right',
+              layout === 'inline' && 'pr-2'
+            ),
+            labelColStyle
           )}
         >
-          <label id={labelId} htmlFor={id} className="text-sm font-medium text-ink/85 dark:text-ink-dark/85">
-            {label}
-            {horizontal && ctx?.colon === true && typeof label === 'string' && ':'}
-            {isRequired && ctx?.requiredMark !== false && (
-              <span aria-hidden="true" className="ml-0.5 text-danger dark:text-danger-light">
-                *
-              </span>
-            )}
+          <label id={labelId} htmlFor={id} {...slot('label', 'text-sm font-medium text-ink/85 dark:text-ink-dark/85')}>
+            {labelContent}
           </label>
         </div>
       ) : (
-        horizontal && labelCol?.span && <div className={cx('hidden sm:block', spanClass(labelCol))} style={spanStyle(labelCol)} />
+        horizontal && (hasWidth || labelCol?.span) && <div className={cx('hidden sm:block', labelColWidth)} style={labelColStyle} />
       )}
-      <div style={horizontal ? spanStyle(wrapperCol) : undefined} className={cx(horizontal && cx('w-full min-w-0 basis-full sm:w-auto', wrapperCol?.span ? spanClass(wrapperCol) : 'sm:flex-1 sm:basis-0'))}>
-        <div className="flex min-h-8 items-center">{content}</div>
+      <div
+        {...slot(
+          'wrapper',
+          cx(horizontal && cx('w-full min-w-0 basis-full sm:w-auto', wrapperCol?.span && !hasWidth ? spanClass(wrapperCol) : 'sm:flex-1 sm:basis-0')),
+          horizontal && !hasWidth ? spanStyle(wrapperCol) : undefined
+        )}
+      >
+        <div {...slot('control', 'flex min-h-8 items-center')}>{content}</div>
         {messages.length > 0 && (
-          <div role="alert" className={cx('mt-1 text-sm', status === 'error' ? 'text-danger dark:text-danger-light' : status === 'warning' ? 'text-amber-600' : 'text-ink/65 dark:text-ink-dark/65')}>
+          <div
+            role="alert"
+            {...slot('help', cx('mt-1 text-sm', status === 'error' ? 'text-danger dark:text-danger-light' : status === 'warning' ? 'text-amber-600' : 'text-ink/65 dark:text-ink-dark/65'))}
+          >
             {messages.map((m, i) => (
               <div key={i}>{m}</div>
             ))}
           </div>
         )}
-        {extra && <div className="mt-1 text-sm text-ink/65 dark:text-ink-dark/65">{extra}</div>}
+        {extra && <div {...slot('extra', 'mt-1 text-sm text-ink/65 dark:text-ink-dark/65')}>{extra}</div>}
       </div>
     </div>
   );

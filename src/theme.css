@@ -15,6 +15,9 @@
 @theme {
   --font-sans: "Source Sans 3 Variable", ui-sans-serif, system-ui, sans-serif;
 
+  /* the bare `rounded` class; ConfigProvider theme radiusSm / borderRadius change it with the others */
+  --radius: 0.25rem;
+
   --color-primary: #0d6efd;
   --color-secondary: #6c757d;
   --color-success: #198754;

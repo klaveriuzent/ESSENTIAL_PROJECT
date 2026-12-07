@@ -1,12 +1,13 @@
 import { useRef } from 'react';
 import { Clock } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { HEIGHT, ROUNDED, cx, unless } from '../../lib/cx.js';
-import { FIELD_SIZES, fieldBox, fullWidthUnless, nameProps, useControlled, useFieldProps } from '../Form/context.js';
+import { cx } from '../../lib/cx.js';
+import { FIELD_SIZES, fieldBox, nameProps, useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 import { formatTime, parseValue } from './time.js';
 import TimeInput from './TimeInput.jsx';
-import { ClearButton, clockClass } from './shared.jsx';
+import { ClearButton, clockClass, withPopup } from './shared.jsx';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { Clock };
@@ -32,6 +33,7 @@ export const DEFAULT_LOCALE = {
 };
 
 /** [start, end] with nulls -> the value: null when both are empty. */
+
 const pack = (start, end) => (start || end ? [start ?? null, end ?? null] : null);
 
 /**
@@ -46,36 +48,50 @@ const pack = (start, end) => (start || end ? [start ?? null, end ?? null] : null
  * @param {(value: [string|null, string|null]|null, timeStrings: [string, string]) => void} onChange
  * @param {boolean} order              end must be after start (default true)
  * @param {[string, string]} placeholder
+ * @param {object} classNames / styles   class / style per part: root, input (both), separator, suffix, clear, and the
+ *                                       popup parts of TimePicker (data-slot="time-range-picker-<part>")
+ * Other props (data-*, ...) reach the outer element. Preset key:
+ * <ConfigProvider components={{ 'TimePicker.RangePicker': {...} }}>; size / disabled / variant of the
+ * TimePicker preset apply too.
  */
-export default function TimeRangePicker({
-  value: valueProp,
-  defaultValue = null,
-  onChange,
-  order = true,
-  showSeconds = false,
-  use12Hours = false,
-  hourStep = 1,
-  minuteStep = 1,
-  secondStep = 1,
-  min,
-  max,
-  disabledTime,
-  allowClear = true,
-  readOnly = false,
-  placeholder,
-  size: sizeProp,
-  status: statusProp,
-  disabled: disabledProp,
-  id: idProp,
-  variant: variantProp,
-  className,
-  locale,
-  'aria-label': ariaLabel,
-  'aria-labelledby': ariaLabelledby,
-  ...rest
-}) {
+export default function TimeRangePicker(props) {
+  const {
+    value: valueProp,
+    defaultValue = null,
+    onChange,
+    order = true,
+    showSeconds = false,
+    use12Hours = false,
+    hourStep = 1,
+    minuteStep = 1,
+    secondStep = 1,
+    min,
+    max,
+    disabledTime,
+    allowClear = true,
+    readOnly = false,
+    placeholder,
+    renderExtraFooter,
+    popupClassName,
+    popupStyle,
+    size: _size, // resolved below, so a preset size sits under the Form size
+    status: statusProp,
+    disabled: _disabled,
+    id: idProp,
+    variant: _variant,
+    className,
+    style,
+    classNames,
+    styles,
+    locale,
+    'aria-label': ariaLabel,
+    'aria-labelledby': ariaLabelledby,
+    ...rest
+  } = useComponentProps('TimePicker.RangePicker', props);
+  const slot = slots('time-range-picker', { className, style, ...withPopup(classNames, styles, popupClassName, popupStyle) });
   const { Clock } = useIcons(ICONS);
-  const { size, status, disabled, variant, id, labelId } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
+  const preset = useFieldPreset('TimePicker', 'TimePicker.RangePicker');
+  const { size, status, disabled, variant, id, labelId } = useFieldProps({ size: props.size, disabled: props.disabled, status: statusProp, id: idProp, variant: props.variant, preset });
   const [value, setValue] = useControlled(valueProp, defaultValue);
   const texts = useComponentLocale('TimePicker', DEFAULT_LOCALE, locale);
   const s = FIELD_SIZES[size];
@@ -101,7 +117,7 @@ export default function TimeRangePicker({
   };
   const changeEnd = (v) => emit(pack(start, v));
 
-  const shared = { showSeconds, use12Hours, hourStep, minuteStep, secondStep, min, max, disabledTime, texts, disabled, readOnly };
+  const shared = { showSeconds, use12Hours, hourStep, minuteStep, secondStep, min, max, disabledTime, texts, disabled, readOnly, slot, renderExtraFooter };
   const invalid = status === 'error' || undefined;
   const clearable = allowClear && (start || end) && !disabled && !readOnly;
 
@@ -111,15 +127,7 @@ export default function TimeRangePicker({
       role="group"
       {...nameProps(ariaLabel, ariaLabelledby, labelId)}
       {...rest}
-      className={cx(
-        'group/field flex cursor-text items-center gap-2',
-        fullWidthUnless(className),
-        unless(className, s.h, HEIGHT),
-        s.px,
-        s.text,
-        fieldBox({ status, disabled, variant, rounded: unless(className, 'rounded-md', ROUNDED) }),
-        className
-      )}
+      {...slot('root', cx('group/field flex w-full cursor-text items-center gap-2', s.h, s.px, s.text, fieldBox({ status, disabled, variant, rounded: 'rounded-md' })))}
     >
       <TimeInput
         {...shared}
@@ -131,7 +139,9 @@ export default function TimeRangePicker({
         placeholder={placeholder?.[0] ?? texts.startPlaceholder}
         inputProps={{ 'aria-label': texts.startPlaceholder, 'aria-invalid': invalid }}
       />
-      <span aria-hidden="true" className="shrink-0 text-ink/65 dark:text-ink-dark/65">&ndash;</span>
+      <span aria-hidden="true" {...slot('separator', 'shrink-0 text-ink/65 dark:text-ink-dark/65')}>
+        &ndash;
+      </span>
       <TimeInput
         {...shared}
         value={end}
@@ -143,9 +153,10 @@ export default function TimeRangePicker({
         placeholder={placeholder?.[1] ?? texts.endPlaceholder}
         inputProps={{ 'aria-label': texts.endPlaceholder, 'aria-invalid': invalid }}
       />
-      <Clock aria-hidden="true" className={clockClass(clearable)} />
+      <Clock aria-hidden="true" {...slot('suffix', clockClass(clearable))} />
       {clearable && (
         <ClearButton
+          slot={slot}
           label={texts.clear}
           onClick={(e) => {
             e.stopPropagation();

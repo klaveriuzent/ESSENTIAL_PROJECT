@@ -4,6 +4,7 @@ import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import { collapse, expand, initialSizes, limitsOf, moveDivider, rescale } from './splitterUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { ChevronDown, ChevronLeft, ChevronRight, ChevronUp };
@@ -38,8 +39,31 @@ function Panel({ children }) {
  * @param {(sizes: number[]) => void} onResizeStart / onResize / onResizeEnd   sizes in px
  * @param {(collapsed: boolean[], sizes: number[]) => void} onCollapse
  * @param {object} locale
+ * @param {(info: { index, dragging, vertical }) => ReactNode} handleRender   replaces the grip on a divider
+ * @param {object} classNames / styles   class / style per part: root, panel, divider, handle, collapse
+ *                                       (parts carry data-slot="splitter-<part>"); a Panel's own className / style
+ *                                       go on its panel element
+ * Defaults can come from <ConfigProvider components={{ Splitter: {...} }}>.
  */
-export default function Splitter({ layout = 'horizontal', onResizeStart, onResize, onResizeEnd, onCollapse, locale: localeProp, className, style, children }) {
+export default function Splitter(props) {
+  const {
+    layout = 'horizontal',
+    onResizeStart,
+    onResize,
+    onResizeEnd,
+    onCollapse,
+    locale: localeProp,
+    handleRender,
+    className,
+    style,
+    classNames,
+    styles,
+    children,
+    ...rest
+  } = useComponentProps('Splitter', props);
+  const slot = slots('splitter', { className, style, classNames, styles });
+  // the user's root classes, to see whether they set a height / width
+  const rootUser = cx(classNames?.root, className);
   const { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } = useIcons(ICONS);
   const locale = useComponentLocale('Splitter', DEFAULT_LOCALE, localeProp);
   const vertical = layout === 'vertical';
@@ -213,7 +237,7 @@ export default function Splitter({ layout = 'horizontal', onResizeStart, onResiz
         onPointerDown={(e) => e.stopPropagation()}
         onDoubleClick={(e) => e.stopPropagation()}
         onClick={() => toggleCollapse(i, neighbour)}
-        className={cx(
+        {...slot('collapse', cx(
           'flex cursor-pointer items-center justify-center rounded-full border border-line bg-surface text-ink/65 shadow-sm transition-[opacity,color] hover:text-primary dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark/65',
           vertical ? 'h-4 w-6' : 'h-6 w-4',
           // hidden ones let the pointer through, so a drag can start anywhere on the divider
@@ -222,7 +246,7 @@ export default function Splitter({ layout = 'horizontal', onResizeStart, onResiz
             : 'pointer-events-none opacity-0 group-hover/divider:pointer-events-auto group-hover/divider:opacity-100 group-focus-visible/divider:opacity-100',
           // a collapsed panel at either end leaves the divider on the edge: move the button inside
           isCollapsed && (i === 0 ? (vertical ? 'translate-y-2.5' : 'translate-x-2.5') : i === n - 1 ? (vertical ? '-translate-y-2.5' : '-translate-x-2.5') : '')
-        )}
+        ))}
       >
         <Icon className="size-3" strokeWidth={2.5} />
       </button>
@@ -235,10 +259,10 @@ export default function Splitter({ layout = 'horizontal', onResizeStart, onResiz
     out.push(
       <div
         key={p.key ?? `p${i}`}
-        style={{ ...panelStyle(p, i), ...p.style }}
         inert={isCollapsed || undefined}
         aria-hidden={isCollapsed || undefined}
-        className={cx('relative min-h-0 min-w-0 overflow-auto', isCollapsed && 'overflow-hidden', p.className)}
+        {...slot('panel', cx('relative min-h-0 min-w-0 overflow-auto', isCollapsed && 'overflow-hidden', p.className), panelStyle(p, i))}
+        style={{ ...slot.sty('panel', panelStyle(p, i)), ...p.style }}
       >
         {p.children}
       </div>
@@ -264,29 +288,37 @@ export default function Splitter({ layout = 'horizontal', onResizeStart, onResiz
         onPointerCancel={endDrag}
         onKeyDown={onKeyDown(d)}
         onDoubleClick={() => reset(d)}
-        className={cx(
+        {...slot('divider', cx(
           'group/divider relative z-10 flex shrink-0 touch-none items-center justify-center outline-none',
           // the visible line is 1px; the ::before area around it is what the pointer grabs
           "before:absolute before:content-['']",
           vertical ? 'h-px flex-row self-stretch before:inset-x-0 before:-inset-y-1.5' : 'w-px flex-col self-stretch before:inset-y-0 before:-inset-x-1.5',
           resizable && (vertical ? 'cursor-row-resize' : 'cursor-col-resize'),
           drag === d ? 'bg-primary' : 'bg-line hover:bg-primary/60 focus-visible:bg-primary dark:bg-line-dark'
-        )}
+        ))}
       >
         <span className={cx('flex items-center gap-1', vertical ? 'flex-row' : 'flex-col')}>
           {p.collapsible && collapseButton(d, d + 1, true)}
-          {resizable && (
-            <span
-              aria-hidden="true"
-              className={cx(
-                'rounded-full border bg-surface transition-colors dark:bg-surface-dark',
-                vertical ? 'h-[5px] w-6' : 'h-6 w-[5px]',
-                drag === d
-                  ? 'border-primary'
-                  : 'border-line group-hover/divider:border-primary/60 group-focus-visible/divider:border-primary group-focus-visible/divider:ring-3 group-focus-visible/divider:ring-primary/25 dark:border-line-dark'
-              )}
-            />
-          )}
+          {resizable &&
+            (handleRender ? (
+              <span aria-hidden="true" {...slot('handle', 'flex items-center justify-center')}>
+                {handleRender({ index: d, dragging: drag === d, vertical })}
+              </span>
+            ) : (
+              <span
+                aria-hidden="true"
+                {...slot(
+                  'handle',
+                  cx(
+                    'rounded-full border bg-surface transition-colors dark:bg-surface-dark',
+                    vertical ? 'h-[5px] w-6' : 'h-6 w-[5px]',
+                    drag === d
+                      ? 'border-primary'
+                      : 'border-line group-hover/divider:border-primary/60 group-focus-visible/divider:border-primary group-focus-visible/divider:ring-3 group-focus-visible/divider:ring-primary/25 dark:border-line-dark'
+                  )
+                )}
+              />
+            ))}
           {panels[d + 1].collapsible && collapseButton(d + 1, d, false)}
         </span>
       </div>
@@ -295,17 +327,19 @@ export default function Splitter({ layout = 'horizontal', onResizeStart, onResiz
 
   return (
     <div
+      {...rest}
       ref={rootRef}
-      className={cx(
-        'flex overflow-hidden',
-        // fills its parent unless the caller sets a height / width class (both would fight)
-        !/(^|\s)h-/.test(className ?? '') && 'h-full',
-        !/(^|\s)(w-|max-w-)/.test(className ?? '') && 'w-full',
-        vertical ? 'flex-col' : 'flex-row',
-        drag !== null && 'select-none',
-        className
+      {...slot(
+        'root',
+        cx(
+          'flex overflow-hidden',
+          // fills its parent unless the caller sets a height / width class (both would fight)
+          !/(^|\s)h-/.test(rootUser) && 'h-full',
+          !/(^|\s)(w-|max-w-)/.test(rootUser) && 'w-full',
+          vertical ? 'flex-col' : 'flex-row',
+          drag !== null && 'select-none'
+        )
       )}
-      style={style}
     >
       {out}
     </div>

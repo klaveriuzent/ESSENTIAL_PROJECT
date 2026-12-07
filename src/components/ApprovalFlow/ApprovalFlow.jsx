@@ -4,6 +4,7 @@ import Avatar, { initialsOf } from '../Avatar/Avatar.jsx';
 import Tag from '../Tag/Tag.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { useIcons } from '../ConfigProvider/icons.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { Check, Clock, MinusCircle, RotateCcw, X };
@@ -19,6 +20,7 @@ const STATUS = {
   waiting: { badge: null, icon: null, tag: 'default', label: 'Not yet' },
   skipped: { badge: 'bg-secondary text-white', icon: 'MinusCircle', tag: 'default', label: 'Skipped' },
 };
+const THEME = ['primary', 'secondary', 'success', 'danger', 'warning', 'info'];
 
 /**
  * The chain of approvers of a document (supervisor -> manager -> director ...) with each one's
@@ -27,14 +29,34 @@ const STATUS = {
  * @param {{key?, title, approver: {name, avatar?, description?}, status?, time?, comment?}[]} items
  *        title:    the level, e.g. 'Department head'
  *        approver: who decides; avatar is an image URL (initials with a gradient otherwise)
- *        status:   'approved' | 'rejected' | 'revision' | 'pending' | 'waiting' | 'skipped'.
+ *        status:   'approved' | 'rejected' | 'revision' | 'pending' | 'waiting' | 'skipped' (or your own, see statusMap).
  *                  Left out: levels before the first undecided one count as approved, that one as
  *                  pending, and the rest as waiting
  *        time:     when it was decided; comment: the approver's note
  * @param {'vertical'|'horizontal'} orientation
+ * @param {{ [status]: { label?, color?, icon?, done? } }} statusMap   rename / recolor statuses or add your own:
+ *        color is a Tag color or CSS color, icon a node on the avatar badge, done: the line after it turns green
+ * @param {(step, info) => ReactNode} stepRender   own content of a step; info: { index, status, label, color, last,
+ *        avatar, statusTag } (avatar / statusTag are the built-in nodes, to reuse)
  * @param {object} locale   status labels: { approved, rejected, revision, pending, waiting, skipped }
+ * @param {object} classNames / styles   class / style per part: root, step, connector, avatar, badge, title, time,
+ *        name, description, status, note (parts carry data-slot="approval-flow-<part>")
+ * Defaults for every ApprovalFlow can come from <ConfigProvider components={{ ApprovalFlow: {...} }}>.
  */
-export default function ApprovalFlow({ items = [], orientation = 'vertical', locale: localeProp, className }) {
+export default function ApprovalFlow(props) {
+  const {
+    items = [],
+    orientation = 'vertical',
+    statusMap,
+    stepRender,
+    locale: localeProp,
+    className,
+    style,
+    classNames,
+    styles,
+    ...rest
+  } = useComponentProps('ApprovalFlow', props);
+  const slot = slots('approval-flow', { className, style, classNames, styles });
   const locale = useComponentLocale('ApprovalFlow', DEFAULT_LOCALE, localeProp);
   const icons = useIcons(ICONS);
   // fill in missing statuses: decided levels keep theirs, the first open one is pending
@@ -49,16 +71,22 @@ export default function ApprovalFlow({ items = [], orientation = 'vertical', loc
     }
     return { ...item, status };
   });
-  const label = (s) => locale?.[s] ?? STATUS[s]?.label ?? s;
-  const done = (s) => s === 'approved' || s === 'skipped';
+  const own = (s) => statusMap?.[s];
+  const label = (s) => own(s)?.label ?? locale?.[s] ?? STATUS[s]?.label ?? s;
+  const tagColor = (s) => own(s)?.color ?? (STATUS[s] ?? STATUS.waiting).tag;
+  const done = (s) => own(s)?.done ?? (s === 'approved' || s === 'skipped');
 
   const avatarOf = (item) => {
     const st = STATUS[item.status] ?? STATUS.waiting;
+    const custom = own(item.status);
     const Icon = st.icon && icons[st.icon];
+    const iconNode = custom?.icon ?? (Icon ? <Icon className="size-2.5" strokeWidth={3} /> : null);
+    // own color: theme name or CSS color as the badge background
+    const badgeStyle = custom?.color ? { background: THEME.includes(custom.color) ? `var(--color-${custom.color})` : custom.color, color: '#fff' } : undefined;
     const name = item.approver?.name ?? '';
     return (
       // self-start: in a row with a long note the wrapper must not stretch, or the badge slides down
-      <span className="relative inline-flex shrink-0 self-start">
+      <span {...slot('avatar', 'relative inline-flex shrink-0 self-start')}>
         <Avatar
           src={item.approver?.avatar}
           alt={name}
@@ -68,15 +96,19 @@ export default function ApprovalFlow({ items = [], orientation = 'vertical', loc
         >
           {initialsOf(name)}
         </Avatar>
-        {Icon && (
+        {iconNode && (
           <span
             aria-hidden="true"
-            className={cx(
-              'absolute -right-1 -bottom-1 flex size-4 items-center justify-center rounded-full ring-2 ring-surface dark:ring-surface-dark',
-              st.badge
+            {...slot(
+              'badge',
+              cx(
+                'absolute -right-1 -bottom-1 flex size-4 items-center justify-center rounded-full ring-2 ring-surface dark:ring-surface-dark [&_svg]:size-2.5',
+                !custom?.color && (st.badge ?? 'bg-secondary text-white')
+              ),
+              badgeStyle
             )}
           >
-            <Icon className="size-2.5" strokeWidth={3} />
+            {iconNode}
           </span>
         )}
       </span>
@@ -84,32 +116,54 @@ export default function ApprovalFlow({ items = [], orientation = 'vertical', loc
   };
 
   const statusTag = (item) => (
-    <Tag variant="dot" color={(STATUS[item.status] ?? STATUS.waiting).tag}>
+    <Tag variant="dot" color={tagColor(item.status)} className={slot.cls('status')} style={slot.sty('status')}>
       {label(item.status)}
     </Tag>
   );
 
+  const ownStep = (item, i) =>
+    stepRender(item, {
+      index: i,
+      status: item.status,
+      label: label(item.status),
+      color: tagColor(item.status),
+      last: i === list.length - 1,
+      avatar: avatarOf(item),
+      statusTag: statusTag(item),
+    });
+
   if (orientation === 'horizontal') {
     return (
-      <ol className={cx('flex overflow-x-auto pb-1 text-sm text-ink [scrollbar-width:thin] dark:text-ink-dark', className)}>
+      <ol {...rest} {...slot('root', 'flex overflow-x-auto pb-1 text-sm text-ink [scrollbar-width:thin] dark:text-ink-dark')}>
         {list.map((item, i) => (
-          <li key={item.key ?? i} className="relative min-w-40 flex-1 px-2 text-center">
+          <li key={item.key ?? i} {...slot('step', 'relative min-w-40 flex-1 px-2 text-center')}>
             {i < list.length - 1 && (
               <span
                 aria-hidden="true"
-                className={cx('absolute top-4 h-0.5 rounded-full', done(item.status) ? 'bg-success' : 'bg-line dark:bg-line-dark')}
-                style={{ left: 'calc(50% + 24px)', right: 'calc(-50% + 24px)' }}
+                {...slot('connector', cx('absolute top-4 h-0.5 rounded-full', done(item.status) ? 'bg-success' : 'bg-line dark:bg-line-dark'), {
+                  left: 'calc(50% + 24px)',
+                  right: 'calc(-50% + 24px)',
+                })}
               />
             )}
-            <div className="flex justify-center">{avatarOf(item)}</div>
-            <div className="mt-2 text-xs font-medium tracking-wide text-ink/65 uppercase dark:text-ink-dark/65">{item.title}</div>
-            <div className="truncate font-medium">{item.approver?.name}</div>
-            <div className="mt-0.5">{statusTag(item)}</div>
-            {item.time && <div className="text-xs text-ink/65 tabular-nums dark:text-ink-dark/65">{item.time}</div>}
-            {item.comment && (
-              <div className="mx-auto mt-1 line-clamp-2 max-w-48 text-xs text-ink/65 italic dark:text-ink-dark/65" title={typeof item.comment === 'string' ? item.comment : undefined}>
-                “{item.comment}”
-              </div>
+            {stepRender ? (
+              ownStep(item, i)
+            ) : (
+              <>
+                <div className="flex justify-center">{avatarOf(item)}</div>
+                <div {...slot('title', 'mt-2 text-xs font-medium tracking-wide text-ink/65 uppercase dark:text-ink-dark/65')}>{item.title}</div>
+                <div {...slot('name', 'truncate font-medium')}>{item.approver?.name}</div>
+                <div className="mt-0.5">{statusTag(item)}</div>
+                {item.time && <div {...slot('time', 'text-xs text-ink/65 tabular-nums dark:text-ink-dark/65')}>{item.time}</div>}
+                {item.comment && (
+                  <div
+                    {...slot('note', 'mx-auto mt-1 line-clamp-2 max-w-48 text-xs text-ink/65 italic dark:text-ink-dark/65')}
+                    title={typeof item.comment === 'string' ? item.comment : undefined}
+                  >
+                    “{item.comment}”
+                  </div>
+                )}
+              </>
             )}
           </li>
         ))}
@@ -118,32 +172,39 @@ export default function ApprovalFlow({ items = [], orientation = 'vertical', loc
   }
 
   return (
-    <ol className={cx('text-sm text-ink dark:text-ink-dark', className)}>
+    <ol {...rest} {...slot('root', 'text-sm text-ink dark:text-ink-dark')}>
       {list.map((item, i) => {
         const last = i === list.length - 1;
         return (
-          <li key={item.key ?? i} className={cx('relative flex gap-3', !last && 'pb-5')}>
+          <li key={item.key ?? i} {...slot('step', cx('relative flex gap-3', !last && 'pb-5'))}>
             {!last && (
               <span
                 aria-hidden="true"
-                className={cx('absolute top-10 bottom-1 left-4 w-0.5 -translate-x-1/2 rounded-full', done(item.status) ? 'bg-success' : 'bg-line dark:bg-line-dark')}
+                {...slot(
+                  'connector',
+                  cx('absolute top-10 bottom-1 left-4 w-0.5 -translate-x-1/2 rounded-full', done(item.status) ? 'bg-success' : 'bg-line dark:bg-line-dark')
+                )}
               />
             )}
-            {avatarOf(item)}
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                <span className="text-xs font-medium tracking-wide text-ink/65 uppercase dark:text-ink-dark/65">{item.title}</span>
-                {item.time && <span className="text-xs text-ink/65 tabular-nums dark:text-ink-dark/65">{item.time}</span>}
-              </div>
-              <div className="flex flex-wrap items-center gap-x-2">
-                <span className="font-medium">{item.approver?.name}</span>
-                {item.approver?.description && <span className="text-ink/65 dark:text-ink-dark/65">· {item.approver.description}</span>}
-                {statusTag(item)}
-              </div>
-              {item.comment && (
-                <div className="mt-1.5 rounded-md bg-page px-3 py-2 text-ink/75 dark:bg-white/5 dark:text-ink-dark/75">{item.comment}</div>
-              )}
-            </div>
+            {stepRender ? (
+              ownStep(item, i)
+            ) : (
+              <>
+                {avatarOf(item)}
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                    <span {...slot('title', 'text-xs font-medium tracking-wide text-ink/65 uppercase dark:text-ink-dark/65')}>{item.title}</span>
+                    {item.time && <span {...slot('time', 'text-xs text-ink/65 tabular-nums dark:text-ink-dark/65')}>{item.time}</span>}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-2">
+                    <span {...slot('name', 'font-medium')}>{item.approver?.name}</span>
+                    {item.approver?.description && <span {...slot('description', 'text-ink/65 dark:text-ink-dark/65')}>· {item.approver.description}</span>}
+                    {statusTag(item)}
+                  </div>
+                  {item.comment && <div {...slot('note', 'mt-1.5 rounded-md bg-page px-3 py-2 text-ink/75 dark:bg-white/5 dark:text-ink-dark/75')}>{item.comment}</div>}
+                </div>
+              </>
+            )}
           </li>
         );
       })}

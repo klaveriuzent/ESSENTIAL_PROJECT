@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { cx } from '../../lib/cx.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 import { useWidth } from './ChartFrame.jsx';
 import { axisOptions } from './chartAxis.js';
 import { barPath, colorAt, formatNumber, linePath, toNumber } from './chartUtils.js';
@@ -10,7 +10,8 @@ const PAD = 4; // room for the end dot and its ring
  * Shared body of the tiny charts: a small chart without axes or legend for a Card or table cell
  * (Tiny.Line / Tiny.Area / Tiny.Column). Hover or arrow keys show one value.
  */
-function TinyChart({ type, data = [], height = 48, color, smooth = false, tooltip, yAxis, className, style, 'aria-label': ariaLabel }) {
+function TinyChart({ type, data = [], height = 48, color, smooth = false, tooltip, yAxis, className, style, classNames, styles, 'aria-label': ariaLabel, ...rest }) {
+  const slot = slots('chart', { className, style, classNames, styles });
   const [ref, width] = useWidth();
   const [active, setActive] = useState(null);
   const clipId = `chart-clip${useId().replace(/[^\w-]/g, '')}`;
@@ -73,12 +74,12 @@ function TinyChart({ type, data = [], height = 48, color, smooth = false, toolti
 
   return (
     <div
+      {...rest}
       ref={ref}
       role="img"
       aria-label={label}
       tabIndex={n ? 0 : undefined}
-      className={cx('relative rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary', className)}
-      style={{ height, ...style }}
+      {...slot('root', 'relative rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary', { height })}
       onPointerMove={pick}
       onPointerLeave={() => setActive(null)}
       onBlur={() => setActive(null)}
@@ -104,8 +105,11 @@ function TinyChart({ type, data = [], height = 48, color, smooth = false, toolti
       )}
       {point && tooltip !== false && (
         <div
-          className="pointer-events-none absolute bottom-full z-10 mb-1 -translate-x-1/2 rounded bg-ink px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-white tabular-nums shadow dark:bg-ink-dark dark:text-ink"
-          style={{ left: Math.min(Math.max(point[0], 16), width - 16) }}
+          {...slot(
+            'tooltip',
+            'pointer-events-none absolute bottom-full z-10 mb-1 -translate-x-1/2 rounded bg-ink px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-white tabular-nums shadow dark:bg-ink-dark dark:text-ink',
+            { left: Math.min(Math.max(point[0], 16), width - 16) }
+          )}
         >
           {fmt(values[active])}
         </div>
@@ -125,11 +129,13 @@ function TinyChart({ type, data = [], height = 48, color, smooth = false, toolti
  * @param {{min, max}} yAxis        fixed value range, e.g. { min: 0, max: 100 } to compare tiles on one
  *                                  scale. Lines fit their data by default; columns always keep 0.
  * @param {string} aria-label       default: the chart type and its last value
+ * @param {object} classNames / styles   class / style per part: root, tooltip (data-slot="chart-<part>")
+ * Defaults can come from <ConfigProvider components={{ 'Tiny.Line': {...} }}> (also 'Tiny.Area', 'Tiny.Column').
  */
 const Tiny = {
-  Line: (props) => <TinyChart {...props} type="line" />,
-  Area: (props) => <TinyChart {...props} type="area" />,
-  Column: (props) => <TinyChart {...props} type="column" />,
+  Line: (props) => <TinyChart {...useComponentProps('Tiny.Line', props)} type="line" />,
+  Area: (props) => <TinyChart {...useComponentProps('Tiny.Area', props)} type="area" />,
+  Column: (props) => <TinyChart {...useComponentProps('Tiny.Column', props)} type="column" />,
 };
 Tiny.Line.displayName = 'Tiny.Line';
 Tiny.Area.displayName = 'Tiny.Area';

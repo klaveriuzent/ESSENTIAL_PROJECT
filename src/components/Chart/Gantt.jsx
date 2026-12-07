@@ -3,7 +3,8 @@ import { cx } from '../../lib/cx.js';
 import { ChevronDown, ChevronRight } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
-import { ChartTooltip, DataTable, useWidth } from './ChartFrame.jsx';
+import { ChartParts, ChartTooltip, DataTable, useWidth } from './ChartFrame.jsx';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 import { colorAt, truncate } from './chartUtils.js';
 import { SCALE_PX, dayDate, dayNumber, dependencyPath, ganttRows, headerCells, normalizeTasks, timeRange } from './ganttUtils.js';
 
@@ -44,8 +45,12 @@ const HEADER = 44; // two header rows of 22px
  * @param {number} listWidth               width of the task list on the left (default 220)
  * @param {(task) => void} onTaskClick
  * @param {object} locale
+ * @param {object} classNames / styles   class / style per part: root, toolbar, list (task list), plot (the
+ *                                        timeline), tooltip (data-slot="chart-<part>")
+ * Defaults for every Gantt can come from <ConfigProvider components={{ Gantt: {...} }}>.
  */
-export default function Gantt({
+export default function Gantt(props) {
+  const {
   tasks = [],
   scale: scaleProp,
   defaultScale = 'week',
@@ -58,8 +63,12 @@ export default function Gantt({
   locale: localeProp,
   className,
   style,
+  classNames,
+  styles,
   'aria-label': ariaLabel = 'Gantt chart',
-}) {
+  ...rest // id, data-* reach the root element
+  } = useComponentProps('Gantt', props);
+  const slot = slots('chart', { className, style, classNames, styles });
   const { ChevronDown, ChevronRight } = useIcons(ICONS);
   const locale = useComponentLocale('Gantt', DEFAULT_LOCALE, localeProp);
   const { lang } = useFormatLocale();
@@ -188,7 +197,9 @@ export default function Gantt({
   const topLabel = (c) => (scale === 'month' ? fmtDate(c.from, { year: 'numeric' }) : fmtDate(c.from, { month: 'long', year: 'numeric' }));
 
   return (
+    <ChartParts.Provider value={slot}>
     <div
+      {...rest}
       ref={rootRef}
       role="group"
       aria-label={ariaLabel}
@@ -200,14 +211,13 @@ export default function Gantt({
         setHover(null);
         setPointer(null);
       }}
-      className={cx(
-        'relative overflow-hidden rounded-lg border border-line bg-surface text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark',
-        className
+      {...slot(
+        'root',
+        'relative overflow-hidden rounded-lg border border-line bg-surface text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark'
       )}
-      style={style}
     >
       {zoomControl && (
-        <div className="flex h-10 items-center gap-2 border-b border-line px-3 dark:border-line-dark">
+        <div {...slot('toolbar', 'flex h-10 items-center gap-2 border-b border-line px-3 dark:border-line-dark')}>
           <span className="text-xs text-ink/65 dark:text-ink-dark/65">{locale.zoom}</span>
           <div className="inline-flex rounded-md bg-black/[0.05] p-0.5 dark:bg-white/[0.07]">{['day', 'week', 'month'].map(zoomButton)}</div>
           {today != null && (
@@ -224,7 +234,7 @@ export default function Gantt({
 
       <div className="flex">
         {/* task list */}
-        <div className="shrink-0 border-r border-line dark:border-line-dark" style={{ width: listWidth }}>
+        <div {...slot('list', 'shrink-0 border-r border-line dark:border-line-dark', { width: listWidth })}>
           <div className="flex items-end border-b border-line bg-page px-3 pb-1.5 text-xs font-medium text-ink/65 dark:border-line-dark dark:bg-page-dark dark:text-ink-dark/65" style={{ height: HEADER }}>
             {locale.task}
           </div>
@@ -275,7 +285,7 @@ export default function Gantt({
         </div>
 
         {/* timeline */}
-        <div ref={paneRef} className="min-w-0 flex-1 overflow-x-auto" onScroll={(e) => setScrollLeft(e.currentTarget.scrollLeft)}>
+        <div ref={paneRef} {...slot('plot', 'min-w-0 flex-1 overflow-x-auto')} onScroll={(e) => setScrollLeft(e.currentTarget.scrollLeft)}>
           <svg width={svgW} height={HEADER + bodyH} className="block" aria-hidden="true">
             <defs>
               <marker id="gantt-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -394,5 +404,6 @@ export default function Gantt({
         rows={list.map((t) => [t.name, fmtDate(t.s), t.milestone ? '' : fmtDate(t.e - 1), t.progress != null ? `${Math.round(t.progress * 100)}%` : ''])}
       />
     </div>
+    </ChartParts.Provider>
   );
 }

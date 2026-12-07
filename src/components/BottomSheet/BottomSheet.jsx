@@ -5,6 +5,7 @@ import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import { useOverlay, usePresence } from '../../lib/overlay.js';
 import { useComponentLocale, useThemeVars } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 import { velocityOf } from '../SwipeAction/swipeUtils.js';
 import { dragHeight, settleSnap, snapHeights, stepSnap } from './sheetUtils.js';
 
@@ -52,8 +53,12 @@ function useAreaHeight(rootRef, inline, active) {
  * @param {boolean} mask / maskClosable / keyboard / closable / handle
  * @param {() => HTMLElement | false} getContainer   where to render: default document.body;
  *                                 false = in place, filling the nearest positioned parent (e.g. a phone frame)
+ * @param {object} classNames / styles   class / style per part: root (the panel), mask, handle, header, title,
+ *                                       close, body, footer (parts carry data-slot="bottom-sheet-<part>")
+ * Defaults for every BottomSheet can come from <ConfigProvider components={{ BottomSheet: {...} }}>.
  */
-export default function BottomSheet({
+export default function BottomSheet(props) {
+  const {
   open = false,
   onClose,
   snapPoints,
@@ -72,8 +77,13 @@ export default function BottomSheet({
   zIndex = 1000,
   locale: localeProp,
   className,
+  style,
+  classNames,
+  styles,
   children,
-}) {
+  ...rest // id, aria-*, data-* reach the panel
+  } = useComponentProps('BottomSheet', props);
+  const slot = slots('bottom-sheet', { className, style, classNames, styles });
   const { X } = useIcons(ICONS);
   const locale = useComponentLocale('BottomSheet', DEFAULT_LOCALE, localeProp);
   const themeVars = useThemeVars();
@@ -170,28 +180,28 @@ export default function BottomSheet({
         <div
           aria-hidden="true"
           onClick={(e) => maskClosable && close(e)}
-          className={cx('absolute inset-0 bg-black/45', dragH == null && !reduced && 'transition-opacity duration-300')}
-          style={{ opacity: maskOpacity }}
+          {...slot('mask', cx('absolute inset-0 bg-black/45', dragH == null && !reduced && 'transition-opacity duration-300'), { opacity: maskOpacity })}
         />
       )}
       <div
+        {...rest}
         ref={panelRef}
         role="dialog"
         aria-modal={mask || undefined}
         aria-labelledby={title ? titleId : undefined}
         aria-label={title ? undefined : locale.dialog}
         tabIndex={-1}
-        className={cx(
+        {...slot(
+          'root',
           'absolute inset-x-0 bottom-0 rounded-t-2xl bg-surface text-ink shadow-[0_-8px_30px_rgba(0,0,0,0.18)] outline-none dark:bg-surface-dark dark:text-ink-dark',
-          className
+          {
+            // taller than the top snap only while pulled past it (rubber band), so the bottom never lifts off
+            height: panelH,
+            transform: `translate3d(0, ${panelH - shown}px, 0)`,
+            transition: dragH != null || reduced ? 'none' : 'transform 320ms cubic-bezier(0.32, 0.72, 0, 1)',
+            pointerEvents: 'auto',
+          }
         )}
-        style={{
-          // taller than the top snap only while pulled past it (rubber band), so the bottom never lifts off
-          height: panelH,
-          transform: `translate3d(0, ${panelH - shown}px, 0)`,
-          transition: dragH != null || reduced ? 'none' : 'transform 320ms cubic-bezier(0.32, 0.72, 0, 1)',
-          pointerEvents: 'auto',
-        }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -207,14 +217,14 @@ export default function BottomSheet({
               aria-label={`${locale.resize} (${pct}%)`}
               onClick={() => goTo(index < snaps.length - 1 ? index + 1 : 0)}
               onKeyDown={onHandleKey}
-              className="flex h-6 w-full cursor-grab items-center justify-center outline-none active:cursor-grabbing focus-visible:[&>span]:ring-2 focus-visible:[&>span]:ring-primary/50"
+              {...slot('handle', 'flex h-6 w-full cursor-grab items-center justify-center outline-none active:cursor-grabbing focus-visible:[&>span]:ring-2 focus-visible:[&>span]:ring-primary/50')}
             >
               <span className="block h-1.5 w-10 rounded-full bg-black/20 dark:bg-white/25" />
             </button>
           )}
           {(title || closable) && (
-            <div className={cx('flex items-center gap-3 border-b border-line px-4 pb-3 dark:border-line-dark', !handle && 'pt-3')}>
-              <div id={titleId} className="min-w-0 flex-1 truncate text-base font-semibold">
+            <div {...slot('header', cx('flex items-center gap-3 border-b border-line px-4 pb-3 dark:border-line-dark', !handle && 'pt-3'))}>
+              <div id={titleId} {...slot('title', 'min-w-0 flex-1 truncate text-base font-semibold')}>
                 {title}
               </div>
               {closable && dismissible && (
@@ -222,7 +232,10 @@ export default function BottomSheet({
                   type="button"
                   aria-label={locale.close}
                   onClick={close}
-                  className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink/65 transition-colors hover:bg-black/5 hover:text-ink focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark"
+                  {...slot(
+                    'close',
+                    'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink/65 transition-colors hover:bg-black/5 hover:text-ink focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark'
+                  )}
                 >
                   <X className="size-4" />
                 </button>
@@ -232,11 +245,11 @@ export default function BottomSheet({
         </div>
         <div
           ref={contentRef}
-          className={cx('min-h-0 flex-1 overscroll-contain px-4 py-3 text-sm', atTop ? 'touch-pan-y overflow-y-auto' : 'touch-none overflow-hidden')}
+          {...slot('body', cx('min-h-0 flex-1 overscroll-contain px-4 py-3 text-sm', atTop ? 'touch-pan-y overflow-y-auto' : 'touch-none overflow-hidden'))}
         >
           {children}
         </div>
-        {footer && <div className="shrink-0 border-t border-line px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-line-dark">{footer}</div>}
+        {footer && <div {...slot('footer', 'shrink-0 border-t border-line px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-line-dark')}>{footer}</div>}
         {!footer && <div className="h-[env(safe-area-inset-bottom)] shrink-0" />}
         </div>
       </div>

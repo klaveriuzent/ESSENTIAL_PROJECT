@@ -2,12 +2,13 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { createPortal } from '../ConfigProvider/portal.jsx';
 import { Calendar, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, CircleX } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { HEIGHT, ROUNDED, cx, unless } from '../../lib/cx.js';
+import { cx } from '../../lib/cx.js';
 import { computePosition } from '../../lib/floating.js';
 import { useEscapeLayer } from '../../lib/overlay.js';
-import { FIELD_SIZES, fieldBox, fullWidthUnless, innerInput, useControlled, useFieldProps } from '../Form/context.js';
+import { FIELD_SIZES, fieldBox, innerInput, useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
 import { DEFAULT_PRESETS, addDays, addMonths, isPreset, monthGrid, orderRange, parseISO, presetRange, startOfToday, toISO } from './dates.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { Calendar, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, CircleX };
@@ -56,8 +57,18 @@ const daysBetween = (a, b) => Math.round((parseISO(b) - parseISO(a)) / 864e5) + 
  * @param {[string, string]} placeholder
  * @param {boolean} allowClear
  * @param {object} locale               texts (placeholders, months, weekdays, presets labels, days(n))
+ * @param {(date: string, info: { date: Date, type: 'date', today, selected, disabled, inRange, start, end }) => ReactNode} cellRender
+ *                                      content of a day cell (date is 'YYYY-MM-DD'), e.g. to mark holidays
+ * @param {() => ReactNode} renderExtraFooter   extra content at the bottom of the panel
+ * @param {string} popupClassName / {object} popupStyle   same as classNames.popup / styles.popup
+ * @param {object} classNames / styles  class / style per part: root, input, separator, suffix, clear, popup, presets,
+ *                                      preset, panel (one month), header, body, weekday, cell, extra, footer
+ *                                      (parts carry data-slot="range-picker-<part>")
+ * Other props (aria-*, data-*, ...) reach the start input.
+ * Defaults for every RangePicker can come from <ConfigProvider components={{ 'DatePicker.RangePicker': {...} }}>.
  */
-export default function RangePicker({
+export default function RangePicker(props) {
+  const {
   value: valueProp,
   defaultValue = null,
   onChange,
@@ -66,18 +77,33 @@ export default function RangePicker({
   max,
   allowClear = true,
   placeholder,
-  size: sizeProp,
+  size: _size, // resolved below, so a preset size sits under the Form size
   status: statusProp,
-  disabled: disabledProp,
+  disabled: _disabled,
   id: idProp,
-  variant: variantProp,
+  variant: _variant,
   className,
+  style,
+  classNames,
+  styles,
+  popupClassName,
+  popupStyle,
+  cellRender,
+  renderExtraFooter,
   locale: localeProp,
   ...rest
-}) {
+  } = useComponentProps('DatePicker.RangePicker', props);
+  const slot = slots('range-picker', {
+    className,
+    style,
+    classNames: popupClassName ? { ...classNames, popup: cx(popupClassName, classNames?.popup) } : classNames,
+    styles: popupStyle ? { ...styles, popup: { ...popupStyle, ...styles?.popup } } : styles,
+  });
   const { Calendar, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, CircleX } = useIcons(ICONS);
   const locale = useComponentLocale('RangePicker', DEFAULT_LOCALE, localeProp);
-  const field = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
+  // size / disabled / variant: own prop > Form > ConfigProvider preset (not the merged props, so a preset stays under the Form)
+  const preset = useFieldPreset('DatePicker.RangePicker');
+  const field = useFieldProps({ size: props.size, disabled: props.disabled, status: statusProp, id: idProp, variant: props.variant, preset });
   const { size, status, disabled, variant, id } = field;
   const s = FIELD_SIZES[size];
   const [value, setValue] = useControlled(valueProp, defaultValue);
@@ -263,8 +289,8 @@ export default function RangePicker({
   );
 
   const month = (first, second) => (
-    <div className={cx('w-[17.5rem] p-2', second && 'hidden sm:block')}>
-      <div className="mb-1 flex h-8 items-center gap-0.5">
+    <div {...slot('panel', cx('w-[17.5rem] p-2', second && 'hidden sm:block'))}>
+      <div {...slot('header', 'mb-1 flex h-8 items-center gap-0.5')}>
         {!second && navButton(locale.prevYear, ChevronsLeft, -12)}
         {!second && navButton(locale.prevMonth, ChevronLeft, -1)}
         <span className="flex-1 text-center font-semibold" aria-live="polite">
@@ -274,9 +300,9 @@ export default function RangePicker({
         {navButton(locale.nextMonth, ChevronRight, 1, !second && 'sm:hidden')}
         {navButton(locale.nextYear, ChevronsRight, 12, !second && 'sm:hidden')}
       </div>
-      <div role="grid" aria-label={`${locale.months[first.getMonth()]} ${first.getFullYear()}`} className="grid grid-cols-7 gap-y-1">
+      <div role="grid" aria-label={`${locale.months[first.getMonth()]} ${first.getFullYear()}`} {...slot('body', 'grid grid-cols-7 gap-y-1')}>
         {locale.weekdays.map((w) => (
-          <span key={w} role="columnheader" className="flex h-7 items-center justify-center text-xs text-ink/65 dark:text-ink-dark/65">
+          <span key={w} role="columnheader" {...slot('weekday', 'flex h-7 items-center justify-center text-xs text-ink/65 dark:text-ink-dark/65')}>
             {w}
           </span>
         ))}
@@ -304,7 +330,7 @@ export default function RangePicker({
                 aria-current={iso === todayISO ? 'date' : undefined}
                 onClick={() => pick(d)}
                 onMouseEnter={() => ok && (draft || !Array.isArray(hover)) && setHover(iso)}
-                className={cx(
+                {...slot('cell', cx(
                   'relative flex size-8 items-center justify-center rounded-full',
                   !ok
                     ? 'cursor-not-allowed text-ink/25 dark:text-ink-dark/25'
@@ -317,9 +343,11 @@ export default function RangePicker({
                         ),
                   iso === todayISO && 'after:absolute after:bottom-1 after:size-1 after:rounded-full',
                   iso === todayISO && (isStart || isEnd ? 'after:bg-white' : 'after:bg-primary')
-                )}
+                ))}
               >
-                {d.getDate()}
+                {cellRender
+                  ? cellRender(iso, { date: d, type: 'date', today: iso === todayISO, selected: isStart || isEnd, disabled: !ok, inRange: Boolean(within), start: isStart, end: isEnd })
+                  : d.getDate()}
               </button>
             </div>
           );
@@ -345,7 +373,7 @@ export default function RangePicker({
         onChange={onText(which)}
         onKeyDown={onKeyDown(which)}
         onBlur={() => !open && applyTexts()}
-        className={cx(innerInput, 'text-center')}
+        {...slot('input', cx(innerInput, 'text-center'))}
         {...(which === 0 ? rest : {})}
       />
       {/* a bar under the input being filled */}
@@ -366,22 +394,14 @@ export default function RangePicker({
           }
         }}
         onClick={(e) => e.target.tagName === 'INPUT' && openPanel(e.target === inputs[1].current ? 1 : 0)}
-        className={cx(
-          'group/field flex cursor-text items-center gap-2',
-          fullWidthUnless(className),
-          unless(className, s.h, HEIGHT),
-          s.px,
-          s.text,
-          fieldBox({ status, disabled, variant, active: open, rounded: unless(className, 'rounded-md', ROUNDED) }),
-          className
-        )}
+        {...slot('root', cx('group/field flex w-full cursor-text items-center gap-2', s.h, s.px, s.text, fieldBox({ status, disabled, variant, active: open, rounded: 'rounded-md' })))}
       >
         {input(0)}
-        <span aria-hidden="true" className="shrink-0 text-ink/65 dark:text-ink-dark/65">
+        <span aria-hidden="true" {...slot('separator', 'shrink-0 text-ink/65 dark:text-ink-dark/65')}>
           →
         </span>
         {input(1)}
-        <Calendar className={cx('size-4 shrink-0 text-ink/65 dark:text-ink-dark/65', clearable && 'group-hover/field:hidden')} />
+        <Calendar {...slot('suffix', cx('size-4 shrink-0 text-ink/65 dark:text-ink-dark/65', clearable && 'group-hover/field:hidden'))} />
         {clearable && (
           <button
             type="button"
@@ -393,7 +413,7 @@ export default function RangePicker({
               setTexts(['', '']);
               close();
             }}
-            className="hidden shrink-0 cursor-pointer text-ink/65 group-hover/field:flex hover:text-ink/70 dark:text-ink-dark/65 dark:hover:text-ink-dark/70 [&_svg]:size-4"
+            {...slot('clear', 'hidden shrink-0 cursor-pointer text-ink/65 group-hover/field:flex hover:text-ink/70 dark:text-ink-dark/65 dark:hover:text-ink-dark/70 [&_svg]:size-4')}
           >
             <CircleX />
           </button>
@@ -407,11 +427,14 @@ export default function RangePicker({
             ref={panelRef}
             role="dialog"
             onMouseDown={(e) => e.preventDefault()} // keep focus in the input
-            style={{ position: 'fixed', top: pos?.top ?? 0, left: pos?.left ?? 0, visibility: pos ? 'visible' : 'hidden' }}
-            className="z-[1050] flex max-w-[calc(100vw-1rem)] rounded-md border border-line bg-surface text-sm text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark"
+            {...slot(
+              'popup',
+              'z-[1050] flex max-w-[calc(100vw-1rem)] rounded-md border border-line bg-surface text-sm text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark',
+              { position: 'fixed', top: pos?.top ?? 0, left: pos?.left ?? 0, visibility: pos ? 'visible' : 'hidden' }
+            )}
           >
             {presetList.length > 0 && (
-              <ul className="flex w-36 shrink-0 flex-col gap-0.5 border-r border-line p-2 dark:border-line-dark">
+              <ul {...slot('presets', 'flex w-36 shrink-0 flex-col gap-0.5 border-r border-line p-2 dark:border-line-dark')}>
                 {presetList.map((p) => {
                   const range = presetRange(p);
                   const on = isPreset(value, p);
@@ -423,9 +446,12 @@ export default function RangePicker({
                         onMouseEnter={() => !draft && range && setHover(range)}
                         onMouseLeave={() => !draft && setHover(null)}
                         onClick={() => range && commit(range)}
-                        className={cx(
-                          'w-full cursor-pointer rounded px-2 py-1.5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-40',
-                          on ? 'bg-primary/10 font-medium text-primary-strong dark:bg-primary/20 dark:text-primary-light' : 'hover:bg-black/5 dark:hover:bg-white/10'
+                        {...slot(
+                          'preset',
+                          cx(
+                            'w-full cursor-pointer rounded px-2 py-1.5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-40',
+                            on ? 'bg-primary/10 font-medium text-primary-strong dark:bg-primary/20 dark:text-primary-light' : 'hover:bg-black/5 dark:hover:bg-white/10'
+                          )
                         )}
                       >
                         {presetLabel(p)}
@@ -440,7 +466,11 @@ export default function RangePicker({
                 {month(view, false)}
                 {month(addMonths(view, 1), true)}
               </div>
-              <div className="flex min-h-9 items-center justify-between gap-3 border-t border-line px-3 py-2 text-xs text-ink/65 dark:border-line-dark dark:text-ink-dark/65" aria-live="polite">
+              {renderExtraFooter && <div {...slot('extra', 'border-t border-line px-3 py-2 dark:border-line-dark')}>{renderExtraFooter()}</div>}
+              <div
+                {...slot('footer', 'flex min-h-9 items-center justify-between gap-3 border-t border-line px-3 py-2 text-xs text-ink/65 dark:border-line-dark dark:text-ink-dark/65')}
+                aria-live="polite"
+              >
                 {draft ? (
                   <span>{locale.pickEnd}</span>
                 ) : preview ? (

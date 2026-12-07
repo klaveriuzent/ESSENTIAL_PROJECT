@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from '../ConfigProvider/portal.jsx';
 import { X } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
+import { cx, tw } from '../../lib/cx.js';
 import { arrowStyle, computePosition } from '../../lib/floating.js';
 import { useOverlay, usePresence } from '../../lib/overlay.js';
 import { centered, clampStep, resolveTarget, spotlightRect } from './tourUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { X };
@@ -32,7 +33,7 @@ const inView = (el) => {
  *
  * @param {boolean} open
  * @param {(current: number) => void} onClose      × button, Esc, and after Finish
- * @param {{ target?, title, description?, cover?, placement?, mask?, type?, arrow?,
+ * @param {{ target?, title, description?, cover?, placement?, mask?, type?, arrow?, className?, style?,
  *           nextButtonProps?: { children?, onClick? }, prevButtonProps?: { children?, onClick? } }[]} steps
  *        target: element, ref or () => element; no target = a centered step
  * @param {number} current / defaultCurrent        controlled / starting step
@@ -46,8 +47,13 @@ const inView = (el) => {
  * @param {'default'|'primary'} type               primary: a panel in the theme color
  * @param {(current, total) => ReactNode} indicatorsRender
  * @param {boolean|ScrollIntoViewOptions} scrollIntoViewOptions   bring the target into view (default true)
+ * @param {object} classNames / styles   class / style per part: root (the panel), mask, arrow, cover, close,
+ *                                       header, title, description, footer, indicators, indicator, prev, next
+ *                                       (parts carry data-slot="tour-<part>"); a step's className / style add to the root
+ * Defaults for every Tour can come from <ConfigProvider components={{ Tour: {...} }}>.
  */
-export default function Tour({
+export default function Tour(props) {
+  const {
   open = false,
   onClose,
   steps = [],
@@ -65,7 +71,11 @@ export default function Tour({
   zIndex = 1001,
   locale: localeProp,
   className,
-}) {
+  style,
+  classNames,
+  styles,
+  ...rest // id, aria-*, data-* reach the panel
+  } = useComponentProps('Tour', props);
   const { X } = useIcons(ICONS);
   const locale = useComponentLocale('Tour', DEFAULT_LOCALE, localeProp);
   const count = steps.length;
@@ -101,7 +111,8 @@ export default function Tour({
     onChange?.(next);
   };
 
-  const measure = useCallback(() => {
+  // plain function: the effect below re-runs when any of its inputs change
+  const measure = () => {
     const el = resolveTarget(step.target);
     const viewport = { width: window.innerWidth, height: window.innerHeight };
     const rect = el ? spotlightRect(el.getBoundingClientRect(), padding, viewport) : null;
@@ -110,7 +121,7 @@ export default function Tour({
     if (!panel) return;
     const size = { width: panel.offsetWidth, height: panel.offsetHeight };
     setPos(rect ? computePosition(rect, size.width, size.height, step.placement ?? placement, showArrow ? 12 : 8) : { ...centered(size, viewport), side: null });
-  }, [step.target, step.placement, placement, padding, showArrow]);
+  };
 
   // on each step: bring the target into view, then follow scrolling, resizing and content changes
   useLayoutEffect(() => {
@@ -131,7 +142,7 @@ export default function Tour({
       window.removeEventListener('resize', onMove);
       ro.disconnect();
     };
-  }, [open, current, measure]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, current, step.target, step.placement, placement, padding, showArrow]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // focus the panel on every step, so screen readers read the new step
   useEffect(() => {
@@ -160,6 +171,13 @@ export default function Tour({
     go(current - 1);
   };
 
+  const slot = slots('tour', {
+    className: step.className ? tw(className, step.className) : className,
+    style: step.style ? { ...style, ...step.style } : style,
+    classNames,
+    styles,
+  });
+
   const arrowProps = showArrow && pos?.side ? arrowStyle(pos, 10) : null;
   const move = 'transition-[top,left,width,height] duration-300 ease-out motion-reduce:transition-none';
   const center = { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
@@ -174,18 +192,18 @@ export default function Tour({
       {/* the highlight: a hole in a huge shadow, so it moves smoothly from step to step */}
       <div
         aria-hidden="true"
-        className={cx('pointer-events-none fixed', move, spot && 'ring-2 ring-white/70 dark:ring-white/40', !showMask && !spot && 'hidden')}
-        style={{
+        {...slot('mask', cx('pointer-events-none fixed', move, spot && 'ring-2 ring-white/70 dark:ring-white/40', !showMask && !spot && 'hidden'), {
           left: hole.left,
           top: hole.top,
           width: hole.width,
           height: hole.height,
           borderRadius: spot ? radius : 0,
           boxShadow: showMask ? '0 0 0 9999px rgba(0, 0, 0, 0.5)' : undefined,
-        }}
+        })}
       />
 
       <div
+        {...rest}
         ref={panelRef}
         role="dialog"
         aria-modal={showMask || undefined}
@@ -193,55 +211,65 @@ export default function Tour({
         aria-describedby={step.description ? descId : undefined}
         tabIndex={-1}
         onKeyDown={onKeyDown}
-        style={{ left: pos?.left ?? 0, top: pos?.top ?? 0, visibility: pos ? 'visible' : 'hidden' }}
-        className={cx(
-          'pointer-events-auto fixed w-[min(360px,calc(100vw-16px))] rounded-lg shadow-xl outline-none',
-          pos && 'transition-[top,left] duration-300 ease-out motion-reduce:transition-none',
-          primary ? 'bg-primary text-white' : 'bg-surface text-ink ring-1 ring-black/5 dark:bg-surface-dark dark:text-ink-dark dark:ring-white/10',
-          className
+        {...slot(
+          'root',
+          cx(
+            'pointer-events-auto fixed w-[min(360px,calc(100vw-16px))] rounded-lg shadow-xl outline-none',
+            pos && 'transition-[top,left] duration-300 ease-out motion-reduce:transition-none',
+            primary ? 'bg-primary text-white' : 'bg-surface text-ink ring-1 ring-black/5 dark:bg-surface-dark dark:text-ink-dark dark:ring-white/10'
+          ),
+          { left: pos?.left ?? 0, top: pos?.top ?? 0, visibility: pos ? 'visible' : 'hidden' }
         )}
       >
-        {arrowProps && <span aria-hidden="true" {...arrowProps} className={cx(arrowProps.className, primary ? 'bg-primary' : 'bg-surface dark:bg-surface-dark')} />}
-        <div className="relative">
-          {step.cover && <div className="overflow-hidden rounded-t-lg [&_img]:block [&_img]:w-full">{step.cover}</div>}
+        {/* the arrow and the content box take the panel's background, also one set through classNames / styles */}
+        {arrowProps && <span aria-hidden="true" {...slot('arrow', cx(arrowProps.className, 'bg-inherit'), arrowProps.style)} />}
+        <div className="relative rounded-[inherit] bg-inherit">
+          {step.cover && <div {...slot('cover', 'overflow-hidden rounded-t-lg [&_img]:block [&_img]:w-full')}>{step.cover}</div>}
           <button
             type="button"
             aria-label={locale.close}
             title={locale.close}
             onClick={close}
-            className={cx(
+            {...slot(
+              'close',
+              cx(
               'absolute top-2.5 right-2.5 flex size-7 cursor-pointer items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:outline-none [&_svg]:size-4',
               step.cover ? 'bg-black/30 text-white hover:bg-black/50 focus-visible:ring-white' : primary ? 'text-white/80 hover:bg-white/15 hover:text-white focus-visible:ring-white' : 'text-ink/65 hover:bg-black/5 hover:text-ink focus-visible:ring-primary/40 dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark'
+              )
             )}
           >
             <X />
           </button>
-          <div className="px-4 pt-3.5 pb-1">
+          <div {...slot('header', 'px-4 pt-3.5 pb-1')}>
             {step.title && (
-              <h2 id={titleId} className="pr-8 text-base leading-snug font-semibold">
+              <h2 id={titleId} {...slot('title', 'pr-8 text-base leading-snug font-semibold')}>
                 {step.title}
               </h2>
             )}
             {step.description && (
-              <div id={descId} className={cx('mt-1 text-sm leading-relaxed', primary ? 'text-white/85' : 'text-ink/70 dark:text-ink-dark/70')}>
+              <div id={descId} {...slot('description', cx('mt-1 text-sm leading-relaxed', primary ? 'text-white/85' : 'text-ink/70 dark:text-ink-dark/70'))}>
                 {step.description}
               </div>
             )}
           </div>
-          <div className="flex items-center gap-2 px-4 pt-2 pb-3.5">
+          <div {...slot('footer', 'flex items-center gap-2 px-4 pt-2 pb-3.5')}>
             {count > 1 &&
               (indicatorsRender ? (
                 indicatorsRender(current, count)
               ) : (
                 <span className="flex items-center gap-2">
-                  <span aria-hidden="true" className="flex gap-1">
+                  <span aria-hidden="true" {...slot('indicators', 'flex gap-1')}>
                     {steps.map((_, i) => (
                       <span
                         key={i}
-                        className={cx(
-                          'h-1.5 rounded-full transition-all duration-300 motion-reduce:transition-none',
-                          i === current ? 'w-4' : 'w-1.5',
-                          primary ? (i === current ? 'bg-white' : 'bg-white/40') : i === current ? 'bg-primary' : 'bg-black/15 dark:bg-white/20'
+                        data-active={i === current || undefined}
+                        {...slot(
+                          'indicator',
+                          cx(
+                            'h-1.5 rounded-full transition-all duration-300 motion-reduce:transition-none',
+                            i === current ? 'w-4' : 'w-1.5',
+                            primary ? (i === current ? 'bg-white' : 'bg-white/40') : i === current ? 'bg-primary' : 'bg-black/15 dark:bg-white/20'
+                          )
                         )}
                       />
                     ))}
@@ -254,11 +282,14 @@ export default function Tour({
                 <button
                   type="button"
                   onClick={prev}
-                  className={cx(
+                  {...slot(
+                    'prev',
+                    cx(
                     button,
                     primary
                       ? 'border border-white/40 text-white hover:bg-white/10 focus-visible:ring-white'
                       : 'border border-line text-ink hover:border-primary hover:text-primary focus-visible:ring-primary/40 dark:border-line-dark dark:text-ink-dark dark:hover:text-primary-light'
+                    )
                   )}
                 >
                   {step.prevButtonProps?.children ?? locale.previous}
@@ -267,7 +298,7 @@ export default function Tour({
               <button
                 type="button"
                 onClick={next}
-                className={cx(button, primary ? 'bg-white text-primary hover:bg-white/90 focus-visible:ring-white' : 'bg-primary text-white hover:bg-primary/90 focus-visible:ring-primary/40 focus-visible:ring-offset-1')}
+                {...slot('next', cx(button, primary ? 'bg-white text-primary hover:bg-white/90 focus-visible:ring-white' : 'bg-primary text-white hover:bg-primary/90 focus-visible:ring-primary/40 focus-visible:ring-offset-1'))}
               >
                 {step.nextButtonProps?.children ?? (last ? locale.finish : locale.next)}
               </button>

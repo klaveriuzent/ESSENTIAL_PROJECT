@@ -1,9 +1,10 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Plus, X } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
+import { cx, tw } from '../../lib/cx.js';
 import { useControlled } from '../Form/context.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { Plus, X };
@@ -23,7 +24,8 @@ const BOX_SIZES = {
 /**
  * Tabs.
  *
- * @param {{key, label, children, icon?, disabled?, closable?}[]} items
+ * @param {{key, label, children, icon?, disabled?, closable?, className?, style?, classNames?, styles?}[]} items
+ *        className / style: this tab's button; classNames / styles: { tab, panel } for this tab only
  * @param {string} activeKey                 controlled
  * @param {string} defaultActiveKey          first enabled tab by default
  * @param {(key) => void} onChange
@@ -37,10 +39,24 @@ const BOX_SIZES = {
  * @param {(targetKey, action: 'add'|'remove') => void} onEdit   editable-card only
  * @param {boolean} hideAdd                  editable-card: hide the + button
  * @param {boolean} destroyOnHidden          unmount inactive panes (by default visited panes stay mounted)
+ * @param {(item, { active, disabled }) => React.ReactNode} tabRender   content of a tab button in place of
+ *                                           icon + label (the button itself, its keys and a11y stay)
+ * @param {false|{ size?, align? }} indicator   line type: false hides the ink bar; size (px, or
+ *                                           (fullSize) => px) and align ('start'|'center'|'end') shorten it
+ * @param {string} className / style         on the outer element; id, aria-*, data-* too
+ * @param {object} classNames / styles       class / style per part: root, nav (the whole tab bar), list
+ *                                           (role="tablist"), item (the box around one tab and its ×),
+ *                                           tab (the tab button), indicator (ink bar), extra, add, remove,
+ *                                           panels (holder of the panels), panel. Parts carry
+ *                                           data-slot="tabs-<part>"; the active tab and its box also carry
+ *                                           data-active, so `aria-selected:` / `data-active:` classes style it.
+ * Defaults for every Tabs can come from <ConfigProvider components={{ Tabs: {...} }}>.
  */
 const DEFAULT_LOCALE = { close: (label) => `Close ${label}`, tab: 'tab', add: 'Add tab' };
 
-export default function Tabs({ locale: localeProp,
+export default function Tabs(props) {
+  const {
+  locale: localeProp,
   items = [],
   activeKey: activeKeyProp,
   defaultActiveKey,
@@ -54,8 +70,15 @@ export default function Tabs({ locale: localeProp,
   hideAdd = false,
   destroyOnHidden,
   destroyInactiveTabPane,
+  tabRender,
+  indicator,
   className,
-}) {
+  style,
+  classNames,
+  styles,
+  ...rest // id, aria-*, data-* reach the outer element
+  } = useComponentProps('Tabs', props);
+  const slot = slots('tabs', { className, style, classNames, styles });
   const { Plus, X } = useIcons(ICONS);
   const locale = useComponentLocale('Tabs', DEFAULT_LOCALE, localeProp);
   const firstKey = items.find((i) => !i.disabled)?.key;
@@ -159,6 +182,17 @@ export default function Tabs({ locale: localeProp,
     ? tabBarExtraContent
     : { right: tabBarExtraContent };
 
+  // indicator { size, align }: a shorter ink bar, placed at the start / center / end of the tab
+  let inkStyle = ink;
+  if (ink && indicator && indicator.size != null) {
+    const dim = vertical ? 'height' : 'width';
+    const pos = vertical ? 'top' : 'left';
+    const full = ink[dim];
+    const len = Math.min(full, typeof indicator.size === 'function' ? indicator.size(full) : indicator.size);
+    const off = indicator.align === 'start' ? 0 : indicator.align === 'end' ? full - len : (full - len) / 2;
+    inkStyle = { [pos]: ink[pos] + off, [dim]: len };
+  }
+
   // The bar's line is an inset shadow: it is painted under the tabs, so the active card tab simply covers it.
   const barLine = {
     top: 'shadow-[inset_0_-1px_0_var(--color-line)] dark:shadow-[inset_0_-1px_0_var(--color-line-dark)]',
@@ -170,28 +204,25 @@ export default function Tabs({ locale: localeProp,
   const cardSides = { top: 'border-t border-x', bottom: 'border-b border-x', left: 'border-l border-y', right: 'border-r border-y' }[tabPosition];
 
   const tabBar = (
-    <div
-      className={cx(
-        'flex shrink-0',
-        vertical ? 'flex-col' : 'items-center',
-        !pills && !segmented && barLine
-      )}
-    >
-      {extra.left && <div className={cx('shrink-0', vertical ? 'pb-2' : 'pr-3')}>{extra.left}</div>}
+    <div {...slot('nav', cx('flex shrink-0', vertical ? 'flex-col' : 'items-center', !pills && !segmented && barLine))}>
+      {extra.left && <div {...slot('extra', cx('shrink-0', vertical ? 'pb-2' : 'pr-3'))}>{extra.left}</div>}
       <div
         ref={listRef}
         role="tablist"
         aria-orientation={vertical ? 'vertical' : 'horizontal'}
         onKeyDown={onKeyDown}
-        className={cx(
-          'relative isolate flex min-w-0',
-          vertical ? 'flex-col overflow-y-auto' : cx(segmented ? 'max-w-full' : 'flex-1 self-stretch', 'overflow-x-auto [scrollbar-width:none]'),
-          pills && 'gap-1',
-          segmented && 'gap-0.5 rounded-lg bg-page p-1 dark:bg-white/5',
-          // "safe" centering: when the tabs overflow they start at the left edge and stay scrollable
-          centered && !vertical && 'justify-center-safe',
-          card && !vertical && 'gap-0.5',
-          card && vertical && 'gap-0.5'
+        {...slot(
+          'list',
+          cx(
+            'relative isolate flex min-w-0',
+            vertical ? 'flex-col overflow-y-auto' : cx(segmented ? 'max-w-full' : 'flex-1 self-stretch', 'overflow-x-auto [scrollbar-width:none]'),
+            pills && 'gap-1',
+            segmented && 'gap-0.5 rounded-lg bg-page p-1 dark:bg-white/5',
+            // "safe" centering: when the tabs overflow they start at the left edge and stay scrollable
+            centered && !vertical && 'justify-center-safe',
+            card && !vertical && 'gap-0.5',
+            card && vertical && 'gap-0.5'
+          )
         )}
       >
         {items.map((item) => {
@@ -200,18 +231,22 @@ export default function Tabs({ locale: localeProp,
           return (
             <div
               key={item.key}
-              className={cx(
-                'relative flex shrink-0 items-center',
-                card &&
-                  cx(
-                    'rounded-t-md border-line dark:border-line-dark',
-                    // inactive tabs draw all four sides; the active one leaves its panel side open
-                    active ? cardSides : 'border',
-                    tabPosition === 'bottom' && 'rounded-t-none rounded-b-md',
-                    tabPosition === 'left' && 'rounded-t-none rounded-l-md',
-                    tabPosition === 'right' && 'rounded-t-none rounded-r-md',
-                    active ? 'z-10 bg-surface dark:bg-surface-dark' : 'bg-page dark:bg-page-dark'
-                  )
+              data-active={active || undefined}
+              {...slot(
+                'item',
+                cx(
+                  'relative flex shrink-0 items-center',
+                  card &&
+                    cx(
+                      'rounded-t-md border-line dark:border-line-dark',
+                      // inactive tabs draw all four sides; the active one leaves its panel side open
+                      active ? cardSides : 'border',
+                      tabPosition === 'bottom' && 'rounded-t-none rounded-b-md',
+                      tabPosition === 'left' && 'rounded-t-none rounded-l-md',
+                      tabPosition === 'right' && 'rounded-t-none rounded-r-md',
+                      active ? 'z-10 bg-surface dark:bg-surface-dark' : 'bg-page dark:bg-page-dark'
+                    )
+                )
               )}
             >
               <button
@@ -221,35 +256,54 @@ export default function Tabs({ locale: localeProp,
                 id={tabId(item.key)}
                 aria-selected={active}
                 aria-controls={panelId(item.key)}
+                data-active={active || undefined}
                 tabIndex={active ? 0 : -1}
                 disabled={item.disabled}
                 onClick={() => select(item.key)}
-                className={cx(
-                  'flex cursor-pointer items-center gap-2 whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-4',
-                  pills || segmented ? cx(BOX_SIZES[size] ?? BOX_SIZES.middle, 'rounded-md') : (SIZES[size] ?? SIZES.middle),
-                  closable && 'pr-1',
-                  pills
-                    ? active
-                      ? 'bg-primary/10 font-medium text-primary-strong dark:text-primary-light dark:bg-primary/20'
-                      : 'text-ink/70 hover:bg-black/5 hover:text-ink dark:text-ink-dark/70 dark:hover:bg-white/10 dark:hover:text-ink-dark'
-                    : segmented
-                      ? active
-                        ? 'bg-surface font-medium text-ink shadow-sm ring-1 ring-black/5 dark:bg-surface-dark dark:text-ink-dark dark:ring-white/10'
-                        : 'text-ink/65 hover:text-ink dark:text-ink-dark/65 dark:hover:text-ink-dark'
-                      : active
-                        ? 'text-primary dark:text-primary-light'
-                        : 'text-ink/80 hover:text-primary dark:hover:text-primary-light dark:text-ink-dark/80'
+                data-slot="tabs-tab"
+                className={tw(
+                  slot.cls(
+                    'tab',
+                    cx(
+                      'flex cursor-pointer items-center gap-2 whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-4',
+                      pills || segmented ? cx(BOX_SIZES[size] ?? BOX_SIZES.middle, 'rounded-md') : (SIZES[size] ?? SIZES.middle),
+                      closable && 'pr-1',
+                      pills
+                        ? active
+                          ? 'bg-primary/10 font-medium text-primary-strong dark:text-primary-light dark:bg-primary/20'
+                          : 'text-ink/70 hover:bg-black/5 hover:text-ink dark:text-ink-dark/70 dark:hover:bg-white/10 dark:hover:text-ink-dark'
+                        : segmented
+                          ? active
+                            ? 'bg-surface font-medium text-ink shadow-sm ring-1 ring-black/5 dark:bg-surface-dark dark:text-ink-dark dark:ring-white/10'
+                            : 'text-ink/65 hover:text-ink dark:text-ink-dark/65 dark:hover:text-ink-dark'
+                          : active
+                            ? 'text-primary dark:text-primary-light'
+                            : 'text-ink/80 hover:text-primary dark:hover:text-primary-light dark:text-ink-dark/80'
+                    )
+                  ),
+                  item.classNames?.tab,
+                  item.className
                 )}
+                style={tabStyle(slot.sty('tab'), item.styles?.tab, item.style)}
               >
-                {item.icon}
-                {item.label}
+                {tabRender ? (
+                  tabRender(item, { active, disabled: !!item.disabled })
+                ) : (
+                  <>
+                    {item.icon}
+                    {item.label}
+                  </>
+                )}
               </button>
               {closable && (
                 <button
                   type="button"
                   aria-label={locale.close(typeof item.label === 'string' ? item.label : locale.tab)}
                   onClick={() => remove(item.key)}
-                  className="mr-2 flex size-5 cursor-pointer items-center justify-center rounded text-ink/65 dark:text-ink-dark/65 hover:bg-black/5 hover:text-ink dark:hover:text-ink-dark dark:hover:bg-white/10"
+                  {...slot(
+                    'remove',
+                    'mr-2 flex size-5 cursor-pointer items-center justify-center rounded text-ink/65 dark:text-ink-dark/65 hover:bg-black/5 hover:text-ink dark:hover:text-ink-dark dark:hover:bg-white/10'
+                  )}
                 >
                   <X className="size-3" />
                 </button>
@@ -257,14 +311,17 @@ export default function Tabs({ locale: localeProp,
             </div>
           );
         })}
-        {!noInk && ink && (
+        {!noInk && indicator !== false && inkStyle && (
           <span
             aria-hidden="true"
-            className={cx(
-              'pointer-events-none absolute bg-primary transition-all duration-300',
-              vertical ? cx('w-0.5', tabPosition === 'left' ? 'right-0' : 'left-0') : cx('h-0.5', tabPosition === 'bottom' ? 'top-0' : 'bottom-0')
+            {...slot(
+              'indicator',
+              cx(
+                'pointer-events-none absolute bg-primary transition-all duration-300',
+                vertical ? cx('w-0.5', tabPosition === 'left' ? 'right-0' : 'left-0') : cx('h-0.5', tabPosition === 'bottom' ? 'top-0' : 'bottom-0')
+              ),
+              inkStyle
             )}
-            style={ink}
           />
         )}
       </div>
@@ -273,20 +330,23 @@ export default function Tabs({ locale: localeProp,
           type="button"
           aria-label={locale.add}
           onClick={() => onEdit?.(undefined, 'add')}
-          className={cx(
-            'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md border border-line bg-page text-ink/65 dark:text-ink-dark/65 hover:text-primary dark:hover:text-primary-light dark:border-line-dark dark:bg-page-dark',
-            vertical ? 'mt-1' : 'ml-1'
+          {...slot(
+            'add',
+            cx(
+              'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md border border-line bg-page text-ink/65 dark:text-ink-dark/65 hover:text-primary dark:hover:text-primary-light dark:border-line-dark dark:bg-page-dark',
+              vertical ? 'mt-1' : 'ml-1'
+            )
           )}
         >
           <Plus className="size-4" />
         </button>
       )}
-      {extra.right && <div className={cx('shrink-0', vertical ? 'pt-2' : 'ml-auto pl-3')}>{extra.right}</div>}
+      {extra.right && <div {...slot('extra', cx('shrink-0', vertical ? 'pt-2' : 'ml-auto pl-3'))}>{extra.right}</div>}
     </div>
   );
 
   const panels = (
-    <div className={cx('min-w-0 flex-1', vertical ? (tabPosition === 'left' ? 'pl-6' : 'pr-6') : tabPosition === 'bottom' ? 'pb-4' : 'pt-4')}>
+    <div {...slot('panels', cx('min-w-0 flex-1', vertical ? (tabPosition === 'left' ? 'pl-6' : 'pr-6') : tabPosition === 'bottom' ? 'pb-4' : 'pt-4'))}>
       {items.map((item) => {
         const active = item.key === activeKey;
         if (!active && (destroy || !visited.has(item.key))) return null;
@@ -298,7 +358,9 @@ export default function Tabs({ locale: localeProp,
             aria-labelledby={tabId(item.key)}
             hidden={!active}
             tabIndex={0}
-            className="outline-none"
+            data-slot="tabs-panel"
+            className={tw(slot.cls('panel', 'outline-none'), item.classNames?.panel)}
+            style={tabStyle(slot.sty('panel'), item.styles?.panel)}
           >
             {item.children}
           </div>
@@ -308,7 +370,7 @@ export default function Tabs({ locale: localeProp,
   );
 
   return (
-    <div className={cx('flex', vertical ? 'flex-row' : 'flex-col', className)}>
+    <div {...rest} {...slot('root', cx('flex', vertical ? 'flex-row' : 'flex-col'))}>
       {tabPosition === 'bottom' || tabPosition === 'right' ? (
         <>
           {panels}
@@ -322,4 +384,10 @@ export default function Tabs({ locale: localeProp,
       )}
     </div>
   );
+}
+
+/** Joins style layers, or undefined when there is none. */
+function tabStyle(...layers) {
+  const set = layers.filter(Boolean);
+  return set.length ? Object.assign({}, ...set) : undefined;
 }

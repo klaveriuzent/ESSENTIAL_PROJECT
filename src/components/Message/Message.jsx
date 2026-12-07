@@ -3,6 +3,7 @@ import { CircleAlert, CircleCheck, CircleX, Info, Loader2 } from '../../lib/icon
 import { cx } from '../../lib/cx.js';
 import { createToastStore, useToastLifecycle } from '../../lib/toast.js';
 import { getDetachedIcons, pickIcons } from '../ConfigProvider/icons.js';
+import { mergeProps, slots } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { CircleAlert, CircleCheck, CircleX, Info, Loader2 };
@@ -25,24 +26,36 @@ const STRIPE = {
   loading: 'border-l-primary',
 };
 
-function MessageItem({ store, item }) {
-  useToastLifecycle(store, item);
+/** The look keys of message.config() (className, style, classNames, styles) under the item's own. */
+function itemLook(config, item) {
+  const { className, style, classNames, styles } = config;
+  if (!className && !style && !classNames && !styles) return item;
+  return mergeProps({ className, style, classNames, styles }, item);
+}
+
+function MessageItem({ store, item: own }) {
+  useToastLifecycle(store, own);
+  const config = useSyncExternalStore(store.subscribe, store.getConfig);
+  const item = itemLook(config, own);
+  const slot = slots('message', item);
+  const icon = item.icon ?? typeIcon(item.type, pickIcons(ICONS, getDetachedIcons()));
   return (
     <div
       role={item.type === 'error' || item.type === 'warning' ? 'alert' : 'status'}
       onClick={item.onClick}
-      className={cx(
+      {...slot(
+        'root',
+        cx(
         'pointer-events-auto flex max-w-[calc(100vw-32px)] min-w-56 items-center gap-2.5 rounded-md border-l-4 bg-surface py-2.5 pr-4 pl-3 text-sm text-ink shadow-lg shadow-black/10 ring-1 ring-black/5',
         'dark:bg-surface-dark dark:text-ink-dark dark:ring-white/10 [&_svg]:size-4 [&_svg]:shrink-0',
         STRIPE[item.type] ?? 'border-l-primary',
         'transition-[opacity,translate] duration-200 starting:-translate-y-2 starting:opacity-0',
-        item.closing && '-translate-y-2 opacity-0',
-        item.className
+        item.closing && '-translate-y-2 opacity-0'
+        )
       )}
-      style={item.style}
     >
-      {item.icon ?? typeIcon(item.type, pickIcons(ICONS, getDetachedIcons()))}
-      <span className="min-w-0 break-words">{item.content}</span>
+      {icon && <span {...slot('icon', 'flex shrink-0')}>{icon}</span>}
+      <span {...slot('content', 'min-w-0 break-words')}>{item.content}</span>
     </div>
   );
 }
@@ -81,6 +94,8 @@ function call(type, content, duration, onClose) {
  *   const hide = message.loading('Sending...', 0);  hide();
  *   message.open({ type: 'error', content: 'Failed', duration: 5, key: 'save' });
  *   await message.success('Done');  // resolves after it closes
+ *   message.info({ content: 'Note', classNames: { root, icon, content }, styles: { ... } });
+ *     parts carry data-slot="message" / "message-<part>"; message.config({ classNames }) sets defaults
  */
 export const message = {
   open: (config) => store.open({ ...config }),
@@ -91,7 +106,7 @@ export const message = {
   loading: (content, duration, onClose) => call('loading', content, duration, onClose),
   /** Closes one message by key, or all of them. */
   destroy: (key) => store.destroy(key),
-  /** Global settings: { top, duration, maxCount }. */
+  /** Global settings: { top, duration, maxCount, className, style, classNames, styles }. */
   config: (options) => store.config(options),
 };
 

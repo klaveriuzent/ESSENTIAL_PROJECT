@@ -6,6 +6,7 @@ import { getFocusable, moveFocus } from '../../lib/focus.js';
 import { useAdminLayout } from '../AdminLayout/AdminLayout.jsx';
 import { containsKey, findParentKeys } from './menuUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { ChevronRight, Circle };
@@ -35,8 +36,15 @@ const DEFAULT_LOCALE = { menu: 'Main menu' };
  * @param {'dark'|'light'} theme         dark = always dark; light = follows the page theme
  * @param {number|string} width
  * @param {number|string} collapsedWidth width when collapsed on desktop; 0 hides the sidebar completely
+ * @param {(item, info: { active, open, collapsed, level }) => React.ReactNode} menuItemRender
+ *                                       content of a menu item next to its icon (the link, its keys and clicks stay)
+ * @param {object} classNames / styles   class / style per part: root, brand, logo, title, menu, menu-item, icon,
+ *                                       label, extra, arrow, submenu, group, group-title, divider
+ *                                       (parts carry data-slot="app-sidebar-<part>")
+ * Defaults can come from <ConfigProvider components={{ AppSidebar: {...} }}>.
  */
-export default function AppSidebar({
+export default function AppSidebar(props) {
+  const {
   locale: localeProp,
   title,
   logo,
@@ -52,7 +60,14 @@ export default function AppSidebar({
   theme = 'dark',
   width = 250,
   collapsedWidth = 72,
-}) {
+  menuItemRender,
+  className,
+  style,
+  classNames,
+  styles,
+  ...rest
+  } = useComponentProps('AppSidebar', props);
+  const slot = slots('app-sidebar', { className, style, classNames, styles });
   const { ChevronRight, Circle } = useIcons(ICONS);
   const locale = useComponentLocale('AppSidebar', DEFAULT_LOCALE, localeProp);
   const { mobileOpen, isMobile, collapsed, animate, open: openSider, closeMobile } = useAdminLayout();
@@ -110,15 +125,18 @@ export default function AppSidebar({
   const renderItems = (list, level) =>
     list.map((item, idx) => {
       if (item.type === 'divider') {
-        return <li key={`d-${idx}`} role="separator" className="mx-2 my-2 border-t border-line dark:border-line-dark" />;
+        return <li key={`d-${idx}`} role="separator" {...slot('divider', 'mx-2 my-2 border-t border-line dark:border-line-dark')} />;
       }
       if (item.type === 'group') {
         return (
-          <li key={item.key ?? `g-${idx}`}>
+          <li key={item.key ?? `g-${idx}`} {...slot('group')}>
             <div
-              className={cx(
-                'overflow-hidden px-4 pt-3 pb-1 text-xs font-medium tracking-wide whitespace-nowrap text-ink/65 uppercase dark:text-ink-dark/65',
-                mini && 'lg:invisible lg:h-3 lg:p-0'
+              {...slot(
+                'group-title',
+                cx(
+                  'overflow-hidden px-4 pt-3 pb-1 text-xs font-medium tracking-wide whitespace-nowrap text-ink/65 uppercase dark:text-ink-dark/65',
+                  mini && 'lg:invisible lg:h-3 lg:p-0'
+                )
               )}
             >
               {item.label}
@@ -145,28 +163,32 @@ export default function AppSidebar({
             aria-disabled={item.disabled || undefined}
             tabIndex={item.disabled ? -1 : undefined}
             onClick={(e) => handleClick(e, item, hasChildren)}
-            className={cx(
-              'flex items-center gap-2 rounded-md px-4 py-2 whitespace-nowrap transition-colors',
-              item.disabled
-                ? 'cursor-not-allowed opacity-40'
-                : isSelected
-                  ? 'bg-primary text-white shadow-sm'
-                  : hasSelectedChild || (hasChildren && isOpen)
-                    ? 'bg-black/5 text-ink dark:bg-white/10 dark:text-white'
-                    : 'hover:bg-black/5 hover:text-ink dark:hover:bg-white/5 dark:hover:text-white'
+            data-selected={isSelected || undefined}
+            {...slot(
+              'menu-item',
+              cx(
+                'flex items-center gap-2 rounded-md px-4 py-2 whitespace-nowrap transition-colors',
+                item.disabled
+                  ? 'cursor-not-allowed opacity-40'
+                  : isSelected
+                    ? 'bg-primary text-white shadow-sm'
+                    : hasSelectedChild || (hasChildren && isOpen)
+                      ? 'bg-black/5 text-ink dark:bg-white/10 dark:text-white'
+                      : 'hover:bg-black/5 hover:text-ink dark:hover:bg-white/5 dark:hover:text-white'
+              )
             )}
           >
-            <span className="flex w-6 shrink-0 justify-center [&_svg]:size-[1.15rem] [&_svg]:stroke-[1.75]">{icon}</span>
+            <span {...slot('icon', 'flex w-6 shrink-0 justify-center [&_svg]:size-[1.15rem] [&_svg]:stroke-[1.75]')}>{icon}</span>
             <span className={cx('flex min-w-0 flex-1 items-center gap-2', fade)}>
-              <span className="truncate">{item.label}</span>
-              {item.extra && <span className="ml-auto flex shrink-0">{item.extra}</span>}
+              <span {...slot('label', 'truncate')}>
+                {menuItemRender ? menuItemRender(item, { active: isSelected, open: isOpen, collapsed: mini, level }) : item.label}
+              </span>
+              {item.extra && <span {...slot('extra', 'ml-auto flex shrink-0')}>{item.extra}</span>}
               {hasChildren && (
                 <ChevronRight
-                  className={cx(
-                    'size-4 shrink-0 transition-transform duration-300',
-                    isOpen && 'rotate-90',
-                    !item.extra && 'ml-auto'
-                  )}
+                  data-slot="app-sidebar-arrow"
+                  className={slot.cls('arrow', cx('size-4 shrink-0 transition-transform duration-300', isOpen && 'rotate-90', !item.extra && 'ml-auto'))}
+                  style={slot.sty('arrow')}
                 />
               )}
             </span>
@@ -175,10 +197,7 @@ export default function AppSidebar({
           {hasChildren && (
             // grid-rows 0fr -> 1fr trick: animates open/close without knowing the content height.
             <div
-              className={cx(
-                'grid transition-[grid-template-rows] duration-300 ease-in-out',
-                isOpen && !mini ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
-              )}
+              {...slot('submenu', cx('grid transition-[grid-template-rows] duration-300 ease-in-out', isOpen && !mini ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'))}
               // closed submenus are only squeezed to 0 height: keep their links out of the Tab order
               inert={!(isOpen && !mini) || undefined}
             >
@@ -216,9 +235,11 @@ export default function AppSidebar({
 
   return (
     <aside
+      {...rest}
       inert={offscreen || undefined}
-      style={{ '--sider-width': px(width), '--sider-collapsed-width': px(collapsedWidth) }}
-      className={cx(
+      {...slot(
+        'root',
+        cx(
         theme === 'dark' && 'dark',
         // mobile: floats on the left, slides off-screen when closed
         'fixed inset-y-0 left-0 z-40 flex w-(--sider-width) max-w-[85vw] shrink-0 flex-col overflow-hidden shadow-lg',
@@ -228,25 +249,24 @@ export default function AppSidebar({
         mini ? 'lg:w-(--sider-collapsed-width)' : hidden ? 'lg:w-0' : 'lg:w-(--sider-width)',
         'bg-sidebar text-ink/80 dark:bg-sidebar-dark dark:text-ink-dark/80',
         animate && 'transition-[width,translate] duration-300 ease-in-out'
+        ),
+        { '--sider-width': px(width), '--sider-collapsed-width': px(collapsedWidth) }
       )}
     >
-      <a
-        href={href}
-        className="flex h-[57px] shrink-0 items-center gap-3 overflow-hidden px-5 whitespace-nowrap"
-      >
+      <a href={href} {...slot('brand', 'flex h-[57px] shrink-0 items-center gap-3 overflow-hidden px-5 whitespace-nowrap')}>
         {typeof logo === 'string' ? (
-          <img src={logo} alt="" className="size-8 shrink-0 rounded-full object-cover" />
+          <img src={logo} alt="" {...slot('logo', 'size-8 shrink-0 rounded-full object-cover')} />
         ) : logo ? (
-          <span className="flex size-8 shrink-0 items-center justify-center">{logo}</span>
+          <span {...slot('logo', 'flex size-8 shrink-0 items-center justify-center')}>{logo}</span>
         ) : (
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white text-lg leading-none font-bold text-gray-900 shadow-sm ring-1 ring-black/10">
+          <span {...slot('logo', 'flex size-8 shrink-0 items-center justify-center rounded-lg bg-white text-lg leading-none font-bold text-gray-900 shadow-sm ring-1 ring-black/10')}>
             {typeof title === 'string' ? title[0] : 'A'}
           </span>
         )}
-        <span className={cx('text-xl font-light text-ink/85 dark:text-ink-dark/85', fade)}>{title}</span>
+        <span {...slot('title', cx('text-xl font-light text-ink/85 dark:text-ink-dark/85', fade))}>{title}</span>
       </a>
 
-      <nav className="flex-1 overflow-x-hidden overflow-y-auto px-2 py-2" aria-label={locale.menu} onKeyDown={onNavKeyDown}>
+      <nav aria-label={locale.menu} onKeyDown={onNavKeyDown} {...slot('menu', 'flex-1 overflow-x-hidden overflow-y-auto px-2 py-2')}>
         <ul>{renderItems(items, 0)}</ul>
       </nav>
     </aside>

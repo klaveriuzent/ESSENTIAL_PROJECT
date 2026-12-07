@@ -2,6 +2,7 @@ import { CircleAlert, CircleCheck, CircleX, Info, Lock, SearchX, ServerCrash } f
 import { createElement } from 'react';
 import { PADDING, cx, unless } from '../../lib/cx.js';
 import { useIcons } from '../ConfigProvider/icons.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { CircleAlert, CircleCheck, CircleX, Info, Lock, SearchX, ServerCrash };
@@ -25,13 +26,13 @@ const PICTURES = {
   500: { icon: 'ServerCrash', tone: 'bg-red-50 text-danger dark:text-danger-light dark:bg-red-950' },
 };
 
-function CodePicture({ code }) {
+function CodePicture({ code, icon, slot }) {
   const icons = useIcons(ICONS);
   const p = PICTURES[code];
   return (
     <div className="relative mx-auto flex w-fit items-center justify-center" aria-hidden="true">
-      <span className="text-[96px] leading-none font-bold tracking-tight text-ink/10 select-none dark:text-ink-dark/10">{code}</span>
-      <span className={cx('absolute flex size-20 items-center justify-center rounded-3xl [&_svg]:size-10', p.tone)}>{createElement(icons[p.icon])}</span>
+      <span {...slot('code', 'text-[96px] leading-none font-bold tracking-tight text-ink/10 select-none dark:text-ink-dark/10')}>{code}</span>
+      <span {...slot('icon', cx('absolute flex size-20 items-center justify-center rounded-3xl [&_svg]:size-10', p.tone))}>{icon ?? createElement(icons[p.icon])}</span>
     </div>
   );
 }
@@ -43,30 +44,37 @@ function CodePicture({ code }) {
  * @param {React.ReactNode} title
  * @param {React.ReactNode} subTitle
  * @param {React.ReactNode} extra      actions, e.g. buttons
- * @param {React.ReactNode} icon       custom icon (statuses without a picture)
+ * @param {React.ReactNode} icon       custom icon; for 403 / 404 / 500 it replaces the badge on the code
  * @param {React.ReactNode} children   extra content in a grey box, e.g. error details
+ * @param {object} classNames / styles  class / style per part: root, image, icon, code, title, subtitle, extra,
+ *                                      content (parts carry data-slot="result-<part>")
+ * Defaults for every Result can come from <ConfigProvider components={{ Result: {...} }}>.
  */
-export default function Result({ status = 'info', title, subTitle, extra, icon, className, style, children }) {
+export default function Result(props) {
+  const { status = 'info', title, subTitle, extra, icon, className, style, classNames, styles, children, ...rest } = useComponentProps('Result', props);
+  const slot = slots('result', { className, style, classNames, styles });
+  // any padding class of the user drops the whole default padding, the sm: one included
+  const pad = unless(cx(classNames?.root, className), 'px-4 py-12 sm:px-8', PADDING);
   const icons = useIcons(ICONS);
   const code = String(status);
   const hasPicture = PICTURES[code] !== undefined;
   return (
-    <div className={cx(unless(className, 'px-4 py-12 sm:px-8', PADDING), 'text-center text-ink dark:text-ink-dark', className)} style={style}>
-      <div className="mb-6">
+    <div {...rest} {...slot('root', cx(pad, 'text-center text-ink dark:text-ink-dark'))}>
+      <div {...slot('image', 'mb-6')}>
         {hasPicture ? (
-          <CodePicture code={code} />
+          <CodePicture code={code} icon={icon} slot={slot} />
         ) : (
-          <span aria-hidden="true" className={cx('inline-flex size-16 items-center justify-center rounded-2xl [&_svg]:size-8', TILES[code] ?? TILES.info)}>
+          <span aria-hidden="true" {...slot('icon', cx('inline-flex size-16 items-center justify-center rounded-2xl [&_svg]:size-8', TILES[code] ?? TILES.info))}>
             {icon ?? createElement(icons[STATUS_ICONS[code] ?? 'Info'])}
           </span>
         )}
       </div>
-      {title && <div className="text-xl leading-snug font-semibold">{title}</div>}
-      {subTitle && <div className="mx-auto mt-2 max-w-lg text-sm text-ink/65 dark:text-ink-dark/65">{subTitle}</div>}
-      {extra && <div className="mt-6 flex flex-wrap items-center justify-center gap-2">{extra}</div>}
+      {title && <div {...slot('title', 'text-xl leading-snug font-semibold')}>{title}</div>}
+      {subTitle && <div {...slot('subtitle', 'mx-auto mt-2 max-w-lg text-sm text-ink/65 dark:text-ink-dark/65')}>{subTitle}</div>}
+      {extra && <div {...slot('extra', 'mt-6 flex flex-wrap items-center justify-center gap-2')}>{extra}</div>}
       {children && (
         // rounded wrapper clips the scrollbar of the inner scroller (see Select for the reason)
-        <div className="mt-6 overflow-hidden rounded-md bg-page text-left text-sm dark:bg-page-dark">
+        <div {...slot('content', 'mt-6 overflow-hidden rounded-md bg-page text-left text-sm dark:bg-page-dark')}>
           <div className="overflow-auto px-4 py-6 break-words [scrollbar-width:thin] sm:px-10">{children}</div>
         </div>
       )}

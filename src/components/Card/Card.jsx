@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { ROUNDED, SHADOW, cx, unless } from '../../lib/cx.js';
+import { SHADOW, cx, unless } from '../../lib/cx.js';
 import { ChevronDown, ChevronUp, Maximize, Minimize, RotateCcw, X } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
 import { lockScroll, unlockScroll, useEscapeLayer } from '../../lib/overlay.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { ChevronDown, ChevronUp, Maximize, Minimize, RotateCcw, X };
@@ -34,8 +35,12 @@ const colorVar = (c) => (THEME.includes(c) ? `var(--color-${c})` : c);
  * @param {() => void|Promise} onReload  a returned Promise shows the placeholder until it settles
  * @param {(e) => void} onClose          call e.preventDefault() to keep the card
  * @param {object} toolLabels            screen reader names of the tool buttons
+ * @param {object} classNames / styles   class / style per part: root, header, title, extra, tools, body, actions, action
+ *                                       (parts carry data-slot="card-<part>")
+ * Defaults for every Card can come from <ConfigProvider components={{ Card: {...} }}>.
  */
-export default function Card({
+export default function Card(props) {
+  const {
   title,
   extra,
   actions,
@@ -53,8 +58,15 @@ export default function Card({
   onClose,
   toolLabels,
   className,
+  style,
+  classNames,
+  styles,
   children,
-}) {
+  ...rest // id, aria-*, data-* reach the root element
+  } = useComponentProps('Card', props);
+  const slot = slots('card', { className, style, classNames, styles });
+  // the user's classes on the root, for the shadow below (shadow + ring go together)
+  const rootUser = cx(classNames?.root, className);
   const { ChevronDown, ChevronUp, Maximize, Minimize, RotateCcw, X } = useIcons(ICONS);
   const small = size === 'small';
   const labels = useComponentLocale('Card', TOOL_LABELS, toolLabels);
@@ -122,38 +134,44 @@ export default function Card({
     <div
       role={maximized ? 'dialog' : undefined}
       aria-modal={maximized || undefined}
-      className={cx(
-        maximized ? 'fixed inset-4 z-[1000] flex flex-col overflow-auto sm:inset-8' : 'overflow-hidden',
-        filled ? 'bg-page dark:bg-white/5' : 'bg-surface dark:bg-surface-dark',
-        unless(className, 'rounded-md', ROUNDED),
-        (variant === 'outlined' || variant === 'accent') && 'border border-line dark:border-line-dark',
-        variant === 'accent' && 'border-l-4',
-        variant === 'borderless' && unless(className, 'shadow-sm', SHADOW),
-        variant === 'elevated' && unless(className, 'shadow-md shadow-black/5 ring-1 ring-black/5 dark:ring-white/10', SHADOW),
-        hoverable && (variant === 'elevated' ? 'transition-shadow hover:shadow-lg' : 'transition-shadow hover:shadow-md'),
-        className
+      {...rest}
+      {...slot(
+        'root',
+        cx(
+          maximized ? 'fixed inset-4 z-[1000] flex flex-col overflow-auto sm:inset-8' : 'overflow-hidden',
+          filled ? 'bg-page dark:bg-white/5' : 'bg-surface dark:bg-surface-dark',
+          'rounded-md',
+          (variant === 'outlined' || variant === 'accent') && 'border border-line dark:border-line-dark',
+          variant === 'accent' && 'border-l-4',
+          variant === 'borderless' && unless(rootUser, 'shadow-sm', SHADOW),
+          variant === 'elevated' && unless(rootUser, 'shadow-md shadow-black/5 ring-1 ring-black/5 dark:ring-white/10', SHADOW),
+          hoverable && (variant === 'elevated' ? 'transition-shadow hover:shadow-lg' : 'transition-shadow hover:shadow-md')
+        ),
+        variant === 'accent' ? { borderLeftColor: colorVar(color) } : undefined
       )}
-      style={variant === 'accent' ? { borderLeftColor: colorVar(color) } : undefined}
     >
       {(title || extra || toolNodes?.length > 0) && (
         <div
-          className={cx(
-            'flex flex-wrap items-center justify-between gap-x-2 gap-y-1',
-            open && cx('border-b', divider),
-            small ? 'min-h-10 px-3 py-1.5' : 'min-h-14 px-4 py-2'
+          {...slot(
+            'header',
+            cx(
+              'flex flex-wrap items-center justify-between gap-x-2 gap-y-1',
+              open && cx('border-b', divider),
+              small ? 'min-h-10 px-3 py-1.5' : 'min-h-14 px-4 py-2'
+            )
           )}
         >
-          <div className={cx('min-w-0 truncate font-semibold', small ? 'text-sm' : 'text-base')}>{title}</div>
+          <div {...slot('title', cx('min-w-0 truncate font-semibold', small ? 'text-sm' : 'text-base'))}>{title}</div>
           {(extra || toolNodes?.length > 0) && (
-            <div className="ml-auto flex shrink-0 flex-wrap items-center gap-1">
+            <div {...slot('extra', 'ml-auto flex shrink-0 flex-wrap items-center gap-1')}>
               {extra}
-              {toolNodes?.length > 0 && <span className={cx('flex items-center gap-0.5', extra && 'ml-1')}>{toolNodes}</span>}
+              {toolNodes?.length > 0 && <span {...slot('tools', cx('flex items-center gap-0.5', extra && 'ml-1'))}>{toolNodes}</span>}
             </div>
           )}
         </div>
       )}
       {open && (
-      <div className={cx(small ? 'p-3' : 'p-4', maximized && 'flex-1')}>
+      <div {...slot('body', cx(small ? 'p-3' : 'p-4', maximized && 'flex-1'))}>
         {busy ? (
           <div className="animate-pulse space-y-3" aria-busy="true">
             <div className="h-3 w-3/4 rounded bg-black/10 dark:bg-white/10" />
@@ -167,16 +185,19 @@ export default function Card({
       )}
       {open && actions?.length > 0 && (
         <ul
-          className={cx(
-            'flex divide-x border-t',
-            filled ? 'divide-black/5 border-black/5 dark:divide-white/10 dark:border-white/10' : 'divide-line border-line bg-page/60 dark:divide-line-dark dark:border-line-dark dark:bg-page-dark/60'
+          {...slot(
+            'actions',
+            cx(
+              'flex divide-x border-t',
+              filled ? 'divide-black/5 border-black/5 dark:divide-white/10 dark:border-white/10' : 'divide-line border-line bg-page/60 dark:divide-line-dark dark:border-line-dark dark:bg-page-dark/60'
+            )
           )}
         >
           {actions.map((a, i) => (
             // each action fills its whole cell, so the hover tint covers the cell and not just the text
             <li
               key={i}
-              className="flex min-h-11 flex-1 items-stretch text-ink/65 dark:text-ink-dark/65 [&>*]:flex [&>*]:h-auto [&>*]:w-full [&>*]:items-center [&>*]:justify-center [&>*]:rounded-none"
+              {...slot('action', 'flex min-h-11 flex-1 items-stretch text-ink/65 dark:text-ink-dark/65 [&>*]:flex [&>*]:h-auto [&>*]:w-full [&>*]:items-center [&>*]:justify-center [&>*]:rounded-none')}
             >
               {typeof a === 'string' || typeof a === 'number' ? <span>{a}</span> : a}
             </li>

@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react';
 import { BREAKPOINTS, pickResponsive, useBreakpoint } from '../../lib/breakpoints.js';
 import { cx } from '../../lib/cx.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 /*
  * 24-column grid: <Row gutter={16}><Col span={12} md={8}>...</Col></Row>
@@ -30,8 +31,11 @@ function resolveGutter(gutter, screens) {
  * @param {'top'|'middle'|'bottom'|'stretch'} align   vertical alignment (also a responsive object)
  * @param {'start'|'end'|'center'|'space-between'|'space-around'|'space-evenly'} justify   (also a responsive object)
  * @param {boolean} wrap   default true
+ * @param {object} classNames / styles   { root } (data-slot="row"); defaults from <ConfigProvider components={{ Row: {...} }}>
  */
-export function Row({ gutter = 0, align, justify, wrap = true, className, style, children, ...rest }) {
+export function Row(props) {
+  const { gutter = 0, align, justify, wrap = true, className, style, classNames, styles, children, ...rest } = useComponentProps('Row', props);
+  const slot = slots('row', { className, style, classNames, styles });
   const screens = useBreakpoint();
   const [h, v] = resolveGutter(gutter, screens);
   const a = pickResponsive(align, screens);
@@ -40,8 +44,7 @@ export function Row({ gutter = 0, align, justify, wrap = true, className, style,
     <RowContext.Provider value={{ gutter: [h, v] }}>
       <div
         {...rest}
-        className={cx('flex', wrap ? 'flex-wrap' : 'flex-nowrap', ALIGN[a], JUSTIFY[j], className)}
-        style={{ marginInline: h ? -h / 2 : undefined, rowGap: v || undefined, ...style }}
+        {...slot('root', cx('flex', wrap ? 'flex-wrap' : 'flex-nowrap', ALIGN[a], JUSTIFY[j]), { marginInline: h ? -h / 2 : undefined, rowGap: v || undefined })}
       >
         {children}
       </div>
@@ -63,8 +66,11 @@ function flexValue(flex) {
  * @param {number} push / pull   move right / left by columns
  * @param {string|number} flex
  * @param {number|object} xs, sm, md, lg, xl, xxl   span, or { span, offset, order, push, pull, flex }, per screen
+ * @param {object} classNames / styles   { root } (data-slot="col"); defaults from <ConfigProvider components={{ Col: {...} }}>
  */
-export function Col({ span, offset, order, push, pull, flex, xs, sm, md, lg, xl, xxl, className, style, children, ...rest }) {
+export function Col(colProps) {
+  const { span, offset, order, push, pull, flex, xs, sm, md, lg, xl, xxl, className, style, classNames, styles, children, ...rest } = useComponentProps('Col', colProps);
+  const slot = slots('col', { className, style, classNames, styles });
   const screens = useBreakpoint();
   const { gutter } = useContext(RowContext);
 
@@ -89,16 +95,14 @@ export function Col({ span, offset, order, push, pull, flex, xs, sm, md, lg, xl,
   return (
     <div
       {...rest}
-      className={cx('relative min-h-px', className)}
-      style={{
+      {...slot('root', 'relative min-h-px', {
         ...sizeStyle,
         paddingInline: gutter[0] ? gutter[0] / 2 : undefined,
         marginInlineStart: props.offset ? pct(props.offset) : undefined,
         order: props.order,
         left: props.push ? pct(props.push) : undefined,
         right: props.pull ? pct(props.pull) : undefined,
-        ...style,
-      }}
+      })}
     >
       {children}
     </div>

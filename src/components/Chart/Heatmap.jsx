@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { cx } from '../../lib/cx.js';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
-import { ChartFrame, ChartTooltip, DataTable, fieldMeta } from './ChartFrame.jsx';
+import { ChartFrame, ChartPart, ChartTooltip, DataTable, fieldMeta } from './ChartFrame.jsx';
+import { useComponentProps } from '../ConfigProvider/componentProps.js';
 import { bucketOf, calendarCells, dayDate, dayNumber, formatLocaleNumber, heatGrid } from './chartLayouts.js';
 import { EMPTY_BG, EMPTY_FILL, SEQUENTIAL_BG, SEQUENTIAL_FILL } from './chartRamps.js';
 import { labelStep, textWidth, truncate } from './chartUtils.js';
@@ -30,7 +31,8 @@ const GAP = 2;
  * @param {object} meta             { [field]: { alias, formatter } }
  * @param {number} height           grid mode: default 300
  */
-export default function Heatmap({
+export default function Heatmap(props) {
+  const {
   data = [],
   xField,
   yField,
@@ -50,8 +52,11 @@ export default function Heatmap({
   locale: localeProp,
   className,
   style,
+  classNames,
+  styles,
   'aria-label': ariaLabel = 'Heatmap',
-}) {
+  ...rest // id, data-* reach the root element
+  } = useComponentProps('Heatmap', props);
   const locale = useComponentLocale('Heatmap', DEFAULT_LOCALE, localeProp);
   const { numberLocale, lang } = useFormatLocale();
   const vField = valueField ?? colorField;
@@ -242,7 +247,7 @@ export default function Heatmap({
   };
 
   const legendNode = legend && !empty && (
-    <div className="mt-2 flex items-center justify-end gap-1.5 text-xs text-ink/65 dark:text-ink-dark/65">
+    <ChartPart part="legend" className="mt-2 flex items-center justify-end gap-1.5 text-xs text-ink/65 dark:text-ink-dark/65">
       <span className="tabular-nums">{fmt(lo)}</span>
       <span>{locale.less}</span>
       {SEQUENTIAL_BG.map((c) => (
@@ -252,7 +257,7 @@ export default function Heatmap({
       <span className="tabular-nums">{fmt(hi)}</span>
       <span aria-hidden="true" className={cx('ml-2 size-2.5 rounded-sm', EMPTY_BG)} />
       <span>{locale.noData}</span>
-    </div>
+    </ChartPart>
   );
 
   const table = empty ? null : calendar ? (
@@ -269,6 +274,9 @@ export default function Heatmap({
     <ChartFrame
       className={className}
       style={style}
+      classNames={classNames}
+      styles={styles}
+      rootProps={rest}
       height={height}
       loading={loading}
       empty={empty}

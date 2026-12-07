@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import Input from '../Input/Input.jsx';
 import { formatAmount, formatTyping, positionAfter, significantBefore } from './currency.js';
 import { useFormatLocale } from '../ConfigProvider/context.js';
+import { useComponentProps } from '../ConfigProvider/componentProps.js';
+import { useFieldPreset, useFieldProps } from '../Form/context.js';
 
 /**
  * Money input that formats while you type ("1.250.000") and hands back the plain number. Defaults
@@ -16,21 +18,31 @@ import { useFormatLocale } from '../ConfigProvider/context.js';
  * @param {number} min / max           applied when the field loses focus
  * @param {boolean} allowNegative
  * Other Input props (size, status, variant, disabled, placeholder, addonAfter, allowClear, ...) work too.
+ * @param {object} classNames / styles   the Input parts: root, box, input, prefix, suffix, clear, addon-before,
+ *                                       addon-after (they carry data-slot="input-<part>", as in Input)
+ * Defaults for every CurrencyInput can come from <ConfigProvider components={{ CurrencyInput: {...} }}>
+ * (an Input preset applies too, underneath).
  */
-export default function CurrencyInput({
-  value: valueProp,
-  defaultValue = null,
-  onChange,
-  prefix: prefixProp,
-  precision = 0,
-  groupSeparator: groupProp,
-  decimalSeparator: decimalProp,
-  min,
-  max,
-  allowNegative = false,
-  onBlur,
-  ...rest
-}) {
+export default function CurrencyInput(props) {
+  const {
+    value: valueProp,
+    defaultValue = null,
+    onChange,
+    prefix: prefixProp,
+    precision = 0,
+    groupSeparator: groupProp,
+    decimalSeparator: decimalProp,
+    min,
+    max,
+    allowNegative = false,
+    onBlur,
+    size: _size, // resolved below, so a preset size sits under the Form size
+    disabled: _disabled,
+    variant: _variant,
+    ...rest
+  } = useComponentProps('CurrencyInput', props);
+  const preset = useFieldPreset('CurrencyInput');
+  const { size, disabled, variant } = useFieldProps({ size: props.size, disabled: props.disabled, variant: props.variant, preset });
   // defaults: the ConfigProvider locale's money format, else rupiah (Rp, 1.250.000,50)
   const fmt = useFormatLocale();
   const prefix = prefixProp === undefined ? (fmt.currencySymbol ?? 'Rp') : prefixProp;
@@ -84,6 +96,9 @@ export default function CurrencyInput({
   return (
     <Input
       {...rest}
+      size={size}
+      disabled={disabled}
+      variant={variant}
       ref={ref}
       inputMode={precision > 0 ? 'decimal' : 'numeric'}
       prefix={prefix === null ? undefined : <span className="text-sm text-ink/65 dark:text-ink-dark/65">{prefix}</span>}

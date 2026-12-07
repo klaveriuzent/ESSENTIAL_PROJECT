@@ -7,6 +7,7 @@ import Dropdown from '../Dropdown/Dropdown.jsx';
 import Tag from '../Tag/Tag.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { splitActions } from './headerUtils.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 const Ellipsis = createIcon('Ellipsis', [
   ['circle', { cx: 12, cy: 12, r: 1 }],
@@ -71,9 +72,15 @@ const useStuck = (sentinel, enabled) => {
  * @param {React.ReactNode} extra       content on the right of the title row, before the actions
  * @param {boolean} sticky              stays at the top while scrolling (with a shadow once stuck)
  * @param {number|string} stickyTop     offset for sticky, e.g. under an app header (default 0)
+ * @param {{ [status]: { label, color? } }} statusMap   label + Tag color per status key; shows the tag for `status`
+ *                                      when statusTag is left out
  * @param {React.ReactNode} children    content under the meta, e.g. Alerts or Steps
+ * @param {object} classNames / styles  class / style per part: root, breadcrumb, back, type, number, status, title,
+ *        actions, meta, meta-item, meta-label, meta-value, body (parts carry data-slot="document-header-<part>")
+ * Defaults for every DocumentHeader can come from <ConfigProvider components={{ DocumentHeader: {...} }}>.
  */
-export default function DocumentHeader({
+export default function DocumentHeader(props) {
+  const {
   type,
   number,
   title,
@@ -88,11 +95,16 @@ export default function DocumentHeader({
   extra,
   sticky = false,
   stickyTop = 0,
+  statusMap,
   locale: localeProp,
   className,
   style,
+  classNames,
+  styles,
   children,
-}) {
+  ...rest
+  } = useComponentProps('DocumentHeader', props);
+  const slot = slots('document-header', { className, style, classNames, styles });
   const { ChevronDown, ChevronLeft, Ellipsis } = useIcons(ICONS);
   const locale = useComponentLocale('DocumentHeader', DEFAULT_LOCALE, localeProp);
   const rootRef = useRef(null);
@@ -101,11 +113,14 @@ export default function DocumentHeader({
   const stuck = useStuck(sentinelRef, sticky);
   const { buttons, menu } = splitActions(actions, { status, max: maxActions, narrow });
 
+  const tagDef = statusTag === undefined && status != null ? statusMap?.[status] : statusTag;
   const tag =
-    statusTag && typeof statusTag === 'object' && 'label' in statusTag ? (
-      <Tag color={statusTag.color ?? 'default'}>{statusTag.label}</Tag>
+    tagDef && typeof tagDef === 'object' && 'label' in tagDef ? (
+      <Tag color={tagDef.color ?? 'default'} className={slot.cls('status')} style={slot.sty('status')}>
+        {tagDef.label}
+      </Tag>
     ) : (
-      statusTag
+      tagDef
     );
 
   const menuItems = menu.map((a) => ({ key: a.key, label: a.label, icon: a.icon, danger: a.danger, disabled: a.disabled }));
@@ -116,15 +131,18 @@ export default function DocumentHeader({
       {sticky && <div ref={sentinelRef} aria-hidden="true" className="h-px" style={{ marginBottom: -1 }} />}
       <header
         ref={rootRef}
-        className={cx(
-          'border-b border-line bg-surface px-4 py-3 text-ink sm:px-6 dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark',
-          sticky && 'sticky z-20 transition-shadow',
-          sticky && stuck && 'shadow-md',
-          className
+        {...rest}
+        {...slot(
+          'root',
+          cx(
+            'border-b border-line bg-surface px-4 py-3 text-ink sm:px-6 dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark',
+            sticky && 'sticky z-20 transition-shadow',
+            sticky && stuck && 'shadow-md'
+          ),
+          sticky ? { top: stickyTop } : undefined
         )}
-        style={sticky ? { top: stickyTop, ...style } : style}
       >
-        {breadcrumb && <div className="mb-2 text-sm">{breadcrumb}</div>}
+        {breadcrumb && <div {...slot('breadcrumb', 'mb-2 text-sm')}>{breadcrumb}</div>}
         {/* narrow: the actions move to a row of their own, so the number keeps the full width */}
         <div className={cx('flex items-start gap-3', narrow && 'flex-wrap gap-y-2')}>
           {onBack && (
@@ -132,21 +150,21 @@ export default function DocumentHeader({
               type="button"
               onClick={onBack}
               aria-label={locale.back}
-              className="-ml-1 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-ink/65 transition-colors hover:bg-black/5 hover:text-ink focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark"
+              {...slot('back', '-ml-1 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-ink/65 transition-colors hover:bg-black/5 hover:text-ink focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark')}
             >
               <ChevronLeft className="size-5" />
             </button>
           )}
           <div className="min-w-0 flex-1">
-            {type && <div className="text-xs font-medium tracking-wide text-ink/65 uppercase dark:text-ink-dark/65">{type}</div>}
+            {type && <div {...slot('type', 'text-xs font-medium tracking-wide text-ink/65 uppercase dark:text-ink-dark/65')}>{type}</div>}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <h1 className="text-xl font-semibold [overflow-wrap:anywhere]">{number}</h1>
+              <h1 {...slot('number', 'text-xl font-semibold [overflow-wrap:anywhere]')}>{number}</h1>
               {tag}
             </div>
-            {title && <div className="mt-0.5 text-sm text-ink/70 dark:text-ink-dark/70">{title}</div>}
+            {title && <div {...slot('title', 'mt-0.5 text-sm text-ink/70 dark:text-ink-dark/70')}>{title}</div>}
           </div>
           {(extra || buttons.length > 0 || menu.length > 0) && (
-            <div className={cx('flex shrink-0 items-center gap-2', narrow && 'w-full flex-wrap')} role="group" aria-label={locale.actions}>
+            <div {...slot('actions', cx('flex shrink-0 items-center gap-2', narrow && 'w-full flex-wrap'))} role="group" aria-label={locale.actions}>
               {extra}
               {buttons.map((a) => (
                 <Button
@@ -177,16 +195,16 @@ export default function DocumentHeader({
           )}
         </div>
         {meta.length > 0 && (
-          <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:flex sm:flex-wrap">
+          <dl {...slot('meta', 'mt-3 grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:flex sm:flex-wrap')}>
             {meta.map((m, i) => (
-              <div key={m.key ?? i} className="min-w-0">
-                <dt className="text-xs text-ink/65 dark:text-ink-dark/65">{m.label}</dt>
-                <dd className="truncate font-medium">{m.value}</dd>
+              <div key={m.key ?? i} {...slot('meta-item', 'min-w-0')}>
+                <dt {...slot('meta-label', 'text-xs text-ink/65 dark:text-ink-dark/65')}>{m.label}</dt>
+                <dd {...slot('meta-value', 'truncate font-medium')}>{m.value}</dd>
               </div>
             ))}
           </dl>
         )}
-        {children && <div className="mt-3">{children}</div>}
+        {children && <div {...slot('body', 'mt-3')}>{children}</div>}
       </header>
     </>
   );

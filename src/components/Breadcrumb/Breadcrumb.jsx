@@ -4,6 +4,7 @@ import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import Dropdown from '../Dropdown/Dropdown.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { ChevronDown, ChevronRight };
@@ -24,16 +25,21 @@ const DEFAULT_LOCALE = { label: 'Breadcrumb' };
  * @param {React.ReactNode} separator   default a small chevron (›); '/' or any element works too
  * @param {(item, params, items, paths) => React.ReactNode} itemRender  custom rendering, e.g. router links
  * @param {object} params        passed to itemRender
+ * @param {object} classNames / styles   class / style per part: root, list, item, link, current, text, separator
+ *                                       (parts carry data-slot="breadcrumb-<part>")
+ * Defaults can come from <ConfigProvider components={{ Breadcrumb: {...} }}>.
  */
-export default function Breadcrumb({ locale: localeProp, items = [], separator: separatorProp, itemRender, params = {}, className }) {
+export default function Breadcrumb(props) {
+  const { locale: localeProp, items = [], separator: separatorProp, itemRender, params = {}, className, style, classNames, styles, ...rest } = useComponentProps('Breadcrumb', props);
+  const slot = slots('breadcrumb', { className, style, classNames, styles });
   const { ChevronDown, ChevronRight } = useIcons(ICONS);
   const separator = separatorProp === undefined ? <ChevronRight /> : separatorProp;
   const locale = useComponentLocale('Breadcrumb', DEFAULT_LOCALE, localeProp);
   const paths = [];
 
   return (
-    <nav aria-label={locale.label} className={cx('text-sm', className)}>
-      <ol className="flex flex-wrap items-center gap-y-1">
+    <nav aria-label={locale.label} {...rest} {...slot('root', 'text-sm')}>
+      <ol {...slot('list', 'flex flex-wrap items-center gap-y-1')}>
         {items.map((item, i) => {
           const last = i === items.length - 1;
           if (item.path) paths.push(item.path.replace(/^\//, ''));
@@ -44,7 +50,7 @@ export default function Breadcrumb({ locale: localeProp, items = [], separator: 
             node = itemRender(item, params, items, [...paths]);
           } else if (last) {
             node = (
-              <span aria-current="page" className={currentClass}>
+              <span aria-current="page" {...slot('current', currentClass)}>
                 {item.title}
               </span>
             );
@@ -56,20 +62,20 @@ export default function Breadcrumb({ locale: localeProp, items = [], separator: 
                   if (!href) e.preventDefault(); // onClick only: do not jump to "#"
                   item.onClick?.(e);
                 }}
-                className={linkClass}
+                {...slot('link', linkClass)}
               >
                 {item.title}
               </a>
             );
           } else {
-            node = <span className="inline-flex items-center gap-1 text-ink/65 dark:text-ink-dark/65 [&_svg]:size-4">{item.title}</span>;
+            node = <span {...slot('text', 'inline-flex items-center gap-1 text-ink/65 dark:text-ink-dark/65 [&_svg]:size-4')}>{item.title}</span>;
           }
 
           if (item.menu && !itemRender) {
             // the title itself opens the menu; no extra link styling around it
             node = (
               <Dropdown menu={item.menu} placement="bottomLeft">
-                <span className={cx(last ? currentClass : linkClass, 'cursor-pointer')}>
+                <span {...slot(last ? 'current' : 'link', cx(last ? currentClass : linkClass, 'cursor-pointer'))}>
                   {item.title}
                   <ChevronDown className="!size-3.5" />
                 </span>
@@ -79,9 +85,9 @@ export default function Breadcrumb({ locale: localeProp, items = [], separator: 
 
           return (
             <Fragment key={item.key ?? i}>
-              <li className={cx('inline-flex items-center', item.className)}>{node}</li>
+              <li {...slot('item', cx('inline-flex items-center', item.className))}>{node}</li>
               {!last && (
-                <li aria-hidden="true" className="mx-1.5 inline-flex items-center text-ink/65 dark:text-ink-dark/65 [&_svg]:size-3.5">
+                <li aria-hidden="true" {...slot('separator', 'mx-1.5 inline-flex items-center text-ink/65 dark:text-ink-dark/65 [&_svg]:size-3.5')}>
                   {item.separator ?? separator}
                 </li>
               )}

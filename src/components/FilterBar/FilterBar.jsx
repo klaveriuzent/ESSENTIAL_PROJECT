@@ -12,6 +12,7 @@ import { FloatingTrigger } from '../Popover/Popover.jsx';
 import Select from '../Select/Select.jsx';
 import { describeValue, isComplete, operatorsOf } from './filters.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { Bookmark, ChevronDown, ChevronLeft, Plus, Search, Trash2, X };
@@ -55,9 +56,9 @@ const NUMBER_SYMBOLS = { eq: '=', ne: '≠' };
 const panelClass = 'rounded-lg border border-line bg-surface text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark';
 
 /** Opens a panel under its child on click; the panel gets `close` to shut itself. */
-function Pop({ open, onOpenChange, children, panel, placement = 'bottomLeft' }) {
+function Pop({ open, onOpenChange, children, panel, placement = 'bottomLeft', popupClass = panelClass }) {
   return (
-    <FloatingTrigger trigger="click" placement={placement} open={open} onOpenChange={onOpenChange} arrow={false} role="dialog" zIndex={1030} popup={open ? panel : null} panelClassName={panelClass}>
+    <FloatingTrigger trigger="click" placement={placement} open={open} onOpenChange={onOpenChange} arrow={false} role="dialog" zIndex={1030} popup={open ? panel : null} panelClassName={popupClass}>
       {children}
     </FloatingTrigger>
   );
@@ -164,14 +165,15 @@ function Editor({ field, initial, onApply, onRemove, onBack, locale, opLabel }) 
 }
 
 /** One applied filter as a chip: click to edit, × to remove. */
-function Chip({ filter, field, onChange, onRemove, locale, opLabel }) {
+function Chip({ filter, field, onChange, onRemove, locale, opLabel, chipProps, chipRender, popupClass }) {
   const { X } = useIcons(ICONS);
   const [open, setOpen] = useState(false);
   return (
-    <span className="inline-flex h-8 items-stretch overflow-hidden rounded-md border border-primary/30 bg-primary/[0.06] text-sm dark:border-primary/40 dark:bg-primary/15">
+    <span {...chipProps}>
       <Pop
         open={open}
         onOpenChange={setOpen}
+        popupClass={popupClass}
         panel={
           <Editor
             field={field}
@@ -190,9 +192,15 @@ function Chip({ filter, field, onChange, onRemove, locale, opLabel }) {
         }
       >
         <button type="button" aria-expanded={open} className="flex max-w-80 cursor-pointer items-center gap-1 pr-1 pl-2.5 transition-colors hover:bg-primary/10 dark:hover:bg-primary/20">
-          <span className="text-ink/65 dark:text-ink-dark/65">{field.label}</span>
-          <span className="text-ink/65 dark:text-ink-dark/65">{opLabel(field, filter.op)}</span>
-          <span className="truncate font-medium text-primary-strong dark:text-primary-light">{describeValue(filter, field)}</span>
+          {chipRender ? (
+            chipRender(filter, { field, operator: opLabel(field, filter.op), text: describeValue(filter, field) })
+          ) : (
+            <>
+              <span className="text-ink/65 dark:text-ink-dark/65">{field.label}</span>
+              <span className="text-ink/65 dark:text-ink-dark/65">{opLabel(field, filter.op)}</span>
+              <span className="truncate font-medium text-primary-strong dark:text-primary-light">{describeValue(filter, field)}</span>
+            </>
+          )}
         </button>
       </Pop>
       <button
@@ -208,7 +216,7 @@ function Chip({ filter, field, onChange, onRemove, locale, opLabel }) {
 }
 
 /** "+ Filter": pick a field, then fill in its editor. */
-function AddFilter({ fields, onAdd, locale, opLabel }) {
+function AddFilter({ fields, onAdd, locale, opLabel, addProps, popupClass }) {
   const { Plus } = useIcons(ICONS);
   const [open, setOpen] = useState(false);
   const [field, setField] = useState(null);
@@ -241,12 +249,8 @@ function AddFilter({ fields, onAdd, locale, opLabel }) {
     </ul>
   );
   return (
-    <Pop open={open} onOpenChange={toggle} panel={panel}>
-      <button
-        type="button"
-        aria-expanded={open}
-        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-dashed border-line px-2.5 text-sm text-ink/70 transition-colors hover:border-primary hover:text-primary dark:border-white/20 dark:text-ink-dark/70 dark:hover:border-primary-light dark:hover:text-primary-light [&_svg]:size-4"
-      >
+    <Pop open={open} onOpenChange={toggle} panel={panel} popupClass={popupClass}>
+      <button type="button" aria-expanded={open} {...addProps}>
         <Plus />
         {locale.addFilter}
       </button>
@@ -255,7 +259,7 @@ function AddFilter({ fields, onAdd, locale, opLabel }) {
 }
 
 /** Saved filter sets: apply, delete, or save the current filters under a name. */
-function SavedFilters({ saved, current, onApply, onSave, onDelete, locale }) {
+function SavedFilters({ saved, current, onApply, onSave, onDelete, locale, savedProps, popupClass }) {
   const { Bookmark, ChevronDown, Trash2 } = useIcons(ICONS);
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
@@ -317,12 +321,8 @@ function SavedFilters({ saved, current, onApply, onSave, onDelete, locale }) {
     </div>
   );
   return (
-    <Pop open={open} onOpenChange={setOpen} panel={panel} placement="bottomRight">
-      <button
-        type="button"
-        aria-expanded={open}
-        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-sm text-ink/70 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/70 dark:hover:bg-white/10 dark:hover:text-ink-dark [&_svg]:size-4"
-      >
+    <Pop open={open} onOpenChange={setOpen} panel={panel} placement="bottomRight" popupClass={popupClass}>
+      <button type="button" aria-expanded={open} {...savedProps}>
         <Bookmark />
         {locale.saved}
         <ChevronDown className="!size-3.5 opacity-60" />
@@ -347,23 +347,35 @@ function SavedFilters({ saved, current, onApply, onSave, onDelete, locale }) {
  * @param {(key) => void} onDeleteSavedFilter
  * @param {React.ReactNode} extra                        content on the right, e.g. the result count
  * @param {object} locale                                texts, incl. ops labels
+ * @param {(filter, { field, operator, text }) => ReactNode} chipRender   own content of a chip; clicking it still
+ *                                                       opens the editor and × still removes the filter
+ * @param {object} classNames / styles   class / style per part: root, search, chip, add, clear, actions, saved,
+ *                                       popup (class only) (parts carry data-slot="filter-bar-<part>")
+ * Defaults for every FilterBar can come from <ConfigProvider components={{ FilterBar: {...} }}>.
  */
-export default function FilterBar({
-  fields = [],
-  value: valueProp,
-  defaultValue = [],
-  onChange,
-  search = true,
-  searchValue: searchProp,
-  defaultSearchValue = '',
-  onSearch,
-  savedFilters,
-  onSaveFilter,
-  onDeleteSavedFilter,
-  extra,
-  locale: localeProp,
-  className,
-}) {
+export default function FilterBar(props) {
+  const {
+    fields = [],
+    value: valueProp,
+    defaultValue = [],
+    onChange,
+    search = true,
+    searchValue: searchProp,
+    defaultSearchValue = '',
+    onSearch,
+    savedFilters,
+    onSaveFilter,
+    onDeleteSavedFilter,
+    extra,
+    chipRender,
+    locale: localeProp,
+    className,
+    style,
+    classNames,
+    styles,
+    ...rest // id, aria-*, data-* reach the root element
+  } = useComponentProps('FilterBar', props);
+  const slot = slots('filter-bar', { className, style, classNames, styles });
   const { Search } = useIcons(ICONS);
   const locale = useComponentLocale('FilterBar', DEFAULT_LOCALE, localeProp);
   const [filters, setFilters] = useControlled(valueProp, defaultValue);
@@ -377,9 +389,20 @@ export default function FilterBar({
     onChange?.(next);
   };
   const searchOpts = typeof search === 'object' ? search : {};
+  // part props once per render, not per chip
+  const popupClass = slot.cls('popup', panelClass);
+  const chipProps = slot('chip', 'inline-flex h-8 items-stretch overflow-hidden rounded-md border border-primary/30 bg-primary/[0.06] text-sm dark:border-primary/40 dark:bg-primary/15');
+  const addProps = slot(
+    'add',
+    'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-dashed border-line px-2.5 text-sm text-ink/70 transition-colors hover:border-primary hover:text-primary dark:border-white/20 dark:text-ink-dark/70 dark:hover:border-primary-light dark:hover:text-primary-light [&_svg]:size-4'
+  );
+  const savedProps = slot(
+    'saved',
+    'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-sm text-ink/70 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/70 dark:hover:bg-white/10 dark:hover:text-ink-dark [&_svg]:size-4'
+  );
 
   return (
-    <div className={cx('flex flex-wrap items-center gap-2', className)}>
+    <div {...rest} {...slot('root', 'flex flex-wrap items-center gap-2')}>
       {search && (
         <Input
           allowClear
@@ -390,7 +413,8 @@ export default function FilterBar({
             setText(e.target.value);
             onSearch?.(e.target.value);
           }}
-          className="w-full sm:w-60"
+          className={slot.cls('search', 'w-full sm:w-60')}
+          style={slot.sty('search')}
         />
       )}
       {list.map((f, i) =>
@@ -401,21 +425,31 @@ export default function FilterBar({
             field={byKey[f.field]}
             locale={locale}
             opLabel={opLabel}
+            chipProps={chipProps}
+            chipRender={chipRender}
+            popupClass={popupClass}
             onChange={(next) => change(list.map((x, j) => (j === i ? next : x)))}
             onRemove={() => change(list.filter((_, j) => j !== i))}
           />
         ) : null
       )}
-      <AddFilter fields={fields} locale={locale} opLabel={opLabel} onAdd={(f) => change([...list, f])} />
+      <AddFilter fields={fields} locale={locale} opLabel={opLabel} onAdd={(f) => change([...list, f])} addProps={addProps} popupClass={popupClass} />
       {list.length > 0 && (
-        <button type="button" onClick={() => change([])} className="h-8 cursor-pointer rounded-md px-2 text-sm text-ink/65 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark">
+        <button
+          type="button"
+          onClick={() => change([])}
+          {...slot('clear', 'h-8 cursor-pointer rounded-md px-2 text-sm text-ink/65 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark')}
+        >
           {locale.clearAll}
         </button>
       )}
       {(savedFilters || extra) && (
-        <div className="ml-auto flex items-center gap-2">
+        <div {...slot('actions', 'ml-auto flex items-center gap-2')}>
           {extra && <span className="text-sm text-ink/65 dark:text-ink-dark/65">{extra}</span>}
-          {savedFilters && <SavedFilters saved={savedFilters} current={list} onApply={change} onSave={onSaveFilter} onDelete={onDeleteSavedFilter} locale={locale} />}
+          {savedFilters && (
+            <SavedFilters saved={savedFilters} current={list} onApply={change} onSave={onSaveFilter} onDelete={onDeleteSavedFilter} locale={locale} savedProps={savedProps} popupClass={popupClass} />
+          )}
+
         </div>
       )}
     </div>

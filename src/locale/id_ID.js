@@ -63,6 +63,7 @@ export const idID = {
     retry: 'Coba lagi',
     writing: 'Sedang menulis ringkasan…',
     disclaimer: 'Dibuat oleh AI dan bisa keliru. Cocokkan angka penting dengan dokumennya.',
+    sources: 'Sumber',
   },
   Alert: { close: 'Tutup' },
   AmountInWords: { label: 'Terbilang' },
@@ -350,6 +351,7 @@ export const idID = {
     min: (name, n, text) => (text ? `${name} minimal ${n} karakter` : `${name} minimal ${n}`),
     max: (name, n, text) => (text ? `${name} maksimal ${n} karakter` : `${name} maksimal ${n}`),
     pattern: (name) => `Format ${name} tidak sesuai`,
+    optional: 'opsional',
   },
   Funnel: { conversion: 'Konversi', ofFirst: 'Dari tahap pertama', stage: 'Tahap' },
   Gantt: {

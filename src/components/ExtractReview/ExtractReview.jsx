@@ -5,6 +5,7 @@ import { cx } from '../../lib/cx.js';
 import Button from '../Button/Button.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { useControlled } from '../Form/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 import { acceptAbove, boxStyle, confidenceLevel, countDecisions, decisionOf, parseEdited, pendingAbove, resultValues } from './extractReviewUtils.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
@@ -71,22 +72,33 @@ const show = (field, value) => {
  * @param {number} threshold          confidence for "accept all" and the high level (default 0.85)
  * @param {(values, decisions) => void} onSubmit   values of the accepted and corrected fields
  * @param {number|string} previewHeight   height of the document area (default 520)
+ * @param {(field, info: { decision, level, value }) => ReactNode} fieldRender   own content of a field row (label,
+ *                                    confidence and value); the Accept / Edit / Reject buttons and the edit box stay
+ * @param {object} classNames / styles   class / style per part: root, preview, box, panel, header, body, field,
+ *                                    label, value, actions, footer (parts carry data-slot="extract-review-<part>")
+ * Defaults for every ExtractReview can come from <ConfigProvider components={{ ExtractReview: {...} }}>.
  */
-export default function ExtractReview({
-  document: doc,
-  preview,
-  fields = [],
-  value: valueProp,
-  defaultValue = {},
-  onChange,
-  threshold = 0.85,
-  onSubmit,
-  previewHeight = 520,
-  title,
-  locale: localeProp,
-  className,
-  style,
-}) {
+export default function ExtractReview(props) {
+  const {
+    document: doc,
+    preview,
+    fields = [],
+    value: valueProp,
+    defaultValue = {},
+    onChange,
+    threshold = 0.85,
+    onSubmit,
+    previewHeight = 520,
+    title,
+    fieldRender,
+    locale: localeProp,
+    className,
+    style,
+    classNames,
+    styles,
+    ...rest // id, aria-*, data-* reach the root element
+  } = useComponentProps('ExtractReview', props);
+  const slot = slots('extract-review', { className, style, classNames, styles });
   const { Check, Pencil, RotateCcw, WandSparkles, X } = useIcons(ICONS);
   const locale = useComponentLocale('ExtractReview', DEFAULT_LOCALE, localeProp);
   const [decisions, setDecisionsState] = useControlled(valueProp, defaultValue);
@@ -129,11 +141,20 @@ export default function ExtractReview({
   };
 
   const height = typeof previewHeight === 'number' ? `${previewHeight}px` : previewHeight;
+  // part classes once per render, not per field
+  const boxBase = slot.cls('box', 'absolute cursor-pointer rounded-[3px] border-2 transition-[background-color,box-shadow,opacity] focus-visible:outline-none');
+  const boxUserStyle = styles?.box;
+  const fieldBase = slot.cls('field', 'flex items-start gap-3 px-4 py-2.5 transition-colors');
+  const fieldStyle = slot.sty('field');
+  const labelProps = slot('label', 'flex items-center gap-2 text-xs text-ink/65 dark:text-ink-dark/65');
+  const valueBase = slot.cls('value', 'mt-0.5 font-medium break-words');
+  const valueStyle = slot.sty('value');
+  const actionsProps = slot('actions', 'flex shrink-0 items-center gap-0.5 pt-1');
 
   return (
-    <div className={cx('grid gap-4 text-sm text-ink lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] dark:text-ink-dark', className)} style={style}>
+    <div {...rest} {...slot('root', 'grid gap-4 text-sm text-ink lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] dark:text-ink-dark')}>
       {/* document with the source boxes */}
-      <div className="overflow-auto rounded-lg border border-line bg-page dark:border-line-dark dark:bg-page-dark" style={{ maxHeight: height }}>
+      <div {...slot('preview', 'overflow-auto rounded-lg border border-line bg-page dark:border-line-dark dark:bg-page-dark', { maxHeight: height })}>
         <div className="relative">
           {preview ??
             (doc?.type === 'pdf' ? (
@@ -157,8 +178,9 @@ export default function ExtractReview({
                 onPointerLeave={() => setHot((h) => (h === f.key ? null : h))}
                 onFocus={() => setHot(f.key)}
                 onClick={() => focusRow(f.key)}
+                data-slot="extract-review-box"
                 className={cx(
-                  'absolute cursor-pointer rounded-[3px] border-2 transition-[background-color,box-shadow,opacity] focus-visible:outline-none',
+                  boxBase,
                   // to review: dashed in the confidence color; accepted / edited: solid green; rejected: faint
                   status === 'rejected'
                     ? 'border-dashed border-ink/40 bg-transparent opacity-50 dark:border-ink-dark/40'
@@ -167,7 +189,7 @@ export default function ExtractReview({
                       : 'border-solid border-success bg-success/15',
                   on && 'z-10 opacity-100 ring-4 ring-primary/30'
                 )}
-                style={pos}
+                style={boxUserStyle ? { ...pos, ...boxUserStyle } : pos}
               >
                 {on && (
                   <span className="pointer-events-none absolute bottom-full left-0 mb-1 rounded bg-neutral-800 px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-white shadow dark:bg-neutral-600">
@@ -181,8 +203,8 @@ export default function ExtractReview({
       </div>
 
       {/* fields to review */}
-      <div className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface dark:border-line-dark dark:bg-surface-dark" style={{ maxHeight: height }}>
-        <div className="border-b border-line px-4 py-3 dark:border-line-dark">
+      <div {...slot('panel', 'flex min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface dark:border-line-dark dark:bg-surface-dark', { maxHeight: height })}>
+        <div {...slot('header', 'border-b border-line px-4 py-3 dark:border-line-dark')}>
           <div className="flex items-center gap-2">
             <WandSparkles className="size-4 text-primary dark:text-primary-light" aria-hidden="true" />
             <h3 className="font-semibold">{title ?? locale.title}</h3>
@@ -198,7 +220,7 @@ export default function ExtractReview({
           )}
         </div>
 
-        <ul className="min-h-0 flex-1 divide-y divide-line overflow-y-auto dark:divide-line-dark">
+        <ul {...slot('body', 'min-h-0 flex-1 divide-y divide-line overflow-y-auto dark:divide-line-dark')}>
           {fields.map((f) => {
             const d = decisionOf(decisions, f.key);
             const level = confidenceLevel(f.confidence, levels);
@@ -212,10 +234,16 @@ export default function ExtractReview({
                 onPointerEnter={() => setHot(f.key)}
                 onPointerLeave={() => setHot((h) => (h === f.key ? null : h))}
                 onFocus={() => focusBox(f.key)}
-                className={cx('flex items-start gap-3 px-4 py-2.5 transition-colors', on ? 'bg-primary/[0.06]' : 'hover:bg-black/[0.02] dark:hover:bg-white/[0.03]', d.status === 'rejected' && 'opacity-60')}
+                data-slot="extract-review-field"
+                className={cx(fieldBase, on ? 'bg-primary/[0.06]' : 'hover:bg-black/[0.02] dark:hover:bg-white/[0.03]', d.status === 'rejected' && 'opacity-60')}
+                style={fieldStyle}
               >
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 text-xs text-ink/65 dark:text-ink-dark/65">
+                  {fieldRender && !isEditing ? (
+                    fieldRender(f, { decision: d, level, value: d.status === 'edited' ? d.value : f.value })
+                  ) : (
+                    <>
+                  <div {...labelProps}>
                     <span className="truncate">{f.label}</span>
                     <span className={cx('flex shrink-0 items-center gap-1 tabular-nums', LEVEL[level].text)} title={locale.level[level]}>
                       <span className={cx('size-1.5 rounded-full', LEVEL[level].dot)} aria-hidden="true" />
@@ -248,16 +276,18 @@ export default function ExtractReview({
                       </Button>
                     </form>
                   ) : (
-                    <p className={cx('mt-0.5 font-medium break-words', d.status === 'rejected' && 'line-through')}>{shown ?? <span className="font-normal text-ink/65 italic dark:text-ink-dark/65">{locale.empty}</span>}</p>
+                    <p data-slot="extract-review-value" className={cx(valueBase, d.status === 'rejected' && 'line-through')} style={valueStyle}>{shown ?? <span className="font-normal text-ink/65 italic dark:text-ink-dark/65">{locale.empty}</span>}</p>
                   )}
                   {d.status === 'edited' && !isEditing && (
                     <p className="text-xs text-ink/65 dark:text-ink-dark/65">
                       {locale.was}: <span className="line-through">{show(f, f.value) ?? locale.empty}</span>
                     </p>
                   )}
+                    </>
+                  )}
                 </div>
                 {!isEditing && (
-                  <div className="flex shrink-0 items-center gap-0.5 pt-1">
+                  <div {...actionsProps}>
                     {d.status === 'pending' ? (
                       <>
                         <button type="button" className={iconButton('accept')} aria-label={`${locale.accept}: ${f.label}`} title={locale.accept} onClick={() => decide(f.key, { status: 'accepted' })}>
@@ -283,7 +313,8 @@ export default function ExtractReview({
         </ul>
 
         {onSubmit && (
-          <div className="flex items-center justify-end gap-2 border-t border-line px-4 py-2.5 dark:border-line-dark">
+          <div {...slot('footer', 'flex items-center justify-end gap-2 border-t border-line px-4 py-2.5 dark:border-line-dark')}>
+
             <Button type="primary" disabled={!usable} onClick={() => onSubmit(values, decisions)}>
               {locale.submit(usable)}
             </Button>

@@ -8,6 +8,7 @@ import CurrencyInput from '../CurrencyInput/CurrencyInput.jsx';
 import { formatAmount } from '../CurrencyInput/currency.js';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
 import { FormItemContext } from '../Form/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 import Input from '../Input/Input.jsx';
 import Select from '../Select/Select.jsx';
 import Tag from '../Tag/Tag.jsx';
@@ -94,8 +95,12 @@ const ISSUE_TEXT = { error: 'text-danger-strong dark:text-danger-light', warning
  * @param {number} precision                  decimal places of amounts, default 0
  * @param {(amount) => string} formatter      own amount format (overrides currency / precision)
  * @param {object} locale                     override texts (see DEFAULT_LOCALE; issues.* per problem code)
+ * @param {object} classNames / styles        class / style per part: root, rule, header, band, range, steps, step,
+ *        issues, add-band, add-rule, empty (parts carry data-slot="approval-matrix-<part>")
+ * Defaults for every ApprovalMatrix can come from <ConfigProvider components={{ ApprovalMatrix: {...} }}>.
  */
-export default function ApprovalMatrix({
+export default function ApprovalMatrix(props) {
+  const {
   value,
   defaultValue,
   onChange,
@@ -108,8 +113,13 @@ export default function ApprovalMatrix({
   formatter,
   locale: localeProp,
   className,
+  style,
+  classNames,
+  styles,
   'aria-label': ariaLabel,
-}) {
+  ...rest
+  } = useComponentProps('ApprovalMatrix', props);
+  const slot = slots('approval-matrix', { className, style, classNames, styles });
   const { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Plus, Trash2, X } = useIcons(ICONS);
   const locale = useComponentLocale('ApprovalMatrix', DEFAULT_LOCALE, localeProp);
   const [inner, setInner] = useState(() => defaultValue ?? { rules: [{ key: 'r0', match: {}, bands: [{ key: 'r0-b0', from: 0, to: null, steps: [] }] }] });
@@ -201,11 +211,11 @@ export default function ApprovalMatrix({
   const stepsView = (band) => {
     if (!band.steps.length) return <span className={cx('text-sm', muted)}>{locale.noSteps}</span>;
     return (
-      <ol className="flex flex-wrap items-center gap-1.5">
+      <ol {...slot('steps', 'flex flex-wrap items-center gap-1.5')}>
         {band.steps.map((s, i) => (
           <li key={s.key} className="flex items-center gap-1.5">
             {i > 0 && <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-ink/45 dark:text-ink-dark/45" />}
-            <div className="flex items-start gap-2 rounded-md border border-line bg-surface px-2 py-1 text-sm dark:border-line-dark dark:bg-surface-dark">
+            <div {...slot('step', 'flex items-start gap-2 rounded-md border border-line bg-surface px-2 py-1 text-sm dark:border-line-dark dark:bg-surface-dark')}>
               <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary-strong dark:bg-primary/25 dark:text-primary-light" aria-hidden="true">
                 {i + 1}
               </span>
@@ -225,13 +235,13 @@ export default function ApprovalMatrix({
   };
 
   const stepsEdit = (rule, band, range) => (
-    <ol className="flex flex-wrap items-center gap-1.5">
+    <ol {...slot('steps', 'flex flex-wrap items-center gap-1.5')}>
       {band.steps.map((s, i) => {
         const n = i + 1;
         return (
           <li key={s.key} className="flex items-center gap-1.5">
             {i > 0 && <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-ink/45 dark:text-ink-dark/45" />}
-            <div className="w-72 space-y-1.5 rounded-md border border-line bg-page p-2 dark:border-line-dark dark:bg-page-dark">
+            <div {...slot('step', 'w-72 space-y-1.5 rounded-md border border-line bg-page p-2 dark:border-line-dark dark:bg-page-dark')}>
               <div className="flex items-center gap-1">
                 <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary-strong dark:bg-primary/25 dark:text-primary-light" aria-hidden="true">
                   {n}
@@ -320,7 +330,7 @@ export default function ApprovalMatrix({
 
   const issueList = (list) =>
     list.length > 0 && (
-      <ul className="mt-1.5 space-y-0.5 text-xs">
+      <ul {...slot('issues', 'mt-1.5 space-y-0.5 text-xs')}>
         {list.map((x, k) => (
           <li key={k} className={ISSUE_TEXT[x.level]}>
             {issueText(x)}
@@ -336,9 +346,9 @@ export default function ApprovalMatrix({
       <section
         key={rule.key}
         aria-label={rule.label ?? undefined}
-        className={cx('overflow-hidden rounded-lg border bg-surface text-ink dark:bg-surface-dark dark:text-ink-dark', activeRule ? 'border-primary/60' : 'border-line dark:border-line-dark')}
+        {...slot('rule', cx('overflow-hidden rounded-lg border bg-surface text-ink dark:bg-surface-dark dark:text-ink-dark', activeRule ? 'border-primary/60' : 'border-line dark:border-line-dark'))}
       >
-        <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-page px-3 py-2 dark:border-line-dark dark:bg-page-dark">
+        <header {...slot('header', 'flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-page px-3 py-2 dark:border-line-dark dark:bg-page-dark')}>
           {rule.label && <span className="text-sm font-semibold">{rule.label}</span>}
           {conditions(rule)}
           {canEditRules && matrix.rules.length > 1 && (
@@ -356,12 +366,15 @@ export default function ApprovalMatrix({
             return (
               <li
                 key={band.key}
-                className={cx(
-                  'grid gap-x-4 gap-y-2 border-b border-line px-3 py-3 last:border-b-0 md:grid-cols-[14rem_minmax(0,1fr)_auto] dark:border-line-dark',
-                  active && 'bg-primary/[0.06] dark:bg-primary/15'
+                {...slot(
+                  'band',
+                  cx(
+                    'grid gap-x-4 gap-y-2 border-b border-line px-3 py-3 last:border-b-0 md:grid-cols-[14rem_minmax(0,1fr)_auto] dark:border-line-dark',
+                    active && 'bg-primary/[0.06] dark:bg-primary/15'
+                  )
                 )}
               >
-                <div className="min-w-0">
+                <div {...slot('range', 'min-w-0')}>
                   {editable ? (
                     rangeEdit(rule, band, bandIssues)
                   ) : (
@@ -402,7 +415,7 @@ export default function ApprovalMatrix({
         </ol>
         {editable && (
           // full-width footer button, so the hover covers the whole bar
-          <div className="border-t border-line dark:border-line-dark">
+          <div {...slot('add-band', 'border-t border-line dark:border-line-dark')}>
             <Button type="text" block icon={<Plus />} className="h-9 rounded-none" disabled={disabled} onClick={() => setBands(rule.key, (bs) => appendBand(bs))}>
               {locale.addBand}
             </Button>
@@ -414,10 +427,12 @@ export default function ApprovalMatrix({
 
   return (
     <FormItemContext.Provider value={NO_ITEM}>
-      <div role="group" aria-label={ariaLabel ?? locale.matrix} className={cx('space-y-3', className)}>
-        {matrix.rules.length ? matrix.rules.map(ruleView) : <p className={cx('text-sm', muted)}>{locale.empty}</p>}
+      <div role="group" aria-label={ariaLabel ?? locale.matrix} {...rest} {...slot('root', 'space-y-3')}>
+        {matrix.rules.length ? matrix.rules.map(ruleView) : <p {...slot('empty', cx('text-sm', muted))}>{locale.empty}</p>}
         {canEditRules && (
           <Button
+            className={slot.cls('add-rule')}
+            style={slot.sty('add-rule')}
             type="dashed"
             block
             icon={<Plus />}

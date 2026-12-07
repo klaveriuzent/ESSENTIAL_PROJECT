@@ -1,6 +1,9 @@
 /** Join class names, skipping empty/false values. cx('a', ok && 'b') */
 export const cx = (...classes) => classes.filter(Boolean).join(' ');
 
+// tw(base, ...overrides): like cx, but a later layer wins over the defaults for the same property
+export { tw } from './tw.js';
+
 /**
  * Tailwind does not let the later class win: with "mb-5 mb-0" the stylesheet order decides. So a
  * component's default utility is dropped when the user's className already sets that property:

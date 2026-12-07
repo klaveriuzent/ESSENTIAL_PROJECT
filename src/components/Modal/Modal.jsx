@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from '../ConfigProvider/portal.jsx';
 import { createRoot } from 'react-dom/client';
 import { CircleAlert, CircleCheck, CircleX, Info, X } from '../../lib/icons.jsx';
@@ -7,11 +7,32 @@ import { useOverlay, usePresence } from '../../lib/overlay.js';
 import Button from '../Button/Button.jsx';
 import { ConfigContext, useComponentLocale } from '../ConfigProvider/context.js';
 import { getDetachedIcons, useIcons } from '../ConfigProvider/icons.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { CircleAlert, CircleCheck, CircleX, Info, X };
 
 const DEFAULT_LOCALE = { okText: 'OK', cancelText: 'Cancel', close: 'Close' };
+
+// The default OK / Cancel buttons, handed to a footer render function as components. They read the
+// modal's current button props from this context, so they keep the same identity between renders.
+const FooterContext = createContext(null);
+function OkBtn() {
+  const f = useContext(FooterContext);
+  return (
+    <Button type={f.okType} loading={f.confirmLoading} {...f.okButtonProps} onClick={f.onOk}>
+      {f.okText}
+    </Button>
+  );
+}
+function CancelBtn() {
+  const f = useContext(FooterContext);
+  return (
+    <Button {...f.cancelButtonProps} onClick={f.onCancel}>
+      {f.cancelText}
+    </Button>
+  );
+}
 
 /**
  * Dialog window.
@@ -24,19 +45,29 @@ const DEFAULT_LOCALE = { okText: 'OK', cancelText: 'Cancel', close: 'Close' };
  * @param {React.ReactNode} cancelText
  * @param {'primary'|'default'|'dashed'|'text'|'link'} okType
  * @param {boolean} confirmLoading         spinner on the OK button
- * @param {React.ReactNode|null} footer    custom footer; null hides it
+ * @param {React.ReactNode|null|Function} footer   custom footer; null hides it; a function
+ *                                         (originNode, { OkBtn, CancelBtn }) => node gets the default
+ *                                         buttons, as one node and as components, to rearrange or extend
  * @param {number|string} width
  * @param {boolean} centered               vertically centered
  * @param {boolean} closable               show the × button
+ * @param {React.ReactNode|false} closeIcon   replaces the × icon; false / null hides the button
  * @param {boolean} maskClosable           clicking outside closes
  * @param {boolean} keyboard               Esc closes
  * @param {boolean} destroyOnHidden        unmount the content when closed (destroyOnClose also works)
  * @param {object} okButtonProps / cancelButtonProps   extra Button props
  * @param {() => void} afterClose          after the close animation
+ * @param {(node) => React.ReactNode} modalRender   wraps the dialog panel (e.g. to make it draggable)
  * @param {'sectioned'|'classic'} variant  sectioned (default): title row with a line under it and the
  *                                         buttons in a grey footer band; classic: one plain white panel
+ * @param {string} className / style       on the dialog panel (role="dialog"); id, aria-*, data-* too
+ * @param {object} classNames / styles     class / style per part: root (the dialog panel), mask, wrapper
+ *                                         (the scroll box around the panel), header, title, close, body,
+ *                                         footer (parts carry data-slot="modal-<part>", the panel "modal")
+ * Defaults for every Modal can come from <ConfigProvider components={{ Modal: {...} }}>.
  */
-export default function Modal({
+export default function Modal(props) {
+  const {
   locale: localeProp,
   open = false,
   title,
@@ -50,6 +81,7 @@ export default function Modal({
   width = 520,
   centered = false,
   closable = true,
+  closeIcon,
   maskClosable = true,
   keyboard = true,
   destroyOnHidden,
@@ -57,11 +89,17 @@ export default function Modal({
   okButtonProps,
   cancelButtonProps,
   afterClose,
+  modalRender,
   zIndex = 1000,
   variant = 'sectioned',
   className,
+  style,
+  classNames,
+  styles,
   children,
-}) {
+  ...rest // id, aria-*, data-* reach the dialog panel
+  } = useComponentProps('Modal', props);
+  const slot = slots('modal', { className, style, classNames, styles });
   const locale = useComponentLocale('Modal', DEFAULT_LOCALE, localeProp);
   const { X } = useIcons(ICONS);
   const okText = okTextProp ?? locale.okText;
@@ -85,92 +123,106 @@ export default function Modal({
   const keepAlive = !(destroyOnHidden ?? destroyOnClose) && everOpened.current;
   if ((!mounted && !keepAlive) || typeof document === 'undefined') return null; // server render: portal needs document.body
 
+  const showClose = closable && closeIcon !== false && closeIcon !== null;
+  const footerValue = { okType, confirmLoading, okButtonProps, cancelButtonProps, onOk, onCancel, okText, cancelText };
   const defaultFooter = (
     <>
-      <Button {...cancelButtonProps} onClick={onCancel}>
-        {cancelText}
-      </Button>
-      <Button type={okType} loading={confirmLoading} {...okButtonProps} onClick={onOk}>
-        {okText}
-      </Button>
+      <CancelBtn />
+      <OkBtn />
     </>
+  );
+  const footerNode = typeof footer === 'function' ? footer(defaultFooter, { OkBtn, CancelBtn }) : footer === undefined ? defaultFooter : footer;
+  const noFooter = footerNode === null || footerNode === false;
+
+  const panel = (
+    <div
+      ref={panelRef}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={title ? titleId : undefined}
+      tabIndex={-1}
+      {...rest}
+      {...slot(
+        'root',
+        cx(
+          'relative mx-auto rounded-lg bg-surface',
+          centered && 'my-auto',
+          'text-ink shadow-xl outline-none transition-[opacity,transform] duration-200 dark:bg-surface-dark dark:text-ink-dark',
+          visible ? 'scale-100 opacity-100 starting:scale-95 starting:opacity-0' : 'scale-95 opacity-0'
+        ),
+        { width, maxWidth: '100%' }
+      )}
+    >
+      {showClose && (
+        <button
+          type="button"
+          aria-label={locale.close}
+          onClick={onCancel}
+          {...slot(
+            'close',
+            cx(
+              'absolute flex cursor-pointer items-center justify-center text-ink/65 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark',
+              classic ? 'top-3.5 right-3.5 size-7 rounded' : 'top-3 right-3 size-8 rounded-md'
+            )
+          )}
+        >
+          {closeIcon === undefined || closeIcon === true ? <X className="size-4" /> : closeIcon}
+        </button>
+      )}
+      {title && (
+        <div
+          {...slot(
+            'header',
+            classic ? cx('pt-5 pb-2 pl-6', showClose ? 'pr-12' : 'pr-6') : cx('border-b border-line py-4 pl-6 dark:border-line-dark', showClose ? 'pr-14' : 'pr-6')
+          )}
+        >
+          <div id={titleId} {...slot('title', 'text-base font-semibold')}>
+            {title}
+          </div>
+        </div>
+      )}
+      <div
+        {...slot(
+          'body',
+          cx(
+            'text-sm leading-relaxed',
+            !title && showClose ? (classic ? 'pr-12 pl-6' : 'pr-14 pl-6') : 'px-6',
+            classic ? cx(title ? 'pt-3' : 'pt-6', noFooter ? 'pb-6' : 'pb-3') : cx(title ? 'pt-5' : 'pt-6', noFooter ? 'pb-6' : 'pb-5')
+          )
+        )}
+      >
+        {children}
+      </div>
+      {!noFooter && (
+        <div
+          {...slot(
+            'footer',
+            cx('flex justify-end gap-2', classic ? 'px-6 pt-2 pb-5' : 'rounded-b-lg border-t border-line bg-page px-6 py-3 dark:border-line-dark dark:bg-page-dark')
+          )}
+        >
+          <FooterContext.Provider value={footerValue}>{footerNode}</FooterContext.Provider>
+        </div>
+      )}
+    </div>
   );
 
   return createPortal(
     <div className={cx(!mounted && 'hidden')} style={{ position: 'fixed', inset: 0, zIndex }}>
       <div
         aria-hidden="true"
-        className={cx('absolute inset-0 bg-black/45 transition-opacity duration-200', visible ? 'opacity-100 starting:opacity-0' : 'opacity-0')}
+        {...slot('mask', cx('absolute inset-0 bg-black/45 transition-opacity duration-200', visible ? 'opacity-100 starting:opacity-0' : 'opacity-0'))}
       />
       <div
         // centered uses my-auto on the panel, not items-center: a tall panel then scrolls from its top
         // instead of overflowing above the scroll box where it cannot be reached
-        className={cx('absolute inset-0 overflow-y-auto px-4', centered ? 'flex py-8' : 'pt-[100px] pb-8')}
+        {...slot('wrapper', cx('absolute inset-0 overflow-y-auto px-4', centered ? 'flex py-8' : 'pt-[100px] pb-8'))}
         onMouseDown={(e) => {
           // a press on the wrapper's own scrollbar is not a click on the mask
           const onScrollbar = e.nativeEvent.offsetX >= e.currentTarget.clientWidth;
           if (maskClosable && e.target === e.currentTarget && !onScrollbar) onCancel?.(e);
         }}
       >
-        <div
-          ref={panelRef}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby={title ? titleId : undefined}
-          tabIndex={-1}
-          style={{ width, maxWidth: '100%' }}
-          className={cx(
-            'relative mx-auto rounded-lg bg-surface',
-            centered && 'my-auto',
-            'text-ink shadow-xl outline-none transition-[opacity,transform] duration-200 dark:bg-surface-dark dark:text-ink-dark',
-            visible ? 'scale-100 opacity-100 starting:scale-95 starting:opacity-0' : 'scale-95 opacity-0',
-            className
-          )}
-        >
-          {closable && (
-            <button
-              type="button"
-              aria-label={locale.close}
-              onClick={onCancel}
-              className={cx(
-                'absolute flex cursor-pointer items-center justify-center text-ink/65 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark',
-                classic ? 'top-3.5 right-3.5 size-7 rounded' : 'top-3 right-3 size-8 rounded-md'
-              )}
-            >
-              <X className="size-4" />
-            </button>
-          )}
-          {title && (
-            <div
-              id={titleId}
-              className={cx(
-                'text-base font-semibold',
-                classic ? cx('pt-5 pb-2 pl-6', closable ? 'pr-12' : 'pr-6') : cx('border-b border-line py-4 pl-6 dark:border-line-dark', closable ? 'pr-14' : 'pr-6')
-              )}
-            >
-              {title}
-            </div>
-          )}
-          <div
-            className={cx(
-              'text-sm leading-relaxed',
-              !title && closable ? (classic ? 'pr-12 pl-6' : 'pr-14 pl-6') : 'px-6',
-              classic ? cx(title ? 'pt-3' : 'pt-6', footer === null ? 'pb-6' : 'pb-3') : cx(title ? 'pt-5' : 'pt-6', footer === null ? 'pb-6' : 'pb-5')
-            )}
-          >
-            {children}
-          </div>
-          {footer !== null && (
-            <div
-              className={cx(
-                'flex justify-end gap-2',
-                classic ? 'px-6 pt-2 pb-5' : 'rounded-b-lg border-t border-line bg-page px-6 py-3 dark:border-line-dark dark:bg-page-dark'
-              )}
-            >
-              {footer ?? defaultFooter}
-            </div>
-          )}
-        </div>
+        {modalRender ? modalRender(panel) : panel}
       </div>
     </div>,
     document.body
@@ -235,6 +287,10 @@ function ConfirmDialog({ config, open, close }) {
       onCancel={withCancel ? cancel : ok}
       afterClose={config.afterClose}
       variant={variant}
+      className={config.className}
+      style={config.style}
+      classNames={config.classNames}
+      styles={config.styles}
       destroyOnHidden
     >
       <div className={cx('flex', classic ? 'gap-3 pt-3' : 'gap-4')}>

@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { cx } from '../../lib/cx.js';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
-import { Axes, ChartFrame, ChartTooltip, DataTable, cartesianLayout, fieldMeta, keyboardProps } from './ChartFrame.jsx';
+import { Axes, ChartFrame, ChartPart, ChartTooltip, DataTable, cartesianLayout, fieldMeta, keyboardProps } from './ChartFrame.jsx';
+import { useComponentProps } from '../ConfigProvider/componentProps.js';
 import { formatLocaleNumber, waterfallBars, waterfallDomain } from './chartLayouts.js';
 import { barPath, textWidth } from './chartUtils.js';
 
@@ -39,7 +40,8 @@ const KIND_BG = {
  * @param {object} meta            { [field]: { alias, formatter } }
  * @param {number} height          default 300
  */
-export default function Waterfall({
+export default function Waterfall(props) {
+  const {
   data = [],
   xField,
   yField,
@@ -53,8 +55,11 @@ export default function Waterfall({
   locale: localeProp,
   className,
   style,
+  classNames,
+  styles,
   'aria-label': ariaLabel = 'Waterfall chart',
-}) {
+  ...rest // id, data-* reach the root element
+  } = useComponentProps('Waterfall', props);
   const locale = useComponentLocale('Waterfall', DEFAULT_LOCALE, localeProp);
   const { numberLocale } = useFormatLocale();
   const bars = useMemo(() => waterfallBars(data, xField, yField, typeField), [data, xField, yField, typeField]);
@@ -165,20 +170,23 @@ export default function Waterfall({
 
   const kinds = ['rise', 'fall', 'total'].filter((k) => bars.some((b) => b.kind === k));
   const legendNode = (
-    <ul className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink/70 dark:text-ink-dark/70">
+    <ChartPart as="ul" part="legend" className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink/70 dark:text-ink-dark/70">
       {kinds.map((k) => (
-        <li key={k} className="inline-flex items-center gap-1.5">
+        <ChartPart as="li" part="legend-item" key={k} className="inline-flex items-center gap-1.5">
           <span aria-hidden="true" className={cx('size-2.5 rounded-sm', !custom[k] && KIND_BG[k])} style={custom[k] ? { background: custom[k] } : undefined} />
           {kindName[k]}
-        </li>
+        </ChartPart>
       ))}
-    </ul>
+    </ChartPart>
   );
 
   return (
     <ChartFrame
       className={className}
       style={style}
+      classNames={classNames}
+      styles={styles}
+      rootProps={rest}
       height={height}
       loading={loading}
       empty={!bars.length}

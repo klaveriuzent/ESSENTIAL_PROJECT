@@ -2,8 +2,9 @@ import { cloneElement, isValidElement, useEffect, useId, useRef, useState } from
 import { CircleAlert, Eye, FileText, Image as ImageIcon, Loader2, Trash2 } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
-import { fullWidthUnless, useFieldProps } from '../Form/context.js';
+import { useFieldPreset, useFieldProps } from '../Form/context.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { CircleAlert, Eye, FileText, Image: ImageIcon, Loader2, Trash2 };
@@ -40,9 +41,9 @@ function xhrRequest({ action, method, filename, file, data, headers, withCredent
   return { abort: () => xhr.abort() };
 }
 
-function ProgressBar({ percent }) {
+function ProgressBar({ percent, slot }) {
   return (
-    <span className="mt-1 block h-1 overflow-hidden rounded-full bg-black/10 dark:bg-white/15">
+    <span {...slot('progress', 'mt-1 block h-1 overflow-hidden rounded-full bg-black/10 dark:bg-white/15')}>
       <span className="block h-full rounded-full bg-primary transition-[width]" style={{ width: `${Math.round(percent ?? 0)}%` }} />
     </span>
   );
@@ -51,67 +52,78 @@ function ProgressBar({ percent }) {
 const iconButton =
   'flex size-6 shrink-0 cursor-pointer items-center justify-center rounded text-ink/65 dark:text-ink-dark/65 transition-colors hover:bg-black/5 hover:text-ink dark:hover:text-ink-dark dark:hover:bg-white/10 [&_svg]:size-4';
 
-function ListItem({ file, listType, onRemove, onPreview, disabled, locale }) {
+function ListItem({ file, listType, onRemove, onPreview, disabled, locale, slot, showRemove = true, showPreview = true, as: Tag = 'li' }) {
   const { CircleAlert, Eye, FileText, Image: ImageIcon, Loader2, Trash2 } = useIcons(ICONS);
   const error = file.status === 'error';
   const uploading = file.status === 'uploading';
   const thumb = file.thumbUrl ?? file.url;
+  const canRemove = !disabled && showRemove;
   const name = file.url ? (
-    <a href={file.url} target="_blank" rel="noreferrer" onClick={(e) => onPreview && (e.preventDefault(), onPreview(file))} className="truncate hover:text-primary dark:hover:text-primary-light">
+    <a
+      href={file.url}
+      target="_blank"
+      rel="noreferrer"
+      onClick={(e) => onPreview && (e.preventDefault(), onPreview(file))}
+      {...slot('item-name', 'truncate hover:text-primary dark:hover:text-primary-light')}
+    >
       {file.name}
     </a>
   ) : (
-    <span className="truncate">{file.name}</span>
+    <span {...slot('item-name', 'truncate')}>{file.name}</span>
   );
 
   if (listType === 'picture-card') {
+    const canPreview = showPreview && !uploading && (file.url || thumb);
     return (
-      <li className={cx('group relative size-26 overflow-hidden rounded-md border p-1.5', error ? 'border-danger' : 'border-line dark:border-line-dark')}>
+      <Tag {...slot('item', cx('group relative size-26 overflow-hidden rounded-md border p-1.5', error ? 'border-danger' : 'border-line dark:border-line-dark'))}>
         {uploading ? (
           <div className="flex size-full flex-col items-center justify-center gap-1 text-xs text-ink/65 dark:text-ink-dark/65">
             Uploading
             <span className="w-4/5">
-              <ProgressBar percent={file.percent} />
+              <ProgressBar percent={file.percent} slot={slot} />
             </span>
           </div>
         ) : thumb && isImage(file) ? (
-          <img src={thumb} alt={file.name} className="size-full rounded object-cover" />
+          <img src={thumb} alt={file.name} {...slot('item-icon', 'size-full rounded object-cover')} />
         ) : (
           <div className={cx('flex size-full flex-col items-center justify-center gap-1 px-1 text-center text-xs', error ? 'text-danger dark:text-danger-light' : 'text-ink/65 dark:text-ink-dark/65')}>
-            <FileText className="size-6" />
-            <span className="line-clamp-2 break-all">{file.name}</span>
+            <FileText {...slot('item-icon', 'size-6')} />
+            <span {...slot('item-name', 'line-clamp-2 break-all')}>{file.name}</span>
           </div>
         )}
-        {(!uploading || !disabled) && (
-          <div className="absolute inset-1.5 flex items-center justify-center gap-1 rounded bg-black/50 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
-            {!uploading && (file.url || thumb) && (
-              <button type="button" aria-label={locale.preview(file.name)} onClick={() => onPreview?.(file)} className={cx(iconButton, 'text-white/85 hover:bg-white/20 hover:text-white')}>
+        {(canPreview || canRemove) && (
+          <div {...slot('item-actions', 'absolute inset-1.5 flex items-center justify-center gap-1 rounded bg-black/50 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100')}>
+            {canPreview && (
+              <button type="button" aria-label={locale.preview(file.name)} onClick={() => onPreview?.(file)} {...slot('item-action', cx(iconButton, 'text-white/85 hover:bg-white/20 hover:text-white'))}>
                 <Eye />
               </button>
             )}
-            {!disabled && (
-              <button type="button" aria-label={locale.remove(file.name)} onClick={() => onRemove(file)} className={cx(iconButton, 'text-white/85 hover:bg-white/20 hover:text-white')}>
+            {canRemove && (
+              <button type="button" aria-label={locale.remove(file.name)} onClick={() => onRemove(file)} {...slot('item-action', cx(iconButton, 'text-white/85 hover:bg-white/20 hover:text-white'))}>
                 <Trash2 />
               </button>
             )}
           </div>
         )}
-      </li>
+      </Tag>
     );
   }
 
   const picture = listType === 'picture';
   return (
-    <li
-      className={cx(
-        // every file is a small card: icon tile (or thumbnail), name, progress / error, remove button
-        'group flex items-center gap-2.5 rounded-md border bg-surface text-sm dark:bg-surface-dark',
-        picture ? 'p-2' : 'py-1.5 pr-1.5 pl-2',
-        error ? 'border-danger/60' : 'border-line dark:border-line-dark'
+    <Tag
+      {...slot(
+        'item',
+        cx(
+          // every file is a small card: icon tile (or thumbnail), name, progress / error, remove button
+          'group flex items-center gap-2.5 rounded-md border bg-surface text-sm dark:bg-surface-dark',
+          picture ? 'p-2' : 'py-1.5 pr-1.5 pl-2',
+          error ? 'border-danger/60' : 'border-line dark:border-line-dark'
+        )
       )}
     >
       {picture ? (
-        <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded bg-page dark:bg-page-dark">
+        <span {...slot('item-icon', 'flex size-12 shrink-0 items-center justify-center overflow-hidden rounded bg-page dark:bg-page-dark')}>
           {uploading ? (
             <Loader2 className="size-5 animate-spin text-primary dark:text-primary-light" />
           ) : thumb && isImage(file) ? (
@@ -123,7 +135,10 @@ function ListItem({ file, listType, onRemove, onPreview, disabled, locale }) {
       ) : (
         <span
           aria-hidden="true"
-          className={cx('flex size-8 shrink-0 items-center justify-center rounded-md [&_svg]:size-4', error ? 'bg-danger/10 text-danger-strong dark:text-danger-light' : 'bg-primary/10 text-primary-strong dark:text-primary-light')}
+          {...slot(
+            'item-icon',
+            cx('flex size-8 shrink-0 items-center justify-center rounded-md [&_svg]:size-4', error ? 'bg-danger/10 text-danger-strong dark:text-danger-light' : 'bg-primary/10 text-primary-strong dark:text-primary-light')
+          )}
         >
           {uploading ? <Loader2 className="animate-spin" /> : <FileText />}
         </span>
@@ -133,20 +148,20 @@ function ListItem({ file, listType, onRemove, onPreview, disabled, locale }) {
           {name}
           {error && <CircleAlert className="size-3.5 shrink-0" title={file.error?.message} />}
         </span>
-        {uploading && <ProgressBar percent={file.percent} />}
+        {uploading && <ProgressBar percent={file.percent} slot={slot} />}
         {error && file.error?.message && <span className="text-xs">{file.error.message}</span>}
       </span>
-      {!disabled && (
+      {canRemove && (
         <button
           type="button"
           aria-label={locale.remove(file.name)}
           onClick={() => onRemove(file)}
-          className={cx(iconButton, !picture && 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100')}
+          {...slot('item-action', cx(iconButton, !picture && 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100'))}
         >
           <Trash2 />
         </button>
       )}
-    </li>
+    </Tag>
   );
 }
 
@@ -164,41 +179,57 @@ const DEFAULT_LOCALE = { remove: (name) => `Remove ${name}`, preview: (name) => 
  * @param {boolean} multiple
  * @param {number} maxCount               1 = new file replaces the old one
  * @param {'text'|'picture'|'picture-card'} listType
- * @param {boolean} showUploadList
+ * @param {boolean|{showRemoveIcon?, showPreviewIcon?}} showUploadList   false hides the list; the object
+ *                                        hides the remove / preview buttons (preview: picture-card)
+ * @param {(originNode, file, fileList, actions: { remove, preview }) => ReactNode} itemRender
+ *                                        your own row per file; originNode is the built-in row
  * @param {(file) => boolean|void} onRemove   return false to keep the file
  * @param {(file) => void} onPreview
  * @param {string} name                   form field name of the file
  * @param {object} data / headers
  * @param {boolean} withCredentials
  * @param {boolean} disabled
+ * @param {object} classNames / styles    class / style per part: root, trigger (the button area or the
+ *                                        drop area), list, item, item-icon, item-name, item-actions
+ *                                        (picture-card overlay), item-action (each button), progress
+ * Other props (aria-*, data-*, ...) reach the root. Defaults for every Upload can come from
+ * <ConfigProvider components={{ Upload: {...} }}> (Upload.Dragger: 'Upload.Dragger' on top of it).
  */
-export default function Upload({
-  locale: localeProp,
-  action,
-  method = 'post',
-  name = 'file',
-  data,
-  headers,
-  withCredentials,
-  customRequest,
-  fileList: fileListProp,
-  defaultFileList = [],
-  onChange,
-  beforeUpload,
-  accept,
-  multiple = false,
-  maxCount,
-  listType = 'text',
-  showUploadList = true,
-  onRemove,
-  onPreview,
-  disabled: disabledProp,
-  className,
-  children,
-  _dragger = false,
-}) {
+export default function Upload(props) {
+  const {
+    locale: localeProp,
+    action,
+    method = 'post',
+    name = 'file',
+    data,
+    headers,
+    withCredentials,
+    customRequest,
+    fileList: fileListProp,
+    defaultFileList = [],
+    onChange,
+    beforeUpload,
+    accept,
+    multiple = false,
+    maxCount,
+    listType = 'text',
+    showUploadList = true,
+    onRemove,
+    onPreview,
+    itemRender,
+    disabled: _disabled,
+    className,
+    style,
+    classNames,
+    styles,
+    children,
+    _dragger = false,
+    ...rest
+  } = useComponentProps('Upload', props);
   const locale = useComponentLocale('Upload', DEFAULT_LOCALE, localeProp);
-  const { disabled, id } = useFieldProps({ disabled: disabledProp });
+  const preset = useFieldPreset('Upload');
+  const { disabled, id } = useFieldProps({ disabled: props.disabled, preset });
+  const slot = slots('upload', { className, style, classNames, styles });
   const [innerList, setInnerList] = useState(defaultFileList);
   const list = fileListProp ?? innerList;
   const listRef = useRef(list);
@@ -357,13 +388,16 @@ export default function Upload({
       <div
         {...triggerProps}
         {...dropProps}
-        className={cx(
-          'flex w-full flex-col items-center justify-center rounded-lg border border-dashed px-6 py-8 text-center transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/30',
-          disabled
-            ? 'cursor-not-allowed border-line bg-page opacity-60 dark:border-line-dark dark:bg-page-dark'
-            : dragging
-              ? 'cursor-copy border-primary bg-primary/5'
-              : 'cursor-pointer border-line bg-page hover:border-primary hover:bg-primary/[0.03] dark:border-line-dark dark:bg-page-dark'
+        {...slot(
+          'trigger',
+          cx(
+            'flex w-full flex-col items-center justify-center rounded-lg border border-dashed px-6 py-8 text-center transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/30',
+            disabled
+              ? 'cursor-not-allowed border-line bg-page opacity-60 dark:border-line-dark dark:bg-page-dark'
+              : dragging
+                ? 'cursor-copy border-primary bg-primary/5'
+                : 'cursor-pointer border-line bg-page hover:border-primary hover:bg-primary/[0.03] dark:border-line-dark dark:bg-page-dark'
+          )
         )}
       >
         {children}
@@ -374,10 +408,13 @@ export default function Upload({
       <li
         {...triggerProps}
         {...dropProps}
-        className={cx(
-          'flex size-26 flex-col items-center justify-center gap-1 rounded-md border border-dashed text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/30',
-          disabled ? 'cursor-not-allowed border-line opacity-60 dark:border-line-dark' : 'cursor-pointer border-line bg-page hover:border-primary dark:border-line-dark dark:bg-page-dark',
-          dragging && 'border-primary'
+        {...slot(
+          'trigger',
+          cx(
+            'flex size-26 flex-col items-center justify-center gap-1 rounded-md border border-dashed text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/30',
+            disabled ? 'cursor-not-allowed border-line opacity-60 dark:border-line-dark' : 'cursor-pointer border-line bg-page hover:border-primary dark:border-line-dark dark:bg-page-dark',
+            dragging && 'border-primary'
+          )
         )}
       >
         {children}
@@ -387,27 +424,47 @@ export default function Upload({
     // An element such as <Button> is the focusable control itself (its click bubbles up here), so the
     // wrapper is not a second tab stop; a disabled Upload disables the button too.
     trigger = (
-      <span onClick={open} className={cx('inline-flex', disabled && 'cursor-not-allowed')}>
+      <span onClick={open} {...slot('trigger', cx('inline-flex', disabled && 'cursor-not-allowed'))}>
         {disabled ? cloneElement(children, { disabled: true }) : children}
       </span>
     );
   } else if (children) {
     trigger = (
-      <span {...triggerProps} className={cx('inline-flex rounded outline-none focus-visible:ring-2 focus-visible:ring-primary/30', disabled && 'cursor-not-allowed opacity-60')}>
+      <span {...triggerProps} {...slot('trigger', cx('inline-flex rounded outline-none focus-visible:ring-2 focus-visible:ring-primary/30', disabled && 'cursor-not-allowed opacity-60'))}>
         {children}
       </span>
     );
   }
 
+  const listOptions = typeof showUploadList === 'object' && showUploadList ? showUploadList : {};
+  const itemProps = {
+    listType,
+    onRemove: remove,
+    onPreview,
+    disabled,
+    locale,
+    slot,
+    showRemove: listOptions.showRemoveIcon ?? true,
+    showPreview: listOptions.showPreviewIcon ?? true,
+  };
   const items = showUploadList
-    ? list.map((f) => <ListItem key={f.uid} file={f} listType={listType} onRemove={remove} onPreview={onPreview} disabled={disabled} locale={locale} />)
+    ? list.map((f) => {
+        if (!itemRender) return <ListItem key={f.uid} file={f} {...itemProps} />;
+        // your own row: the built-in one (as a div, so it can sit inside your markup) is passed along
+        const origin = <ListItem file={f} {...itemProps} as="div" />;
+        return (
+          <li key={f.uid} className="list-none">
+            {itemRender(origin, f, list, { remove: () => remove(f), preview: () => onPreview?.(f) })}
+          </li>
+        );
+      })
     : null;
 
   if (listType === 'picture-card') {
     return (
-      <div className={className}>
+      <div {...rest} {...slot('root', '')}>
         {input}
-        <ul className="flex flex-wrap gap-2">
+        <ul {...slot('list', 'flex flex-wrap gap-2')}>
           {items}
           {trigger}
         </ul>
@@ -416,17 +473,17 @@ export default function Upload({
   }
 
   return (
-    <div className={cx(fullWidthUnless(className), className)}>
+    <div {...rest} {...slot('root', 'w-full')}>
       {input}
       {trigger}
-      {items?.length > 0 && <ul className="mt-2 space-y-1.5">{items}</ul>}
+      {items?.length > 0 && <ul {...slot('list', 'mt-2 space-y-1.5')}>{items}</ul>}
     </div>
   );
 }
 
-/** Large drag-and-drop area (Upload.Dragger). */
+/** Large drag-and-drop area (Upload.Dragger). Preset key: 'Upload.Dragger' (on top of 'Upload'). */
 function Dragger(props) {
-  return <Upload {...props} _dragger />;
+  return <Upload {...useComponentProps('Upload.Dragger', props)} _dragger />;
 }
 
 Upload.Dragger = Dragger;

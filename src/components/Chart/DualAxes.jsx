@@ -1,7 +1,8 @@
 import { useId, useMemo, useState } from 'react';
 import { cx } from '../../lib/cx.js';
 import { useFormatLocale } from '../ConfigProvider/context.js';
-import { ChartFrame, ChartTooltip, DataTable, PlotClip, fieldMeta, keyboardProps, useHidden } from './ChartFrame.jsx';
+import { ChartFrame, ChartPart, ChartTooltip, DataTable, PlotClip, fieldMeta, keyboardProps, useHidden } from './ChartFrame.jsx';
+import { useComponentProps } from '../ConfigProvider/componentProps.js';
 import { alignedAxis, axisOptions, scaleOf, valueAxis } from './chartAxis.js';
 import { formatLocaleNumber } from './chartLayouts.js';
 import { barPath, colorAt, groupSeries, labelStep, linePath, textWidth } from './chartUtils.js';
@@ -26,7 +27,8 @@ import { barPath, colorAt, groupSeries, labelStep, linePath, textWidth } from '.
  *                                       (with min and max) makes both ends exact. Line values outside are clipped.
  * @param {number} height                 default 300
  */
-export default function DualAxes({
+export default function DualAxes(props) {
+  const {
   data = [],
   xField,
   yField = [],
@@ -40,8 +42,11 @@ export default function DualAxes({
   loading = false,
   className,
   style,
+  classNames,
+  styles,
   'aria-label': ariaLabel = 'Dual axes chart',
-}) {
+  ...rest // id, data-* reach the root element
+  } = useComponentProps('DualAxes', props);
   const [leftField, rightField] = yField;
   const { numberLocale } = useFormatLocale();
   const left = useMemo(() => groupSeries(data, xField, leftField), [data, xField, leftField]);
@@ -118,7 +123,7 @@ export default function DualAxes({
       <>
         <svg width={width} height={height} className="block" aria-hidden="true">
           {active != null && active < n && <rect x={padL + band * active} y={top} width={band} height={plotH} className="fill-ink/5 dark:fill-ink-dark/10" />}
-          <g className="text-[12px]">
+          <ChartPart as="g" part="axis" className="text-[12px]">
             {lt.map((t, k) => (
               <g key={k}>
                 <line
@@ -149,7 +154,7 @@ export default function DualAxes({
                 </text>
               )
             )}
-          </g>
+          </ChartPart>
           {showL &&
             leftValues.map((v, i) => {
               if (v == null) return null;
@@ -203,13 +208,13 @@ export default function DualAxes({
     const off = hidden.has(name);
     if (!position)
       return (
-        <li key={name} className="inline-flex items-center gap-1.5 px-0.5 text-ink/70 dark:text-ink-dark/70">
+        <ChartPart as="li" part="legend-item" key={name} className="inline-flex items-center gap-1.5 px-0.5 text-ink/70 dark:text-ink-dark/70">
           {swatch}
           {name}
-        </li>
+        </ChartPart>
       );
     return (
-      <li key={name}>
+      <ChartPart as="li" part="legend-item" key={name}>
         <button
           type="button"
           aria-pressed={!off}
@@ -222,20 +227,23 @@ export default function DualAxes({
           {swatch}
           <span className={cx(off && 'line-through')}>{name}</span>
         </button>
-      </li>
+      </ChartPart>
     );
   };
   const legendNode = (
-    <ul className="mb-2 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs">
+    <ChartPart as="ul" part="legend" className="mb-2 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs">
       {item(`${lm.name}`, <span aria-hidden="true" className="size-2.5 shrink-0 rounded-sm" style={{ background: colLeft }} />)}
       {item(`${rm.name}`, <span aria-hidden="true" className="h-0.5 w-3 shrink-0 rounded-full" style={{ background: colRight }} />)}
-    </ul>
+    </ChartPart>
   );
 
   return (
     <ChartFrame
       className={className}
       style={style}
+      classNames={classNames}
+      styles={styles}
+      rootProps={rest}
       height={height}
       loading={loading}
       empty={!categories.length}

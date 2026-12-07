@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { pickResponsive, useBreakpoint } from '../../lib/breakpoints.js';
-import { cx } from '../../lib/cx.js';
+import { cx, tw } from '../../lib/cx.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 const DEFAULT_COLUMN = { xxl: 4, xl: 3, lg: 3, md: 3, sm: 2, xs: 1 };
 
@@ -42,10 +43,21 @@ const CELL_PAD = {
   small: { x: 'px-4', t: 'pt-2', b: 'pb-2' },
 };
 
+/** One item's label / value props: the shared part class + style, then that item's own classNames / styles. */
+function itemPart(name, base, baseStyle, item, extraClass, extraStyle) {
+  const own = item.classNames?.[name];
+  const ownStyle = item.styles?.[name];
+  const className = own || extraClass ? tw(base, own, extraClass) : base;
+  const style = ownStyle || extraStyle ? { ...baseStyle, ...ownStyle, ...extraStyle } : baseStyle;
+  return { 'data-slot': `descriptions-${name}`, className: className || undefined, style };
+}
+
 /**
  * Read-only key/value details.
  *
- * @param {{key?, label, children, span?}[]} items   span: columns this item takes, or 'filled' for the rest of the row
+ * @param {{key?, label, children, span?, className?, style?, classNames?, styles?}[]} items   span: columns this
+ *        item takes, or 'filled' for the rest of the row; className / style go on the item cell (plain) or the
+ *        value cell (bordered); classNames / styles { label, content } style that item's label and value
  * @param {React.ReactNode} title
  * @param {React.ReactNode} extra          content on the right of the title (e.g. an Edit button)
  * @param {boolean} bordered               rows in a box with lines between them
@@ -54,54 +66,73 @@ const CELL_PAD = {
  *                                         bordered); horizontal: label beside the value (default with bordered)
  * @param {'default'|'middle'|'small'} size
  * @param {boolean} colon                  ":" after labels (horizontal, not bordered)
+ * @param {number|string} labelWidth       fixed label width in the horizontal layout, e.g. 160 or '30%'
  * @param {object} labelStyle / contentStyle
+ * @param {object} classNames / styles     class / style per part: root, header, title, extra, view, row, item,
+ *                                         label, content (data-slot="descriptions-<part>"); row is a bordered
+ *                                         table row, item a cell of the plain grid
+ * Defaults for every Descriptions can come from <ConfigProvider components={{ Descriptions: {...} }}>.
  */
-export default function Descriptions({
-  items = [],
-  title,
-  extra,
-  bordered = false,
-  column = DEFAULT_COLUMN,
-  layout: layoutProp,
-  size = 'default',
-  colon = false,
-  labelStyle,
-  contentStyle,
-  className,
-}) {
+export default function Descriptions(props) {
+  const {
+    items = [],
+    title,
+    extra,
+    bordered = false,
+    column = DEFAULT_COLUMN,
+    layout: layoutProp,
+    size = 'default',
+    colon = false,
+    labelWidth,
+    labelStyle: labelStyleProp,
+    contentStyle,
+    className,
+    style,
+    classNames,
+    styles,
+    ...rest // id, aria-*, data-* reach the root element
+  } = useComponentProps('Descriptions', props);
+  const slot = slots('descriptions', { className, style, classNames, styles });
   const columns = useColumns(column);
   const rows = toRows(items, columns);
   const vertical = (layoutProp ?? (bordered ? 'horizontal' : 'vertical')) === 'vertical';
+  const width = !vertical && labelWidth !== undefined && labelWidth !== null ? labelWidth : undefined;
+  const labelStyle = width !== undefined ? { width, minWidth: width, maxWidth: width, ...labelStyleProp } : labelStyleProp;
   const labelText = 'text-ink/65 dark:text-ink-dark/65';
   // small caps label: the kit's look for field names (also used by the clean Table header)
   const capsLabel = 'text-xs font-medium tracking-wide uppercase text-ink/65 dark:text-ink-dark/65';
 
   const header = (title || extra) && (
-    <div className="mb-4 flex items-center justify-between gap-3">
-      <div className="min-w-0 text-base font-semibold break-words">{title}</div>
-      {extra && <div className="shrink-0">{extra}</div>}
+    <div {...slot('header', 'mb-4 flex items-center justify-between gap-3')}>
+      <div {...slot('title', 'min-w-0 text-base font-semibold break-words')}>{title}</div>
+      {extra && <div {...slot('extra', 'shrink-0')}>{extra}</div>}
     </div>
   );
 
   if (!bordered) {
-    // plain: label above (or beside) the value in a grid cell
+    // plain: label above (or beside) the value in a grid cell; part classes are computed once, not per item
+    const itemCls = slot.cls('item', cx(vertical ? 'flex flex-col gap-1' : 'flex gap-2', size === 'small' ? 'pb-3' : size === 'middle' ? 'pb-4' : 'pb-5'));
+    const itemSty = slot.sty('item');
+    const labelCls = slot.cls('label', cx('shrink-0 break-words', vertical ? capsLabel : cx(width === undefined && 'max-w-[45%]', labelText)));
+    const contentCls = slot.cls('content', cx('min-w-0 break-words', vertical && 'font-medium'));
+    const labelSty = slot.sty('label', labelStyle);
+    const contentSty = slot.sty('content', contentStyle);
     return (
-      <div className={cx('text-sm text-ink dark:text-ink-dark', className)}>
+      <div {...rest} {...slot('root', 'text-sm text-ink dark:text-ink-dark')}>
         {header}
-        <div className="grid gap-x-6" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+        <div {...slot('view', 'grid gap-x-6', { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` })}>
           {rows.flat().map((item, i) => (
             <div
               key={item.key ?? i}
-              style={{ gridColumn: `span ${item.span}` }}
-              className={cx(vertical ? 'flex flex-col gap-1' : 'flex gap-2', size === 'small' ? 'pb-3' : size === 'middle' ? 'pb-4' : 'pb-5')}
+              data-slot="descriptions-item"
+              style={{ gridColumn: `span ${item.span}`, ...itemSty, ...item.style }}
+              className={item.className ? tw(itemCls, item.className) : itemCls}
             >
-              <span className={cx('shrink-0 break-words', vertical ? capsLabel : cx('max-w-[45%]', labelText))} style={labelStyle}>
+              <span {...itemPart('label', labelCls, labelSty, item)}>
                 {item.label}
                 {colon && !vertical && ':'}
               </span>
-              <span className={cx('min-w-0 break-words', vertical && 'font-medium')} style={contentStyle}>
-                {item.children}
-              </span>
+              <span {...itemPart('content', contentCls, contentSty, item)}>{item.children}</span>
             </div>
           ))}
         </div>
@@ -111,44 +142,49 @@ export default function Descriptions({
 
   // bordered: a box with a line between rows (no cell grid, no grey label column);
   // horizontal = label cell + value cell, vertical = small label above its value
-  const rowLine = 'border-t border-line first:border-t-0 dark:border-line-dark';
   const p = CELL_PAD[size] ?? CELL_PAD.default;
+  const rowCls = slot.cls('row', 'border-t border-line first:border-t-0 dark:border-line-dark');
+  const valueRowCls = slot.cls('row') || undefined;
+  const rowSty = slot.sty('row');
   // leading-5 gives the small label the same line box as the value, so both start on one line
-  const labelCell = cx(p.x, 'text-left align-top leading-5', capsLabel);
-  const valueCell = cx(p.x, 'align-top font-medium [overflow-wrap:anywhere]');
+  const labelCls = slot.cls(
+    'label',
+    cx(p.x, 'text-left align-top leading-5', capsLabel, vertical ? cx(p.t, 'pb-1') : cx(p.t, p.b, width === undefined && 'w-px sm:whitespace-nowrap'))
+  );
+  const contentCls = slot.cls('content', cx(p.x, 'align-top font-medium [overflow-wrap:anywhere]', vertical ? p.b : cx(p.t, p.b)));
+  const labelSty = slot.sty('label', labelStyle);
+  const contentSty = slot.sty('content', contentStyle);
 
   return (
-    <div className={cx('text-sm text-ink dark:text-ink-dark', className)}>
+    <div {...rest} {...slot('root', 'text-sm text-ink dark:text-ink-dark')}>
       {header}
-      <div className="overflow-hidden rounded-lg border border-line dark:border-line-dark">
+      <div {...slot('view', 'overflow-hidden rounded-lg border border-line dark:border-line-dark')}>
         <table className="w-full border-collapse">
           <tbody>
             {rows.map((row, r) =>
               vertical ? (
                 <Fragment key={r}>
-                  <tr className={rowLine}>
+                  <tr data-slot="descriptions-row" className={rowCls} style={rowSty}>
                     {row.map((item, i) => (
-                      <th key={item.key ?? i} colSpan={item.span} className={cx(labelCell, p.t, 'pb-1')} style={labelStyle}>
+                      <th key={item.key ?? i} colSpan={item.span} {...itemPart('label', labelCls, labelSty, item)}>
                         {item.label}
                       </th>
                     ))}
                   </tr>
-                  <tr>
+                  <tr data-slot="descriptions-row" className={valueRowCls} style={rowSty}>
                     {row.map((item, i) => (
-                      <td key={item.key ?? i} colSpan={item.span} className={cx(valueCell, p.b)} style={contentStyle}>
+                      <td key={item.key ?? i} colSpan={item.span} {...itemPart('content', contentCls, contentSty, item, item.className, item.style)}>
                         {item.children}
                       </td>
                     ))}
                   </tr>
                 </Fragment>
               ) : (
-                <tr key={r} className={rowLine}>
+                <tr key={r} data-slot="descriptions-row" className={rowCls} style={rowSty}>
                   {row.map((item, i) => (
                     <Fragment key={item.key ?? i}>
-                      <th className={cx(labelCell, p.t, p.b, 'w-px sm:whitespace-nowrap')} style={labelStyle}>
-                        {item.label}
-                      </th>
-                      <td colSpan={item.span * 2 - 1} className={cx(valueCell, p.t, p.b)} style={contentStyle}>
+                      <th {...itemPart('label', labelCls, labelSty, item)}>{item.label}</th>
+                      <td colSpan={item.span * 2 - 1} {...itemPart('content', contentCls, contentSty, item, item.className, item.style)}>
                         {item.children}
                       </td>
                     </Fragment>

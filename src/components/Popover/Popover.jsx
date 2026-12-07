@@ -1,14 +1,17 @@
 import { cloneElement, isValidElement, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from '../ConfigProvider/portal.jsx';
-import { cx } from '../../lib/cx.js';
+import { cx, tw } from '../../lib/cx.js';
 import { arrowStyle, computePosition } from '../../lib/floating.js';
 import { inNestedPopup, useEscapeLayer } from '../../lib/overlay.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 /**
  * Shared engine for Tooltip, Popover, and Popconfirm: trigger handling, positioning, and the arrow.
  * Not exported from '@/components'; use the three components instead.
  *
  * trigger: 'hover' (also opens on keyboard focus), 'focus', or 'click' (single value or array).
+ * panelAttrs: extra attributes for the popup element (data-slot, id, data-*); its `id` replaces the generated one.
+ * arrowAttrs: { 'data-slot', style } for the arrow. contentClassName: class of the box around `popup`.
  */
 export function FloatingTrigger({
   open: openProp,
@@ -24,6 +27,9 @@ export function FloatingTrigger({
   panelClassName,
   panelStyle,
   arrowClassName,
+  panelAttrs,
+  arrowAttrs,
+  contentClassName = 'relative',
   zIndex = 1070,
   autoFocusPanel = false,
   children,
@@ -35,7 +41,8 @@ export function FloatingTrigger({
   const panelRef = useRef(null);
   const timer = useRef(null);
   const overPanel = useRef(false); // pointer is over the panel
-  const id = useId();
+  const genId = useId();
+  const id = panelAttrs?.id ?? genId;
   const triggers = [].concat(trigger);
 
   // An element child is wrapped in a box-less span (display: contents), so a full-width Input or
@@ -148,6 +155,7 @@ export function FloatingTrigger({
         createPortal(
           <div
             data-popup
+            {...panelAttrs}
             ref={panelRef}
             id={id}
             role={role}
@@ -163,13 +171,48 @@ export function FloatingTrigger({
             style={{ position: 'fixed', top: pos?.top ?? -9999, left: pos?.left ?? -9999, zIndex, ...panelStyle }}
             className={cx('transition-opacity duration-100 starting:opacity-0', !pos && 'invisible', panelClassName)}
           >
-            {arrow && <span aria-hidden="true" style={{ ...arrowProps.style, ...(panelStyle?.background ? { background: panelStyle.background } : {}) }} className={cx(arrowProps.className, arrowClassName)} />}
-            <div className="relative">{popup}</div>
+            {arrow && (
+              <span
+                aria-hidden="true"
+                data-slot={arrowAttrs?.['data-slot']}
+                style={{ ...arrowProps.style, ...(panelStyle?.background ? { background: panelStyle.background } : {}), ...arrowAttrs?.style }}
+                className={cx(arrowProps.className, arrowClassName)}
+              />
+            )}
+            <div className={contentClassName}>{popup}</div>
           </div>,
           document.body
         )}
     </>
   );
+}
+
+/**
+ * className / style / classNames / styles for a floating bubble. The bubble is the component's own
+ * box (its root); `classNames.popup` / `popupClassName` (and the style versions) are other names for it.
+ */
+export function bubbleSlots(name, { className, style, classNames, styles, popupClassName, popupStyle }) {
+  const aliasCls = classNames?.popup || popupClassName;
+  const aliasSty = styles?.popup || popupStyle;
+  return slots(name, {
+    className,
+    style,
+    classNames: aliasCls ? { ...classNames, root: tw(classNames?.root, classNames?.popup, popupClassName) } : classNames,
+    styles: aliasSty ? { ...styles, root: { ...styles?.root, ...styles?.popup, ...popupStyle } } : styles,
+  });
+}
+
+/** Props for FloatingTrigger from a bubble's slot helper: the root on the popup element, plus the arrow. */
+export function bubbleProps(slot, rootBase, arrowBase, rest, rootStyle) {
+  const root = slot('root', rootBase, rootStyle);
+  const arrow = slot('arrow', arrowBase);
+  return {
+    panelClassName: root.className,
+    panelStyle: root.style,
+    panelAttrs: { ...rest, 'data-slot': root['data-slot'] },
+    arrowClassName: arrow.className,
+    arrowAttrs: { 'data-slot': arrow['data-slot'], style: arrow.style },
+  };
 }
 
 /**
@@ -181,16 +224,38 @@ export function FloatingTrigger({
  * @param {string} placement      top, topLeft, topRight, bottom..., left, leftTop, leftBottom, right...
  * @param {boolean} open / onOpenChange
  * @param {boolean} arrow
+ * @param {object} classNames / styles   class / style per part: root (the bubble), arrow, title, content
+ *                                       (parts carry data-slot="popover-<part>"); popup = root
+ * Defaults for every Popover can come from <ConfigProvider components={{ Popover: {...} }}>.
  */
-export default function Popover({ title, content, trigger = 'hover', placement = 'top', open, onOpenChange, arrow = true, mouseEnterDelay, mouseLeaveDelay, className, children }) {
+export default function Popover(props) {
+  const {
+    title,
+    content,
+    trigger = 'hover',
+    placement = 'top',
+    open,
+    onOpenChange,
+    arrow = true,
+    mouseEnterDelay,
+    mouseLeaveDelay,
+    className,
+    style,
+    classNames,
+    styles,
+    popupClassName,
+    popupStyle,
+    children,
+    ...rest // id, aria-*, data-* reach the bubble
+  } = useComponentProps('Popover', props);
+  const slot = bubbleSlots('popover', { className, style, classNames, styles, popupClassName, popupStyle });
   const popup =
     title || content ? (
-      // own background so it covers the inner half of the arrow
-      <div className={cx('max-w-80 min-w-44 rounded-lg bg-surface text-sm dark:bg-surface-dark', className)}>
+      <>
         {/* the title gets its own header row with a line under it */}
-        {title && <div className={cx('px-4 py-2.5 font-semibold', content && 'border-b border-line dark:border-line-dark')}>{title}</div>}
-        {content && <div className="px-4 py-3 text-ink/80 dark:text-ink-dark/80">{content}</div>}
-      </div>
+        {title && <div {...slot('title', cx('px-4 py-2.5 font-semibold', content && 'border-b border-line dark:border-line-dark'))}>{title}</div>}
+        {content && <div {...slot('content', 'px-4 py-3 text-ink/80 dark:text-ink-dark/80')}>{content}</div>}
+      </>
     ) : null;
 
   return (
@@ -205,8 +270,14 @@ export default function Popover({ title, content, trigger = 'hover', placement =
       role="dialog"
       zIndex={1030}
       popup={popup}
-      panelClassName="rounded-lg border border-line bg-surface text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark"
-      arrowClassName="border border-line bg-surface dark:border-line-dark dark:bg-surface-dark"
+      // the content box takes the bubble's background and corners, so it covers the inner half of the arrow
+      contentClassName="relative rounded-[inherit] bg-inherit"
+      {...bubbleProps(
+        slot,
+        'max-w-80 min-w-44 rounded-lg border border-line bg-surface text-sm text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark',
+        'border border-line bg-inherit dark:border-line-dark',
+        rest
+      )}
     >
       {children}
     </FloatingTrigger>

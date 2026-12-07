@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { cx } from '../../lib/cx.js';
-import { useControlled, useFieldProps } from '../Form/context.js';
+import { useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 import Tooltip from '../Tooltip/Tooltip.jsx';
 import { fillOf, snapValue, stepValue, valueAt } from './rateUtils.js';
 
@@ -30,29 +31,38 @@ const SIZES = { small: 'text-base gap-0.5', middle: 'text-xl gap-1', large: 'tex
  * @param {boolean} readOnly       shows the value, not changeable, still focusable
  * @param {'small'|'middle'|'large'} size
  * @param {string} color           filled color (any CSS color); default amber
+ * @param {object} classNames / styles   class / style per part: root, item (one star)
+ * Other props (data-*, title, ...) reach the root. Defaults for every Rate can come from
+ * <ConfigProvider components={{ Rate: {...} }}>.
  */
-export default function Rate({
-  count = 5,
-  value: valueProp,
-  defaultValue = 0,
-  onChange,
-  onHoverChange,
-  allowHalf = false,
-  allowClear = true,
-  character,
-  tooltips,
-  disabled: disabledProp,
-  readOnly = false,
-  size = 'middle',
-  color,
-  id: idProp,
-  className,
-  style,
-  autoFocus,
-  'aria-label': ariaLabel,
-  'aria-labelledby': ariaLabelledby,
-}) {
-  const field = useFieldProps({ disabled: disabledProp, id: idProp });
+export default function Rate(props) {
+  const {
+    count = 5,
+    value: valueProp,
+    defaultValue = 0,
+    onChange,
+    onHoverChange,
+    allowHalf = false,
+    allowClear = true,
+    character,
+    tooltips,
+    disabled: _disabled,
+    readOnly = false,
+    size = 'middle',
+    color,
+    id: idProp,
+    className,
+    style,
+    autoFocus,
+    'aria-label': ariaLabel,
+    'aria-labelledby': ariaLabelledby,
+    classNames,
+    styles,
+    ...rest
+  } = useComponentProps('Rate', props);
+  const preset = useFieldPreset('Rate');
+  const field = useFieldProps({ disabled: props.disabled, id: idProp, preset });
+  const slot = slots('rate', { className, style, classNames, styles });
   const disabled = field.disabled;
   const [raw, setRaw] = useControlled(valueProp, defaultValue);
   const value = snapValue(raw, allowHalf);
@@ -94,6 +104,7 @@ export default function Rate({
 
   return (
     <div
+      {...rest}
       id={field.id}
       role="slider"
       tabIndex={disabled ? -1 : 0}
@@ -108,13 +119,14 @@ export default function Rate({
       aria-disabled={disabled || undefined}
       onKeyDown={onKeyDown}
       onPointerLeave={() => !still && setHoverValue(null)}
-      className={cx(
-        'inline-flex items-center rounded outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface dark:focus-visible:ring-offset-surface-dark',
-        SIZES[size] ?? SIZES.middle,
-        disabled && 'opacity-50',
-        className
+      {...slot(
+        'root',
+        cx(
+          'inline-flex items-center rounded outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface dark:focus-visible:ring-offset-surface-dark',
+          SIZES[size] ?? SIZES.middle,
+          disabled && 'opacity-50'
+        )
       )}
-      style={style}
     >
       {Array.from({ length: count }, (_, i) => {
         const fill = fillOf(i, shown);
@@ -138,10 +150,13 @@ export default function Rate({
                     commit(valueAt(i, (e.clientX - r.left) / r.width, allowHalf));
                   }
             }
-            className={cx(
-              'relative inline-flex leading-none transition-transform',
-              still ? (disabled ? 'cursor-not-allowed' : 'cursor-default') : 'cursor-pointer',
-              !still && hover !== null && Math.ceil(hover) === i + 1 && 'scale-110'
+            {...slot(
+              'item',
+              cx(
+                'relative inline-flex leading-none transition-transform',
+                still ? (disabled ? 'cursor-not-allowed' : 'cursor-default') : 'cursor-pointer',
+                !still && hover !== null && Math.ceil(hover) === i + 1 && 'scale-110'
+              )
             )}
           >
             {/* empty symbol underneath, the filled part on top clipped to 0 / 50 / 100% */}

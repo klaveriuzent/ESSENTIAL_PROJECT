@@ -4,10 +4,11 @@ import { ChevronLeft, ChevronRight, Search, X } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import Button from '../Button/Button.jsx';
-import { FormItemContext, useControlled, useFieldProps } from '../Form/context.js';
+import { FormItemContext, useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
 import Input from '../Input/Input.jsx';
 import { filterItems, moveKeys, selectionState, splitLists } from './transferUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { ChevronLeft, ChevronRight, Search, X };
@@ -38,31 +39,44 @@ const DEFAULT_LOCALE = {
  * @param {(query, item) => boolean} filterOption
  * @param {boolean} oneWay       only move right; right rows get a remove button
  * @param {number} listHeight    height of each list body in px (default 240)
+ * @param {(info: { direction: 'left'|'right' }) => ReactNode} footer   content under each list
+ * @param {object} classNames / styles   class / style per part: root, list (each side), list-header,
+ *                               list-title, search, list-body, item (one row), list-footer, operation
+ *                               (the move buttons)
+ * Other props (aria-*, data-*, ...) reach the root. Defaults for every Transfer can come from
+ * <ConfigProvider components={{ Transfer: {...} }}>.
  */
-export default function Transfer({
-  dataSource = [],
-  targetKeys: targetProp,
-  defaultTargetKeys = [],
-  onChange,
-  selectedKeys: selectedProp,
-  defaultSelectedKeys = [],
-  onSelectChange,
-  titles = [],
-  render,
-  showSearch = false,
-  filterOption,
-  oneWay = false,
-  listHeight = 240,
-  disabled: disabledProp,
-  status: statusProp,
-  locale: localeProp,
-  id: idProp,
-  className,
-  style,
-}) {
+export default function Transfer(props) {
+  const {
+    dataSource = [],
+    targetKeys: targetProp,
+    defaultTargetKeys = [],
+    onChange,
+    selectedKeys: selectedProp,
+    defaultSelectedKeys = [],
+    onSelectChange,
+    titles = [],
+    render,
+    showSearch = false,
+    filterOption,
+    oneWay = false,
+    listHeight = 240,
+    footer,
+    disabled: _disabled,
+    status: statusProp,
+    locale: localeProp,
+    id: idProp,
+    className,
+    style,
+    classNames,
+    styles,
+    ...rest
+  } = useComponentProps('Transfer', props);
   const { ChevronLeft, ChevronRight, Search, X } = useIcons(ICONS);
   const locale = useComponentLocale('Transfer', DEFAULT_LOCALE, localeProp);
-  const field = useFieldProps({ disabled: disabledProp, status: statusProp, id: idProp });
+  const preset = useFieldPreset('Transfer');
+  const field = useFieldProps({ disabled: props.disabled, status: statusProp, id: idProp, preset });
+  const slot = slots('transfer', { className, style, classNames, styles });
   const disabled = field.disabled;
   const [targetKeys, setTarget] = useControlled(targetProp, defaultTargetKeys);
   const [selected, setSelected] = useControlled(selectedProp, defaultSelectedKeys);
@@ -108,9 +122,10 @@ export default function Transfer({
   // a render function, not a component, so the search fields keep focus while typing
   function renderList({ side, items, shown, state, chosen, removable, toggleAll }) {
     const headId = `${baseId}-${side}`;
+    const foot = footer?.({ direction: side === 0 ? 'left' : 'right' });
     return (
-      <div key={side} className={cx('flex min-w-0 flex-col overflow-hidden rounded-lg border bg-surface dark:bg-surface-dark', field.status === 'error' ? 'border-danger' : 'border-line dark:border-line-dark')}>
-        <div className="flex items-center gap-2 border-b border-line px-3 py-2 dark:border-line-dark">
+      <div key={side} {...slot('list', cx('flex min-w-0 flex-col overflow-hidden rounded-lg border bg-surface dark:bg-surface-dark', field.status === 'error' ? 'border-danger' : 'border-line dark:border-line-dark'))}>
+        <div {...slot('list-header', 'flex items-center gap-2 border-b border-line px-3 py-2 dark:border-line-dark')}>
           {!removable && (
             <ChoiceBox
               aria-label={locale.selectAll}
@@ -121,12 +136,12 @@ export default function Transfer({
             />
           )}
           <span className="text-sm text-ink/70 tabular-nums dark:text-ink-dark/70">{chosen.length ? locale.selected(chosen.length, items.length) : locale.items(items.length)}</span>
-          <span id={headId} className="ml-auto truncate text-sm font-medium">
+          <span id={headId} {...slot('list-title', 'ml-auto truncate text-sm font-medium')}>
             {titles[side]}
           </span>
         </div>
         {showSearch && (
-          <div className="border-b border-line p-2 dark:border-line-dark">
+          <div {...slot('search', 'border-b border-line p-2 dark:border-line-dark')}>
             {/* the search field is not the form field: keep Form.Item's id and status off it */}
             <FormItemContext.Provider value={{}}>
             <Input
@@ -142,7 +157,7 @@ export default function Transfer({
             </FormItemContext.Provider>
           </div>
         )}
-        <ul aria-labelledby={titles[side] ? headId : undefined} className="overflow-auto p-1 [scrollbar-width:thin]" style={{ height: listHeight }}>
+        <ul aria-labelledby={titles[side] ? headId : undefined} {...slot('list-body', 'overflow-auto p-1 [scrollbar-width:thin]', { height: listHeight })}>
           {shown.length === 0 && <li className="flex h-full items-center justify-center text-sm text-ink/65 dark:text-ink-dark/65">{locale.notFound}</li>}
           {shown.map((item) => {
             const off = disabled || item.disabled;
@@ -158,7 +173,7 @@ export default function Transfer({
             return (
               <li key={item.key}>
                 {removable ? (
-                  <div className={cx('flex min-h-9 items-center gap-2 rounded-md px-2 py-1 text-sm', off ? 'text-ink/65 dark:text-ink-dark/65' : 'hover:bg-black/[0.04] dark:hover:bg-white/[0.06]')}>
+                  <div {...slot('item', cx('flex min-h-9 items-center gap-2 rounded-md px-2 py-1 text-sm', off ? 'text-ink/65 dark:text-ink-dark/65' : 'hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'))}>
                     <span className="min-w-0 flex-1">{content}</span>
                     {!off && (
                       <button
@@ -175,10 +190,13 @@ export default function Transfer({
                   // the whole row is the label, so clicking anywhere on it ticks the box
                   <label
                     onDoubleClick={() => !off && move(side === 0 ? 'right' : 'left', [item.key])}
-                    className={cx(
-                      'flex min-h-9 items-center gap-2 rounded-md px-2 py-1 text-sm select-none',
-                      off ? 'cursor-not-allowed text-ink/65 dark:text-ink-dark/65' : 'cursor-pointer hover:bg-black/[0.04] dark:hover:bg-white/[0.06]',
-                      ticked && !off && 'bg-primary/[0.07] dark:bg-primary/15'
+                    {...slot(
+                      'item',
+                      cx(
+                        'flex min-h-9 items-center gap-2 rounded-md px-2 py-1 text-sm select-none',
+                        off ? 'cursor-not-allowed text-ink/65 dark:text-ink-dark/65' : 'cursor-pointer hover:bg-black/[0.04] dark:hover:bg-white/[0.06]',
+                        ticked && !off && 'bg-primary/[0.07] dark:bg-primary/15'
+                      )
                     )}
                   >
                     <ChoiceBox
@@ -193,14 +211,15 @@ export default function Transfer({
             );
           })}
         </ul>
+        {foot != null && foot !== false && <div {...slot('list-footer', 'border-t border-line px-3 py-2 text-sm dark:border-line-dark')}>{foot}</div>}
       </div>
     );
   }
 
   return (
-    <div id={field.id} role="group" className={cx('grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3', className)} style={style}>
+    <div {...rest} id={field.id} role="group" {...slot('root', 'grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3')}>
       {list(0)}
-      <div className="flex flex-col gap-2">
+      <div {...slot('operation', 'flex flex-col gap-2')}>
         <Button size="small" type="primary" icon={<ChevronRight />} aria-label={locale.moveRight} disabled={disabled || !leftChosen.length} onClick={() => move('right', leftChosen)} />
         {!oneWay && <Button size="small" type="primary" icon={<ChevronLeft />} aria-label={locale.moveLeft} disabled={disabled || !rightChosen.length} onClick={() => move('left', rightChosen)} />}
       </div>

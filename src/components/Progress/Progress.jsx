@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { Check, CircleCheck, CircleX, X } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { Check, CircleCheck, CircleX, X };
@@ -37,6 +38,7 @@ function gradientStops(strokeColor) {
  * @param {string} trailColor
  * @param {'round'|'square'|'butt'} strokeLinecap
  * @param {'default'|'small'|number|[width, height]} size   line: height or [width, height]; circle: diameter
+ * @param {number} strokeWidth               line: bar height in px; circle / dashboard: ring thickness in px
  * @param {number} steps                     line made of separate blocks
  * @param {{percent, strokeColor?}} success  a second, green segment (e.g. done vs in progress)
  * @param {number} gapDegree                 dashboard: size of the gap at the bottom
@@ -45,8 +47,12 @@ function gradientStops(strokeColor) {
  *        puts it before the bar
  * @param {'bold'|'classic'} variant          bold (default): thicker bar / ring and a bold percentage
  *        colored by status (green when done, red when failed); classic: thinner, with ✓ / ✕ status icons
+ * @param {object} classNames / styles   class / style per part: root, rail, track, success, step, text
+ *                                       (parts carry data-slot="progress-<part>")
+ * Defaults for every Progress can come from <ConfigProvider components={{ Progress: {...} }}>.
  */
-export default function Progress({
+export default function Progress(props) {
+  const {
   percent = 0,
   type = 'line',
   status: statusProp,
@@ -61,10 +67,14 @@ export default function Progress({
   gapDegree = 75,
   percentPosition,
   variant = 'bold',
+  strokeWidth: strokeWidthProp,
   className,
-  'aria-label': ariaLabel,
-  'aria-labelledby': ariaLabelledby,
-}) {
+  style,
+  classNames,
+  styles,
+  ...rest // id, aria-label, aria-labelledby, data-* reach the root element
+  } = useComponentProps('Progress', props);
+  const slot = slots('progress', { className, style, classNames, styles });
   const { Check, CircleCheck, CircleX, X } = useIcons(ICONS);
   const classic = variant === 'classic';
   const gradientId = useId();
@@ -102,7 +112,7 @@ export default function Progress({
   if (type === 'line') {
     const inner = percentPosition?.type === 'inner' && !steps && showInfo;
     const align = percentPosition?.align ?? 'end';
-    const baseHeight = typeof size === 'number' ? size : Array.isArray(size) ? size[1] : size === 'small' ? 6 : classic ? 8 : 10;
+    const baseHeight = strokeWidthProp > 0 ? strokeWidthProp : typeof size === 'number' ? size : Array.isArray(size) ? size[1] : size === 'small' ? 6 : classic ? 8 : 10;
     // inner text needs room: at least 14px (small) / 18px tall
     const height = inner ? Math.max(baseHeight, size === 'small' ? 14 : 18) : baseHeight;
     // too little fill for the text: show it just after the fill instead
@@ -113,43 +123,47 @@ export default function Progress({
     return (
       <div
         role="progressbar"
-        aria-label={ariaLabel}
-        aria-labelledby={ariaLabelledby}
         aria-valuenow={Math.round(value)}
         aria-valuemin={0}
         aria-valuemax={100}
-        className={cx('flex items-center gap-2', size === 'small' ? 'text-xs' : 'text-sm', className)}
-        style={width ? { width } : undefined}
+        {...rest}
+        {...slot('root', cx('flex items-center gap-2', size === 'small' ? 'text-xs' : 'text-sm'), width ? { width } : undefined)}
       >
         {steps ? (
-          <div className="flex min-w-8 flex-1 gap-0.5">
-            {Array.from({ length: steps }, (_, i) => (
-              <span
-                key={i}
-                className="flex-1"
-                style={{
-                  height,
-                  background: (i + 1) / steps <= value / 100 + 1e-9 ? (Array.isArray(strokeColor) ? strokeColor[i] : solid) : trailColor ?? TRAIL,
-                }}
-              />
-            ))}
+          <div {...slot('rail', 'flex min-w-8 flex-1 gap-0.5')}>
+            {Array.from({ length: steps }, (_, i) => {
+              const on = (i + 1) / steps <= value / 100 + 1e-9;
+              return (
+                <span
+                  key={i}
+                  data-active={on || undefined}
+                  {...slot('step', 'flex-1', {
+                    height,
+                    background: on ? (Array.isArray(strokeColor) ? strokeColor[i] : solid) : trailColor ?? TRAIL,
+                  })}
+                />
+              );
+            })}
           </div>
         ) : (
-          <div className={cx('relative min-w-8 flex-1 overflow-hidden', round && 'rounded-full')} style={{ height, background: trailColor ?? TRAIL }}>
+          <div {...slot('rail', cx('relative min-w-8 flex-1 overflow-hidden', round && 'rounded-full'), { height, background: trailColor ?? TRAIL })}>
             <div
-              className={cx(
-                'h-full transition-[width] duration-300',
-                round && 'rounded-full',
-                status === 'active' && 'progress-active',
-                inner && 'flex items-center',
-                inner && { start: 'justify-start', center: 'justify-center', end: 'justify-end' }[align]
+              {...slot(
+                'track',
+                cx(
+                  'h-full transition-[width] duration-300',
+                  round && 'rounded-full',
+                  status === 'active' && 'progress-active',
+                  inner && 'flex items-center',
+                  inner && { start: 'justify-start', center: 'justify-center', end: 'justify-end' }[align]
+                ),
+                { width: `${value}%`, background: fill }
               )}
-              style={{ width: `${value}%`, background: fill }}
             >
               {inner && roomInside && (
                 // on the fill the colored status icons would vanish (green on green), so the inner label
                 // uses plain white icons / the number
-                <span className="flex items-center px-1.5 text-[11px] leading-none font-medium whitespace-nowrap text-white tabular-nums">
+                <span {...slot('text', 'flex items-center px-1.5 text-[11px] leading-none font-medium whitespace-nowrap text-white tabular-nums')}>
                   {format
                     ? info
                     : !classic
@@ -163,15 +177,12 @@ export default function Progress({
               )}
             </div>
             {inner && !roomInside && (
-              <span
-                className="absolute inset-y-0 flex items-center pl-1.5 text-[11px] leading-none font-medium text-ink/70 tabular-nums dark:text-ink-dark/70"
-                style={{ left: `${value}%` }}
-              >
+              <span {...slot('text', 'absolute inset-y-0 flex items-center pl-1.5 text-[11px] leading-none font-medium text-ink/70 tabular-nums dark:text-ink-dark/70', { left: `${value}%` })}>
                 {info}
               </span>
             )}
             {success && (
-              <div className={cx('absolute inset-y-0 left-0 transition-[width] duration-300', round && 'rounded-full')} style={{ width: `${successPercent}%`, background: successColor }} />
+              <div {...slot('success', cx('absolute inset-y-0 left-0 transition-[width] duration-300', round && 'rounded-full'), { width: `${successPercent}%`, background: successColor })} />
             )}
           </div>
         )}
@@ -179,10 +190,13 @@ export default function Progress({
             way: it shrinks first and is clipped, instead of the bar disappearing. */}
         {info && !inner && (
           <span
-            className={cx(
-              'flex min-w-0 shrink-[999] items-center overflow-hidden whitespace-nowrap',
-              classic && 'text-ink/70 dark:text-ink-dark/70',
-              align === 'start' && percentPosition?.type !== 'inner' && percentPosition && '-order-1'
+            {...slot(
+              'text',
+              cx(
+                'flex min-w-0 shrink-[999] items-center overflow-hidden whitespace-nowrap',
+                classic && 'text-ink/70 dark:text-ink-dark/70',
+                align === 'start' && percentPosition?.type !== 'inner' && percentPosition && '-order-1'
+              )
             )}
           >
             <span className="inline-flex min-w-9 items-center">{info}</span>
@@ -194,7 +208,7 @@ export default function Progress({
 
   // ---- circle / dashboard ------------------------------------------------
   const diameter = typeof size === 'number' ? size : Array.isArray(size) ? size[0] : size === 'small' ? 80 : 120;
-  const strokeWidth = classic ? Math.max(4, Math.round(diameter * 0.06)) : Math.max(6, Math.round(diameter * 0.09));
+  const strokeWidth = strokeWidthProp > 0 ? Math.min(strokeWidthProp, diameter / 2) : classic ? Math.max(4, Math.round(diameter * 0.06)) : Math.max(6, Math.round(diameter * 0.09));
   const r = 50 - (strokeWidth / diameter) * 50;
   const circumference = 2 * Math.PI * r;
   const dashboard = type === 'dashboard';
@@ -205,6 +219,7 @@ export default function Progress({
   const arc = (pct, color, key) => (
     <circle
       key={key}
+      {...slot(key === 'main' ? 'track' : 'success', 'transition-[stroke-dasharray] duration-300')}
       cx="50"
       cy="50"
       r={r}
@@ -213,7 +228,6 @@ export default function Progress({
       strokeWidth={(strokeWidth / diameter) * 100}
       strokeLinecap={pct > 0 ? strokeLinecap : 'butt'}
       strokeDasharray={`${(track * pct) / 100} ${circumference}`}
-      className="transition-[stroke-dasharray] duration-300"
       opacity={pct > 0 ? 1 : 0}
     />
   );
@@ -221,13 +235,11 @@ export default function Progress({
   return (
     <div
       role="progressbar"
-      aria-label={ariaLabel}
-      aria-labelledby={ariaLabelledby}
       aria-valuenow={Math.round(value)}
       aria-valuemin={0}
       aria-valuemax={100}
-      className={cx('relative inline-flex items-center justify-center', className)}
-      style={{ width: diameter, height: diameter }}
+      {...rest}
+      {...slot('root', 'relative inline-flex items-center justify-center', { width: diameter, height: diameter })}
     >
       <svg viewBox="0 0 100 100" className="absolute inset-0 size-full" style={{ transform: `rotate(${rotate}deg)` }}>
         {stops && (
@@ -240,6 +252,7 @@ export default function Progress({
           </defs>
         )}
         <circle
+          {...slot('rail')}
           cx="50"
           cy="50"
           r={r}
@@ -254,7 +267,7 @@ export default function Progress({
         {success && arc(successPercent, successColor, 'success')}
       </svg>
       {info && (
-        <span className="relative flex items-center justify-center text-center text-ink dark:text-ink-dark" style={{ fontSize: Math.max(12, diameter * 0.16) }}>
+        <span {...slot('text', 'relative flex items-center justify-center text-center text-ink dark:text-ink-dark', { fontSize: Math.max(12, diameter * 0.16) })}>
           {info}
         </span>
       )}

@@ -2,14 +2,15 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import { createPortal } from '../ConfigProvider/portal.jsx';
 import { ChevronDown, ChevronRight, CircleX, Loader2, Search } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { HEIGHT, ROUNDED, cx, unless } from '../../lib/cx.js';
+import { cx } from '../../lib/cx.js';
 import { useEscapeLayer } from '../../lib/overlay.js';
-import { FIELD_SIZES, fieldBox, fullWidthUnless, nameProps, useControlled, useFieldProps } from '../Form/context.js';
+import { FIELD_SIZES, fieldBox, nameProps, useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
 import { textOf } from '../Select/textOf.js';
 import { Highlight } from '../AutoComplete/AutoComplete.jsx';
 import { nextEnabled } from '../AutoComplete/autoCompleteUtils.js';
 import { columnsOf, findPath, hasChildren, searchPaths } from './cascaderUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { ChevronDown, ChevronRight, CircleX, Loader2, Search };
@@ -37,35 +38,58 @@ const DEFAULT_LOCALE = {
  *                                   and no children yet; add its children to `options` to show them
  * @param {boolean} allowClear
  * @param {string} separator          between labels, in the field and in search results (default ' / ')
+ * @param {(option, { level, active, chosen }) => ReactNode} optionRender   content of an option row in a column
+ * @param {(menu: ReactNode) => ReactNode} popupRender   wrap the columns, e.g. to add a footer
+ * @param {string} popupClassName / {object} popupStyle   same as classNames.popup / styles.popup
+ * @param {object} classNames / styles   class / style per part: root, value, placeholder, search, arrow, clear, popup,
+ *                                       column, list (search results), option, empty (data-slot="cascader-<part>")
+ * Other props (data-*, ...) reach the outer element. Defaults for every Cascader can come from
+ * <ConfigProvider components={{ Cascader: {...} }}>.
  */
-export default function Cascader({
-  options = [],
-  value: valueProp,
-  defaultValue = [],
-  onChange,
-  expandTrigger = 'click',
-  changeOnSelect = false,
-  showSearch = false,
-  displayRender,
-  loadData,
-  allowClear = false,
-  separator = ' / ',
-  placeholder,
-  notFoundContent,
-  listHeight = 256,
-  locale: localeProp,
-  size: sizeProp,
-  status: statusProp,
-  disabled: disabledProp,
-  id: idProp,
-  variant: variantProp,
-  className,
-  'aria-label': ariaLabel,
-  'aria-labelledby': ariaLabelledby,
-}) {
+export default function Cascader(props) {
+  const {
+    options = [],
+    value: valueProp,
+    defaultValue = [],
+    onChange,
+    expandTrigger = 'click',
+    changeOnSelect = false,
+    showSearch = false,
+    displayRender,
+    loadData,
+    allowClear = false,
+    separator = ' / ',
+    placeholder,
+    notFoundContent,
+    listHeight = 256,
+    optionRender,
+    popupRender,
+    popupClassName,
+    popupStyle,
+    locale: localeProp,
+    size: _size, // resolved below, so a preset size sits under the Form size
+    status: statusProp,
+    disabled: _disabled,
+    id: idProp,
+    variant: _variant,
+    className,
+    style,
+    classNames,
+    styles,
+    'aria-label': ariaLabel,
+    'aria-labelledby': ariaLabelledby,
+    ...rest // data-* and other attributes reach the outer element
+  } = useComponentProps('Cascader', props);
+  const slot = slots('cascader', {
+    className,
+    style,
+    classNames: popupClassName ? { ...classNames, popup: cx(popupClassName, classNames?.popup) } : classNames,
+    styles: popupStyle ? { ...styles, popup: { ...popupStyle, ...styles?.popup } } : styles,
+  });
   const { ChevronDown, ChevronRight, CircleX, Loader2, Search } = useIcons(ICONS);
   const locale = useComponentLocale('Cascader', DEFAULT_LOCALE, localeProp);
-  const { size, disabled, status, id, variant, labelId } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
+  const preset = useFieldPreset('Cascader');
+  const { size, disabled, status, id, variant, labelId } = useFieldProps({ size: props.size, disabled: props.disabled, status: statusProp, id: idProp, variant: props.variant, preset });
   const [rawValue, setValue] = useControlled(valueProp, defaultValue);
   const value = Array.isArray(rawValue) ? rawValue : EMPTY;
   const selected = useMemo(() => findPath(options, value), [options, value]);
@@ -299,9 +323,79 @@ export default function Cascader({
       !active && !disabledRow && 'hover:bg-black/[0.03] dark:hover:bg-white/5'
     );
 
+  // built only while the popup is open
+  const menu = !(open && pos) ? null : searching ? (
+    <ul role="listbox" aria-label={ariaLabel} {...slot('list', 'w-full overflow-auto p-1 [scrollbar-width:thin]', { maxHeight: pos?.maxHeight })}>
+      {results.length === 0 ? (
+        <li {...slot('empty', 'px-3 py-3 text-center text-ink/65 dark:text-ink-dark/65')}>{notFoundContent ?? locale.notFound}</li>
+      ) : (
+        results.map((r, i) => (
+          <li
+            key={r.text + i}
+            id={`${baseId}-s${i}`}
+            data-search={i}
+            role="option"
+            aria-selected={i === searchActive}
+            aria-disabled={r.disabled || undefined}
+            onMouseEnter={() => !r.disabled && setSearchActive(i)}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => pickResult(r)}
+            {...slot('option', cx(row(i === searchActive, false, r.disabled), 'whitespace-nowrap'))}
+          >
+            <span className="truncate">
+              <Highlight text={r.text} query={search} />
+            </span>
+          </li>
+        ))
+      )}
+    </ul>
+  ) : (
+    columns.map((list, col) => (
+      <ul
+        key={col}
+        role="listbox"
+        aria-label={locale.level(col + 1)}
+        {...slot('column', 'w-44 shrink-0 overflow-auto border-r border-line p-1 [scrollbar-width:thin] last:border-r-0 dark:border-line-dark', { maxHeight: pos?.maxHeight })}
+      >
+        {list.map((o, i) => {
+          const active = activePath[col] === o.value;
+          const chosen = value[col] === o.value && value.slice(0, col).every((v, k) => v === activePath[k]);
+          const kids = hasChildren(o);
+          return (
+            <li
+              key={String(o.value)}
+              id={optId(col, i)}
+              data-col={col}
+              data-active={active}
+              role="option"
+              aria-selected={chosen}
+              aria-disabled={o.disabled || undefined}
+              title={textOf(o.label) || undefined}
+              onMouseEnter={() => expandTrigger === 'hover' && kids && pick(o, col, { fromHover: true })}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => pick(o, col)}
+              {...slot('option', row(active, chosen, o.disabled))}
+            >
+              <span className="min-w-0 flex-1 truncate">{optionRender ? optionRender(o, { level: col, active, chosen }) : (o.label ?? o.value)}</span>
+              {loadingValue === o.value && !o.children?.length ? (
+                <Loader2 className="size-3.5 shrink-0 animate-spin text-ink/65 dark:text-ink-dark/65" />
+              ) : (
+                kids && <ChevronRight className="size-3.5 shrink-0 text-ink/65 dark:text-ink-dark/65" />
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    ))
+  );
+
+  const valueClass = cx('pointer-events-none absolute inset-0 truncate', open && 'opacity-50');
+  const placeholderClass = 'text-ink/65 dark:text-ink-dark/65';
+
   return (
     <>
       <div
+        {...rest}
         ref={triggerRef}
         id={showSearch ? undefined : id}
         tabIndex={disabled || showSearch ? -1 : 0}
@@ -309,24 +403,26 @@ export default function Cascader({
         {...(showSearch ? {} : comboProps)}
         onClick={() => (open && !showSearch ? close() : (show(), inputRef.current?.focus()))}
         onKeyDown={onKeyDown}
-        className={cx(
-          'group/field relative flex cursor-pointer items-center gap-1 pr-8 outline-none',
-          fullWidthUnless(className),
-          unless(className, s.h, HEIGHT),
-          s.pl,
-          s.text,
-          fieldBox({ status, disabled, variant, active: open, rounded: unless(className, 'rounded-md', ROUNDED) }),
-          disabled && 'cursor-not-allowed',
-          className
+        {...slot(
+          'root',
+          cx(
+            'group/field relative flex w-full cursor-pointer items-center gap-1 pr-8 outline-none',
+            s.h,
+            s.pl,
+            s.text,
+            fieldBox({ status, disabled, variant, active: open, rounded: 'rounded-md' }),
+            disabled && 'cursor-not-allowed'
+          )
         )}
       >
         {showSearch ? (
           <span className="relative flex min-w-0 flex-1 items-center">
-            {!search && (
-              <span className={cx('pointer-events-none absolute inset-0 truncate', !hasValue && 'text-ink/65 dark:text-ink-dark/65', open && hasValue && 'opacity-50')}>
-                {hasValue ? shownText : placeholder}
-              </span>
-            )}
+            {!search &&
+              (hasValue ? (
+                <span {...slot('value', valueClass)}>{shownText}</span>
+              ) : (
+                <span {...slot('placeholder', cx('pointer-events-none absolute inset-0 truncate', placeholderClass))}>{placeholder}</span>
+              ))}
             <input
               ref={inputRef}
               id={id}
@@ -341,14 +437,16 @@ export default function Cascader({
                 if (!open) show();
               }}
               onFocus={() => !open && show()}
-              className="h-6 w-full min-w-0 bg-transparent outline-none"
+              {...slot('search', 'h-6 w-full min-w-0 bg-transparent outline-none')}
             />
           </span>
+        ) : hasValue ? (
+          <span {...slot('value', 'flex-1 truncate')}>{shownText}</span>
         ) : (
-          <span className={cx('flex-1 truncate', !hasValue && 'text-ink/65 dark:text-ink-dark/65')}>{hasValue ? shownText : placeholder}</span>
+          <span {...slot('placeholder', cx('flex-1 truncate', placeholderClass))}>{placeholder}</span>
         )}
 
-        <span className="pointer-events-none absolute top-1/2 right-2.5 flex -translate-y-1/2 text-ink/65 dark:text-ink-dark/65 [&_svg]:size-4">
+        <span {...slot('arrow', 'pointer-events-none absolute top-1/2 right-2.5 flex -translate-y-1/2 text-ink/65 dark:text-ink-dark/65 [&_svg]:size-4')}>
           {open && showSearch ? <Search /> : <ChevronDown />}
         </span>
         {allowClear && hasValue && !disabled && (
@@ -356,7 +454,10 @@ export default function Cascader({
             type="button"
             aria-label={locale.clear}
             onClick={clear}
-            className="absolute top-1/2 right-2.5 flex -translate-y-1/2 cursor-pointer bg-surface text-ink/65 opacity-0 group-hover/field:opacity-100 hover:text-ink/70 focus-visible:opacity-100 dark:bg-surface-dark dark:text-ink-dark/65 dark:hover:text-ink-dark/70 [@media(hover:none)]:opacity-100 [&_svg]:size-4"
+            {...slot(
+              'clear',
+              'absolute top-1/2 right-2.5 flex -translate-y-1/2 cursor-pointer bg-surface text-ink/65 opacity-0 group-hover/field:opacity-100 hover:text-ink/70 focus-visible:opacity-100 dark:bg-surface-dark dark:text-ink-dark/65 dark:hover:text-ink-dark/70 [@media(hover:none)]:opacity-100 [&_svg]:size-4'
+            )}
           >
             <CircleX />
           </button>
@@ -370,74 +471,16 @@ export default function Cascader({
             data-popup
             ref={popupRef}
             id={`${baseId}-popup`}
-            style={{ position: 'fixed', left: pos.left, top: pos.top, bottom: pos.bottom, minWidth: searching ? pos.minWidth : undefined, maxWidth: 'calc(100vw - 16px)' }}
-            className="z-[1050] flex overflow-hidden rounded-md border border-line bg-surface text-sm text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark"
-          >
-            {searching ? (
-              <ul role="listbox" aria-label={ariaLabel} style={{ maxHeight: pos.maxHeight }} className="w-full overflow-auto p-1 [scrollbar-width:thin]">
-                {results.length === 0 ? (
-                  <li className="px-3 py-3 text-center text-ink/65 dark:text-ink-dark/65">{notFoundContent ?? locale.notFound}</li>
-                ) : (
-                  results.map((r, i) => (
-                    <li
-                      key={r.text + i}
-                      id={`${baseId}-s${i}`}
-                      data-search={i}
-                      role="option"
-                      aria-selected={i === searchActive}
-                      aria-disabled={r.disabled || undefined}
-                      onMouseEnter={() => !r.disabled && setSearchActive(i)}
-                      onMouseDown={(e) => e.preventDefault()}
-                      onClick={() => pickResult(r)}
-                      className={cx(row(i === searchActive, false, r.disabled), 'whitespace-nowrap')}
-                    >
-                      <span className="truncate">
-                        <Highlight text={r.text} query={search} />
-                      </span>
-                    </li>
-                  ))
-                )}
-              </ul>
-            ) : (
-              columns.map((list, col) => (
-                <ul
-                  key={col}
-                  role="listbox"
-                  aria-label={locale.level(col + 1)}
-                  style={{ maxHeight: pos.maxHeight }}
-                  className="w-44 shrink-0 overflow-auto border-r border-line p-1 [scrollbar-width:thin] last:border-r-0 dark:border-line-dark"
-                >
-                  {list.map((o, i) => {
-                    const active = activePath[col] === o.value;
-                    const chosen = value[col] === o.value && value.slice(0, col).every((v, k) => v === activePath[k]);
-                    const kids = hasChildren(o);
-                    return (
-                      <li
-                        key={String(o.value)}
-                        id={optId(col, i)}
-                        data-col={col}
-                        data-active={active}
-                        role="option"
-                        aria-selected={chosen}
-                        aria-disabled={o.disabled || undefined}
-                        title={textOf(o.label) || undefined}
-                        onMouseEnter={() => expandTrigger === 'hover' && kids && pick(o, col, { fromHover: true })}
-                        onMouseDown={(e) => e.preventDefault()}
-                        onClick={() => pick(o, col)}
-                        className={row(active, chosen, o.disabled)}
-                      >
-                        <span className="min-w-0 flex-1 truncate">{o.label ?? o.value}</span>
-                        {loadingValue === o.value && !o.children?.length ? (
-                          <Loader2 className="size-3.5 shrink-0 animate-spin text-ink/65 dark:text-ink-dark/65" />
-                        ) : (
-                          kids && <ChevronRight className="size-3.5 shrink-0 text-ink/65 dark:text-ink-dark/65" />
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              ))
+            {...slot(
+              'popup',
+              cx(
+                'z-[1050] flex overflow-hidden rounded-md border border-line bg-surface text-sm text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark',
+                popupRender && 'flex-col' // what popupRender adds goes below the columns
+              ),
+              { position: 'fixed', left: pos.left, top: pos.top, bottom: pos.bottom, minWidth: searching ? pos.minWidth : undefined, maxWidth: 'calc(100vw - 16px)' }
             )}
+          >
+            {popupRender ? popupRender(<div className="flex min-w-0">{menu}</div>) : menu}
           </div>,
           document.body
         )}

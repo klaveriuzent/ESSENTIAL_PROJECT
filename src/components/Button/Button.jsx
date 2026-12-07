@@ -1,6 +1,8 @@
 import { Loader2 } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
+import { textOn } from '../../lib/colors.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { Loader2 };
@@ -54,6 +56,21 @@ const LOOKS = {
     link: 'border-transparent text-amber-700 hover:text-amber-700/75 dark:text-warning',
   },
 };
+/*
+ * Any CSS color (color="#7c3aed"): the color goes in the --btn-color variable (and readable text for the
+ * solid look in --btn-text), these classes read it. In dark mode the text is mixed with white so a dark
+ * color stays readable on the dark surface.
+ */
+const lift = 'dark:text-[color-mix(in_srgb,var(--btn-color)_55%,white)]';
+const CUSTOM_LOOK = {
+  solid: 'border-transparent bg-(--btn-color) text-(--btn-text) shadow-xs shadow-black/10 hover:bg-[color-mix(in_srgb,var(--btn-color)_85%,white)]',
+  outlined: `border-(--btn-color) ${surface} text-(--btn-color) ${lift} hover:bg-[color-mix(in_srgb,var(--btn-color)_6%,transparent)] dark:hover:bg-[color-mix(in_srgb,var(--btn-color)_15%,transparent)]`,
+  dashed: `border-dashed border-(--btn-color) ${surface} text-(--btn-color) ${lift} hover:bg-[color-mix(in_srgb,var(--btn-color)_6%,transparent)] dark:hover:bg-[color-mix(in_srgb,var(--btn-color)_15%,transparent)]`,
+  filled: `border-transparent bg-[color-mix(in_srgb,var(--btn-color)_12%,transparent)] text-(--btn-color) ${lift} hover:bg-[color-mix(in_srgb,var(--btn-color)_20%,transparent)] dark:bg-[color-mix(in_srgb,var(--btn-color)_22%,transparent)] dark:hover:bg-[color-mix(in_srgb,var(--btn-color)_32%,transparent)]`,
+  text: `border-transparent text-(--btn-color) ${lift} hover:bg-[color-mix(in_srgb,var(--btn-color)_10%,transparent)] dark:hover:bg-[color-mix(in_srgb,var(--btn-color)_18%,transparent)]`,
+  link: `border-transparent text-(--btn-color) ${lift} hover:text-[color-mix(in_srgb,var(--btn-color)_70%,transparent)] dark:hover:text-[color-mix(in_srgb,var(--btn-color)_50%,white)]`,
+};
+
 /** `type` as [variant, color without danger]. */
 const TYPE_LOOK = {
   primary: ['solid', 'primary'],
@@ -76,7 +93,8 @@ const SIZES = {
  * @param {boolean} danger           red variant of the type
  * @param {'solid'|'outlined'|'dashed'|'filled'|'text'|'link'} variant   look; filled = soft tinted
  *                                   background without a border. Wins over `type` when given
- * @param {'default'|'primary'|'danger'|'success'|'warning'} color  color for `variant`
+ * @param {'default'|'primary'|'danger'|'success'|'warning'|string} color  color for `variant`, or any CSS
+ *                                   color such as '#7c3aed' (also works with `type`)
  * @param {'large'|'middle'|'small'} size
  * @param {React.ReactNode} icon     e.g. icon={<Plus />}
  * @param {'default'|'circle'|'round'} shape
@@ -84,8 +102,12 @@ const SIZES = {
  * @param {boolean} block            full width
  * @param {'button'|'submit'|'reset'} htmlType
  * @param {string} href              renders a link instead of a button
+ * @param {object} classNames / styles   class / style per part: root, icon, label, spinner
+ *                                       (parts carry data-slot="button-<part>")
+ * Defaults for every Button can come from <ConfigProvider components={{ Button: {...} }}>.
  */
-export default function Button({
+export default function Button(props) {
+  const {
   type = 'default',
   danger = false,
   variant: variantProp,
@@ -101,33 +123,46 @@ export default function Button({
   target,
   onClick,
   className,
+  style,
+  classNames,
+  styles,
   children,
   ...rest // aria-label, title, data-*, ... reach the element
-}) {
+  } = useComponentProps('Button', props);
+  const slot = slots('button', { className, style, classNames, styles });
   const { Loader2 } = useIcons(ICONS);
   const s = SIZES[size] ?? SIZES.middle;
   const iconOnly = (icon || loading) && (children === undefined || children === null || children === '');
   const [typeVariant, typeColor] = TYPE_LOOK[type] ?? TYPE_LOOK.default;
   const variant = LOOKS.default[variantProp] ? variantProp : typeVariant;
+  // a color that is not a theme name is a CSS color
+  const customColor = typeof colorProp === 'string' && colorProp && !LOOKS[colorProp] ? colorProp : null;
   const color = LOOKS[colorProp] ? colorProp : danger ? 'danger' : typeColor;
   const classes = cx(
     'inline-flex shrink-0 cursor-pointer [&_svg]:shrink-0 items-center justify-center border whitespace-nowrap transition-colors select-none',
     'focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none',
     'disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50',
-    LOOKS[color][variant],
+    customColor ? CUSTOM_LOOK[variant] : LOOKS[color][variant],
     s.box,
     s.icon,
     // only one padding class at a time, so they never fight
     iconOnly ? s.square : variant === 'link' ? 'px-0' : s.px,
     shape === 'circle' ? 'rounded-full' : shape === 'round' ? 'rounded-full' : 'rounded-md',
     block && 'w-full',
-    loading && 'cursor-wait opacity-80',
-    className
+    loading && 'cursor-wait opacity-80'
   );
+  const rootProps = slot('root', classes, customColor ? { '--btn-color': customColor, '--btn-text': textOn(customColor) } : undefined);
+  const hasLabel = children !== undefined && children !== null && children !== '' && children !== false;
   const content = (
     <>
-      {loading ? <Loader2 className="animate-spin" /> : icon}
-      {children}
+      {loading ? (
+        <span {...slot('spinner', 'inline-flex shrink-0 animate-spin')}>
+          <Loader2 />
+        </span>
+      ) : (
+        icon && <span {...slot('icon', 'inline-flex shrink-0 items-center')}>{icon}</span>
+      )}
+      {hasLabel && <span {...slot('label')}>{children}</span>}
     </>
   );
 
@@ -143,13 +178,13 @@ export default function Button({
 
   if (href) {
     return (
-      <a {...rest} href={disabled ? undefined : href} target={target} aria-disabled={disabled || undefined} aria-busy={loading || undefined} onClick={handleClick} className={classes}>
+      <a {...rest} href={disabled ? undefined : href} target={target} aria-disabled={disabled || undefined} aria-busy={loading || undefined} onClick={handleClick} {...rootProps}>
         {content}
       </a>
     );
   }
   return (
-    <button {...rest} type={htmlType} disabled={disabled} aria-busy={loading || undefined} onClick={handleClick} className={classes}>
+    <button {...rest} type={htmlType} disabled={disabled} aria-busy={loading || undefined} onClick={handleClick} {...rootProps}>
       {content}
     </button>
   );

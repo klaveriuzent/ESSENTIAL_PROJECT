@@ -3,6 +3,7 @@ import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import Countdown from './Countdown.jsx';
 import { useFormatLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { ArrowDownRight, ArrowUpRight, Minus };
@@ -44,8 +45,12 @@ function formatValue(value, precision, groupSeparator, decimalSeparator) {
  * @param {{value: number, suffix?, label?, good?: 'up'|'down'}} trend  change against an earlier period
  *        (extra): ▲/▼ with the number, green when it moves the good way (good: 'down' for costs, late
  *        deliveries, ...), red otherwise; label is the comparison, e.g. 'vs last month'
+ * @param {object} classNames / styles   class / style per part: root, icon, body (tile), title, value, prefix,
+ *                                    suffix, trend (data-slot="statistic-<part>")
+ * Defaults for every Statistic can come from <ConfigProvider components={{ Statistic: {...} }}>.
  */
-function Statistic({
+function Statistic(props) {
+  const {
   title,
   value,
   prefix,
@@ -61,7 +66,12 @@ function Statistic({
   color = 'primary',
   trend,
   className,
-}) {
+  style,
+  classNames,
+  styles,
+  ...rest // id, aria-*, data-* reach the root element
+  } = useComponentProps('Statistic', props);
+  const slot = slots('statistic', { className, style, classNames, styles });
   const fmt = useFormatLocale();
   const groupSeparator = groupProp ?? fmt.groupSeparator ?? ',';
   const decimalSeparator = decimalProp ?? fmt.decimalSeparator ?? '.';
@@ -69,12 +79,12 @@ function Statistic({
   const body = (
     <>
       {/* small caps title: the kit's label look (same as Descriptions and the clean Table header) */}
-      {title && <div className="mb-1.5 text-xs font-medium tracking-wide text-ink/65 uppercase dark:text-ink-dark/65">{title}</div>}
+      {title && <div {...slot('title', 'mb-1.5 text-xs font-medium tracking-wide text-ink/65 uppercase dark:text-ink-dark/65')}>{title}</div>}
       {loading ? (
         <div className="h-8 w-32 animate-pulse rounded bg-black/10 dark:bg-white/10" aria-busy="true" />
       ) : (
-        <div className="flex flex-wrap items-center text-2xl leading-8 font-semibold break-words tabular-nums" style={valueStyle}>
-          {prefix && <span className="mr-1 inline-flex items-center [&_svg]:size-5">{prefix}</span>}
+        <div {...slot('value', 'flex flex-wrap items-center text-2xl leading-8 font-semibold break-words tabular-nums', valueStyle)}>
+          {prefix && <span {...slot('prefix', 'mr-1 inline-flex items-center [&_svg]:size-5')}>{prefix}</span>}
           {formatter ? (
             formatter(value)
           ) : (
@@ -83,10 +93,10 @@ function Statistic({
               {decimal && <span className="text-base">{decimal}</span>}
             </span>
           )}
-          {suffix && <span className="ml-1 inline-flex items-center text-base [&_svg]:size-5">{suffix}</span>}
+          {suffix && <span {...slot('suffix', 'ml-1 inline-flex items-center text-base [&_svg]:size-5')}>{suffix}</span>}
         </div>
       )}
-      {trend && !loading && <Trend {...trend} />}
+      {trend && !loading && <Trend {...trend} slotProps={slot('trend', 'mt-1 flex flex-wrap items-center gap-x-1.5 text-xs')} />}
     </>
   );
 
@@ -95,31 +105,37 @@ function Statistic({
     // the icon is text-like: a theme color uses its readable shade (lighter in dark mode); the tint keeps the base
     const fg = THEME.includes(color) ? `var(--fg-${color})` : c;
     return (
-      <div className={cx('flex items-center gap-4', className)}>
+      <div {...rest} {...slot('root', 'flex items-center gap-4')}>
         {icon && (
           <span
             aria-hidden="true"
-            className="flex size-12 shrink-0 items-center justify-center rounded-lg [:where(&)_svg]:size-6"
-            style={{ color: fg, background: `color-mix(in srgb, ${c} 14%, transparent)` }}
+            {...slot('icon', 'flex size-12 shrink-0 items-center justify-center rounded-lg [:where(&)_svg]:size-6', {
+              color: fg,
+              background: `color-mix(in srgb, ${c} 14%, transparent)`,
+            })}
           >
             {icon}
           </span>
         )}
-        <div className="min-w-0 flex-1">{body}</div>
+        <div {...slot('body', 'min-w-0 flex-1')}>{body}</div>
       </div>
     );
   }
-  return <div className={className}>{body}</div>;
+  return (
+    <div {...rest} {...slot('root')}>
+      {body}
+    </div>
+  );
 }
 
 /** ▲ 12% vs last month: green when the change goes the good way, red when not, grey when flat. */
-function Trend({ value, suffix = '%', label, good = 'up' }) {
+function Trend({ value, suffix = '%', label, good = 'up', slotProps }) {
   const { ArrowDownRight, ArrowUpRight, Minus } = useIcons(ICONS);
   const n = Number(value) || 0;
   const tone = n === 0 ? 'text-ink/65 dark:text-ink-dark/65' : (n > 0) === (good === 'up') ? 'text-success dark:text-success-light' : 'text-danger dark:text-danger-light';
   const Icon = n > 0 ? ArrowUpRight : n < 0 ? ArrowDownRight : Minus;
   return (
-    <div className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs">
+    <div {...slotProps}>
       <span className={cx('inline-flex items-center gap-0.5 font-medium tabular-nums', tone)}>
         <Icon className="size-3.5" strokeWidth={2.5} aria-hidden="true" />
         {n > 0 ? '+' : ''}
@@ -133,7 +149,7 @@ function Trend({ value, suffix = '%', label, good = 'up' }) {
 
 /** Statistic.Countdown: counts down to a deadline (see Countdown.jsx). */
 Statistic.Countdown = function StatisticCountdown(props) {
-  return <Countdown Statistic={Statistic} {...props} />;
+  return <Countdown Statistic={Statistic} {...useComponentProps('Statistic.Countdown', props)} />;
 };
 
 export default Statistic;

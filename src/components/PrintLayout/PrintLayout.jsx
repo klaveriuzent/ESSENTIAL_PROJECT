@@ -5,6 +5,7 @@ import { useIcons } from '../ConfigProvider/icons.js';
 import Button from '../Button/Button.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { printCss, sheetSize } from './printUtils.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { Printer };
@@ -45,13 +46,14 @@ export function printSheet(sheet, { onBeforePrint, onAfterPrint } = {}) {
 }
 
 /** Signature boxes at the bottom of a document: role, space to sign, name, title, date. */
-function Signatures({ items = [], locale }) {
+function Signatures({ items = [], locale, slot }) {
   if (!items.length) return null;
   const cols = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4' }[Math.min(items.length, 4)];
+  const one = slot('signature', 'flex flex-col items-center');
   return (
-    <div className={cx('eui-print-avoid-break mt-10 grid gap-6 text-center text-[11px]', cols)}>
+    <div {...slot('signatures', cx('eui-print-avoid-break mt-10 grid gap-6 text-center text-[11px]', cols))}>
       {items.map((s, i) => (
-        <div key={s.key ?? i} className="flex flex-col items-center">
+        <div key={s.key ?? i} {...one}>
           <div className="font-medium">{s.role}</div>
           <div className="flex h-20 items-center justify-center">{s.signature ?? null}</div>
           <div className="w-full border-t border-neutral-500 pt-1 font-semibold">{s.name ?? <span className="text-neutral-500">{locale.signedBy}</span>}</div>
@@ -84,27 +86,36 @@ function Signatures({ items = [], locale }) {
  * @param {React.ReactNode} toolbarExtra content next to the Print button
  * @param {() => void} onBeforePrint / onAfterPrint
  * @param {object} locale                print, pageText(page, pages) -> text parts, hint, signedBy, date
+ * @param {object} classNames / styles   class / style per part: root, toolbar, page, header, company, meta, body,
+ *                                       signatures, signature, footer (data-slot="print-layout-<part>"); the
+ *                                       page's classes are printed too
+ * Defaults for every PrintLayout can come from <ConfigProvider components={{ PrintLayout: {...} }}>.
  */
-export default function PrintLayout({
-  company = {},
-  title,
-  number,
-  meta = [],
-  signatures = [],
-  footer,
-  footerNote,
-  size = 'A4',
-  orientation = 'portrait',
-  margin = '14mm',
-  toolbar = true,
-  toolbarExtra,
-  onBeforePrint,
-  onAfterPrint,
-  locale: localeProp,
-  className,
-  style,
-  children,
-}) {
+export default function PrintLayout(props) {
+  const {
+    company = {},
+    title,
+    number,
+    meta = [],
+    signatures = [],
+    footer,
+    footerNote,
+    size = 'A4',
+    orientation = 'portrait',
+    margin = '14mm',
+    toolbar = true,
+    toolbarExtra,
+    onBeforePrint,
+    onAfterPrint,
+    locale: localeProp,
+    className,
+    style,
+    classNames,
+    styles,
+    children,
+    ...rest // id, aria-*, data-* reach the root element
+  } = useComponentProps('PrintLayout', props);
+  const slot = slots('print-layout', { className, style, classNames, styles });
   const { Printer } = useIcons(ICONS);
   const locale = useComponentLocale('PrintLayout', DEFAULT_LOCALE, localeProp);
   const sheetRef = useRef(null);
@@ -115,10 +126,10 @@ export default function PrintLayout({
     typeof company.logo === 'string' ? <img src={company.logo} alt="" className="h-12 w-auto object-contain" /> : company.logo ?? null;
 
   return (
-    <div className={cx('grid gap-3', className)} style={style}>
+    <div {...rest} {...slot('root', 'grid gap-3')}>
       <style>{css}</style>
       {toolbar && (
-        <div className="eui-print-hide flex flex-wrap items-center gap-3">
+        <div {...slot('toolbar', 'eui-print-hide flex flex-wrap items-center gap-3')}>
           <Button type="primary" icon={<Printer />} onClick={() => printSheet(sheetRef.current, { onBeforePrint, onAfterPrint })}>
             {locale.print}
           </Button>
@@ -130,11 +141,15 @@ export default function PrintLayout({
         {/* paper stays white with dark text in both themes, like the printed page */}
         <article
           ref={sheetRef}
-          className="eui-print mx-auto rounded-sm bg-white text-[12px] leading-relaxed text-neutral-900 shadow-md ring-1 ring-black/5"
-          style={{ width: `${w}mm`, minHeight: `${h}mm`, padding: margin, colorScheme: 'light' }}
+          {...slot('page', 'eui-print mx-auto rounded-sm bg-white text-[12px] leading-relaxed text-neutral-900 shadow-md ring-1 ring-black/5', {
+            width: `${w}mm`,
+            minHeight: `${h}mm`,
+            padding: margin,
+            colorScheme: 'light',
+          })}
         >
-          <header className="flex items-start justify-between gap-6 border-b-2 border-neutral-800 pb-4">
-            <div className="flex min-w-0 items-start gap-3">
+          <header {...slot('header', 'flex items-start justify-between gap-6 border-b-2 border-neutral-800 pb-4')}>
+            <div {...slot('company', 'flex min-w-0 items-start gap-3')}>
               {logo}
               <div className="min-w-0">
                 {company.name && <div className="text-[15px] font-bold">{company.name}</div>}
@@ -142,7 +157,7 @@ export default function PrintLayout({
                 {company.contact && <div className="text-neutral-600">{company.contact}</div>}
               </div>
             </div>
-            <div className="shrink-0 text-right">
+            <div {...slot('meta', 'shrink-0 text-right')}>
               {title && <div className="text-[17px] font-bold tracking-wide">{title}</div>}
               {number && <div className="font-semibold">{number}</div>}
               {meta.length > 0 && (
@@ -157,9 +172,9 @@ export default function PrintLayout({
               )}
             </div>
           </header>
-          <div className="pt-5">{children}</div>
-          <Signatures items={signatures} locale={locale} />
-          {footer && <footer className="mt-8 border-t border-neutral-300 pt-2 text-[10px] text-neutral-500">{footer}</footer>}
+          <div {...slot('body', 'pt-5')}>{children}</div>
+          <Signatures items={signatures} locale={locale} slot={slot} />
+          {footer && <footer {...slot('footer', 'mt-8 border-t border-neutral-300 pt-2 text-[10px] text-neutral-500')}>{footer}</footer>}
         </article>
       </div>
     </div>
@@ -169,15 +184,30 @@ export default function PrintLayout({
 /**
  * A table styled for paper: thin borders, header repeated on every printed page, rows kept whole.
  * columns: [{ key, title, align?, width?, render?(value, row, index) }]; summary: rows for the foot.
+ * classNames / styles: root, header-row, header-cell, row, cell, summary (data-slot="print-table-<part>");
+ * presets: <ConfigProvider components={{ 'PrintLayout.Table': {...} }}>.
  */
-function PrintTable({ columns = [], data = [], summary = [], className }) {
-  const align = (a) => (a === 'right' ? 'text-right' : a === 'center' ? 'text-center' : 'text-left');
+function PrintTable(props) {
+  const { columns = [], data = [], summary = [], className, style, classNames, styles, ...rest } = useComponentProps('PrintLayout.Table', props);
+  const slot = slots('print-table', { className, style, classNames, styles });
+  // part classes once per render, not per cell
+  const cellBase = 'border border-neutral-300 px-2 py-1.5';
+  const head = { left: slot.cls('header-cell', cx(cellBase, 'font-semibold text-left')), right: slot.cls('header-cell', cx(cellBase, 'font-semibold text-right')), center: slot.cls('header-cell', cx(cellBase, 'font-semibold text-center')) };
+  const cell = {
+    left: slot.cls('cell', cx(cellBase, 'align-top text-left')),
+    right: slot.cls('cell', cx(cellBase, 'align-top text-right tabular-nums')),
+    center: slot.cls('cell', cx(cellBase, 'align-top text-center')),
+  };
+  const key = (a) => (a === 'right' || a === 'center' ? a : 'left');
+  const headStyle = styles?.['header-cell'];
+  const cellStyle = styles?.cell;
+  const rowProps = slot('row');
   return (
-    <table className={cx('w-full border-collapse text-[11px]', className)}>
+    <table {...rest} {...slot('root', 'w-full border-collapse text-[11px]')}>
       <thead>
-        <tr className="bg-neutral-100">
+        <tr {...slot('header-row', 'bg-neutral-100')}>
           {columns.map((c) => (
-            <th key={c.key} className={cx('border border-neutral-300 px-2 py-1.5 font-semibold', align(c.align))} style={c.width ? { width: c.width } : undefined}>
+            <th key={c.key} data-slot="print-table-header-cell" className={head[key(c.align)]} style={c.width || headStyle ? { ...(c.width ? { width: c.width } : null), ...headStyle } : undefined}>
               {c.title}
             </th>
           ))}
@@ -185,9 +215,9 @@ function PrintTable({ columns = [], data = [], summary = [], className }) {
       </thead>
       <tbody>
         {data.map((row, i) => (
-          <tr key={row.key ?? i}>
+          <tr key={row.key ?? i} {...rowProps}>
             {columns.map((c) => (
-              <td key={c.key} className={cx('border border-neutral-300 px-2 py-1.5 align-top', align(c.align), c.align === 'right' && 'tabular-nums')}>
+              <td key={c.key} data-slot="print-table-cell" className={cell[key(c.align)]} style={cellStyle}>
                 {c.render ? c.render(row[c.key], row, i) : row[c.key]}
               </td>
             ))}
@@ -197,7 +227,8 @@ function PrintTable({ columns = [], data = [], summary = [], className }) {
       {summary.length > 0 && (
         <tfoot>
           {summary.map((s, i) => (
-            <tr key={i} className={s.strong ? 'font-bold' : undefined}>
+            <tr key={i} {...slot('summary', s.strong ? 'font-bold' : '')}>
+
               <td colSpan={columns.length - 1} className="border border-neutral-300 px-2 py-1.5 text-right">
                 {s.label}
               </td>

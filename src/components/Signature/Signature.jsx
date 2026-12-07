@@ -2,8 +2,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { cx } from '../../lib/cx.js';
 import { RotateCcw, X } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { useControlled, useFieldProps } from '../Form/context.js';
+import { useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { RotateCcw, X };
@@ -42,25 +43,36 @@ function drawStroke(ctx, points) {
  * @param {boolean} allowClear         clear button, default true
  * @param {boolean} disabled / readOnly
  * @param {object} locale              { clear, undo, label }
+ * @param {object} classNames / styles   class / style per part: root, canvas, line (the dashed signing
+ *                                     line), placeholder, toolbar, undo, clear
+ * Other props (aria-*, data-*, ...) reach the root. Defaults for every Signature can come from
+ * <ConfigProvider components={{ Signature: {...} }}>.
  */
-export default function Signature({
-  value: valueProp,
-  defaultValue = null,
-  onChange,
-  height = 160,
-  penColor = '#1f2937',
-  strokeWidth = 2.5,
-  placeholder: placeholderProp,
-  allowClear = true,
-  disabled: disabledProp,
-  readOnly = false,
-  status: statusProp,
-  id: idProp,
-  locale: localeProp,
-  className,
-}) {
+export default function Signature(props) {
+  const {
+    value: valueProp,
+    defaultValue = null,
+    onChange,
+    height = 160,
+    penColor = '#1f2937',
+    strokeWidth = 2.5,
+    placeholder: placeholderProp,
+    allowClear = true,
+    disabled: _disabled,
+    readOnly = false,
+    status: statusProp,
+    id: idProp,
+    locale: localeProp,
+    className,
+    style,
+    classNames,
+    styles,
+    ...rest
+  } = useComponentProps('Signature', props);
   const { RotateCcw, X } = useIcons(ICONS);
-  const { disabled, status, id } = useFieldProps({ disabled: disabledProp, status: statusProp, id: idProp });
+  const preset = useFieldPreset('Signature');
+  const { disabled, status, id } = useFieldProps({ disabled: props.disabled, status: statusProp, id: idProp, preset });
+  const slot = slots('signature', { className, style, classNames, styles });
   const [value, setValue] = useControlled(valueProp, defaultValue);
   const text = useComponentLocale('Signature', DEFAULT_LOCALE, localeProp);
   const placeholder = placeholderProp ?? text.placeholder;
@@ -170,14 +182,17 @@ export default function Signature({
   const empty = !hasInk;
   return (
     <div
-      className={cx(
-        'group/field relative w-full overflow-hidden rounded-md border bg-white transition-colors',
-        status === 'error' ? 'border-danger' : status === 'warning' ? 'border-warning' : 'border-line dark:border-line-dark',
-        locked ? 'cursor-not-allowed' : 'cursor-crosshair',
-        disabled && 'opacity-60',
-        className
+      {...rest}
+      {...slot(
+        'root',
+        cx(
+          'group/field relative w-full overflow-hidden rounded-md border bg-white transition-colors',
+          status === 'error' ? 'border-danger' : status === 'warning' ? 'border-warning' : 'border-line dark:border-line-dark',
+          locked ? 'cursor-not-allowed' : 'cursor-crosshair',
+          disabled && 'opacity-60'
+        ),
+        { height }
       )}
-      style={{ height }}
     >
       <canvas
         ref={canvasRef}
@@ -189,24 +204,23 @@ export default function Signature({
         onPointerMove={move}
         onPointerUp={up}
         onPointerCancel={up}
-        className="block touch-none select-none"
-        style={{ width: '100%', height }}
+        {...slot('canvas', 'block touch-none select-none', { width: '100%', height })}
       />
       {/* signing line and placeholder, like on paper */}
-      <span aria-hidden="true" className="pointer-events-none absolute inset-x-6 bottom-9 border-b border-dashed border-gray-300" />
+      <span aria-hidden="true" {...slot('line', 'pointer-events-none absolute inset-x-6 bottom-9 border-b border-dashed border-gray-300')} />
       {empty && (
-        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-3 text-center text-xs text-gray-400">
+        <span aria-hidden="true" {...slot('placeholder', 'pointer-events-none absolute inset-x-0 bottom-3 text-center text-xs text-gray-400')}>
           {placeholder}
         </span>
       )}
       {!locked && !empty && (
-        <span className="absolute top-2 right-2 flex gap-1">
+        <span {...slot('toolbar', 'absolute top-2 right-2 flex gap-1')}>
           <button
             type="button"
             onClick={undo}
             aria-label={text.undo}
             title={text.undo}
-            className="flex size-7 cursor-pointer items-center justify-center rounded-md bg-white/90 text-gray-500 shadow-xs ring-1 ring-black/10 hover:text-gray-900 [&_svg]:size-3.5"
+            {...slot('undo', 'flex size-7 cursor-pointer items-center justify-center rounded-md bg-white/90 text-gray-500 shadow-xs ring-1 ring-black/10 hover:text-gray-900 [&_svg]:size-3.5')}
           >
             <RotateCcw />
           </button>
@@ -216,7 +230,7 @@ export default function Signature({
               onClick={clear}
               aria-label={text.clear}
               title={text.clear}
-              className="flex size-7 cursor-pointer items-center justify-center rounded-md bg-white/90 text-gray-500 shadow-xs ring-1 ring-black/10 hover:text-danger [&_svg]:size-3.5"
+              {...slot('clear', 'flex size-7 cursor-pointer items-center justify-center rounded-md bg-white/90 text-gray-500 shadow-xs ring-1 ring-black/10 hover:text-danger [&_svg]:size-3.5')}
             >
               <X />
             </button>

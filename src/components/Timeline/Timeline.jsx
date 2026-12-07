@@ -1,6 +1,7 @@
 import { Check, Loader2, X } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
+import { cx, tw } from '../../lib/cx.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { Check, Loader2, X };
@@ -53,8 +54,27 @@ const VARIANTS = {
  * @param {boolean|React.ReactNode} pending   adds a last "in progress" item
  * @param {React.ReactNode} pendingDot
  * @param {boolean} reverse                   newest first
+ * @param {object} classNames / styles        class / style per part: root, item, dot, tail (the connecting line),
+ *                                            label, content (data-slot="timeline-<part>"); an item may also carry
+ *                                            its own className / style
+ * Defaults for every Timeline can come from <ConfigProvider components={{ Timeline: {...} }}>.
  */
-export default function Timeline({ items = [], variant: variantProp, mode, orientation = 'vertical', pending, pendingDot, reverse = false, className }) {
+export default function Timeline(props) {
+  const {
+    items = [],
+    variant: variantProp,
+    mode,
+    orientation = 'vertical',
+    pending,
+    pendingDot,
+    reverse = false,
+    className,
+    style,
+    classNames,
+    styles,
+    ...rest // id, aria-*, data-* reach the root element
+  } = useComponentProps('Timeline', props);
+  const slot = slots('timeline', { className, style, classNames, styles });
   // `mode` (left / right / alternate) only exists in the classic look, so asking for it picks that look
   const { Check, Loader2, X } = useIcons(ICONS);
   const variant = variantProp === 'default' ? 'classic' : (variantProp ?? (mode ? 'classic' : 'compact'));
@@ -78,6 +98,10 @@ export default function Timeline({ items = [], variant: variantProp, mode, orien
   const muted = 'text-ink/65 dark:text-ink-dark/65';
 
   const dotOf = (item) => {
+    const el = dotNode(item);
+    return { ...el, props: { ...el.props, 'data-slot': 'timeline-dot', className: slot.cls('dot', el.props.className), style: slot.sty('dot', el.props.style) } };
+  };
+  const dotNode = (item) => {
     const color = colorOf(item);
     const box = 'relative z-10 flex shrink-0 items-center justify-center';
     const style = { width: v.size, height: v.size };
@@ -129,8 +153,8 @@ export default function Timeline({ items = [], variant: variantProp, mode, orien
 
   /** The event's own block: text plus, outside the classic look, its time / note. */
   const bodyOf = (item, align) => {
-    const text = item.content != null && <div className={cx('min-w-0', item.pending && muted)}>{item.content}</div>;
-    const label = item.label != null && <div className={cx('text-xs tabular-nums', muted)}>{item.label}</div>;
+    const text = item.content != null && <div {...slot('content', cx('min-w-0', item.pending && muted))}>{item.content}</div>;
+    const label = item.label != null && <div {...slot('label', cx('text-xs tabular-nums', muted))}>{item.label}</div>;
     if (variant === 'card') {
       if (item.pending) return text;
       return (
@@ -154,7 +178,7 @@ export default function Timeline({ items = [], variant: variantProp, mode, orien
           )}
         >
           {item.label != null && (
-            <span className="rounded bg-black/5 px-1.5 py-px text-xs whitespace-nowrap text-ink/70 tabular-nums dark:bg-white/10 dark:text-ink-dark/70">{item.label}</span>
+            <span {...slot('label', 'rounded bg-black/5 px-1.5 py-px text-xs whitespace-nowrap text-ink/70 tabular-nums dark:bg-white/10 dark:text-ink-dark/70')}>{item.label}</span>
           )}
           {text}
         </div>
@@ -171,6 +195,14 @@ export default function Timeline({ items = [], variant: variantProp, mode, orien
     return text;
   };
 
+  /** An item's <li>: the item part plus that item's own className / style. */
+  const itemProps = (item, base) => {
+    const own = slot('item', base);
+    if (item.className) own.className = tw(own.className, item.className);
+    if (item.style) own.style = { ...own.style, ...item.style };
+    return own;
+  };
+
   // on the content's usual side (right of a vertical line, below a horizontal one) or the other side
   const onUsualSide = (item, i) =>
     effectiveMode === 'right' ? item.position === 'right' : effectiveMode === 'alternate' ? (item.position ? item.position === 'right' : i % 2 === 0) : item.position !== 'left';
@@ -178,7 +210,7 @@ export default function Timeline({ items = [], variant: variantProp, mode, orien
   // In the classic look the label sits opposite the content; the other looks keep it in the body.
   const sides = (item, i, align) => {
     const body = bodyOf(item, align);
-    const other = plain && item.label != null ? <div className={muted}>{item.label}</div> : null;
+    const other = plain && item.label != null ? <div {...slot('label', muted)}>{item.label}</div> : null;
     return onUsualSide(item, i) ? { usual: body, opposite: other } : { usual: other, opposite: body };
   };
 
@@ -193,21 +225,25 @@ export default function Timeline({ items = [], variant: variantProp, mode, orien
       // A 2- or 3-row grid filled column by column: every item is one column (top text, dot, bottom
       // text), so all dots sit on the same line however long the texts are.
       <ul
-        className={cx('isolate grid overflow-x-auto pb-1 text-sm text-ink [scrollbar-width:thin] dark:text-ink-dark', className)}
-        style={{
+        {...rest}
+        {...slot('root', 'isolate grid overflow-x-auto pb-1 text-sm text-ink [scrollbar-width:thin] dark:text-ink-dark', {
           gridTemplateColumns: `repeat(${list.length}, minmax(${variant === 'card' ? '10rem' : '7.5rem'}, 1fr))`,
           gridTemplateRows: hasTop ? 'auto auto auto' : 'auto auto',
           gridAutoFlow: 'column',
-        }}
+        })}
       >
         {cells.map(({ item, top, bottom }, i) => (
-          <li key={item.key ?? i} className="contents">
+          <li key={item.key ?? i} {...itemProps(item, 'contents')}>
             {hasTop && <div className="flex min-w-0 items-end justify-center px-2 pb-2 text-center">{top}</div>}
             <div className="relative flex justify-center">
               {i < list.length - 1 && (
                 <span
-                  className={cx('absolute top-1/2 -translate-y-1/2 rounded-full', lineClass(item))}
-                  style={{ left: `calc(50% + ${reach})`, right: `calc(-50% + ${reach})`, height: v.line, background: lineColor(item) }}
+                  {...slot('tail', cx('absolute top-1/2 -translate-y-1/2 rounded-full', lineClass(item)), {
+                    left: `calc(50% + ${reach})`,
+                    right: `calc(-50% + ${reach})`,
+                    height: v.line,
+                    background: lineColor(item),
+                  })}
                 />
               )}
               {dotOf(item)}
@@ -220,7 +256,7 @@ export default function Timeline({ items = [], variant: variantProp, mode, orien
   }
 
   return (
-    <ul className={cx('isolate text-sm text-ink dark:text-ink-dark', className)}>
+    <ul {...rest} {...slot('root', 'isolate text-sm text-ink dark:text-ink-dark')}>
       {list.map((item, i) => {
         const last = i === list.length - 1;
         const axis = (
@@ -229,8 +265,12 @@ export default function Timeline({ items = [], variant: variantProp, mode, orien
                 (gapPx) and `top` into the next item, where its dot sits */}
             {!last && (
               <span
-                className={cx('absolute rounded-full', lineClass(item))}
-                style={{ top: v.top + v.size + 3, bottom: -(v.gapPx + v.top - 3), width: v.line, background: lineColor(item) }}
+                {...slot('tail', cx('absolute rounded-full', lineClass(item)), {
+                  top: v.top + v.size + 3,
+                  bottom: -(v.gapPx + v.top - 3),
+                  width: v.line,
+                  background: lineColor(item),
+                })}
               />
             )}
             <span style={{ marginTop: v.top }}>{dotOf(item)}</span>
@@ -239,7 +279,7 @@ export default function Timeline({ items = [], variant: variantProp, mode, orien
 
         if (!twoSided) {
           return (
-            <li key={item.key ?? i} className={cx('flex gap-3', !last && v.gap)}>
+            <li key={item.key ?? i} {...itemProps(item, cx('flex gap-3', !last && v.gap))}>
               {axis}
               <div className="min-w-0 flex-1">{bodyOf(item, 'left')}</div>
             </li>
@@ -250,7 +290,7 @@ export default function Timeline({ items = [], variant: variantProp, mode, orien
         const right = onUsualSide(item, i);
         const { usual, opposite } = sides(item, i, right ? 'left' : 'right');
         return (
-          <li key={item.key ?? i} className={cx('grid grid-cols-[1fr_auto_1fr] gap-3', !last && v.gap)}>
+          <li key={item.key ?? i} {...itemProps(item, cx('grid grid-cols-[1fr_auto_1fr] gap-3', !last && v.gap))}>
             <div className="min-w-0 text-right">{opposite}</div>
             {axis}
             <div className="min-w-0">{usual}</div>

@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { cx } from '../../lib/cx.js';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
-import { ChartFrame, ChartTooltip, DataTable, fieldMeta, keyboardProps } from './ChartFrame.jsx';
+import { ChartFrame, ChartPart, ChartTooltip, DataTable, fieldMeta, keyboardProps } from './ChartFrame.jsx';
+import { useComponentProps } from '../ConfigProvider/componentProps.js';
 import { formatLocaleNumber, formatPercent, funnelStages, rampIndex } from './chartLayouts.js';
 import { ORDINAL_BG, ORDINAL_FILL } from './chartRamps.js';
 import { textWidth, truncate } from './chartUtils.js';
@@ -26,7 +27,8 @@ const DEFAULT_LOCALE = {
  * @param {object} meta             { [field]: { alias, formatter } }
  * @param {number} height           default 300
  */
-export default function Funnel({
+export default function Funnel(props) {
+  const {
   data = [],
   xField,
   yField,
@@ -40,8 +42,11 @@ export default function Funnel({
   locale: localeProp,
   className,
   style,
+  classNames,
+  styles,
   'aria-label': ariaLabel = 'Funnel chart',
-}) {
+  ...rest // id, data-* reach the root element
+  } = useComponentProps('Funnel', props);
   const locale = useComponentLocale('Funnel', DEFAULT_LOCALE, localeProp);
   const { numberLocale } = useFormatLocale();
   const stages = useMemo(() => funnelStages(data, xField, yField, compareField), [data, xField, yField, compareField]);
@@ -261,22 +266,25 @@ export default function Funnel({
   };
 
   const legendNode = compareField && (
-    <ul className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink/70 dark:text-ink-dark/70">
-      <li className="inline-flex items-center gap-1.5">
+    <ChartPart as="ul" part="legend" className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink/70 dark:text-ink-dark/70">
+      <ChartPart as="li" part="legend-item" className="inline-flex items-center gap-1.5">
         <span aria-hidden="true" className={cx('size-2.5 rounded-sm', !color && ORDINAL_BG[2])} style={color ? { background: color } : undefined} />
         {y.name}
-      </li>
-      <li className="inline-flex items-center gap-1.5">
+      </ChartPart>
+      <ChartPart as="li" part="legend-item" className="inline-flex items-center gap-1.5">
         <span aria-hidden="true" className="size-2.5 rounded-sm border-[1.5px] border-dashed border-ink/60 dark:border-ink-dark/70" />
         {cmp.name}
-      </li>
-    </ul>
+      </ChartPart>
+    </ChartPart>
   );
 
   return (
     <ChartFrame
       className={className}
       style={style}
+      classNames={classNames}
+      styles={styles}
+      rootProps={rest}
       height={height}
       loading={loading}
       empty={!n}

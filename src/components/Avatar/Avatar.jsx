@@ -1,6 +1,8 @@
 import { Children, cloneElement, isValidElement, useState } from 'react';
 import Popover from '../Popover/Popover.jsx';
 import { cx } from '../../lib/cx.js';
+import { SOLID_COLORS } from '../../lib/colors.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 const SIZES = {
   small: 'size-6 text-xs [&_svg]:size-3.5',
@@ -44,8 +46,30 @@ function pickGradient(seed) {
  * @param {string|[string, string]} gradient   force one: a preset name (ocean, sunset, forest, grape, fire,
  *                                       lagoon, berry, slate) or two CSS colors
  * @param {string} seed                  text that picks the gradient when children is not plain text
+ * @param {string} color                 background: a theme color ('primary' | 'success' | ...) or any CSS color
+ * @param {object} classNames / styles   class / style per part: root, image, text (data-slot="avatar-<part>")
+ * Defaults for every Avatar can come from <ConfigProvider components={{ Avatar: {...} }}>.
  */
-export default function Avatar({ src, alt = '', icon, size = 'default', shape = 'circle', variant = 'solid', gradient, seed, onError, className, style, children }) {
+export default function Avatar(props) {
+  const {
+    src,
+    alt = '',
+    icon,
+    size = 'default',
+    shape = 'circle',
+    variant = 'solid',
+    gradient,
+    seed,
+    color,
+    onError,
+    className,
+    style,
+    classNames,
+    styles,
+    children,
+    ...rest // id, aria-*, data-*, title reach the root element
+  } = useComponentProps('Avatar', props);
+  const slot = slots('avatar', { className, style, classNames, styles });
   // remembers which src failed, so a new src is tried again
   const [failedSrc, setFailedSrc] = useState(null);
   const showImage = src && failedSrc !== src;
@@ -55,20 +79,23 @@ export default function Avatar({ src, alt = '', icon, size = 'default', shape = 
         ? gradient
         : (AVATAR_GRADIENTS[gradient] ?? pickGradient(seed ?? (typeof children === 'string' ? children : alt)))
       : null;
-  const look = pair ? { backgroundImage: `linear-gradient(135deg, ${pair[0]}, ${pair[1]})` } : null;
-  const sized = typeof size === 'number' ? { width: size, height: size, fontSize: size / 2.4, ...look, ...style } : { ...look, ...style };
+  const themed = color && !pair ? SOLID_COLORS[color] : undefined;
+  // any other color is a CSS color, e.g. '#7c3aed'
+  const look = pair ? { backgroundImage: `linear-gradient(135deg, ${pair[0]}, ${pair[1]})` } : color && !themed ? { background: color } : undefined;
+  const sized = typeof size === 'number' ? { width: size, height: size, fontSize: size / 2.4, ...look } : look;
   const classes = cx(
-    'inline-flex shrink-0 items-center justify-center overflow-hidden bg-secondary font-semibold text-white select-none',
+    'inline-flex shrink-0 items-center justify-center overflow-hidden font-semibold select-none',
+    themed || 'bg-secondary text-white',
     typeof size === 'number' ? '[&_svg]:size-1/2' : (SIZES[size] ?? SIZES.default),
-    shape === 'square' ? 'rounded-md' : 'rounded-full',
-    className
+    shape === 'square' ? 'rounded-md' : 'rounded-full'
   );
+  const content = icon ?? children;
   return (
-    <span className={classes} style={sized}>
+    <span {...slot('root', classes, sized)} {...rest}>
       {showImage ? (
-        <img src={src} alt={alt} onError={() => onError?.() !== false && setFailedSrc(src)} className="size-full object-cover" />
+        <img src={src} alt={alt} onError={() => onError?.() !== false && setFailedSrc(src)} {...slot('image', 'size-full object-cover')} />
       ) : (
-        (icon ?? children)
+        content !== undefined && content !== null && content !== false && <span {...slot('text', 'inline-flex items-center justify-center')}>{content}</span>
       )}
     </span>
   );
@@ -78,12 +105,17 @@ export default function Avatar({ src, alt = '', icon, size = 'default', shape = 
  * Overlapping row of avatars. Beyond max.count the rest fold into a "+N" avatar
  * whose popover lists them.
  *
- * @param {{count?: number, style?: object, popover?: object | false}} max   how many to show; style for the
- *        "+N" avatar; popover: false turns the list off, or Popover props such as { trigger: 'click' }
+ * @param {{count?: number, style?: object, popover?: object | false, render?: Function}} max   how many to show;
+ *        style for the "+N" avatar; popover: false turns the list off, or Popover props such as { trigger: 'click' };
+ *        render(count, hidden) gives own content for the "+N" avatar
  * @param {'large'|'default'|'small'|number} size     for avatars that don't set their own
  * @param {'circle'|'square'} shape
+ * @param {object} classNames / styles   class / style per part: root, item, more (data-slot="avatar-group-<part>")
+ * Defaults can come from <ConfigProvider components={{ 'Avatar.Group': {...} }}>.
  */
-function AvatarGroup({ max, size = 'default', shape = 'circle', className, children }) {
+function AvatarGroup(props) {
+  const { max, size = 'default', shape = 'circle', className, style, classNames, styles, children, ...restProps } = useComponentProps('Avatar.Group', props);
+  const slot = slots('avatar-group', { className, style, classNames, styles });
   const all = Children.toArray(children).filter(isValidElement);
   const limit = max?.count ?? all.length;
   const shown = all.slice(0, limit);
@@ -91,18 +123,24 @@ function AvatarGroup({ max, size = 'default', shape = 'circle', className, child
   const corner = shape === 'square' ? 'rounded-md' : 'rounded-full';
   // each avatar gets a ring in the surface color, so overlapping ones stay apart
   const ring = (node, i) => (
-    <span key={node.key ?? i} className={cx('relative inline-flex ring-2 ring-surface dark:ring-surface-dark', corner, i > 0 && '-ms-2')}>
+    <span key={node.key ?? i} {...slot('item', cx('relative inline-flex ring-2 ring-surface dark:ring-surface-dark', corner, i > 0 && '-ms-2'))}>
       {node}
     </span>
   );
   const sized = (el) => cloneElement(el, { size: el.props.size ?? size, shape: el.props.shape ?? shape });
   const more = rest.length > 0 && (
-    <Avatar size={size} shape={shape} style={{ background: 'var(--color-secondary)', ...max?.style }}>
-      +{rest.length}
+    <Avatar
+      size={size}
+      shape={shape}
+      data-slot="avatar-group-more"
+      className={slot.cls('more')}
+      style={slot.sty('more', { background: 'var(--color-secondary)', ...max?.style })}
+    >
+      {max?.render ? max.render(rest.length, rest) : `+${rest.length}`}
     </Avatar>
   );
   return (
-    <span className={cx('inline-flex items-center', className)}>
+    <span {...restProps} {...slot('root', 'inline-flex items-center')}>
       {shown.map((el, i) => ring(sized(el), i))}
       {more &&
         ring(

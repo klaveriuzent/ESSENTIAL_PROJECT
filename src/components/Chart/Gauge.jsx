@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 import { cx } from '../../lib/cx.js';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
-import { ChartFrame } from './ChartFrame.jsx';
+import { ChartFrame, ChartPart } from './ChartFrame.jsx';
+import { useComponentProps } from '../ConfigProvider/componentProps.js';
 import { GAUGE_END, GAUGE_START, bandOf, formatLocaleNumber, gaugeAngle, gaugeBands } from './chartLayouts.js';
 import { statusColor } from './chartRamps.js';
 import { arcPath } from './chartUtils.js';
@@ -24,7 +25,8 @@ const DEFAULT_LOCALE = { target: 'Target' };
  * @param {number} height             overrides the size's height
  * @param {string} color              value arc color when there are no bands (default primary)
  */
-export default function Gauge({
+export default function Gauge(props) {
+  const {
   value,
   min = 0,
   max = 100,
@@ -39,8 +41,11 @@ export default function Gauge({
   locale: localeProp,
   className,
   style,
+  classNames,
+  styles,
   'aria-label': ariaLabel = 'Gauge',
-}) {
+  ...rest // id, data-* reach the root element
+  } = useComponentProps('Gauge', props);
   const locale = useComponentLocale('Gauge', DEFAULT_LOCALE, localeProp);
   const { numberLocale } = useFormatLocale();
   const small = size === 'small';
@@ -114,6 +119,9 @@ export default function Gauge({
     <ChartFrame
       className={className}
       style={style}
+      classNames={classNames}
+      styles={styles}
+      rootProps={rest}
       height={height}
       loading={loading}
       empty={false}
@@ -121,12 +129,12 @@ export default function Gauge({
         target != null && {
           position: 'bottom',
           node: (
-            <div className="mt-1 flex justify-center text-xs text-ink/65 dark:text-ink-dark/65">
-              <span className="inline-flex items-center gap-1.5">
+            <ChartPart part="legend" className="mt-1 flex justify-center text-xs text-ink/65 dark:text-ink-dark/65">
+              <ChartPart as="span" part="legend-item" className="inline-flex items-center gap-1.5">
                 <span aria-hidden="true" className="h-3 w-0.5 rounded-full bg-ink dark:bg-ink-dark" />
                 {locale.target} {text(target)}
-              </span>
-            </div>
+              </ChartPart>
+            </ChartPart>
           ),
         }
       }

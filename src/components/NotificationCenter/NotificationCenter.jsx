@@ -8,6 +8,7 @@ import Badge from '../Badge/Badge.jsx';
 import { FloatingTrigger } from '../Popover/Popover.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { useIcons } from '../ConfigProvider/icons.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { Bell, CheckCheck, CircleAlert, CircleCheck, CircleX, Inbox, Info };
@@ -56,25 +57,40 @@ const triggerButton =
  * @param {boolean} open / onOpenChange
  * @param children                           own trigger instead of the bell
  * @param {object} locale                    texts and `lang` for relative times
+ * @param {(item, { read, origin }) => React.ReactNode} itemRender   draw an item's content yourself; it stays
+ *                                           inside the clickable row (origin is the built-in content)
+ * @param {object} classNames / styles       class / style per part: root (the panel), trigger, badge, popup (the
+ *                                           floating box), header, title, count, read-all, tabs, tab, list, group,
+ *                                           group-title, item, item-icon, item-content, item-title,
+ *                                           item-description, item-time, item-dot, empty, footer
+ *                                           (data-slot="notification-center-<part>")
+ * Defaults for every NotificationCenter can come from <ConfigProvider components={{ NotificationCenter: {...} }}>.
  */
-export default function NotificationCenter({
-  items = [],
-  onItemClick,
-  onRead,
-  onReadAll,
-  onViewAll,
-  groupByDay: grouped = true,
-  tabs = true,
-  count,
-  maxHeight = '26rem',
-  placement = 'bottomRight',
-  open: openProp,
-  onOpenChange,
-  title,
-  locale: localeProp,
-  className,
-  children,
-}) {
+export default function NotificationCenter(props) {
+  const {
+    items = [],
+    onItemClick,
+    onRead,
+    onReadAll,
+    onViewAll,
+    groupByDay: grouped = true,
+    tabs = true,
+    count,
+    maxHeight = '26rem',
+    placement = 'bottomRight',
+    open: openProp,
+    onOpenChange,
+    title,
+    itemRender,
+    locale: localeProp,
+    className,
+    style,
+    classNames,
+    styles,
+    children,
+    ...rest // id, aria-*, data-* reach the panel (the root)
+  } = useComponentProps('NotificationCenter', props);
+  const slot = slots('notification-center', { className, style, classNames, styles });
   const locale = useComponentLocale('NotificationCenter', DEFAULT_LOCALE, localeProp);
   const icons = useIcons(ICONS);
   const [innerOpen, setInnerOpen] = useState(false);
@@ -102,14 +118,58 @@ export default function NotificationCenter({
     onReadAll?.();
   };
 
+  // part classes once per render, not per item
+  const p = {
+    item: slot.cls('item', 'relative flex w-full cursor-pointer items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-black/[0.035] dark:hover:bg-white/5'),
+    itemUnread: slot.cls('item', 'relative flex w-full cursor-pointer items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-black/[0.035] dark:hover:bg-white/5 bg-primary/[0.04] dark:bg-primary/10'),
+    itemSty: slot.sty('item'),
+    avatar: slot.cls('item-icon', 'flex shrink-0'),
+    iconSty: slot.sty('item-icon'),
+    content: slot('item-content', 'min-w-0 flex-1'),
+    titleRead: slot('item-title', 'block text-sm leading-5 text-ink/80 dark:text-ink-dark/80'),
+    titleUnread: slot('item-title', 'block text-sm leading-5 font-semibold'),
+    description: slot('item-description', 'mt-0.5 line-clamp-2 block text-xs leading-[1.125rem] text-ink/65 dark:text-ink-dark/65'),
+    time: slot('item-time', 'mt-1 block text-xs text-ink/65 dark:text-ink-dark/65'),
+    dot: slot('item-dot', 'mt-1.5 size-2 shrink-0 rounded-full bg-primary'),
+    group: slot('group'),
+    groupTitle: slot('group-title', 'sticky top-0 z-[1] border-b border-line bg-surface/95 px-4 py-1.5 text-[11px] font-medium tracking-wide text-ink/65 uppercase backdrop-blur dark:border-line-dark dark:bg-surface-dark/95 dark:text-ink-dark/65'),
+  };
+
   const row = (it) => {
     const read = isRead(it);
     const [typeIcon, tint] = TYPES[it.type] ?? TYPES.default;
     const TypeIcon = icons[typeIcon];
+    const origin = (
+      <>
+        {it.avatar ? (
+          <span data-slot="notification-center-item-icon" className={p.avatar} style={p.iconSty}>
+            <Avatar src={it.avatar.src} variant="gradient" seed={it.avatar.name} size={32}>
+              {initialsOf(it.avatar.name)}
+            </Avatar>
+          </span>
+        ) : (
+          <span data-slot="notification-center-item-icon" className={slot.cls('item-icon', cx('flex size-8 shrink-0 items-center justify-center rounded-md [&_svg]:size-4', tint))} style={p.iconSty}>
+            {it.icon ?? <TypeIcon />}
+          </span>
+        )}
+        <span {...p.content}>
+          <span {...(read ? p.titleRead : p.titleUnread)}>{it.title}</span>
+          {it.description && <span {...p.description}>{it.description}</span>}
+          {it.time && (
+            <span title={fullTime(it.time, locale.lang)} {...p.time}>
+              {relativeTime(it.time, now, locale.lang)}
+            </span>
+          )}
+        </span>
+        {!read && <span aria-label={locale.unread} {...p.dot} />}
+      </>
+    );
     return (
       <li key={it.key}>
         <button
           type="button"
+          data-slot="notification-center-item"
+          data-read={read || undefined}
           onClick={() => {
             if (!read) markRead([it.key]);
             if (onItemClick) {
@@ -117,28 +177,10 @@ export default function NotificationCenter({
               onItemClick(it);
             }
           }}
-          className={cx(
-            'relative flex w-full cursor-pointer items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-black/[0.035] dark:hover:bg-white/5',
-            !read && 'bg-primary/[0.04] dark:bg-primary/10'
-          )}
+          className={read ? p.item : p.itemUnread}
+          style={p.itemSty}
         >
-          {it.avatar ? (
-            <Avatar src={it.avatar.src} variant="gradient" seed={it.avatar.name} size={32} className="shrink-0">
-              {initialsOf(it.avatar.name)}
-            </Avatar>
-          ) : (
-            <span className={cx('flex size-8 shrink-0 items-center justify-center rounded-md [&_svg]:size-4', tint)}>{it.icon ?? <TypeIcon />}</span>
-          )}
-          <span className="min-w-0 flex-1">
-            <span className={cx('block text-sm leading-5', read ? 'text-ink/80 dark:text-ink-dark/80' : 'font-semibold')}>{it.title}</span>
-            {it.description && <span className="mt-0.5 line-clamp-2 block text-xs leading-[1.125rem] text-ink/65 dark:text-ink-dark/65">{it.description}</span>}
-            {it.time && (
-              <span title={fullTime(it.time, locale.lang)} className="mt-1 block text-xs text-ink/65 dark:text-ink-dark/65">
-                {relativeTime(it.time, now, locale.lang)}
-              </span>
-            )}
-          </span>
-          {!read && <span aria-label={locale.unread} className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" />}
+          {itemRender ? itemRender(it, { read, origin }) : origin}
         </button>
       </li>
     );
@@ -146,10 +188,8 @@ export default function NotificationCenter({
 
   const list = grouped
     ? groupByDay(shown, 'time', now).map((g) => (
-        <li key={g.bucket}>
-          <div className="sticky top-0 z-[1] border-b border-line bg-surface/95 px-4 py-1.5 text-[11px] font-medium tracking-wide text-ink/65 uppercase backdrop-blur dark:border-line-dark dark:bg-surface-dark/95 dark:text-ink-dark/65">
-            {locale[g.bucket]}
-          </div>
+        <li key={g.bucket} {...p.group}>
+          <div {...p.groupTitle}>{locale[g.bucket]}</div>
           <ul className="divide-y divide-line dark:divide-line-dark">{g.items.map(row)}</ul>
         </li>
       ))
@@ -161,9 +201,12 @@ export default function NotificationCenter({
       role="tab"
       aria-selected={tab === key}
       onClick={() => setTab(key)}
-      className={cx(
-        'flex cursor-pointer items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium transition-colors',
-        tab === key ? 'bg-surface text-ink shadow-sm dark:bg-white/15 dark:text-ink-dark' : 'text-ink/65 hover:text-ink dark:text-ink-dark/65 dark:hover:text-ink-dark'
+      {...slot(
+        'tab',
+        cx(
+          'flex cursor-pointer items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium transition-colors',
+          tab === key ? 'bg-surface text-ink shadow-sm dark:bg-white/15 dark:text-ink-dark' : 'text-ink/65 hover:text-ink dark:text-ink-dark/65 dark:hover:text-ink-dark'
+        )
       )}
     >
       {label}
@@ -171,22 +214,27 @@ export default function NotificationCenter({
   );
 
   const panel = (
-    <div className={cx('flex w-[22rem] max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-lg bg-surface text-sm dark:bg-surface-dark', className)}>
-      <div className="flex items-center gap-2 border-b border-line px-4 py-3 dark:border-line-dark">
-        <span className="font-semibold">{title ?? locale.title}</span>
-        {unread.length > 0 && <span className="rounded-full bg-primary/10 px-1.5 text-xs font-medium text-primary-strong dark:bg-primary/20 dark:text-primary-light">{locale.newCount(unread.length)}</span>}
+    <div {...rest} {...slot('root', 'flex w-[22rem] max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-lg bg-surface text-sm dark:bg-surface-dark')}>
+      <div {...slot('header', 'flex items-center gap-2 border-b border-line px-4 py-3 dark:border-line-dark')}>
+        <span {...slot('title', 'font-semibold')}>{title ?? locale.title}</span>
+        {unread.length > 0 && (
+          <span {...slot('count', 'rounded-full bg-primary/10 px-1.5 text-xs font-medium text-primary-strong dark:bg-primary/20 dark:text-primary-light')}>{locale.newCount(unread.length)}</span>
+        )}
         <button
           type="button"
           onClick={readAll}
           disabled={!unread.length}
-          className="ml-auto flex cursor-pointer items-center gap-1 rounded px-1.5 py-1 text-xs text-primary transition-colors hover:bg-primary/10 disabled:cursor-default disabled:text-ink/30 disabled:hover:bg-transparent dark:text-primary-light dark:disabled:text-ink-dark/30 [&_svg]:size-3.5"
+          {...slot(
+            'read-all',
+            'ml-auto flex cursor-pointer items-center gap-1 rounded px-1.5 py-1 text-xs text-primary transition-colors hover:bg-primary/10 disabled:cursor-default disabled:text-ink/30 disabled:hover:bg-transparent dark:text-primary-light dark:disabled:text-ink-dark/30 [&_svg]:size-3.5'
+          )}
         >
           <icons.CheckCheck />
           {locale.markAllRead}
         </button>
       </div>
       {tabs && (
-        <div className="border-b border-line px-4 py-2 dark:border-line-dark">
+        <div {...slot('tabs', 'border-b border-line px-4 py-2 dark:border-line-dark')}>
           <div role="tablist" className="inline-flex rounded-md bg-black/5 p-0.5 dark:bg-white/10">
             {tabButton('all', locale.all)}
             {tabButton(
@@ -200,11 +248,9 @@ export default function NotificationCenter({
         </div>
       )}
       {shown.length ? (
-        <ul className="overflow-y-auto overscroll-contain [scrollbar-width:thin]" style={{ maxHeight }}>
-          {list}
-        </ul>
+        <ul {...slot('list', 'overflow-y-auto overscroll-contain [scrollbar-width:thin]', { maxHeight })}>{list}</ul>
       ) : (
-        <div className="flex flex-col items-center gap-2 px-4 py-10 text-center text-ink/65 dark:text-ink-dark/65">
+        <div {...slot('empty', 'flex flex-col items-center gap-2 px-4 py-10 text-center text-ink/65 dark:text-ink-dark/65')}>
           <span className="flex size-11 items-center justify-center rounded-lg bg-black/5 text-ink/65 dark:bg-white/10 dark:text-ink-dark/65 [&_svg]:size-5">
             <icons.Inbox />
           </span>
@@ -218,7 +264,10 @@ export default function NotificationCenter({
             setOpen(false);
             onViewAll();
           }}
-          className="w-full cursor-pointer border-t border-line py-2.5 text-center text-sm font-medium text-primary transition-colors hover:bg-black/[0.035] dark:border-line-dark dark:text-primary-light dark:hover:bg-white/5"
+          {...slot(
+            'footer',
+            'w-full cursor-pointer border-t border-line py-2.5 text-center text-sm font-medium text-primary transition-colors hover:bg-black/[0.035] dark:border-line-dark dark:text-primary-light dark:hover:bg-white/5'
+          )}
         >
           {locale.viewAll}
         </button>
@@ -236,13 +285,17 @@ export default function NotificationCenter({
       role="dialog"
       zIndex={1030}
       popup={panel}
-      panelClassName="rounded-lg border border-line bg-surface text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark"
+      panelAttrs={{ 'data-slot': 'notification-center-popup' }}
+      panelClassName={slot.cls('popup', 'rounded-lg border border-line bg-surface text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark')}
+      panelStyle={slot.sty('popup')}
     >
       {children ?? (
-        <button type="button" aria-label={`${locale.title}${badge ? ` (${badge})` : ''}`} aria-expanded={open} className={triggerButton}>
-          <Badge count={badge} overflowCount={99}>
-            <icons.Bell />
-          </Badge>
+        <button type="button" aria-label={`${locale.title}${badge ? ` (${badge})` : ''}`} aria-expanded={open} {...slot('trigger', triggerButton)}>
+          <span {...slot('badge', 'inline-flex')}>
+            <Badge count={badge} overflowCount={99}>
+              <icons.Bell />
+            </Badge>
+          </span>
         </button>
       )}
     </FloatingTrigger>

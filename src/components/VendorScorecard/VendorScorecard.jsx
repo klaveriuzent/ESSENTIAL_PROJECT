@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { cx } from '../../lib/cx.js';
+import { cx, tw } from '../../lib/cx.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 import { ArrowDownRight, ArrowUpRight } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
 import Tiny from '../Chart/Tiny.jsx';
@@ -40,15 +41,20 @@ const numberText = (v, numberLocale, digits = 1, fixed = false) => {
   }
 };
 
-function GradeBadge({ grade, size = 'default' }) {
+function GradeBadge({ grade, size = 'default', className, style, ...rest }) {
   if (!grade) return null;
   return (
     <span
-      className={cx(
-        'inline-flex items-center justify-center rounded-md font-semibold',
-        size === 'small' ? 'h-6 min-w-6 px-1 text-xs' : 'h-8 min-w-8 px-1.5 text-sm',
-        GRADE_TONE[grade] ?? 'bg-black/[0.06] dark:bg-white/10'
+      {...rest}
+      className={tw(
+        cx(
+          'inline-flex items-center justify-center rounded-md font-semibold',
+          size === 'small' ? 'h-6 min-w-6 px-1 text-xs' : 'h-8 min-w-8 px-1.5 text-sm',
+          GRADE_TONE[grade] ?? 'bg-black/[0.06] dark:bg-white/10'
+        ),
+        className
       )}
+      style={style}
     >
       {grade}
     </span>
@@ -56,12 +62,12 @@ function GradeBadge({ grade, size = 'default' }) {
 }
 
 /** Circular score 0..100 with the number in the middle. */
-function ScoreRing({ score, grade, label, numberLocale }) {
+function ScoreRing({ score, grade, label, numberLocale, slot }) {
   const r = 34;
   const c = 2 * Math.PI * r;
   const filled = score === null ? 0 : (score / 100) * c;
   return (
-    <div className="relative size-24 shrink-0" role="img" aria-label={label}>
+    <div {...slot('ring', 'relative size-24 shrink-0')} role="img" aria-label={label}>
       <svg viewBox="0 0 80 80" className="size-full -rotate-90">
         <circle cx="40" cy="40" r={r} fill="none" strokeWidth="7" className="stroke-black/[0.07] dark:stroke-white/12" />
         <circle cx="40" cy="40" r={r} fill="none" strokeWidth="7" strokeLinecap="round" stroke={RING[grade] ?? 'var(--color-secondary)'} strokeDasharray={`${filled} ${c}`} />
@@ -84,8 +90,14 @@ function ScoreRing({ score, grade, label, numberLocale }) {
  * @param {[number, string][]} grades           [minimum score, grade] pairs (default A ≥ 85, B ≥ 70, C ≥ 55, D)
  * @param {React.ReactNode} extra               content on the right of the header
  * @param {object} locale
+ * @param {object} classNames / styles   class / style per part: root, header, ring, name, grade, description, trend,
+ *        criteria, criterion, criterion-label, bar, fill, value, history
+ *        (parts carry data-slot="vendor-scorecard-<part>")
+ * Defaults for every VendorScorecard can come from <ConfigProvider components={{ VendorScorecard: {...} }}>.
  */
-export default function VendorScorecard({ vendor = {}, criteria = [], max = 5, grades = DEFAULT_GRADES, extra, locale: localeProp, className, style }) {
+export default function VendorScorecard(props) {
+  const { vendor = {}, criteria = [], max = 5, grades = DEFAULT_GRADES, extra, locale: localeProp, className, style, classNames, styles, ...rest } = useComponentProps('VendorScorecard', props);
+  const slot = slots('vendor-scorecard', { className, style, classNames, styles });
   const { ArrowDownRight, ArrowUpRight } = useIcons(ICONS);
   const locale = useComponentLocale('VendorScorecard', DEFAULT_LOCALE, localeProp);
   const { numberLocale } = useFormatLocale();
@@ -97,23 +109,23 @@ export default function VendorScorecard({ vendor = {}, criteria = [], max = 5, g
 
   return (
     <section
-      className={cx('rounded-lg border border-line bg-surface p-4 text-ink sm:p-5 dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark', className)}
-      style={style}
       aria-label={vendor.name}
+      {...rest}
+      {...slot('root', 'rounded-lg border border-line bg-surface p-4 text-ink sm:p-5 dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark')}
     >
-      <div className="flex flex-wrap items-center gap-4">
-        <ScoreRing score={score} grade={grade} numberLocale={numberLocale} label={score === null ? locale.notScored : `${locale.score} ${numberText(score, numberLocale)} / 100, ${locale.grade} ${grade}`} />
+      <div {...slot('header', 'flex flex-wrap items-center gap-4')}>
+        <ScoreRing slot={slot} score={score} grade={grade} numberLocale={numberLocale} label={score === null ? locale.notScored : `${locale.score} ${numberText(score, numberLocale)} / 100, ${locale.grade} ${grade}`} />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <h3 className="truncate text-base font-semibold">{vendor.name}</h3>
-            <GradeBadge grade={grade} />
+            <h3 {...slot('name', 'truncate text-base font-semibold')}>{vendor.name}</h3>
+            <GradeBadge grade={grade} {...slot('grade')} />
           </div>
-          {vendor.description && <p className="text-sm text-ink/65 dark:text-ink-dark/65">{vendor.description}</p>}
+          {vendor.description && <p {...slot('description', 'text-sm text-ink/65 dark:text-ink-dark/65')}>{vendor.description}</p>}
           {trend.delta !== null && (
             <p
-              className={cx(
-                'mt-1 inline-flex items-center gap-1 text-sm',
-                trend.delta >= 0 ? 'text-success dark:text-success-light' : 'text-danger dark:text-danger-light'
+              {...slot(
+                'trend',
+                cx('mt-1 inline-flex items-center gap-1 text-sm', trend.delta >= 0 ? 'text-success dark:text-success-light' : 'text-danger dark:text-danger-light')
               )}
             >
               {trend.delta >= 0 ? <ArrowUpRight className="size-4" aria-hidden="true" /> : <ArrowDownRight className="size-4" aria-hidden="true" />}
@@ -124,22 +136,22 @@ export default function VendorScorecard({ vendor = {}, criteria = [], max = 5, g
         {extra}
       </div>
 
-      <dl className="mt-5 grid gap-3">
+      <dl {...slot('criteria', 'mt-5 grid gap-3')}>
         {criteria.map((c, i) => {
           const v = vendor.scores?.[c.key];
           const has = Number.isFinite(v);
           return (
-            <div key={c.key} className="grid grid-cols-[minmax(7rem,10rem)_1fr_auto] items-center gap-x-3">
-              <dt className="min-w-0 text-sm">
+            <div key={c.key} {...slot('criterion', 'grid grid-cols-[minmax(7rem,10rem)_1fr_auto] items-center gap-x-3')}>
+              <dt {...slot('criterion-label', 'min-w-0 text-sm')}>
                 <div className="truncate">{c.label ?? c.key}</div>
                 <div className="text-xs text-ink/65 dark:text-ink-dark/65">
                   {locale.weight} {shares[i]}%
                 </div>
               </dt>
-              <dd className="h-2 overflow-hidden rounded-full bg-black/[0.07] dark:bg-white/12" aria-hidden="true">
-                {has && <div className="h-full rounded-full bg-primary" style={{ width: `${(Math.min(max, Math.max(0, v)) / max) * 100}%` }} />}
+              <dd {...slot('bar', 'h-2 overflow-hidden rounded-full bg-black/[0.07] dark:bg-white/12')} aria-hidden="true">
+                {has && <div {...slot('fill', 'h-full rounded-full bg-primary', { width: `${(Math.min(max, Math.max(0, v)) / max) * 100}%` })} />}
               </dd>
-              <dd className="w-14 text-right text-sm font-medium tabular-nums">
+              <dd {...slot('value', 'w-14 text-right text-sm font-medium tabular-nums')}>
                 {has ? (
                   <>
                     {numberText(v, numberLocale, 1, true)}
@@ -155,7 +167,7 @@ export default function VendorScorecard({ vendor = {}, criteria = [], max = 5, g
       </dl>
 
       {history.length > 1 && (
-        <div className="mt-5 border-t border-line pt-3 dark:border-line-dark">
+        <div {...slot('history', 'mt-5 border-t border-line pt-3 dark:border-line-dark')}>
           <div className="mb-1 flex items-center justify-between text-xs text-ink/65 dark:text-ink-dark/65">
             <span>{locale.trend}</span>
             <span>
@@ -176,29 +188,43 @@ export default function VendorScorecard({ vendor = {}, criteria = [], max = 5, g
  * @param {{ key, name, scores, history? }[]} vendors
  * @param {{ key, label, weight? }[]} criteria
  * @param {(vendor) => void} onSelect   makes rows clickable (e.g. open the vendor's scorecard)
+ * @param {object} classNames / styles   class / style per part: root, table, thead, header-cell, row, cell, best, grade
+ *        (parts carry data-slot="vendor-scorecard-compare-<part>")
+ * Defaults can come from <ConfigProvider components={{ 'VendorScorecard.Compare': {...} }}>.
  */
-function VendorScorecardCompare({ vendors = [], criteria = [], max = 5, grades = DEFAULT_GRADES, onSelect, locale: localeProp, className, style }) {
+function VendorScorecardCompare(props) {
+  const { vendors = [], criteria = [], max = 5, grades = DEFAULT_GRADES, onSelect, locale: localeProp, className, style, classNames, styles, ...rest } = useComponentProps('VendorScorecard.Compare', props);
+  const slot = slots('vendor-scorecard-compare', { className, style, classNames, styles });
   const locale = useComponentLocale('VendorScorecard', DEFAULT_LOCALE, localeProp);
   const { numberLocale } = useFormatLocale();
   const rows = useMemo(() => rankVendors(vendors, criteria, { max, grades }), [vendors, criteria, max, grades]);
   const shares = weightShares(criteria);
+  // part props worked out once, not per cell
+  const rowProps = slot(
+    'row',
+    cx('border-b border-line last:border-b-0 dark:border-line-dark', onSelect && 'cursor-pointer outline-none hover:bg-black/[0.025] focus-visible:bg-primary/[0.06] dark:hover:bg-white/[0.04]')
+  );
+  const cellCache = {};
+  const cellCls = (base) => (cellCache[base] ??= slot.cls('cell', base));
+  const cellSty = slot.sty('cell');
+  const bestProps = slot('best', 'bg-success/12 font-semibold text-success-strong dark:text-success-light');
 
   return (
-    <div className={cx('overflow-x-auto rounded-lg border border-line bg-surface text-ink dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark', className)} style={style}>
-      <table className="w-full border-collapse text-sm">
-        <thead className="border-b border-line bg-page text-ink/70 dark:border-line-dark dark:bg-page-dark dark:text-ink-dark/70">
+    <div {...rest} {...slot('root', 'overflow-x-auto rounded-lg border border-line bg-surface text-ink dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark')}>
+      <table {...slot('table', 'w-full border-collapse text-sm')}>
+        <thead {...slot('thead', 'border-b border-line bg-page text-ink/70 dark:border-line-dark dark:bg-page-dark dark:text-ink-dark/70')}>
           <tr>
-            <th className="w-12 px-3 py-2 text-center font-medium">{locale.rank}</th>
-            <th className="px-3 py-2 text-left font-medium">{locale.vendor}</th>
+            <th {...slot('header-cell', 'w-12 px-3 py-2 text-center font-medium')}>{locale.rank}</th>
+            <th {...slot('header-cell', 'px-3 py-2 text-left font-medium')}>{locale.vendor}</th>
             {criteria.map((c, i) => (
-              <th key={c.key} className="px-3 py-2 text-right font-medium whitespace-nowrap">
+              <th key={c.key} {...slot('header-cell', 'px-3 py-2 text-right font-medium whitespace-nowrap')}>
                 {c.label ?? c.key}
                 <div className="text-xs font-normal text-ink/65 dark:text-ink-dark/65">{shares[i]}%</div>
               </th>
             ))}
-            <th className="px-3 py-2 text-right font-medium">{locale.overall}</th>
-            <th className="px-3 py-2 text-center font-medium">{locale.grade}</th>
-            <th className="w-28 px-3 py-2 text-left font-medium">{locale.trend}</th>
+            <th {...slot('header-cell', 'px-3 py-2 text-right font-medium')}>{locale.overall}</th>
+            <th {...slot('header-cell', 'px-3 py-2 text-center font-medium')}>{locale.grade}</th>
+            <th {...slot('header-cell', 'w-28 px-3 py-2 text-left font-medium')}>{locale.trend}</th>
           </tr>
         </thead>
         <tbody>
@@ -210,13 +236,10 @@ function VendorScorecardCompare({ vendors = [], criteria = [], max = 5, grades =
                 onClick={onSelect ? () => onSelect(v) : undefined}
                 onKeyDown={onSelect ? (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onSelect(v)) : undefined}
                 tabIndex={onSelect ? 0 : undefined}
-                className={cx(
-                  'border-b border-line last:border-b-0 dark:border-line-dark',
-                  onSelect && 'cursor-pointer outline-none hover:bg-black/[0.025] focus-visible:bg-primary/[0.06] dark:hover:bg-white/[0.04]'
-                )}
+                {...rowProps}
               >
-                <td className="px-3 py-2.5 text-center font-semibold text-ink/65 tabular-nums dark:text-ink-dark/65">{v.rank ?? '—'}</td>
-                <th scope="row" className="px-3 py-2.5 text-left font-medium">
+                <td data-slot="vendor-scorecard-compare-cell" className={cellCls('px-3 py-2.5 text-center font-semibold text-ink/65 tabular-nums dark:text-ink-dark/65')} style={cellSty}>{v.rank ?? '—'}</td>
+                <th scope="row" data-slot="vendor-scorecard-compare-cell" className={cellCls('px-3 py-2.5 text-left font-medium')} style={cellSty}>
                   {v.name}
                   {v.description && <div className="text-xs font-normal text-ink/65 dark:text-ink-dark/65">{v.description}</div>}
                 </th>
@@ -224,9 +247,9 @@ function VendorScorecardCompare({ vendors = [], criteria = [], max = 5, grades =
                   const val = v.scores?.[c.key];
                   const best = v.best?.[c.key];
                   return (
-                    <td key={c.key} className="px-3 py-2.5 text-right tabular-nums">
+                    <td key={c.key} data-slot="vendor-scorecard-compare-cell" className={cellCls('px-3 py-2.5 text-right tabular-nums')} style={cellSty}>
                       {Number.isFinite(val) ? (
-                        <span className={cx('rounded px-1.5 py-0.5', best && 'bg-success/12 font-semibold text-success-strong dark:text-success-light')} title={best ? locale.best : undefined}>
+                        <span {...(best ? { ...bestProps, className: tw('rounded px-1.5 py-0.5', bestProps.className) } : { className: 'rounded px-1.5 py-0.5' })} title={best ? locale.best : undefined}>
                           {numberText(val, numberLocale, 1, true)}
                           {best && <span className="sr-only"> ({locale.best})</span>}
                         </span>
@@ -236,11 +259,11 @@ function VendorScorecardCompare({ vendors = [], criteria = [], max = 5, grades =
                     </td>
                   );
                 })}
-                <td className="px-3 py-2.5 text-right font-semibold tabular-nums">{v.score === null ? '—' : numberText(v.score, numberLocale)}</td>
-                <td className="px-3 py-2.5 text-center">
-                  <GradeBadge grade={v.grade} size="small" />
+                <td data-slot="vendor-scorecard-compare-cell" className={cellCls('px-3 py-2.5 text-right font-semibold tabular-nums')} style={cellSty}>{v.score === null ? '—' : numberText(v.score, numberLocale)}</td>
+                <td data-slot="vendor-scorecard-compare-cell" className={cellCls('px-3 py-2.5 text-center')} style={cellSty}>
+                  <GradeBadge grade={v.grade} size="small" {...slot('grade')} />
                 </td>
-                <td className="px-3 py-1">{history.length > 1 ? <Tiny.Line data={history} height={28} tooltip={false} aria-label={`${locale.trend} ${v.name}`} /> : null}</td>
+                <td data-slot="vendor-scorecard-compare-cell" className={cellCls('px-3 py-1')} style={cellSty}>{history.length > 1 ? <Tiny.Line data={history} height={28} tooltip={false} aria-label={`${locale.trend} ${v.name}`} /> : null}</td>
               </tr>
             );
           })}

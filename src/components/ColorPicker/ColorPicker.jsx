@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { cx } from '../../lib/cx.js';
-import { FIELD_SIZES, fieldBox, useControlled, useFieldProps } from '../Form/context.js';
+import { FIELD_SIZES, fieldBox, useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
 import Input from '../Input/Input.jsx';
 import InputNumber from '../InputNumber/InputNumber.jsx';
 import { FloatingTrigger } from '../Popover/Popover.jsx';
 import Radio from '../Radio/Radio.jsx';
 import { formatColor, hsvToRgb, parseColor, rgbToHsv, sameColor, toCss, withChannel } from './colorUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 const DEFAULT_LOCALE = {
   picker: 'Choose color',
@@ -30,9 +31,9 @@ const HUES = 'linear-gradient(to right, #f00 0%, #ff0 16.66%, #0f0 33.33%, #0ff 
 const SWATCH = { small: 'size-4', middle: 'size-5', large: 'size-6' };
 
 /** Square showing a color over the checkerboard (or the "no color" slash). */
-function Swatch({ color, className }) {
+function Swatch({ color, className, style, ...rest }) {
   return (
-    <span className={cx('relative inline-block shrink-0 overflow-hidden rounded ring-1 ring-black/10 ring-inset dark:ring-white/15', className)} style={color ? CHECKER : EMPTY}>
+    <span {...rest} className={cx('relative inline-block shrink-0 overflow-hidden rounded ring-1 ring-black/10 ring-inset dark:ring-white/15', className)} style={{ ...(color ? CHECKER : EMPTY), ...style }}>
       {color && <span className="absolute inset-0" style={{ background: toCss(color) }} />}
     </span>
   );
@@ -69,7 +70,7 @@ function useDrag(onMove, onEnd) {
 }
 
 /** A horizontal track (hue or opacity) with a round thumb. */
-function Track({ value, max, onChange, onEnd, background, label, valueText, checker }) {
+function Track({ value, max, onChange, onEnd, background, label, valueText, checker, slot }) {
   const drag = useDrag((x) => onChange(x * max), onEnd);
   const keys = (e) => {
     const big = e.shiftKey ? 10 : 1;
@@ -85,7 +86,7 @@ function Track({ value, max, onChange, onEnd, background, label, valueText, chec
     onEnd();
   };
   return (
-    <div {...drag} className="relative h-3 cursor-pointer touch-none rounded-full" style={checker ? CHECKER : undefined}>
+    <div {...drag} {...slot('track', 'relative h-3 cursor-pointer touch-none rounded-full', checker ? CHECKER : undefined)}>
       <div className="absolute inset-0 rounded-full ring-1 ring-black/10 ring-inset dark:ring-white/10" style={{ background }} />
       <div
         role="slider"
@@ -104,7 +105,7 @@ function Track({ value, max, onChange, onEnd, background, label, valueText, chec
 }
 
 /** The panel: saturation / brightness area, hue and opacity tracks, inputs, presets. */
-function Panel({ color, setColor, done, format, setFormat, disabledAlpha, presets, allowClear, onClear, locale }) {
+function Panel({ color, setColor, done, format, setFormat, disabledAlpha, presets, allowClear, onClear, locale, slot }) {
   const c = color ?? { h: 0, s: 0, v: 100, a: 1 };
   const rgb = hsvToRgb(c);
   const area = useDrag((x, y) => setColor({ ...c, s: x * 100, v: (1 - y) * 100 }), done);
@@ -131,11 +132,12 @@ function Panel({ color, setColor, done, format, setFormat, disabledAlpha, preset
   };
 
   return (
-    <div className="flex w-64 flex-col gap-3 p-3">
+    <div {...slot('panel', 'flex w-64 flex-col gap-3 p-3')}>
       <div
         {...area}
-        className="relative h-36 cursor-crosshair touch-none overflow-hidden rounded-md"
-        style={{ background: `linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent), hsl(${c.h} 100% 50%)` }}
+        {...slot('area', 'relative h-36 cursor-crosshair touch-none overflow-hidden rounded-md', {
+          background: `linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent), hsl(${c.h} 100% 50%)`,
+        })}
       >
         <div
           role="slider"
@@ -153,7 +155,7 @@ function Panel({ color, setColor, done, format, setFormat, disabledAlpha, preset
 
       <div className="flex items-center gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-          <Track value={c.h} max={360} onChange={(h) => setColor({ ...c, h: Math.min(359.999, h) })} onEnd={done} background={HUES} label={locale.hue} valueText={`${Math.round(c.h)}°`} />
+          <Track value={c.h} max={360} onChange={(h) => setColor({ ...c, h: Math.min(359.999, h) })} onEnd={done} background={HUES} label={locale.hue} valueText={`${Math.round(c.h)}°`} slot={slot} />
           {!disabledAlpha && (
             <Track
               value={c.a * 100}
@@ -164,13 +166,14 @@ function Panel({ color, setColor, done, format, setFormat, disabledAlpha, preset
               background={`linear-gradient(to right, transparent, ${formatColor({ ...c, a: 1 })})`}
               label={locale.alpha}
               valueText={`${Math.round(c.a * 100)}%`}
+              slot={slot}
             />
           )}
         </div>
-        <Swatch color={color} className="size-8 rounded-md" />
+        <Swatch color={color} {...slot('preview', 'size-8 rounded-md')} />
       </div>
 
-      <div className="flex items-center gap-1.5">
+      <div {...slot('format', 'flex items-center gap-1.5')}>
         <Radio.Group
           optionType="button"
           size="small"
@@ -183,7 +186,7 @@ function Panel({ color, setColor, done, format, setFormat, disabledAlpha, preset
           ]}
         />
       </div>
-      <div className="flex items-center gap-1.5">
+      <div {...slot('inputs', 'flex items-center gap-1.5')}>
         {format === 'hex' && (
           <Input
             size="small"
@@ -234,9 +237,9 @@ function Panel({ color, setColor, done, format, setFormat, disabledAlpha, preset
         )}
       </div>
 
-      {presets?.map((group) => (
-        <div key={group.label} className="flex flex-col gap-1.5 border-t border-line pt-2.5 dark:border-line-dark">
-          <span className="text-xs font-medium text-ink/65 dark:text-ink-dark/65">{group.label}</span>
+      {presets?.map((group, gi) => (
+        <div key={typeof group.label === 'string' ? group.label : gi} {...slot('presets', 'flex flex-col gap-1.5 border-t border-line pt-2.5 dark:border-line-dark')}>
+          <span {...slot('preset-title', 'text-xs font-medium text-ink/65 dark:text-ink-dark/65')}>{group.label}</span>
           <div className="flex flex-wrap gap-1.5">
             {group.colors.map((col) => {
               const parsed = parseColor(col);
@@ -252,9 +255,12 @@ function Panel({ color, setColor, done, format, setFormat, disabledAlpha, preset
                     setColor(parsed);
                     done(parsed);
                   }}
-                  className={cx(
-                    'cursor-pointer rounded-md p-0.5 outline-none focus-visible:ring-2 focus-visible:ring-primary',
-                    active ? 'ring-2 ring-primary' : 'hover:ring-2 hover:ring-black/15 dark:hover:ring-white/25'
+                  {...slot(
+                    'preset',
+                    cx(
+                      'cursor-pointer rounded-md p-0.5 outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                      active ? 'ring-2 ring-primary' : 'hover:ring-2 hover:ring-black/15 dark:hover:ring-white/25'
+                    )
                   )}
                 >
                   <Swatch color={parsed} className="block size-5" />
@@ -267,7 +273,11 @@ function Panel({ color, setColor, done, format, setFormat, disabledAlpha, preset
 
       {allowClear && (
         <div className="flex justify-end border-t border-line pt-2 dark:border-line-dark">
-          <button type="button" onClick={onClear} className="cursor-pointer rounded px-2 py-1 text-xs text-ink/65 hover:bg-black/[0.05] hover:text-danger dark:text-ink-dark/65 dark:hover:bg-white/10">
+          <button
+            type="button"
+            onClick={onClear}
+            {...slot('clear', 'cursor-pointer rounded px-2 py-1 text-xs text-ink/65 hover:bg-black/[0.05] hover:text-danger dark:text-ink-dark/65 dark:hover:bg-white/10')}
+          >
             {locale.clear}
           </button>
         </div>
@@ -292,33 +302,56 @@ function Panel({ color, setColor, done, format, setFormat, disabledAlpha, preset
  * @param {boolean|((color) => ReactNode)} showText   text next to the swatch
  * @param {boolean} open / onOpenChange
  * @param {'small'|'middle'|'large'} size
+ * @param {(panel: ReactNode) => ReactNode} panelRender   wrap the panel, e.g. to add your own colors or a note
+ * @param {string} popupClassName / {object} popupStyle   same as classNames.popup / styles.popup
+ * @param {object} classNames / styles   class / style per part: root (the swatch button), swatch, text, popup,
+ *                                       panel, area, track, preview, format, inputs, presets, preset-title, preset,
+ *                                       clear (parts carry data-slot="color-picker-<part>"; the popup takes only
+ *                                       the class / style)
+ * Other props (data-*, ...) reach the swatch button. Defaults for every ColorPicker can come from
+ * <ConfigProvider components={{ ColorPicker: {...} }}>.
  */
-export default function ColorPicker({
-  value: valueProp,
-  defaultValue = null,
-  onChange,
-  onChangeComplete,
-  format: formatProp,
-  defaultFormat = 'hex',
-  onFormatChange,
-  presets,
-  allowClear = false,
-  disabledAlpha = false,
-  showText = false,
-  open,
-  onOpenChange,
-  placement = 'bottomLeft',
-  size: sizeProp,
-  disabled: disabledProp,
-  status: statusProp,
-  id: idProp,
-  locale: localeProp,
-  className,
-  children,
-  'aria-label': ariaLabel,
-}) {
+export default function ColorPicker(props) {
+  const {
+    value: valueProp,
+    defaultValue = null,
+    onChange,
+    onChangeComplete,
+    format: formatProp,
+    defaultFormat = 'hex',
+    onFormatChange,
+    presets,
+    allowClear = false,
+    disabledAlpha = false,
+    showText = false,
+    panelRender,
+    open,
+    onOpenChange,
+    placement = 'bottomLeft',
+    popupClassName,
+    popupStyle,
+    size: _size, // resolved below, so a preset size sits under the Form size
+    disabled: _disabled,
+    status: statusProp,
+    id: idProp,
+    locale: localeProp,
+    className,
+    style,
+    classNames,
+    styles,
+    children,
+    'aria-label': ariaLabel,
+    ...rest // data-* and other attributes reach the swatch button
+  } = useComponentProps('ColorPicker', props);
+  const slot = slots('color-picker', {
+    className,
+    style,
+    classNames: popupClassName ? { ...classNames, popup: cx(popupClassName, classNames?.popup) } : classNames,
+    styles: popupStyle ? { ...styles, popup: { ...popupStyle, ...styles?.popup } } : styles,
+  });
   const locale = useComponentLocale('ColorPicker', DEFAULT_LOCALE, localeProp);
-  const { size, disabled, status, id, labelId } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp });
+  const preset = useFieldPreset('ColorPicker');
+  const { size, disabled, status, id, labelId } = useFieldProps({ size: props.size, disabled: props.disabled, status: statusProp, id: idProp, preset });
   const [value, setValue] = useControlled(valueProp, defaultValue);
   const [format, setFormatState] = useControlled(formatProp, defaultFormat);
   // keep the exact HSV while dragging: a grey has no hue, so the hue would jump without this
@@ -361,23 +394,45 @@ export default function ColorPicker({
 
   const trigger = children ?? (
     <button
+      {...rest}
       type="button"
       id={id}
       disabled={disabled}
       aria-label={ariaLabel ?? (labelId ? undefined : locale.picker)}
       aria-haspopup="dialog"
-      className={cx(
-        fieldBox({ status, disabled, rounded: 'rounded-md' }),
-        s.h,
-        s.text,
-        'inline-flex cursor-pointer items-center gap-2 px-1 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-none disabled:cursor-not-allowed',
-        text !== null && 'pr-2.5',
-        className
+      {...slot(
+        'root',
+        cx(
+          fieldBox({ status, disabled, rounded: 'rounded-md' }),
+          s.h,
+          s.text,
+          'inline-flex cursor-pointer items-center gap-2 px-1 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-none disabled:cursor-not-allowed',
+          text !== null && 'pr-2.5'
+        )
       )}
     >
-      <Swatch color={color} className={SWATCH[size] ?? SWATCH.middle} />
-      {text !== null && <span className="font-mono text-[0.92em] whitespace-nowrap">{text}</span>}
+      <Swatch color={color} {...slot('swatch', SWATCH[size] ?? SWATCH.middle)} />
+      {text !== null && <span {...slot('text', 'font-mono text-[0.92em] whitespace-nowrap')}>{text}</span>}
     </button>
+  );
+
+  const panel = (
+    <Panel
+      color={color}
+      setColor={setColor}
+      done={done}
+      format={format}
+      setFormat={setFormat}
+      disabledAlpha={disabledAlpha}
+      presets={presets}
+      allowClear={allowClear}
+      onClear={() => {
+        setColor(null);
+        done(null);
+      }}
+      locale={locale}
+      slot={slot}
+    />
   );
 
   return (
@@ -390,24 +445,9 @@ export default function ColorPicker({
       disabled={disabled}
       role="dialog"
       zIndex={1050}
-      panelClassName="rounded-lg border border-line bg-surface text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark"
-      popup={
-        <Panel
-          color={color}
-          setColor={setColor}
-          done={done}
-          format={format}
-          setFormat={setFormat}
-          disabledAlpha={disabledAlpha}
-          presets={presets}
-          allowClear={allowClear}
-          onClear={() => {
-            setColor(null);
-            done(null);
-          }}
-          locale={locale}
-        />
-      }
+      panelClassName={slot.cls('popup', 'rounded-lg border border-line bg-surface text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark')}
+      panelStyle={slot.sty('popup')}
+      popup={panelRender ? panelRender(panel) : panel}
     >
       {trigger}
     </FloatingTrigger>

@@ -29,6 +29,7 @@ import Dropdown from '../Dropdown/Dropdown.jsx';
 import FlowNote from './FlowNote.jsx';
 import Minimap from './Minimap.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 import {
   arrangeGroups,
   boundsOf,
@@ -205,8 +206,14 @@ const toolButton =
  * @param {string} selectedKey           highlights one step
  * @param {boolean} controls             zoom / fit buttons (default true)
  * @param {object} locale
+ * @param {(node, { selected, order, status, issues }) => ReactNode} nodeRender   own caption under a step (in place of
+ *        its title and description); the step card, its links and every click / drag / key stay as they are
+ * @param {object} classNames / styles   class / style per part: root, canvas, group, edge, label, count, node, card,
+ *        caption, toolbar, issues, inspector, controls (data-slot="flow-diagram-<part>"; edge / label are SVG)
+ * Defaults for every FlowDiagram can come from <ConfigProvider components={{ FlowDiagram: {...} }}>.
  */
-export default function FlowDiagram({
+export default function FlowDiagram(props) {
+  const {
   nodes: nodesProp = NONE,
   edges: edgesProp = NONE,
   groups: groupsProp = NONE,
@@ -232,9 +239,15 @@ export default function FlowDiagram({
   selectedKey,
   controls = true,
   locale: localeProp,
+  nodeRender,
   'aria-label': ariaLabel,
   className,
-}) {
+  style,
+  classNames,
+  styles,
+  ...rest // id, data-* reach the root element
+  } = useComponentProps('FlowDiagram', props);
+  const slot = slots('flow-diagram', { className, style, classNames, styles });
   const { Check, CircleAlert, CircleCheck, ClipboardPaste, Clock, Copy, Group, Loader2, Maximize, Minus, Pencil, Plus, Redo2, Scissors, SquareDashed, StickyNote, Trash2, Undo2, Ungroup, Unlink, WandSparkles, X } = useIcons(ICONS);
   const locale = useComponentLocale('FlowDiagram', DEFAULT_LOCALE, localeProp);
   const templates = nodeTemplates?.length ? nodeTemplates : [{ title: locale.newStep }];
@@ -1062,10 +1075,29 @@ export default function FlowDiagram({
   }, [inspected?.key]); // eslint-disable-line react-hooks/exhaustive-deps -- only when another step is opened
   const labelAt = []; // label place of every link, filled while drawing them (for the label editor)
   const midAt = []; // middle of every link and its tone, for the amount pill
-
+  // part classes once per render, not per step / link
+  const groupBase = slot.cls('group', 'absolute rounded-xl border');
+  const groupStyle = styles?.group;
+  const edgeProps = slot('edge');
+  const labelBase = slot.cls('label', 'fill-ink/60 text-[11px] dark:fill-ink-dark/60');
+  const labelStyle = slot.sty('label');
+  const countBase = slot.cls(
+    'count',
+    'pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full border bg-surface px-1.5 text-[10px] leading-4 font-medium whitespace-nowrap tabular-nums shadow-sm dark:bg-surface-dark'
+  );
+  const countStyle = styles?.count;
+  const nodeBase = slot.cls('node', 'absolute transition-opacity');
+  const nodeStyle = styles?.node;
+  const cardBase = slot.cls(
+    'card',
+    'relative mx-auto flex items-center justify-center rounded-xl border bg-surface shadow-sm ring-offset-2 [-webkit-touch-callout:none] ring-offset-page outline-none dark:bg-surface-dark dark:ring-offset-page-dark focus-visible:ring-2 focus-visible:ring-primary'
+  );
+  const cardStyle = styles?.card;
+  const captionProps = slot('caption', 'mt-2 px-1 text-center leading-tight');
 
   return (
     <div
+      {...rest}
       ref={viewRef}
       role="group"
       aria-label={ariaLabel ?? locale.steps}
@@ -1079,20 +1111,22 @@ export default function FlowDiagram({
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
-      className={cx(
-        'relative touch-none overflow-hidden rounded-lg border border-line bg-page outline-none select-none focus-visible:ring-2 focus-visible:ring-primary/30 dark:border-line-dark dark:bg-page-dark',
-        linking ? 'cursor-crosshair' : drag.current?.type === 'pan' ? 'cursor-grabbing' : 'cursor-grab',
-        className
+      {...slot(
+        'root',
+        cx(
+          'relative touch-none overflow-hidden rounded-lg border border-line bg-page outline-none select-none focus-visible:ring-2 focus-visible:ring-primary/30 dark:border-line-dark dark:bg-page-dark',
+          linking ? 'cursor-crosshair' : drag.current?.type === 'pan' ? 'cursor-grabbing' : 'cursor-grab'
+        ),
+        {
+          height,
+          // dotted canvas that moves and scales with the diagram
+          backgroundImage: 'radial-gradient(circle, color-mix(in srgb, currentColor 16%, transparent) 1px, transparent 1.2px)',
+          backgroundSize: `${20 * v.zoom}px ${20 * v.zoom}px`,
+          backgroundPosition: `${v.x}px ${v.y}px`,
+        }
       )}
-      style={{
-        height,
-        // dotted canvas that moves and scales with the diagram
-        backgroundImage: 'radial-gradient(circle, color-mix(in srgb, currentColor 16%, transparent) 1px, transparent 1.2px)',
-        backgroundSize: `${20 * v.zoom}px ${20 * v.zoom}px`,
-        backgroundPosition: `${v.x}px ${v.y}px`,
-      }}
     >
-      <div className="absolute top-0 left-0 origin-top-left" style={{ transform: `translate(${v.x}px, ${v.y}px) scale(${v.zoom})` }}>
+      <div {...slot('canvas', 'absolute top-0 left-0 origin-top-left', { transform: `translate(${v.x}px, ${v.y}px) scale(${v.zoom})` })}>
         {groups.map((g) => {
           const b = boxes.get(g.key);
           if (!b) return null;
@@ -1105,7 +1139,8 @@ export default function FlowDiagram({
               role="group"
               aria-label={g.title}
               onContextMenu={(e) => onGroupContextMenu(e, g)}
-              className={cx('absolute rounded-xl border', selected && 'ring-2 ring-primary/40')}
+              data-slot="flow-diagram-group"
+              className={cx(groupBase, selected && 'ring-2 ring-primary/40')}
               style={{
                 left: b.x,
                 top: b.y,
@@ -1113,6 +1148,7 @@ export default function FlowDiagram({
                 height: b.h,
                 background: `color-mix(in srgb, ${colorVar(color)} 9%, transparent)`,
                 borderColor: `color-mix(in srgb, ${colorVar(color)} 38%, transparent)`,
+                ...groupStyle,
               }}
             >
               {editing ? (
@@ -1228,7 +1264,7 @@ export default function FlowDiagram({
             midAt[i] = { ...center, tone, faded };
             labelAt[i] = { x: center.x, y: center.y - (e.count != null ? 14 : 6) };
             return (
-              <g key={i}>
+              <g key={i} {...edgeProps}>
                 <path d={d} fill="none" strokeWidth={selected ? 2.5 : walked ? 2.25 : 1.75} className={cx(STROKE[tone], faded && 'opacity-30')} markerEnd={`url(#${markerId}-${tone})`} />
                 {(editable || hasEdgeMenus) && (
                   // wide invisible twin: easy to click
@@ -1250,7 +1286,7 @@ export default function FlowDiagram({
                   />
                 )}
                 {e.label && editingEdge !== i && (
-                  <text x={labelAt[i].x} y={labelAt[i].y} textAnchor="middle" className={cx('fill-ink/60 text-[11px] dark:fill-ink-dark/60', faded && 'opacity-40')}>
+                  <text x={labelAt[i].x} y={labelAt[i].y} textAnchor="middle" data-slot="flow-diagram-label" className={cx(labelBase, faded && 'opacity-40')} style={labelStyle}>
                     {e.label}
                   </text>
                 )}
@@ -1279,12 +1315,9 @@ export default function FlowDiagram({
           return (
             <span
               key={`count-${i}`}
-              className={cx(
-                'pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full border bg-surface px-1.5 text-[10px] leading-4 font-medium whitespace-nowrap tabular-nums shadow-sm dark:bg-surface-dark',
-                !color && 'border-line text-ink/65 dark:border-line-dark dark:text-ink-dark/65',
-                faded && 'opacity-40'
-              )}
-              style={{ left: x, top: y, ...(color ? { color: fgVar(color), borderColor: `color-mix(in srgb, ${colorVar(color)} 40%, transparent)` } : {}) }}
+              data-slot="flow-diagram-count"
+              className={cx(countBase, !color && 'border-line text-ink/65 dark:border-line-dark dark:text-ink-dark/65', faded && 'opacity-40')}
+              style={{ left: x, top: y, ...(color ? { color: fgVar(color), borderColor: `color-mix(in srgb, ${colorVar(color)} 40%, transparent)` } : {}), ...countStyle }}
             >
               {typeof e.count === 'number' ? e.count.toLocaleString() : e.count}
             </span>
@@ -1334,7 +1367,7 @@ export default function FlowDiagram({
           const target = linking?.over === n.key;
           const interactive = onNodeClick || selectable || hasMenus || onNodeContextMenu;
           return (
-            <div key={n.key} className={cx('absolute transition-opacity', pathData && !order && 'opacity-35')} style={{ left: p.x, top: p.y, width: BOX_W }}>
+            <div key={n.key} data-slot="flow-diagram-node" className={cx(nodeBase, pathData && !order && 'opacity-35')} style={{ left: p.x, top: p.y, width: BOX_W, ...nodeStyle }}>
               <div
                 data-flow-node={n.key}
                 role={interactive ? 'button' : 'img'}
@@ -1358,9 +1391,9 @@ export default function FlowDiagram({
                   }
                 }}
                 onFocus={(e) => selectable && !byPointer(e) && setSel({ type: 'node', key: n.key })}
+                data-slot="flow-diagram-card"
                 className={cx(
-                  'relative mx-auto flex items-center justify-center rounded-xl border bg-surface shadow-sm ring-offset-2 [-webkit-touch-callout:none] ring-offset-page outline-none dark:bg-surface-dark dark:ring-offset-page-dark',
-                  'focus-visible:ring-2 focus-visible:ring-primary',
+                  cardBase,
                   target
                     ? 'border-primary ring-4 ring-primary/25'
                     : selected
@@ -1375,7 +1408,7 @@ export default function FlowDiagram({
                   n.status === 'waiting' && 'opacity-60',
                   draggable ? 'cursor-grab active:cursor-grabbing' : interactive ? 'cursor-pointer' : 'cursor-default'
                 )}
-                style={{ width: CARD, height: CARD }}
+                style={cardStyle ? { width: CARD, height: CARD, ...cardStyle } : { width: CARD, height: CARD }}
               >
                 <span
                   className="flex size-9 items-center justify-center rounded-lg [&_svg]:size-5"
@@ -1446,9 +1479,15 @@ export default function FlowDiagram({
                     </div>
                   )
                 )}
-              <div className="mt-2 px-1 text-center leading-tight">
-                <div className="truncate text-[13px] font-semibold">{n.title}</div>
-                {n.description && <div className="truncate text-[11px] text-ink/65 dark:text-ink-dark/65">{n.description}</div>}
+              <div {...captionProps}>
+                {nodeRender ? (
+                  nodeRender(n, { selected, order, status: n.status, issues: issuesOf.get(n.key) ?? [] })
+                ) : (
+                  <>
+                    <div className="truncate text-[13px] font-semibold">{n.title}</div>
+                    {n.description && <div className="truncate text-[11px] text-ink/65 dark:text-ink-dark/65">{n.description}</div>}
+                  </>
+                )}
               </div>
             </div>
           );
@@ -1467,7 +1506,7 @@ export default function FlowDiagram({
       {editable && (
         // editor toolbar: add a step, undo / redo, delete the selection
         <div
-          className="absolute top-3 left-3 flex items-center divide-x divide-line overflow-hidden rounded-md border border-line bg-surface shadow-sm dark:divide-line-dark dark:border-line-dark dark:bg-surface-dark"
+          {...slot('toolbar', 'absolute top-3 left-3 flex items-center divide-x divide-line overflow-hidden rounded-md border border-line bg-surface shadow-sm dark:divide-line-dark dark:border-line-dark dark:bg-surface-dark')}
           onPointerDown={(e) => e.stopPropagation()}
         >
           <Dropdown menu={templateMenu()} trigger={['click']} placement="bottomLeft">
@@ -1502,7 +1541,7 @@ export default function FlowDiagram({
       )}
 
       {validate && (
-        <div className="absolute top-3 right-3" style={panelOpen ? { right: inspectorWidth + 12 } : undefined} onPointerDown={(e) => e.stopPropagation()}>
+        <div {...slot('issues', 'absolute top-3 right-3', panelOpen ? { right: inspectorWidth + 12 } : undefined)} onPointerDown={(e) => e.stopPropagation()}>
           {issues.length ? (
             <Dropdown
               trigger={['click']}
@@ -1543,8 +1582,7 @@ export default function FlowDiagram({
         <aside
           data-flow-panel
           aria-label={inspected.title}
-          className="absolute top-0 right-0 bottom-0 z-[2] flex max-w-full touch-auto flex-col border-l border-line bg-surface shadow-lg select-text dark:border-line-dark dark:bg-surface-dark"
-          style={{ width: inspectorWidth }}
+          {...slot('inspector', 'absolute top-0 right-0 bottom-0 z-[2] flex max-w-full touch-auto flex-col border-l border-line bg-surface shadow-lg select-text dark:border-line-dark dark:bg-surface-dark', { width: inspectorWidth })}
           onPointerDown={(e) => e.stopPropagation()}
           onDoubleClick={(e) => e.stopPropagation()}
         >
@@ -1600,10 +1638,14 @@ export default function FlowDiagram({
 
       {controls && (
         <div
-          style={panelOpen ? { right: inspectorWidth + 12 } : undefined}
-          className="absolute right-3 bottom-3 flex flex-col divide-y divide-line overflow-hidden rounded-md border border-line bg-surface shadow-sm dark:divide-line-dark dark:border-line-dark dark:bg-surface-dark"
+          {...slot(
+            'controls',
+            'absolute right-3 bottom-3 flex flex-col divide-y divide-line overflow-hidden rounded-md border border-line bg-surface shadow-sm dark:divide-line-dark dark:border-line-dark dark:bg-surface-dark',
+            panelOpen ? { right: inspectorWidth + 12 } : undefined
+          )}
           onPointerDown={(e) => e.stopPropagation()}
         >
+
           {[
             [locale.zoomIn, <Plus key="i" />, () => zoomAt(1.2)],
             [locale.zoomOut, <Minus key="o" />, () => zoomAt(1 / 1.2)],

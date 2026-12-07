@@ -43,6 +43,7 @@ export const enUS = {
     retry: 'Try again',
     writing: 'Writing the summary…',
     disclaimer: 'Made by AI and may contain mistakes. Check important figures against the document.',
+    sources: 'Sources',
   },
   Alert: { close: 'Close' },
   AmountInWords: {
@@ -363,6 +364,7 @@ export const enUS = {
     min: (name, n, text) => `${name} must be at least ${n}${text ? ' characters' : ''}`,
     max: (name, n, text) => `${name} cannot be longer than ${n}${text ? ' characters' : ''}`,
     pattern: (name) => `${name} does not match the pattern`,
+    optional: 'optional',
   },
   Funnel: {
     conversion: 'Conversion',

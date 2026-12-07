@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { cx } from '../../lib/cx.js';
-import { useControlled, useFieldProps } from '../Form/context.js';
+import { useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 import { markValues, normalize, percentOf, snap, stepFrom } from './sliderUtils.js';
 
 const same = (a, b) => (Array.isArray(a) ? a[0] === b[0] && a[1] === b[1] : a === b);
@@ -23,29 +24,40 @@ const markLabel = (m) => (m && typeof m === 'object' && 'label' in m ? m.label :
  * @param {false|{formatter?, open?}} tooltip   bubble above the handle while hovered, focused or
  *                               dragged; formatter(value) sets its text (null hides it), open forces it
  * @param {'default'|'small'} size
+ * @param {object} classNames / styles   class / style per part: root, rail (the grey line), track (the
+ *                               filled part), dot (a mark's dot on the rail), handle, tooltip, mark (a
+ *                               label under the rail)
+ * Other props (data-*, title, ...) reach the root. Defaults for every Slider can come from
+ * <ConfigProvider components={{ Slider: {...} }}>.
  */
-export default function Slider({
-  value: valueProp,
-  defaultValue,
-  onChange,
-  onChangeComplete,
-  range = false,
-  min = 0,
-  max = 100,
-  step = 1,
-  marks,
-  included = true,
-  tooltip,
-  size = 'default',
-  disabled: disabledProp,
-  id: idProp,
-  className,
-  style,
-  'aria-label': ariaLabel,
-  'aria-labelledby': ariaLabelledby,
-}) {
-  const field = useFieldProps({ disabled: disabledProp, id: idProp });
+export default function Slider(props) {
+  const {
+    value: valueProp,
+    defaultValue,
+    onChange,
+    onChangeComplete,
+    range = false,
+    min = 0,
+    max = 100,
+    step = 1,
+    marks,
+    included = true,
+    tooltip,
+    size = 'default',
+    disabled: _disabled,
+    id: idProp,
+    className,
+    style,
+    classNames,
+    styles,
+    'aria-label': ariaLabel,
+    'aria-labelledby': ariaLabelledby,
+    ...rest
+  } = useComponentProps('Slider', props);
+  const preset = useFieldPreset('Slider');
+  const field = useFieldProps({ disabled: props.disabled, id: idProp, preset });
   const disabled = field.disabled;
+  const slot = slots('slider', { className, style, classNames, styles });
   const [raw, setRaw] = useControlled(valueProp, defaultValue);
   const value = normalize(raw, { range, min, max });
   const values = range ? value : [value];
@@ -134,41 +146,35 @@ export default function Slider({
 
   return (
     <div
-      className={cx(
-        'group relative block touch-none select-none',
-        small ? 'px-1.5 py-2' : 'px-2 py-2.5',
-        disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
-        !/(^|\s)w-/.test(className ?? '') && 'w-full',
-        className
-      )}
-      style={style}
+      {...rest}
+      {...slot('root', cx('group relative block w-full touch-none select-none', small ? 'px-1.5 py-2' : 'px-2 py-2.5', disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'))}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
     >
       <div ref={railRef} className="relative h-1">
-        <div
-          className={cx(
-            'absolute inset-0 rounded-full bg-black/[0.06] transition-colors dark:bg-white/15',
-            !disabled && 'group-hover:bg-black/10 dark:group-hover:bg-white/20'
-          )}
-        />
+        <div {...slot('rail', cx('absolute inset-0 rounded-full bg-black/[0.06] transition-colors dark:bg-white/15', !disabled && 'group-hover:bg-black/10 dark:group-hover:bg-white/20'))} />
         {included && (
           <div
-            className={cx('absolute inset-y-0 rounded-full transition-colors', disabled ? 'bg-ink/25 dark:bg-ink-dark/30' : 'bg-primary/70 group-hover:bg-primary')}
-            style={{ left: `${startPct}%`, width: `${endPct - startPct}%` }}
+            {...slot('track', cx('absolute inset-y-0 rounded-full transition-colors', disabled ? 'bg-ink/25 dark:bg-ink-dark/30' : 'bg-primary/70 group-hover:bg-primary'), {
+              left: `${startPct}%`,
+              width: `${endPct - startPct}%`,
+            })}
           />
         )}
 
         {marksList.map((m) => (
           <span
             key={m}
-            className={cx(
-              'absolute top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-surface dark:bg-surface-dark',
-              inTrack(m) ? (disabled ? 'border-ink/30' : 'border-primary/70') : 'border-line dark:border-line-dark'
+            {...slot(
+              'dot',
+              cx(
+                'absolute top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-surface dark:bg-surface-dark',
+                inTrack(m) ? (disabled ? 'border-ink/30' : 'border-primary/70') : 'border-line dark:border-line-dark'
+              ),
+              { left: `${percentOf(m, min, max)}%` }
             )}
-            style={{ left: `${percentOf(m, min, max)}%` }}
           />
         ))}
 
@@ -195,18 +201,27 @@ export default function Slider({
               onPointerLeave={() => setHover((h) => (h === i ? null : h))}
               onFocus={(e) => e.currentTarget.matches(':focus-visible') && setFocusRing(i)}
               onBlur={() => setFocusRing((f) => (f === i ? null : f))}
-              className={cx(
-                'absolute top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-surface shadow-sm transition-[box-shadow] outline-none dark:bg-surface-dark',
-                small ? 'size-3' : 'size-3.5',
-                disabled ? 'border-ink/30 dark:border-ink-dark/40' : 'border-primary focus-visible:ring-4 focus-visible:ring-primary/25',
-                !disabled && (drag === i || hover === i) && 'ring-4 ring-primary/15'
+              {...slot(
+                'handle',
+                cx(
+                  'absolute top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-surface shadow-sm transition-[box-shadow] outline-none dark:bg-surface-dark',
+                  small ? 'size-3' : 'size-3.5',
+                  disabled ? 'border-ink/30 dark:border-ink-dark/40' : 'border-primary focus-visible:ring-4 focus-visible:ring-primary/25',
+                  !disabled && (drag === i || hover === i) && 'ring-4 ring-primary/15'
+                ),
+                { left: `${percentOf(v, min, max)}%` }
               )}
-              style={{ left: `${percentOf(v, min, max)}%` }}
             >
               {open && text !== null && text !== undefined && text !== '' && (
-                <span className="pointer-events-none absolute bottom-full left-1/2 mb-2.5 -translate-x-1/2 rounded-md bg-neutral-800 px-2 py-1 text-xs font-medium whitespace-nowrap text-white shadow-md dark:bg-neutral-600">
+                <span
+                  {...slot(
+                    'tooltip',
+                    'pointer-events-none absolute bottom-full left-1/2 mb-2.5 -translate-x-1/2 rounded-md bg-neutral-800 px-2 py-1 text-xs font-medium whitespace-nowrap text-white shadow-md dark:bg-neutral-600'
+                  )}
+                >
                   {text}
-                  <span className="absolute top-full left-1/2 size-2 -translate-x-1/2 -translate-y-1 rotate-45 bg-neutral-800 dark:bg-neutral-600" />
+                  {/* the arrow takes the bubble's color, also when classNames.tooltip changes it */}
+                  <span className="absolute top-full left-1/2 size-2 -translate-x-1/2 -translate-y-1 rotate-45 bg-inherit" />
                 </span>
               )}
             </div>
@@ -221,11 +236,14 @@ export default function Slider({
             return (
               <span
                 key={m}
-                className={cx(
-                  'absolute top-0 -translate-x-1/2 text-xs whitespace-nowrap',
-                  inTrack(m) || (!included && values.includes(m)) ? 'text-ink/85 dark:text-ink-dark/85' : 'text-ink/65 dark:text-ink-dark/65'
+                {...slot(
+                  'mark',
+                  cx(
+                    'absolute top-0 -translate-x-1/2 text-xs whitespace-nowrap',
+                    inTrack(m) || (!included && values.includes(m)) ? 'text-ink/85 dark:text-ink-dark/85' : 'text-ink/65 dark:text-ink-dark/65'
+                  ),
+                  { left: `${percentOf(m, min, max)}%`, ...(mark && typeof mark === 'object' && 'label' in mark ? mark.style : null) }
                 )}
-                style={{ left: `${percentOf(m, min, max)}%`, ...(mark && typeof mark === 'object' && 'label' in mark ? mark.style : null) }}
               >
                 {markLabel(mark)}
               </span>

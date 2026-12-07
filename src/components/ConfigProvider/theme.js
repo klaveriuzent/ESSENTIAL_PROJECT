@@ -28,7 +28,19 @@ export const THEME_VARS = {
   ink: '--color-ink',
   inkDark: '--color-ink-dark',
   fontFamily: '--font-sans',
+  // shape and density
+  radiusSm: '--radius-sm',
+  radiusMd: '--radius-md',
+  radiusLg: '--radius-lg',
+  radiusXl: '--radius-xl',
+  // the Tailwind spacing step (default 0.25rem): heights, paddings and gaps are multiples of it, so a
+  // smaller value makes everything inside denser, a larger one roomier
+  spacing: '--spacing',
 };
+
+// borderRadius: one value (the medium radius, default 0.375rem) that scales the others with it;
+// radiusSm / radiusLg / ... given next to it still win
+const RADIUS_SCALE = { radiusSm: 2 / 3, radiusMd: 1, radiusLg: 4 / 3, radiusXl: 2 };
 
 // a brand color given without its dark-mode text shade gets a lighter mix of itself
 // and a darker one for text on its own tint
@@ -39,9 +51,16 @@ const LIGHT_OF = { primary: 'primaryLight', secondary: 'secondaryLight', success
 export function themeVars(theme) {
   const vars = {};
   if (!theme) return vars;
-  for (const [key, value] of Object.entries(theme)) {
-    if (value != null && value !== '' && THEME_VARS[key]) vars[THEME_VARS[key]] = value;
+  if (theme.borderRadius != null && theme.borderRadius !== '') {
+    const r = typeof theme.borderRadius === 'number' ? `${theme.borderRadius}px` : theme.borderRadius;
+    for (const [key, f] of Object.entries(RADIUS_SCALE)) vars[THEME_VARS[key]] = f === 1 ? r : `calc(${r} * ${+f.toFixed(4)})`;
   }
+  for (const [key, value] of Object.entries(theme)) {
+    // numbers are pixels: { radiusMd: 8, spacing: 3 }
+    if (value != null && value !== '' && THEME_VARS[key]) vars[THEME_VARS[key]] = typeof value === 'number' ? `${value}px` : value;
+  }
+  // the bare `rounded` class follows the small radius
+  if (vars['--radius-sm']) vars['--radius'] = vars['--radius-sm'];
   for (const [base, light] of Object.entries(LIGHT_OF)) {
     if (theme[base] && !theme[light]) vars[THEME_VARS[light]] = `color-mix(in oklab, ${theme[base]} 55%, white)`;
   }

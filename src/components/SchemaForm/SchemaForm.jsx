@@ -5,6 +5,7 @@ import { useIcons } from '../ConfigProvider/icons.js';
 import Form from '../Form/Form.jsx';
 import { useFieldProps } from '../Form/context.js';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 import AutoComplete from '../AutoComplete/AutoComplete.jsx';
 import Button from '../Button/Button.jsx';
 import Cascader from '../Cascader/Cascader.jsx';
@@ -116,8 +117,14 @@ function WidgetHost({ component: Component, ...props }) {
  * @param layout / columns     override the schema's
  * @param labelCol / wrapperCol / size / disabled / variant / requiredMark / colon / name   passed to Form
  * @param {object} locale      { submit, reset, yes, no, empty, upload, signature, mustCheck(label), unknownType(type) }
+ * @param itemClassNames / itemStyles   passed to Form: classNames / styles for every Form.Item (label, control, ...)
+ * @param {object} classNames / styles   class / style per part: root, section, title, description, grid, field,
+ *        label, value, actions (data-slot="schema-form-<part>"; while editing the root is the Form element,
+ *        data-slot="form", and each field is a Form.Item, data-slot="form-item"; label / value are read-only only)
+ * Defaults for every SchemaForm can come from <ConfigProvider components={{ SchemaForm: {...} }}>.
  */
-function SchemaForm({
+function SchemaForm(props) {
+  const {
   schema,
   form: formProp,
   initialValues,
@@ -140,8 +147,15 @@ function SchemaForm({
   colon,
   name,
   locale: localeProp,
+  itemClassNames,
+  itemStyles,
   className,
-}) {
+  style,
+  classNames,
+  styles,
+  ...rest // id, aria-*, data-* reach the root element
+  } = useComponentProps('SchemaForm', props);
+  const slot = slots('schema-form', { className, style, classNames, styles });
   const { Paperclip } = useIcons(ICONS);
   const locale = useComponentLocale('SchemaForm', DEFAULT_LOCALE, localeProp);
   const fmt = useFormatLocale();
@@ -210,11 +224,18 @@ function SchemaForm({
     return text === '' ? <span className="text-ink/65 dark:text-ink-dark/65">{locale.empty}</span> : <span className="whitespace-pre-line">{text}</span>;
   };
 
+  // part props once per render, not per field
+  const sectionProps = slot('section', 'm-0 min-w-0 border-0 p-0 [&+fieldset]:mt-2 [&+fieldset]:border-t [&+fieldset]:border-line [&+fieldset]:pt-5 dark:[&+fieldset]:border-line-dark');
+  const titleProps = slot('title', 'float-left mb-1 w-full p-0 text-base font-semibold text-ink dark:text-ink-dark');
+  const descriptionProps = slot('description', 'clear-both mb-4 text-sm text-ink/65 dark:text-ink-dark/65');
+  const labelProps = slot('label', 'text-sm text-ink/65 dark:text-ink-dark/65');
+  const valueProps = slot('value', 'mt-0.5 break-words text-sm');
+  const fieldStyle = slot.sty('field');
   const renderSection = (section, body, Grid = 'div') => (
-    <fieldset key={section.key} className="m-0 min-w-0 border-0 p-0 [&+fieldset]:mt-2 [&+fieldset]:border-t [&+fieldset]:border-line [&+fieldset]:pt-5 dark:[&+fieldset]:border-line-dark">
-      {section.title && <legend className="float-left mb-1 w-full p-0 text-base font-semibold text-ink dark:text-ink-dark">{section.title}</legend>}
-      {section.description && <p className="clear-both mb-4 text-sm text-ink/65 dark:text-ink-dark/65">{section.description}</p>}
-      <Grid className={cx('clear-both grid gap-x-4', GRID_CLASS[section.columns], section.title && !section.description && 'pt-3')}>{body}</Grid>
+    <fieldset key={section.key} {...sectionProps}>
+      {section.title && <legend {...titleProps}>{section.title}</legend>}
+      {section.description && <p {...descriptionProps}>{section.description}</p>}
+      <Grid {...slot('grid', cx('clear-both grid gap-x-4', GRID_CLASS[section.columns], section.title && !section.description && 'pt-3'))}>{body}</Grid>
     </fieldset>
   );
 
@@ -222,7 +243,7 @@ function SchemaForm({
 
   if (readOnly) {
     return (
-      <div className={cx('text-ink dark:text-ink-dark', className)}>
+      <div {...rest} {...slot('root', 'text-ink dark:text-ink-dark')}>
         {sections.map((section) =>
           renderSection(
             section,
@@ -231,9 +252,9 @@ function SchemaForm({
               .map((f) => {
                 const widget = widgetOf(f.type);
                 return (
-                  <div key={f.key} className={cx('mb-4 min-w-0', spanClass(f.span, section.columns), f.type === 'lineitems' && 'col-span-full')}>
-                    <dt className="text-sm text-ink/65 dark:text-ink-dark/65">{f.label}</dt>
-                    <dd className="mt-0.5 break-words text-sm">{renderReadOnlyValue(f, widget, values[f.name])}</dd>
+                  <div key={f.key} {...slot('field', cx('mb-4 min-w-0', spanClass(f.span, section.columns), f.type === 'lineitems' && 'col-span-full'))}>
+                    <dt {...labelProps}>{f.label}</dt>
+                    <dd {...valueProps}>{renderReadOnlyValue(f, widget, values[f.name])}</dd>
                   </div>
                 );
               }),
@@ -260,7 +281,11 @@ function SchemaForm({
       variant={variant}
       requiredMark={requiredMark}
       colon={colon}
-      className={className}
+      itemClassNames={itemClassNames}
+      itemStyles={itemStyles}
+      {...rest}
+      className={slot.cls('root')}
+      style={slot.sty('root')}
     >
       {sections.map((section) =>
         renderSection(
@@ -286,7 +311,8 @@ function SchemaForm({
                   extra={f.help}
                   valuePropName={widget.valuePropName ?? 'value'}
                   trigger={widget.trigger ?? 'onChange'}
-                  className={span || undefined}
+                  className={slot.cls('field', span) || undefined}
+                  style={fieldStyle}
                 >
                   {renderControl(f, widget, isDisabled(f, values))}
                 </Form.Item>
@@ -295,7 +321,8 @@ function SchemaForm({
         )
       )}
       {actions === true ? (
-        <div className="flex flex-wrap gap-2 pt-1">
+        <div {...slot('actions', 'flex flex-wrap gap-2 pt-1')}>
+
           <Button type="primary" htmlType="submit" disabled={disabled}>
             {locale.submit}
           </Button>

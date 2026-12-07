@@ -1,5 +1,5 @@
-import { cx } from '../../lib/cx.js';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 import { terbilang } from './terbilang.js';
 
 const DEFAULT_LOCALE = {
@@ -20,21 +20,29 @@ const DEFAULT_LOCALE = {
  * @param {string} suffix                  appended text, e.g. 'saja' / 'only'
  * @param {ReactNode|false} label          text before the words, default locale.label; false hides it
  * @param {object} locale                  override texts ({ label })
+ * @param {object} classNames / styles     class / style per part: root, label, text
+ *                                         (parts carry data-slot="amount-in-words-<part>")
+ * Defaults for every AmountInWords can come from <ConfigProvider components={{ AmountInWords: {...} }}>.
  */
-export default function AmountInWords({
-  value,
-  lang: langProp,
-  currency = 'rupiah',
-  fraction = 'point',
-  centWord = 'sen',
-  precision = 2,
-  capitalize = 'sentence',
-  suffix,
-  label,
-  locale: localeProp,
-  className,
-  ...rest
-}) {
+export default function AmountInWords(props) {
+  const {
+    value,
+    lang: langProp,
+    currency = 'rupiah',
+    fraction = 'point',
+    centWord = 'sen',
+    precision = 2,
+    capitalize = 'sentence',
+    suffix,
+    label,
+    locale: localeProp,
+    className,
+    style,
+    classNames,
+    styles,
+    ...rest
+  } = useComponentProps('AmountInWords', props);
+  const slot = slots('amount-in-words', { className, style, classNames, styles });
   const locale = useComponentLocale('AmountInWords', DEFAULT_LOCALE, localeProp);
   const fmt = useFormatLocale();
   const lang = langProp ?? (fmt.lang === 'id' ? 'id' : 'en');
@@ -46,9 +54,9 @@ export default function AmountInWords({
   }
   const shownLabel = label === undefined ? locale.label : label;
   return (
-    <p className={cx('text-sm leading-relaxed text-ink dark:text-ink-dark', className)} {...rest}>
-      {shownLabel !== false && shownLabel != null && <span className="mr-1 text-ink/65 dark:text-ink-dark/65">{shownLabel}:</span>}
-      <span className="italic">{text}</span>
+    <p {...slot('root', 'text-sm leading-relaxed text-ink dark:text-ink-dark')} {...rest}>
+      {shownLabel !== false && shownLabel != null && <span {...slot('label', 'mr-1 text-ink/65 dark:text-ink-dark/65')}>{shownLabel}:</span>}
+      <span {...slot('text', 'italic')}>{text}</span>
     </p>
   );
 }

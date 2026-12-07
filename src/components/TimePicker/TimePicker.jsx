@@ -1,12 +1,13 @@
 import { useRef } from 'react';
 import { Clock } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { HEIGHT, ROUNDED, cx, unless } from '../../lib/cx.js';
-import { FIELD_SIZES, fieldBox, fullWidthUnless, useControlled, useFieldProps } from '../Form/context.js';
+import { cx } from '../../lib/cx.js';
+import { FIELD_SIZES, fieldBox, useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 import { formatTime, parseValue } from './time.js';
 import TimeInput from './TimeInput.jsx';
-import { ClearButton, clockClass } from './shared.jsx';
+import { ClearButton, clockClass, withPopup } from './shared.jsx';
 import TimeRangePicker, { DEFAULT_LOCALE } from './TimeRangePicker.jsx';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
@@ -26,33 +27,48 @@ const ICONS = { Clock };
  * @param {boolean} allowClear
  * @param {boolean} readOnly
  * @param {object} locale            texts (placeholder, hour, minute, second, now, ok, clear, am, pm, ...)
+ * @param {() => ReactNode} renderExtraFooter   content above the Now / OK row of the popup
+ * @param {string} popupClassName / {object} popupStyle   same as classNames.popup / styles.popup
+ * @param {object} classNames / styles   class / style per part: root, input, suffix, clear, popup, columns, column,
+ *                                       column-title, cell, extra, footer, now, ok (data-slot="time-picker-<part>")
+ * Other props (name, aria-*, onBlur, ...) reach the native <input>. Defaults for every TimePicker can come from
+ * <ConfigProvider components={{ TimePicker: {...} }}>.
  */
-function TimePicker({
-  value: valueProp,
-  defaultValue = null,
-  onChange,
-  showSeconds = false,
-  use12Hours = false,
-  hourStep = 1,
-  minuteStep = 1,
-  secondStep = 1,
-  min,
-  max,
-  disabledTime,
-  allowClear = true,
-  readOnly = false,
-  placeholder,
-  size: sizeProp,
-  status: statusProp,
-  disabled: disabledProp,
-  id: idProp,
-  variant: variantProp,
-  className,
-  locale,
-  ...rest
-}) {
+function TimePicker(props) {
+  const {
+    value: valueProp,
+    defaultValue = null,
+    onChange,
+    showSeconds = false,
+    use12Hours = false,
+    hourStep = 1,
+    minuteStep = 1,
+    secondStep = 1,
+    min,
+    max,
+    disabledTime,
+    allowClear = true,
+    readOnly = false,
+    placeholder,
+    renderExtraFooter,
+    popupClassName,
+    popupStyle,
+    size: _size, // resolved below, so a preset size sits under the Form size
+    status: statusProp,
+    disabled: _disabled,
+    id: idProp,
+    variant: _variant,
+    className,
+    style,
+    classNames,
+    styles,
+    locale,
+    ...rest // reaches the native <input>
+  } = useComponentProps('TimePicker', props);
+  const slot = slots('time-picker', { className, style, ...withPopup(classNames, styles, popupClassName, popupStyle) });
   const { Clock } = useIcons(ICONS);
-  const { size, status, disabled, variant, id } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
+  const preset = useFieldPreset('TimePicker');
+  const { size, status, disabled, variant, id } = useFieldProps({ size: props.size, disabled: props.disabled, status: statusProp, id: idProp, variant: props.variant, preset });
   const [value, setValue] = useControlled(valueProp, defaultValue);
   const texts = useComponentLocale('TimePicker', DEFAULT_LOCALE, locale);
   const s = FIELD_SIZES[size];
@@ -70,15 +86,7 @@ function TimePicker({
     <span
       ref={boxRef}
       onClick={() => inputRef.current?.focus()}
-      className={cx(
-        'group/field flex cursor-text items-center gap-2',
-        fullWidthUnless(className),
-        unless(className, s.h, HEIGHT),
-        s.px,
-        s.text,
-        fieldBox({ status, disabled, variant, rounded: unless(className, 'rounded-md', ROUNDED) }),
-        className
-      )}
+      {...slot('root', cx('group/field flex w-full cursor-text items-center gap-2', s.h, s.px, s.text, fieldBox({ status, disabled, variant, rounded: 'rounded-md' })))}
     >
       <TimeInput
         value={value}
@@ -98,12 +106,16 @@ function TimePicker({
         id={id}
         anchorRef={boxRef}
         inputRef={inputRef}
+        slot={slot}
+        renderExtraFooter={renderExtraFooter}
         inputProps={{ 'aria-invalid': status === 'error' || undefined, ...rest }}
       />
-      <Clock aria-hidden="true" className={clockClass(clearable)} />
+      <Clock aria-hidden="true" {...slot('suffix', clockClass(clearable))} />
       {clearable && (
         <ClearButton
+          slot={slot}
           label={texts.clear}
+
           onClick={(e) => {
             e.stopPropagation();
             change(null);

@@ -1,4 +1,5 @@
 import Line from './Line.jsx';
+import { useComponentProps } from '../ConfigProvider/componentProps.js';
 
 /**
  * Area chart: a Line with the space below it filled.
@@ -8,7 +9,9 @@ import Line from './Line.jsx';
  * meta, yAxis, loading) plus:
  * @param {boolean} stack          stack the series; missing values count as 0
  * @param {number} areaOpacity     fill opacity, default 0.2 stacked / 0.12 otherwise
+ * Defaults can come from <ConfigProvider components={{ Area: {...} }}> (a Line preset applies too).
  */
-export default function Area({ 'aria-label': ariaLabel = 'Area chart', ...props }) {
-  return <Line {...props} area aria-label={ariaLabel} />;
+export default function Area(props) {
+  const { 'aria-label': ariaLabel = 'Area chart', ...rest } = useComponentProps('Area', props);
+  return <Line {...rest} area aria-label={ariaLabel} />;
 }

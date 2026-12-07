@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
-import { cx } from '../../lib/cx.js';
 import { bars } from './barcodeUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 const DEFAULT_LOCALE = {
   label: 'Barcode',
@@ -20,8 +20,12 @@ const DEFAULT_LOCALE = {
  * @param {string} bgColor     background (default #fff; scanners need light behind the bars)
  * @param {boolean} showText   the value as text under the bars (default true)
  * @param {number} fontSize    px, default 14
+ * @param {object} classNames / styles   class / style per part: root, bars (the group of bars), text, error
+ *                             (data-slot="barcode-<part>")
+ * Defaults for every Barcode can come from <ConfigProvider components={{ Barcode: {...} }}>.
  */
-export default function Barcode({
+export default function Barcode(props) {
+  const {
   value = '',
   height = 60,
   barWidth = 2,
@@ -33,8 +37,12 @@ export default function Barcode({
   locale: localeProp,
   className,
   style,
+  classNames,
+  styles,
   'aria-label': ariaLabel,
-}) {
+  ...rest // id, data-* reach the root element
+  } = useComponentProps('Barcode', props);
+  const slot = slots('barcode', { className, style, classNames, styles });
   const locale = useComponentLocale('Barcode', DEFAULT_LOCALE, localeProp);
   const drawn = useMemo(() => {
     try {
@@ -46,8 +54,8 @@ export default function Barcode({
 
   if (!drawn) {
     return (
-      <div role="img" aria-label={locale.invalid} className={cx('inline-flex items-center rounded border border-danger/40 px-3 py-2 text-xs text-danger', className)} style={style}>
-        {locale.invalid}
+      <div role="img" aria-label={locale.invalid} {...rest} {...slot('root', 'inline-flex items-center rounded border border-danger/40 px-3 py-2 text-xs text-danger')}>
+        <span {...slot('error')}>{locale.invalid}</span>
       </div>
     );
   }
@@ -64,17 +72,17 @@ export default function Barcode({
       width={w}
       height={h}
       viewBox={`0 0 ${w} ${h}`}
-      className={cx('block max-w-full', className)}
-      style={{ height: 'auto', ...style }}
+      {...rest}
+      {...slot('root', 'block max-w-full', { height: 'auto' })}
     >
       <rect width={w} height={h} fill={bgColor} />
-      <g fill={color} shapeRendering="crispEdges">
+      <g fill={color} shapeRendering="crispEdges" {...slot('bars')}>
         {drawn.bars.map(([x, bw]) => (
           <rect key={x} x={x * barWidth} y={pad} width={bw * barWidth} height={height} />
         ))}
       </g>
       {showText && (
-        <text x={w / 2} y={pad + height + fontSize * 1.15} textAnchor="middle" fontSize={fontSize} fill={color} fontFamily="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letterSpacing="0.08em">
+        <text x={w / 2} y={pad + height + fontSize * 1.15} textAnchor="middle" fontSize={fontSize} fill={color} fontFamily="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letterSpacing="0.08em" {...slot('text')}>
           {value}
         </text>
       )}

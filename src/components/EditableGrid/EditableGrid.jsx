@@ -1,7 +1,8 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Plus, Redo2, Trash2, Undo2 } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
+import { cx, tw } from '../../lib/cx.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 import Button from '../Button/Button.jsx';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
 import { useControlled, useFieldProps } from '../Form/context.js';
@@ -70,7 +71,8 @@ const defaultCreateRow = (rowKey) => () => ({ [rowKey]: `new-${Date.now().toStri
  *                              required: boolean | (row) => boolean|message (checked on empty cells),
  *                              min, max, precision, validate(value, row) => message (filled cells), readOnly,
  *                              cellStatus(value, row, rowIndex) => 'error'|'warning'|'success' (cell tint),
- *                              summary: 'sum'|'avg'|'min'|'max'|'count'|fn, format(value), parse(text) }]
+ *                              summary: 'sum'|'avg'|'min'|'max'|'count'|fn, format(value), parse(text),
+ *                              onCell(row, rowIndex) => { className, style, ...props } for that <td> }]
  * @param {object[]} value / defaultValue   rows (objects keyed by column key)
  * @param {(rows, info) => void} onChange   every change, with { errors } (Map "row:key" -> problem)
  * @param {string} rowKey      field that identifies a row (default 'key'); new rows get one from createRow
@@ -81,8 +83,14 @@ const defaultCreateRow = (rowKey) => () => ({ [rowKey]: `new-${Date.now().toStri
  * @param {boolean} readOnly        navigate and copy only
  * @param {'middle'|'small'} size
  * @param {object} locale
+ * @param {string|(row, index) => string} rowClassName   classes for a body row
+ * @param {object} classNames / styles   class / style per part: root, scroll, table, thead, header-row, header-cell,
+ *                              row-number, tbody, row, cell, summary, summary-cell, empty, footer, status
+ *                              (parts carry data-slot="editable-grid-<part>")
+ * Defaults for every EditableGrid can come from <ConfigProvider components={{ EditableGrid: {...} }}>.
  */
-export default function EditableGrid({
+export default function EditableGrid(props) {
+  const {
   columns = [],
   value: valueProp,
   defaultValue = [],
@@ -97,14 +105,20 @@ export default function EditableGrid({
   readOnly: readOnlyProp = false,
   size = 'middle',
   locale: localeProp,
+  rowClassName,
   className,
   style,
+  classNames,
+  styles,
   id: idProp,
   'aria-label': ariaLabel,
-}) {
+  ...restProps // data-* reach the root element
+  } = useComponentProps('EditableGrid', props);
+  const slot = slots('editable-grid', { className, style, classNames, styles });
   const { Plus, Redo2, Trash2, Undo2 } = useIcons(ICONS);
   const locale = useComponentLocale('EditableGrid', DEFAULT_LOCALE, localeProp);
-  const field = useFieldProps({ disabled: readOnlyProp || undefined, id: idProp });
+  // own readOnly > Form disabled > a ConfigProvider components preset
+  const field = useFieldProps({ disabled: props.readOnly || undefined, id: idProp, preset: readOnlyProp && !props.readOnly ? { disabled: true } : undefined });
   const readOnly = field.disabled;
   const fmt = useFormatLocale();
   const numbers = { group: fmt.groupSeparator ?? '.', decimal: fmt.decimalSeparator ?? ',' };
@@ -328,6 +342,22 @@ export default function EditableGrid({
   const hasSummary = columns.some((c) => c.summary);
   const rowH = ROW_H[size] ?? ROW_H.middle;
   const alignOf = (c) => c.align ?? (c.type === 'number' || c.type === 'currency' ? 'right' : 'left');
+  // part classes once per render, not per cell
+  const headCellBase = slot.cls('header-cell', 'truncate border-r border-b border-line px-2 py-1.5 text-xs font-semibold tracking-wide text-ink/65 uppercase last:border-r-0 dark:border-line-dark dark:text-ink-dark/65');
+  const headCellStyle = slot.sty('header-cell');
+  const numBase = slot.cls(
+    'row-number',
+    'sticky left-0 z-[1] border-r border-b border-line bg-page p-0 text-center text-xs font-normal text-ink/65 tabular-nums dark:border-line-dark dark:bg-page-dark dark:text-ink-dark/65'
+  );
+  const numStyle = slot.sty('row-number');
+  const rowBase = slot.cls('row', 'group/row');
+  const rowStyle = slot.sty('row');
+  const cellBase = slot.cls('cell', 'relative border-r border-b border-line p-0 last:border-r-0 dark:border-line-dark');
+  const cellStyle = slot.sty('cell');
+  const sumCellBase = slot.cls('summary-cell', 'border-t border-r border-line bg-page px-2 py-1.5 font-semibold last:border-r-0 dark:border-line-dark dark:bg-page-dark');
+  const sumCellStyle = slot.sty('summary-cell');
+  /** a class from column.onCell wins over the cell's defaults */
+  const withOwn = (base, own) => (own ? tw(base, own) : base);
   const editorClass =
     'absolute inset-0 z-[2] w-full min-w-0 rounded-none border-2 border-primary bg-surface px-1.5 text-sm text-ink outline-none dark:bg-surface-dark dark:text-ink-dark';
 
@@ -379,11 +409,8 @@ export default function EditableGrid({
   };
 
   return (
-    <div
-      className={cx('overflow-hidden rounded-md border border-line bg-surface text-sm text-ink dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark', className)}
-      style={style}
-    >
-      <div className="overflow-auto" style={{ maxHeight: height }}>
+    <div {...restProps} {...slot('root', 'overflow-hidden rounded-md border border-line bg-surface text-sm text-ink dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark')}>
+      <div {...slot('scroll', 'overflow-auto', { maxHeight: height })}>
         <div
           ref={gridRef}
           id={field.id}
@@ -401,17 +428,20 @@ export default function EditableGrid({
           onPaste={onPaste}
           className="relative outline-none focus-visible:[&_[data-active=true]]:ring-primary"
         >
-          <table className="w-full table-fixed border-separate border-spacing-0">
+          <table {...slot('table', 'w-full table-fixed border-separate border-spacing-0')}>
             <colgroup>
               {showRowNumbers && <col style={{ width: 48 }} />}
               {columns.map((c) => (
                 <col key={c.key} style={c.width ? { width: c.width } : undefined} />
               ))}
             </colgroup>
-            <thead className="sticky top-0 z-[3] bg-page dark:bg-page-dark">
-              <tr role="row" aria-rowindex={1}>
+            <thead {...slot('thead', 'sticky top-0 z-[3] bg-page dark:bg-page-dark')}>
+              <tr role="row" aria-rowindex={1} {...slot('header-row')}>
                 {showRowNumbers && (
-                  <th role="columnheader" className="sticky left-0 z-[1] border-r border-b border-line bg-page px-2 text-center text-xs font-semibold text-ink/65 dark:border-line-dark dark:bg-page-dark dark:text-ink-dark/65">
+                  <th
+                    role="columnheader"
+                    {...slot('header-cell', 'sticky left-0 z-[1] border-r border-b border-line bg-page px-2 text-center text-xs font-semibold text-ink/65 dark:border-line-dark dark:bg-page-dark dark:text-ink-dark/65')}
+                  >
                     {locale.rowNumber}
                   </th>
                 )}
@@ -420,8 +450,10 @@ export default function EditableGrid({
                     key={c.key}
                     role="columnheader"
                     aria-colindex={ci + 1 + (showRowNumbers ? 1 : 0)}
+                    data-slot="editable-grid-header-cell"
+                    style={headCellStyle}
                     className={cx(
-                      'truncate border-r border-b border-line px-2 py-1.5 text-xs font-semibold tracking-wide text-ink/65 uppercase last:border-r-0 dark:border-line-dark dark:text-ink-dark/65',
+                      headCellBase,
                       alignOf(c) === 'right' ? 'text-right' : 'text-left',
                       range.left <= ci && ci <= range.right && rows.length > 0 && 'bg-primary/[0.08] text-ink dark:text-ink-dark'
                     )}
@@ -436,19 +468,28 @@ export default function EditableGrid({
                 ))}
               </tr>
             </thead>
-            <tbody>
+            <tbody {...slot('tbody')}>
               {rows.map((row, r) => {
                 const inRows = range.top <= r && r <= range.bottom;
                 const orig = originalByKey.get(row[rowKey]);
                 return (
-                  <tr key={row[rowKey] ?? r} role="row" aria-rowindex={r + 2} className="group/row">
+                  <tr
+                    key={row[rowKey] ?? r}
+                    role="row"
+                    aria-rowindex={r + 2}
+                    data-slot="editable-grid-row"
+                    className={rowClassName ? cx(rowBase, typeof rowClassName === 'function' ? rowClassName(row, r) : rowClassName) : rowBase}
+                    style={rowStyle}
+                  >
                     {showRowNumbers && (
                       <th
                         scope="row"
                         role="rowheader"
                         aria-description={orig ? undefined : locale.newRow}
+                        data-slot="editable-grid-row-number"
+                        style={numStyle}
                         className={cx(
-                          'sticky left-0 z-[1] border-r border-b border-line bg-page p-0 text-center text-xs font-normal text-ink/65 tabular-nums dark:border-line-dark dark:bg-page-dark dark:text-ink-dark/65',
+                          numBase,
                           inRows && 'bg-primary/[0.08] text-ink dark:text-ink-dark',
                           // a row that was not in the original data: a primary bar on the left of its number
                           !orig && "font-semibold text-primary before:absolute before:inset-y-1 before:left-0 before:w-[3px] before:rounded-r before:bg-primary before:content-[''] dark:text-primary-light"
@@ -482,9 +523,13 @@ export default function EditableGrid({
                       const isEditing = editing && editing.r === r && editing.c === ci;
                       // a problem outranks the column's own status tint
                       const status = problem ? null : cellStatusOf(c, v, row, r);
+                      const { className: ownClass, style: ownStyle, ...own } = c.onCell?.(row, r) ?? {};
                       return (
                         <td
+                          {...own}
                           key={c.key}
+                          data-slot="editable-grid-cell"
+                          style={ownStyle ? { ...cellStyle, ...ownStyle } : cellStyle}
                           id={cellId(r, ci)}
                           role="gridcell"
                           aria-colindex={ci + 1 + (showRowNumbers ? 1 : 0)}
@@ -497,8 +542,8 @@ export default function EditableGrid({
                           onPointerDown={(e) => onCellPointerDown(e, r, ci)}
                           onPointerEnter={() => dragging.current && setActive({ r, c: ci })}
                           onDoubleClick={() => startEdit(r, ci)}
-                          className={cx(
-                            'relative border-r border-b border-line p-0 last:border-r-0 dark:border-line-dark',
+                          className={withOwn(cx(
+                            cellBase,
                             !c.readOnly && 'cursor-cell',
                             c.readOnly && !status && 'text-ink/65 dark:text-ink-dark/65',
                             // one background: selection, then problem, then status, then read-only
@@ -511,7 +556,7 @@ export default function EditableGrid({
                                   : c.readOnly && 'bg-page/60 dark:bg-white/[0.02]',
                             // the active cell: a 2px primary frame drawn inside the cell
                             isActive && 'shadow-[inset_0_0_0_2px_var(--color-primary)]'
-                          )}
+                          ), ownClass)}
                         >
                           <div
                             className={cx(
@@ -537,9 +582,9 @@ export default function EditableGrid({
               })}
             </tbody>
             {hasSummary && (
-              <tfoot className="sticky bottom-0 z-[3]">
+              <tfoot {...slot('summary', 'sticky bottom-0 z-[3]')}>
                 <tr role="row" aria-rowindex={rows.length + 2}>
-                  {showRowNumbers && <th role="rowheader" className="sticky left-0 z-[1] border-t border-r border-line bg-page dark:border-line-dark dark:bg-page-dark" />}
+                  {showRowNumbers && <th role="rowheader" {...slot('summary-cell', 'sticky left-0 z-[1] border-t border-r border-line bg-page dark:border-line-dark dark:bg-page-dark')} />}
                   {columns.map((c, ci) => {
                     const total = summarize(c, rows);
                     const first = ci === 0 && !c.summary;
@@ -547,10 +592,9 @@ export default function EditableGrid({
                       <td
                         key={c.key}
                         role="gridcell"
-                        className={cx(
-                          'border-t border-r border-line bg-page px-2 py-1.5 font-semibold last:border-r-0 dark:border-line-dark dark:bg-page-dark',
-                          alignOf(c) === 'right' && 'text-right tabular-nums'
-                        )}
+                        data-slot="editable-grid-summary-cell"
+                        style={sumCellStyle}
+                        className={cx(sumCellBase, alignOf(c) === 'right' && 'text-right tabular-nums')}
                       >
                         {first ? locale.total : total === undefined || total === null ? '' : c.type === 'number' || c.type === 'currency' ? display(c, total) : String(total)}
                       </td>
@@ -560,11 +604,11 @@ export default function EditableGrid({
               </tfoot>
             )}
           </table>
-          {rows.length === 0 && <div className="px-3 py-6 text-center text-ink/65 dark:text-ink-dark/65">—</div>}
+          {rows.length === 0 && <div {...slot('empty', 'px-3 py-6 text-center text-ink/65 dark:text-ink-dark/65')}>—</div>}
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 border-t border-line px-2 py-1.5 dark:border-line-dark">
+      <div {...slot('footer', 'flex flex-wrap items-center gap-2 border-t border-line px-2 py-1.5 dark:border-line-dark')}>
         {allowAddRow && !readOnly && (
           <Button size="small" icon={<Plus />} onClick={addRow}>
             {locale.addRow}
@@ -576,7 +620,8 @@ export default function EditableGrid({
             <Button size="small" icon={<Redo2 />} onClick={redo} disabled={!history.future.length} aria-label={locale.redo} title={`${locale.redo} (Ctrl+Y)`} />
           </>
         )}
-        <span className="ml-auto min-w-0 truncate text-xs" role="status" aria-live="polite">
+        <span {...slot('status', 'ml-auto min-w-0 truncate text-xs')} role="status" aria-live="polite">
+
           {activeProblem ? (
             <span className="text-danger dark:text-danger-light">
               {locale.cellLabel(active.r + 1, columns[active.c]?.title ?? columns[active.c]?.key)}: {problemText(activeProblem)}

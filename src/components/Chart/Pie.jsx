@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { textOn } from '../../lib/colors.js';
 import { ChartFrame, ChartTooltip, DataTable, Legend, fieldMeta, legendPosition, useHidden } from './ChartFrame.jsx';
+import { useComponentProps } from '../ConfigProvider/componentProps.js';
 import { CHART_COLORS, arcPath, colorAt, formatNumber, groupSeries, midPoint, pieSlices, textWidth } from './chartUtils.js';
 
 const percentText = (p) => `${Math.round(p * 1000) / 10}%`;
@@ -28,7 +29,8 @@ function inkOn(fill, i, color) {
  * @param {object} meta            { [field]: { alias, formatter } }
  * @param {boolean} loading
  */
-export default function Pie({
+export default function Pie(props) {
+  const {
   data = [],
   angleField,
   colorField,
@@ -43,8 +45,11 @@ export default function Pie({
   loading = false,
   className,
   style,
+  classNames,
+  styles,
   'aria-label': ariaLabel = 'Pie chart',
-}) {
+  ...rest // id, data-* reach the root element
+  } = useComponentProps('Pie', props);
   const { categories, values } = useMemo(() => {
     const g = groupSeries(data, colorField, angleField);
     return { categories: g.categories, values: g.series[0]?.values ?? [] };
@@ -173,6 +178,9 @@ export default function Pie({
     <ChartFrame
       className={className}
       style={style}
+      classNames={classNames}
+      styles={styles}
+      rootProps={rest}
       height={height}
       loading={loading}
       empty={!categories.length || (!total && !hidden.size)}

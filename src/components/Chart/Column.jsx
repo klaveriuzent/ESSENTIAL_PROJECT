@@ -1,5 +1,6 @@
 import { useId, useMemo, useState } from 'react';
 import { Axes, ChartFrame, ChartTooltip, DataTable, Legend, PlotClip, cartesianLayout, fieldMeta, keyboardProps, legendPosition, useHidden } from './ChartFrame.jsx';
+import { useComponentProps } from '../ConfigProvider/componentProps.js';
 import { clampTo, valueAxis } from './chartAxis.js';
 import { barPath, colorAt, formatNumber, groupSeries, stackSegments, textWidth } from './chartUtils.js';
 
@@ -24,7 +25,8 @@ const GAP = 2; // surface gap between touching columns and stacked segments
  * @param {number} maxColumnWidth  default 24
  * @param {boolean} loading
  */
-export default function Column({
+export default function Column(props) {
+  const {
   data = [],
   xField,
   yField,
@@ -41,8 +43,11 @@ export default function Column({
   loading = false,
   className,
   style,
+  classNames,
+  styles,
   'aria-label': ariaLabel = 'Column chart',
-}) {
+  ...rest // id, data-* reach the root element
+  } = useComponentProps('Column', props);
   const field = colorField ?? seriesField;
   const { categories, series } = useMemo(() => groupSeries(data, xField, yField, field), [data, xField, yField, field]);
   const [hidden, toggle] = useHidden();
@@ -179,6 +184,9 @@ export default function Column({
     <ChartFrame
       className={className}
       style={style}
+      classNames={classNames}
+      styles={styles}
+      rootProps={rest}
       height={height}
       loading={loading}
       empty={!categories.length}

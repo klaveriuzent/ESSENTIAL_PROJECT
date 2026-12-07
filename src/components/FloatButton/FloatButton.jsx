@@ -7,6 +7,7 @@ import Badge from '../Badge/Badge.jsx';
 import Tooltip from '../Tooltip/Tooltip.jsx';
 import { GROUP_DIRECTION, GROUP_HIDDEN_SHIFT, scrollAt } from './floatButtonUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 const ArrowUpToLine = createIcon('ArrowUpToLine', [['path', { d: 'M5 3h14' }], ['path', { d: 'm18 13-6-6-6 6' }], ['path', { d: 'M12 7v14' }]]);
 
@@ -21,6 +22,10 @@ const DEFAULT_LOCALE = {
 
 /** Set by FloatButton.Group: its buttons are not positioned on their own and share shape / type. */
 const GroupContext = createContext(null);
+
+const THEME = ['primary', 'secondary', 'success', 'info', 'warning', 'danger'];
+/** A theme color name or any CSS color. */
+const colorVar = (c) => (THEME.includes(c) ? `var(--color-${c})` : c);
 
 const prefersReducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -46,8 +51,14 @@ const positionStyle = (style = {}) => ({
  * @param {string} href / target            renders a link
  * @param {'fixed'|'absolute'} position     fixed to the window (default) or absolute in a positioned
  *                                          parent; move it with style (right / bottom)
+ * @param {string} color                    background: a theme color name or any CSS color (white icon)
+ * @param {object} classNames / styles      class / style per part: root (the button), icon, description, badge
+ *                                          (parts carry data-slot="float-button-<part>"; the badge keeps its own)
+ *                                          style places the standalone button (right / bottom); in a group it styles the button
+ * Defaults for every FloatButton can come from <ConfigProvider components={{ FloatButton: {...} }}>.
  */
-export default function FloatButton({
+export default function FloatButton(props) {
+  const {
   icon,
   description,
   tooltip,
@@ -58,13 +69,18 @@ export default function FloatButton({
   target,
   onClick,
   position = 'fixed',
+  color,
   className,
   style,
+  classNames,
+  styles,
   'aria-label': ariaLabel,
   ...rest
-}) {
+  } = useComponentProps('FloatButton', props);
   const { FileText } = useIcons(ICONS);
   const group = useContext(GroupContext);
+  // standalone: style places the fixed wrapper; in a group it goes on the button itself
+  const slot = slots('float-button', { className, style: group ? style : undefined, classNames, styles });
   const shape = shapeProp ?? group?.shape ?? 'circle';
   const type = typeProp ?? group?.type ?? 'default';
   const square = shape === 'square';
@@ -72,40 +88,45 @@ export default function FloatButton({
   const label = ariaLabel ?? (typeof tooltip === 'string' ? tooltip : typeof description === 'string' ? description : undefined);
   const iconNode = icon ?? (description && square ? null : <FileText />);
 
-  const classes = cx(
+  const root = slot(
+    'root',
+    cx(
     'relative flex cursor-pointer flex-col items-center justify-center gap-0.5 transition-[background-color,box-shadow,color] outline-none select-none',
     'focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-surface dark:focus-visible:ring-offset-surface-dark',
     '[&_svg]:size-[18px] [&_svg]:shrink-0',
     square ? 'min-h-10 w-10 rounded-lg px-1 py-1.5' : 'size-10 rounded-full',
-    type === 'primary'
+    color
+      ? 'text-white hover:brightness-110'
+      : type === 'primary'
       ? 'bg-primary text-white hover:bg-primary/90'
       : 'bg-surface text-ink/80 hover:bg-page hover:text-ink dark:bg-surface-dark dark:text-ink-dark/85 dark:hover:bg-white/10 dark:hover:text-ink-dark',
     joined
       ? 'shadow-none'
       : type === 'primary'
         ? 'shadow-lg shadow-primary/30'
-        : 'shadow-lg ring-1 ring-black/5 dark:ring-white/10',
-    !group && className
+        : 'shadow-lg ring-1 ring-black/5 dark:ring-white/10'
+    ),
+    color ? { background: colorVar(color) } : undefined
   );
 
   const content = (
     <>
-      {iconNode}
-      {description && <span className={cx('max-w-full truncate leading-tight', square ? 'text-[10px]' : 'text-[9px]')}>{description}</span>}
+      {iconNode && <span {...slot('icon', 'flex shrink-0')}>{iconNode}</span>}
+      {description && <span {...slot('description', cx('max-w-full truncate leading-tight', square ? 'text-[10px]' : 'text-[9px]'))}>{description}</span>}
     </>
   );
 
   let node = href ? (
-    <a href={href} target={target} rel={target === '_blank' ? 'noreferrer' : undefined} aria-label={label} onClick={onClick} className={classes} {...rest}>
+    <a href={href} target={target} rel={target === '_blank' ? 'noreferrer' : undefined} aria-label={label} onClick={onClick} {...root} {...rest}>
       {content}
     </a>
   ) : (
-    <button type="button" aria-label={label} onClick={onClick} className={classes} {...rest}>
+    <button type="button" aria-label={label} onClick={onClick} {...root} {...rest}>
       {content}
     </button>
   );
 
-  if (badge) node = <Badge {...badge}>{node}</Badge>;
+  if (badge) node = <Badge {...badge} className={cx(badge.className, slot.cls('badge'))} style={slot.sty('badge', badge.style)}>{node}</Badge>;
   if (tooltip) {
     node = (
       <Tooltip title={tooltip} placement={group?.tooltipPlacement ?? 'left'}>
@@ -132,8 +153,12 @@ export default function FloatButton({
  * @param {'circle'|'square'} shape
  * @param {'default'|'primary'} type          main button look (items: default unless set)
  * @param {'fixed'|'absolute'} position
+ * @param {object} classNames / styles        class / style per part: root, trigger (the main button), menu (the
+ *                                            buttons it opens); parts carry data-slot="float-button-group-<part>"
+ * Defaults can come from <ConfigProvider components={{ 'FloatButton.Group': {...} }}>.
  */
-function Group({
+function Group(props) {
+  const {
   trigger,
   open: openProp,
   onOpenChange,
@@ -149,9 +174,14 @@ function Group({
   locale: localeProp,
   className,
   style,
+  classNames,
+  styles,
   children,
   'aria-label': ariaLabel,
-}) {
+  ...rest // id, data-* reach the group element
+  } = useComponentProps('FloatButton.Group', props);
+  // style places the group (right / bottom), so it stays out of slots and goes on the root as before
+  const slot = slots('float-button-group', { className, classNames, styles });
   const { Plus, X } = useIcons(ICONS);
   const locale = useComponentLocale('FloatButton', DEFAULT_LOCALE, localeProp);
   const [inner, setInner] = useState(false);
@@ -190,15 +220,18 @@ function Group({
         <div
           role="group"
           aria-label={ariaLabel}
-          className={cx(
-            positionClass(position),
-            'flex',
-            vertical ? 'flex-col' : 'flex-row',
-            // joined: one panel holding the buttons (no overflow clipping, so badges stay visible)
-            joined ? 'gap-0.5 rounded-xl bg-surface p-1 shadow-lg ring-1 ring-black/5 dark:bg-surface-dark dark:ring-white/10' : 'gap-3',
-            className
+          {...rest}
+          {...slot(
+            'root',
+            cx(
+              positionClass(position),
+              'flex',
+              vertical ? 'flex-col' : 'flex-row',
+              // joined: one panel holding the buttons (no overflow clipping, so badges stay visible)
+              joined ? 'gap-0.5 rounded-xl bg-surface p-1 shadow-lg ring-1 ring-black/5 dark:bg-surface-dark dark:ring-white/10' : 'gap-3'
+            ),
+            positionStyle(style)
           )}
-          style={positionStyle(style)}
         >
           {items}
         </div>
@@ -209,9 +242,9 @@ function Group({
   const hover = trigger === 'hover';
   return (
     <div
+      {...rest}
       ref={rootRef}
-      className={cx(positionClass(position), 'flex items-center gap-3', GROUP_DIRECTION[placement] ?? GROUP_DIRECTION.top, className)}
-      style={positionStyle(style)}
+      {...slot('root', cx(positionClass(position), 'flex items-center gap-3', GROUP_DIRECTION[placement] ?? GROUP_DIRECTION.top), positionStyle(style))}
       onPointerEnter={
         hover
           ? () => {
@@ -231,6 +264,9 @@ function Group({
           tooltip={open ? undefined : tooltip}
           badge={open ? undefined : badge}
           type={type}
+          className={slot.cls('trigger')}
+          style={slot.sty('trigger')}
+          data-slot="float-button-group-trigger"
           // its name stays the same (aria-expanded tells open / closed); the tooltip text when there is one
           aria-label={ariaLabel ?? (typeof tooltip === 'string' ? tooltip : open ? locale.close : locale.open)}
           aria-expanded={open}
@@ -242,10 +278,13 @@ function Group({
         id={menuId}
         role="group"
         inert={!open || undefined}
-        className={cx(
-          'flex items-center gap-3 transition-[opacity,translate] duration-200 motion-reduce:transition-none',
-          GROUP_DIRECTION[placement] ?? GROUP_DIRECTION.top,
-          open ? 'translate-x-0 translate-y-0 opacity-100' : cx('pointer-events-none opacity-0', GROUP_HIDDEN_SHIFT[placement] ?? GROUP_HIDDEN_SHIFT.top)
+        {...slot(
+          'menu',
+          cx(
+            'flex items-center gap-3 transition-[opacity,translate] duration-200 motion-reduce:transition-none',
+            GROUP_DIRECTION[placement] ?? GROUP_DIRECTION.top,
+            open ? 'translate-x-0 translate-y-0 opacity-100' : cx('pointer-events-none opacity-0', GROUP_HIDDEN_SHIFT[placement] ?? GROUP_HIDDEN_SHIFT.top)
+          )
         )}
       >
         <GroupContext.Provider value={{ shape, type: undefined, joined: false, tooltipPlacement }}>{items}</GroupContext.Provider>
@@ -260,8 +299,11 @@ function Group({
  * @param {number} visibilityHeight    scroll distance before it shows (default 400)
  * @param {() => HTMLElement} target   the scrolling element (default: the window)
  * @param {number} duration            ms of the smooth scroll (default 450; instant with reduced motion)
+ * className / style go on the fading wrapper (data-slot="float-button-back-top"); classNames / styles reach its FloatButton.
+ * Defaults can come from <ConfigProvider components={{ 'FloatButton.BackTop': {...} }}>.
  */
-function BackTop({ visibilityHeight = 400, target, duration = 450, onClick, icon, tooltip, locale: localeProp, position = 'fixed', className, style, ...rest }) {
+function BackTop(props) {
+  const { visibilityHeight = 400, target, duration = 450, onClick, icon, tooltip, locale: localeProp, position = 'fixed', className, style, ...rest } = useComponentProps('FloatButton.BackTop', props);
   const { ArrowUpToLine } = useIcons(ICONS);
   const locale = useComponentLocale('FloatButton', DEFAULT_LOCALE, localeProp);
   const group = useContext(GroupContext);
@@ -314,6 +356,7 @@ function BackTop({ visibilityHeight = 400, target, duration = 450, onClick, icon
     <div
       inert={!visible || undefined}
       aria-hidden={!visible || undefined}
+      data-slot="float-button-back-top"
       className={cx('transition-[opacity,scale] duration-200 motion-reduce:transition-none', visible ? 'scale-100 opacity-100' : 'pointer-events-none scale-75 opacity-0', extra)}
       style={group ? undefined : positionStyle(style)}
     >

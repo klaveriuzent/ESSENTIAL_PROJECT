@@ -1,5 +1,6 @@
 import { useId, useMemo, useState } from 'react';
 import { Axes, ChartFrame, ChartTooltip, DataTable, Legend, PlotClip, cartesianLayout, fieldMeta, keyboardProps, legendPosition, useHidden } from './ChartFrame.jsx';
+import { useComponentProps } from '../ConfigProvider/componentProps.js';
 import { clampTo, valueAxis } from './chartAxis.js';
 import { colorAt, cumulate, formatNumber, groupSeries, linePath, segmentsOf } from './chartUtils.js';
 
@@ -23,7 +24,8 @@ import { colorAt, cumulate, formatNumber, groupSeries, linePath, segmentsOf } fr
  * @param {object} meta            { [field]: { alias, formatter } }: display name and number format
  * @param {boolean} loading
  */
-export default function Line({
+export default function Line(props) {
+  const {
   data = [],
   xField,
   yField,
@@ -42,8 +44,11 @@ export default function Line({
   loading = false,
   className,
   style,
+  classNames,
+  styles,
   'aria-label': ariaLabel = 'Line chart',
-}) {
+  ...rest // id, data-* reach the root element
+  } = useComponentProps('Line', props);
   const field = colorField ?? seriesField;
   const { categories, series } = useMemo(() => groupSeries(data, xField, yField, field), [data, xField, yField, field]);
   const [hidden, toggle] = useHidden();
@@ -148,6 +153,9 @@ export default function Line({
     <ChartFrame
       className={className}
       style={style}
+      classNames={classNames}
+      styles={styles}
+      rootProps={rest}
       height={height}
       loading={loading}
       empty={!categories.length}

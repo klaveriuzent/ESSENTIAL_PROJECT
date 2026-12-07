@@ -1,28 +1,16 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CircleX, Eye, EyeOff, Loader2, Search as SearchIcon } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { HEIGHT, ROUNDED, cx, unless } from '../../lib/cx.js';
-import { FIELD_SIZES, addonClass, fakeEvent, fieldBox, fullWidthUnless, innerInput, useControlled, useFieldProps } from '../Form/context.js';
+import { cx } from '../../lib/cx.js';
+import { FIELD_SIZES, addonClass, fakeEvent, fieldBox, innerInput, useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
 import InputOTP from '../InputOTP/InputOTP.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { CircleX, Eye, EyeOff, Loader2, Search: SearchIcon };
 
 const iconSlot = 'flex shrink-0 items-center text-ink/65 dark:text-ink-dark/65 [&_svg]:size-4';
-
-/** Wraps a field box with optional grey addons on the left/right. */
-function withAddons(box, addonBefore, addonAfter, size) {
-  if (!addonBefore && !addonAfter) return box;
-  const h = FIELD_SIZES[size].h;
-  return (
-    <div className={cx('flex w-full', FIELD_SIZES[size].text)}>
-      {addonBefore && <span className={cx(addonClass, h, 'rounded-l-md border-r-0')}>{addonBefore}</span>}
-      {box}
-      {addonAfter && <span className={cx(addonClass, h, 'rounded-r-md border-l-0')}>{addonAfter}</span>}
-    </div>
-  );
-}
 
 const radiusFor = (before, after) =>
   before && after ? 'rounded-none' : before ? 'rounded-r-md' : after ? 'rounded-l-md' : 'rounded-md';
@@ -32,36 +20,51 @@ const DEFAULT_LOCALE = { clear: 'Clear', search: 'Search', showPassword: 'Show p
 /**
  * Text input.
  * onChange receives the native event: e.target.value.
+ * Other props (name, placeholder, autoComplete, aria-*, onBlur, ...) reach the native <input>.
+ * @param {boolean|{ clearIcon }} allowClear  a clear button while there is text; clearIcon replaces its icon
+ * @param {object} classNames / styles   class / style per part: root, box, input, prefix, suffix, clear, count,
+ *                                       addon-before, addon-after (parts carry data-slot="input-<part>").
+ *                                       Without addons the bordered box is the root itself, so `box` and
+ *                                       `root` land on the same element.
+ * Defaults for every Input can come from <ConfigProvider components={{ Input: {...} }}>; size / disabled /
+ * variant: the field's own prop > Form > that preset > ConfigProvider componentSize / componentDisabled / variant.
  */
-export default function Input({
-  locale: localeProp,
-  value: valueProp,
-  defaultValue = '',
-  onChange,
-  onPressEnter,
-  onKeyDown,
-  size: sizeProp,
-  status: statusProp,
-  disabled: disabledProp,
-  id: idProp,
-  prefix,
-  suffix,
-  addonBefore,
-  addonAfter,
-  allowClear = false,
-  maxLength,
-  showCount = false,
-  type = 'text',
-  variant: variantProp,
-  className,
-  ...rest
-}) {
+export default function Input(props) {
+  const {
+    locale: localeProp,
+    value: valueProp,
+    defaultValue = '',
+    onChange,
+    onPressEnter,
+    onKeyDown,
+    size: _size, // resolved below, so a preset size sits under the Form size
+    status: statusProp,
+    disabled: _disabled,
+    id: idProp,
+    prefix,
+    suffix,
+    addonBefore,
+    addonAfter,
+    allowClear = false,
+    maxLength,
+    showCount = false,
+    type = 'text',
+    variant: _variant,
+    className,
+    style,
+    classNames,
+    styles,
+    ...rest // reaches the native <input>
+  } = useComponentProps('Input', props);
   const { CircleX } = useIcons(ICONS);
   const locale = useComponentLocale('Input', DEFAULT_LOCALE, localeProp);
-  const { size, disabled, status, id, variant } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
+  const preset = useFieldPreset('Input');
+  const { size, disabled, status, id, variant } = useFieldProps({ size: props.size, disabled: props.disabled, status: statusProp, id: idProp, variant: props.variant, preset });
   const [value, setValue] = useControlled(valueProp, defaultValue);
   const text = value ?? '';
   const s = FIELD_SIZES[size];
+  const slot = slots('input', { className, style, classNames, styles });
+  const hasAddon = !!(addonBefore || addonAfter);
 
   const change = (e) => {
     setValue(e.target.value);
@@ -72,20 +75,19 @@ export default function Input({
     onChange?.(fakeEvent('', rest.name));
   };
 
+  const boxBase = cx(
+    'flex w-full items-center gap-2',
+    s.h,
+    s.px,
+    s.text,
+    fieldBox({ status, disabled, variant, rounded: hasAddon ? radiusFor(addonBefore, addonAfter) : 'rounded-md' })
+  );
+  // without addons the box is the outer element, so it takes className / style and classNames.root too
+  const boxProps = hasAddon ? slot('box', boxBase) : slot('root', slot.cls('box', boxBase), slot.sty('box'));
+
   const box = (
-    <span
-      className={cx(
-        'flex items-center gap-2',
-        addonBefore || addonAfter ? 'w-full' : fullWidthUnless(className),
-        // className goes on this box only without addons; then it may replace height / corners
-        addonBefore || addonAfter ? s.h : unless(className, s.h, HEIGHT),
-        s.px,
-        s.text,
-        fieldBox({ status, disabled, variant, rounded: addonBefore || addonAfter ? radiusFor(addonBefore, addonAfter) : unless(className, 'rounded-md', ROUNDED) }),
-        !addonBefore && !addonAfter && className
-      )}
-    >
-      {prefix && <span className={iconSlot}>{prefix}</span>}
+    <span {...boxProps}>
+      {prefix && <span {...slot('prefix', iconSlot)}>{prefix}</span>}
       <input
         id={id}
         type={type}
@@ -98,84 +100,116 @@ export default function Input({
           if (e.key === 'Enter') onPressEnter?.(e);
           onKeyDown?.(e);
         }}
-        className={innerInput}
+        {...slot('input', innerInput)}
         {...rest}
       />
       {allowClear && text !== '' && !disabled && (
-        <button type="button" aria-label={locale.clear} onClick={clear} className={cx(iconSlot, 'cursor-pointer hover:text-ink/70 dark:hover:text-ink-dark/70')}>
-          <CircleX />
+        <button type="button" aria-label={locale.clear} onClick={clear} {...slot('clear', cx(iconSlot, 'cursor-pointer hover:text-ink/70 dark:hover:text-ink-dark/70'))}>
+          {(typeof allowClear === 'object' && allowClear.clearIcon) || <CircleX />}
         </button>
       )}
       {showCount && (
-        <span className="shrink-0 text-xs text-ink/65 dark:text-ink-dark/65">
+        <span {...slot('count', 'shrink-0 text-xs text-ink/65 dark:text-ink-dark/65')}>
           {String(text).length}
           {maxLength ? ` / ${maxLength}` : ''}
         </span>
       )}
-      {suffix && <span className={iconSlot}>{suffix}</span>}
+      {suffix && <span {...slot('suffix', iconSlot)}>{suffix}</span>}
     </span>
   );
 
-  return addonBefore || addonAfter ? (
-    <div className={cx(fullWidthUnless(className), className)}>{withAddons(box, addonBefore, addonAfter, size)}</div>
-  ) : (
-    box
+  if (!hasAddon) return box;
+  return (
+    <div {...slot('root', cx('flex w-full', s.text))}>
+      {addonBefore && <span {...slot('addon-before', cx(addonClass, s.h, 'rounded-l-md border-r-0'))}>{addonBefore}</span>}
+      {box}
+      {addonAfter && <span {...slot('addon-after', cx(addonClass, s.h, 'rounded-r-md border-l-0'))}>{addonAfter}</span>}
+    </div>
   );
 }
 
-/** Password input with a show/hide toggle. */
-function Password({ visibilityToggle = true, ...props }) {
+/**
+ * Password input with a show/hide toggle.
+ * @param {boolean} visibilityToggle      show the toggle button (default true)
+ * @param {(visible) => ReactNode} iconRender  icon of the toggle; default: eye-off while shown, eye while hidden
+ * @param {object} classNames / styles    the Input parts plus toggle (data-slot="input-toggle")
+ * Preset key: <ConfigProvider components={{ 'Input.Password': {...} }}> (on top of the Input preset).
+ */
+function Password(props) {
+  const { visibilityToggle = true, iconRender, locale: localeProp, classNames, styles, ...inputProps } = useComponentProps('Input.Password', props);
   const { Eye, EyeOff } = useIcons(ICONS);
+  const locale = useComponentLocale('Input', DEFAULT_LOCALE, localeProp);
+  const preset = useFieldPreset('Input', 'Input.Password');
+  const { size, disabled, variant } = useFieldProps({ size: props.size, disabled: props.disabled, variant: props.variant, preset });
   const [visible, setVisible] = useState(false);
+  const slot = slots('input', { classNames, styles });
   return (
     <Input
-      {...props}
+      {...inputProps}
+      locale={localeProp}
+      classNames={classNames}
+      styles={styles}
+      size={size}
+      disabled={disabled}
+      variant={variant}
       type={visible ? 'text' : 'password'}
       suffix={
         visibilityToggle ? (
           // the toggle comes after the app's own suffix instead of replacing it
           <span className="flex items-center gap-1.5">
-            {props.suffix}
+            {inputProps.suffix}
             <button
               type="button"
-              aria-label={visible ? 'Hide password' : 'Show password'}
+              aria-label={visible ? locale.hidePassword : locale.showPassword}
               onClick={() => setVisible((v) => !v)}
-              className="flex cursor-pointer hover:text-ink/70 dark:hover:text-ink-dark/70"
+              {...slot('toggle', 'flex cursor-pointer hover:text-ink/70 dark:hover:text-ink-dark/70')}
             >
-              {visible ? <EyeOff /> : <Eye />}
+              {iconRender ? iconRender(visible) : visible ? <EyeOff /> : <Eye />}
             </button>
           </span>
         ) : (
-          props.suffix
+          inputProps.suffix
         )
       }
     />
   );
 }
 
-/** Multi-line input. autoSize grows with the content; { minRows, maxRows } limits it. */
-function TextArea({
-  value: valueProp,
-  defaultValue = '',
-  onChange,
-  rows = 4,
-  autoSize = false,
-  showCount = false,
-  maxLength,
-  size: sizeProp,
-  status: statusProp,
-  disabled: disabledProp,
-  id: idProp,
-  variant: variantProp,
-  className,
-  ...rest
-}) {
-  const { size, disabled, status, id, variant } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
+/**
+ * Multi-line input. autoSize grows with the content; { minRows, maxRows } limits it.
+ * Other props (name, placeholder, aria-*, onBlur, ...) reach the native <textarea>.
+ * @param {object} classNames / styles   class / style per part: root, textarea, count
+ *                                       (parts carry data-slot="textarea-<part>", the root data-slot="textarea")
+ * Preset key: <ConfigProvider components={{ 'Input.TextArea': {...} }}>.
+ */
+function TextArea(props) {
+  const {
+    value: valueProp,
+    defaultValue = '',
+    onChange,
+    rows = 4,
+    autoSize = false,
+    showCount = false,
+    maxLength,
+    size: _size,
+    status: statusProp,
+    disabled: _disabled,
+    id: idProp,
+    variant: _variant,
+    className,
+    style,
+    classNames,
+    styles,
+    ...rest // reaches the native <textarea>
+  } = useComponentProps('Input.TextArea', props);
+  const preset = useFieldPreset('Input.TextArea');
+  const { size, disabled, status, id, variant } = useFieldProps({ size: props.size, disabled: props.disabled, status: statusProp, id: idProp, variant: props.variant, preset });
   const [value, setValue] = useControlled(valueProp, defaultValue);
   const ref = useRef(null);
   const text = value ?? '';
   const minRows = autoSize?.minRows;
   const maxRows = autoSize?.maxRows;
+  const slot = slots('textarea', { className, style, classNames, styles });
 
   // Height = content height, capped at maxRows (then it scrolls). minRows works through rows=.
   const resize = useCallback(() => {
@@ -212,7 +246,7 @@ function TextArea({
   }, [autoSize, resize]);
 
   return (
-    <div className={cx('relative', fullWidthUnless(className), className)}>
+    <div {...slot('root', 'relative w-full')}>
       <textarea
         ref={ref}
         id={id}
@@ -225,18 +259,21 @@ function TextArea({
           setValue(e.target.value);
           onChange?.(e);
         }}
-        className={cx(
-          'block w-full py-1.5 outline-none placeholder:text-ink/65 dark:placeholder:text-ink-dark/65',
-          FIELD_SIZES[size].px,
-          FIELD_SIZES[size].text,
-          fieldBox({ status, disabled, variant }),
-          autoSize ? 'resize-none' : 'resize-y',
-          '[scrollbar-width:thin]' // its own border is the rounded box, so a thin bar keeps the corner neat
+        {...slot(
+          'textarea',
+          cx(
+            'block w-full py-1.5 outline-none placeholder:text-ink/65 dark:placeholder:text-ink-dark/65',
+            FIELD_SIZES[size].px,
+            FIELD_SIZES[size].text,
+            fieldBox({ status, disabled, variant }),
+            autoSize ? 'resize-none' : 'resize-y',
+            '[scrollbar-width:thin]' // its own border is the rounded box, so a thin bar keeps the corner neat
+          )
         )}
         {...rest}
       />
       {showCount && (
-        <div className="mt-1 text-right text-xs text-ink/65 dark:text-ink-dark/65">
+        <div {...slot('count', 'mt-1 text-right text-xs text-ink/65 dark:text-ink-dark/65')}>
           {String(text).length}
           {maxLength ? ` / ${maxLength}` : ''}
         </div>
@@ -245,29 +282,41 @@ function TextArea({
   );
 }
 
-/** Input with a search button. enterButton = true or custom content shows a primary button. */
-function Search({ locale: localeProp, onSearch, enterButton = false, loading = false, size: sizeProp, ...props }) {
+/**
+ * Input with a search button. enterButton = true or custom content shows a primary button.
+ * @param {object} classNames / styles   the Input parts plus search (the button, data-slot="input-search")
+ * Preset key: <ConfigProvider components={{ 'Input.Search': {...} }}> (on top of the Input preset).
+ */
+function Search(props) {
+  const { locale: localeProp, onSearch, enterButton = false, loading = false, classNames, styles, ...inputProps } = useComponentProps('Input.Search', props);
   const { Loader2, Search: SearchIcon } = useIcons(ICONS);
   const locale = useComponentLocale('Input', DEFAULT_LOCALE, localeProp);
-  const { size, disabled } = useFieldProps({ size: sizeProp, disabled: props.disabled });
-  const [value, setValue] = useControlled(props.value, props.defaultValue ?? '');
+  const preset = useFieldPreset('Input', 'Input.Search');
+  const { size, disabled, variant } = useFieldProps({ size: props.size, disabled: props.disabled, variant: props.variant, preset });
+  const [value, setValue] = useControlled(inputProps.value, inputProps.defaultValue ?? '');
   const search = (e) => onSearch?.(value ?? '', e);
   const icon = loading ? <Loader2 className="animate-spin" /> : <SearchIcon />;
   const h = FIELD_SIZES[size].h;
+  const slot = slots('input', { classNames, styles });
 
   return (
     <Input
-      {...props}
+      {...inputProps}
+      locale={localeProp}
+      classNames={classNames}
+      styles={styles}
       size={size}
+      disabled={disabled}
+      variant={variant}
       value={value ?? ''}
       onChange={(e) => {
         setValue(e.target.value);
-        props.onChange?.(e);
+        inputProps.onChange?.(e);
       }}
       onPressEnter={search}
       suffix={
         !enterButton && (
-          <button type="button" aria-label={locale.search} disabled={disabled} onClick={search} className="flex cursor-pointer hover:text-primary dark:hover:text-primary-light">
+          <button type="button" aria-label={locale.search} disabled={disabled} onClick={search} {...slot('search', 'flex cursor-pointer hover:text-primary dark:hover:text-primary-light')}>
             {icon}
           </button>
         )
@@ -278,10 +327,13 @@ function Search({ locale: localeProp, onSearch, enterButton = false, loading = f
             type="button"
             disabled={disabled}
             onClick={search}
-            className={cx(
-              '-mx-3 flex items-center gap-1.5 rounded-r-md bg-primary px-4 text-white [&_svg]:size-4',
-              disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:bg-primary/85',
-              h
+            {...slot(
+              'search',
+              cx(
+                '-mx-3 flex items-center gap-1.5 rounded-r-md bg-primary px-4 text-white [&_svg]:size-4',
+                disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:bg-primary/85',
+                h
+              )
             )}
           >
             {enterButton === true ? icon : <>{loading && icon}{enterButton}</>}

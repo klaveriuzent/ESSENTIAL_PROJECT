@@ -3,7 +3,8 @@ import { CircleAlert } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import Button from '../Button/Button.jsx';
-import { FloatingTrigger } from '../Popover/Popover.jsx';
+import { FloatingTrigger, bubbleProps, bubbleSlots } from '../Popover/Popover.jsx';
+import { useComponentProps } from '../ConfigProvider/componentProps.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
@@ -26,8 +27,13 @@ const DEFAULT_LOCALE = { okText: 'OK', cancelText: 'Cancel' };
  * @param {string} placement              default 'top'
  * @param {boolean} open / onOpenChange   controlled
  * @param {boolean} disabled              clicking the child does nothing
+ * @param {boolean} arrow                 default true
+ * @param {object} classNames / styles    class / style per part: root (the bubble), arrow, body, icon,
+ *                                        title, description, buttons (parts carry data-slot="popconfirm-<part>"); popup = root
+ * Defaults for every Popconfirm can come from <ConfigProvider components={{ Popconfirm: {...} }}>.
  */
-export default function Popconfirm({
+export default function Popconfirm(props) {
+  const {
   locale: localeProp,
   title,
   description,
@@ -44,8 +50,17 @@ export default function Popconfirm({
   open: openProp,
   onOpenChange,
   disabled = false,
+  arrow = true,
+  className,
+  style,
+  classNames,
+  styles,
+  popupClassName,
+  popupStyle,
   children,
-}) {
+  ...rest // id, aria-*, data-* reach the bubble
+  } = useComponentProps('Popconfirm', props);
+  const slot = bubbleSlots('popconfirm', { className, style, classNames, styles, popupClassName, popupStyle });
   const { CircleAlert } = useIcons(ICONS);
   const icon = iconProp === undefined ? <CircleAlert /> : iconProp;
   const locale = useComponentLocale('Popconfirm', DEFAULT_LOCALE, localeProp);
@@ -91,26 +106,32 @@ export default function Popconfirm({
       role="alertdialog"
       zIndex={1060}
       autoFocusPanel
+      arrow={arrow}
+      // the content box takes the bubble's background and corners, so it covers the inner half of the arrow
+      contentClassName="relative rounded-[inherit] bg-inherit"
       popup={
-        <div className="max-w-80 min-w-60 rounded-lg bg-surface p-3 text-sm dark:bg-surface-dark">
+        <div {...slot('body', 'p-3')}>
           <div className="flex gap-3">
             {icon && (
               <span
                 aria-hidden="true"
-                className={cx(
-                  'flex size-8 shrink-0 items-center justify-center rounded-md [&_svg]:size-4',
-                  okButtonProps?.danger ? 'bg-danger/10 text-danger-strong dark:text-danger-light' : 'bg-warning/15 text-warning'
+                {...slot(
+                  'icon',
+                  cx(
+                    'flex size-8 shrink-0 items-center justify-center rounded-md [&_svg]:size-4',
+                    okButtonProps?.danger ? 'bg-danger/10 text-danger-strong dark:text-danger-light' : 'bg-warning/15 text-warning'
+                  )
                 )}
               >
                 {icon}
               </span>
             )}
             <div className="min-w-0 self-center">
-              {title && <div className="font-semibold">{title}</div>}
-              {description && <div className="mt-0.5 text-ink/70 dark:text-ink-dark/70">{description}</div>}
+              {title && <div {...slot('title', 'font-semibold')}>{title}</div>}
+              {description && <div {...slot('description', 'mt-0.5 text-ink/70 dark:text-ink-dark/70')}>{description}</div>}
             </div>
           </div>
-          <div className="mt-3 flex justify-end gap-2 border-t border-line pt-3 dark:border-line-dark">
+          <div {...slot('buttons', 'mt-3 flex justify-end gap-2 border-t border-line pt-3 dark:border-line-dark')}>
             {showCancel && (
               <Button size="small" {...cancelButtonProps} onClick={cancel}>
                 {cancelText}
@@ -122,8 +143,12 @@ export default function Popconfirm({
           </div>
         </div>
       }
-      panelClassName="rounded-lg border border-line bg-surface text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark"
-      arrowClassName="border border-line bg-surface dark:border-line-dark dark:bg-surface-dark"
+      {...bubbleProps(
+        slot,
+        'max-w-80 min-w-60 rounded-lg border border-line bg-surface text-sm text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark',
+        'border border-line bg-inherit dark:border-line-dark',
+        rest
+      )}
     >
       {children}
     </FloatingTrigger>

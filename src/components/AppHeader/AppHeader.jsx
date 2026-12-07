@@ -7,6 +7,7 @@ import Avatar, { initialsOf } from '../Avatar/Avatar.jsx';
 import Badge from '../Badge/Badge.jsx';
 import Dropdown from '../Dropdown/Dropdown.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { ChevronDown, Maximize, Menu, Minimize, Moon, Sun };
@@ -17,14 +18,15 @@ const iconButton =
   'relative inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-md text-ink/65 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark [&_svg]:size-[1.15rem]';
 
 /** Icon button with an optional Badge; a link when `href` is set. */
-function HeaderAction({ icon, title, badge, href, onClick }) {
+function HeaderAction({ icon, title, badge, href, onClick, slot }) {
   const content = badge ? <Badge {...badge}>{icon}</Badge> : icon;
+  const part = slot ? slot('action', iconButton) : { className: iconButton };
   return href ? (
-    <a href={href} title={title} aria-label={title} className={iconButton}>
+    <a href={href} title={title} aria-label={title} {...part}>
       {content}
     </a>
   ) : (
-    <button type="button" title={title} aria-label={title} onClick={onClick} className={iconButton}>
+    <button type="button" title={title} aria-label={title} onClick={onClick} {...part}>
       {content}
     </button>
   );
@@ -33,7 +35,7 @@ function HeaderAction({ icon, title, badge, href, onClick }) {
 // iPhone Safari has no element fullscreen API: the button is left out there (and during SSR).
 const canFullscreen = () => typeof document !== 'undefined' && !!document.fullscreenEnabled && !!document.documentElement.requestFullscreen;
 
-function FullscreenButton() {
+function FullscreenButton({ slot }) {
   const { Maximize, Minimize } = useIcons(ICONS);
   const locale = useComponentLocale('AppHeader', DEFAULT_LOCALE);
   const [isFull, setIsFull] = useState(() => typeof document !== 'undefined' && !!document.fullscreenElement);
@@ -51,11 +53,11 @@ function FullscreenButton() {
   };
 
   if (!canFullscreen()) return null;
-  return <HeaderAction icon={isFull ? <Minimize /> : <Maximize />} title={locale.toggleFullscreen} onClick={toggle} />;
+  return <HeaderAction icon={isFull ? <Minimize /> : <Maximize />} title={locale.toggleFullscreen} onClick={toggle} slot={slot} />;
 }
 
 /** User dropdown, built on Dropdown; `menu` is the Dropdown menu prop: { items, onClick }. */
-function UserMenu({ user, menu }) {
+function UserMenu({ user, menu, slot }) {
   const { ChevronDown } = useIcons(ICONS);
   const [open, setOpen] = useState(false);
   const avatar = (className) => (
@@ -88,7 +90,7 @@ function UserMenu({ user, menu }) {
     >
       <button
         type="button"
-        className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-md px-2 text-ink/75 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/75 dark:hover:bg-white/10 dark:hover:text-ink-dark"
+        {...slot('user', 'inline-flex h-10 cursor-pointer items-center gap-2 rounded-md px-2 text-ink/75 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/75 dark:hover:bg-white/10 dark:hover:text-ink-dark')}
       >
         {avatar('size-8 text-xs')}
         <span className="hidden max-w-40 truncate md:inline">{user.name}</span>
@@ -111,9 +113,14 @@ function UserMenu({ user, menu }) {
  * @param {'light'|'dark'} theme             current theme, for the light / dark button
  * @param {(theme: 'light'|'dark') => void} onThemeChange   shows a light / dark button next to fullscreen;
  *                                            pass the new theme on to AdminLayout's `theme` (and save it)
+ * @param {(item, info: { active }) => React.ReactNode} menuItemRender   content of a menuItems link
+ * @param {object} classNames / styles   class / style per part: root, toggle, menu, menu-item, actions, action, user
+ *                                       (parts carry data-slot="app-header-<part>")
+ * Defaults can come from <ConfigProvider components={{ AppHeader: {...} }}>.
  * @param children  free content on the right, before the actions (e.g. a search box)
  */
-export default function AppHeader({
+export default function AppHeader(props) {
+  const {
   locale: localeProp,
   menuItems = [],
   selectedKeys = [],
@@ -123,8 +130,15 @@ export default function AppHeader({
   showFullscreen = true,
   theme = 'light',
   onThemeChange,
+  menuItemRender,
+  className,
+  style,
+  classNames,
+  styles,
   children,
-}) {
+  ...rest
+  } = useComponentProps('AppHeader', props);
+  const slot = slots('app-header', { className, style, classNames, styles });
   const { Menu, Moon, Sun } = useIcons(ICONS);
   const locale = useComponentLocale('AppHeader', DEFAULT_LOCALE, localeProp);
   const dark = theme === 'dark';
@@ -132,12 +146,12 @@ export default function AppHeader({
   const { toggle } = useAdminLayout();
 
   return (
-    <header className="sticky top-0 z-20 flex h-[57px] shrink-0 items-center gap-1 border-b border-line bg-surface px-2 dark:border-line-dark dark:bg-surface-dark">
-      <button type="button" className={iconButton} onClick={toggle} aria-label={locale.toggleSidebar}>
+    <header {...rest} {...slot('root', 'sticky top-0 z-20 flex h-[57px] shrink-0 items-center gap-1 border-b border-line bg-surface px-2 dark:border-line-dark dark:bg-surface-dark')}>
+      <button type="button" {...slot('toggle', iconButton)} onClick={toggle} aria-label={locale.toggleSidebar}>
         <Menu className="!size-5" />
       </button>
       {menuItems.length > 0 && (
-        <nav className="hidden items-center md:flex">
+        <nav {...slot('menu', 'hidden items-center md:flex')}>
           {menuItems.map((m) => {
             const selected = selectedKeys.includes(m.key);
             return (
@@ -150,32 +164,35 @@ export default function AppHeader({
                   m.onClick?.(e);
                 }}
                 aria-current={selected ? 'page' : undefined}
-                className={cx(
-                  'rounded-md px-3 py-2 transition-colors hover:bg-black/5 dark:hover:bg-white/10',
-                  selected
-                    ? 'font-medium text-ink dark:text-ink-dark'
-                    : 'text-ink/65 hover:text-ink dark:text-ink-dark/65 dark:hover:text-ink-dark'
+                {...slot(
+                  'menu-item',
+                  cx(
+                    'rounded-md px-3 py-2 transition-colors hover:bg-black/5 dark:hover:bg-white/10',
+                    selected
+                      ? 'font-medium text-ink dark:text-ink-dark'
+                      : 'text-ink/65 hover:text-ink dark:text-ink-dark/65 dark:hover:text-ink-dark'
+                  )
                 )}
               >
-                {m.label}
+                {menuItemRender ? menuItemRender(m, { active: selected }) : m.label}
               </a>
             );
           })}
         </nav>
       )}
 
-      <div className="ml-auto flex min-w-0 items-center gap-1">
+      <div {...slot('actions', 'ml-auto flex min-w-0 items-center gap-1')}>
         {children}
         {actions.map(({ key, ...a }, i) => (
-          <HeaderAction key={key ?? a.title ?? i} {...a} />
+          <HeaderAction key={key ?? a.title ?? i} {...a} slot={slot} />
         ))}
         {onThemeChange && (
-          <button type="button" title={themeLabel} aria-label={themeLabel} onClick={() => onThemeChange(dark ? 'light' : 'dark')} className={iconButton}>
+          <button type="button" title={themeLabel} aria-label={themeLabel} onClick={() => onThemeChange(dark ? 'light' : 'dark')} {...slot('action', iconButton)}>
             {dark ? <Sun /> : <Moon />}
           </button>
         )}
-        {showFullscreen && <FullscreenButton />}
-        {user && <UserMenu user={user} menu={userMenu} />}
+        {showFullscreen && <FullscreenButton slot={slot} />}
+        {user && <UserMenu user={user} menu={userMenu} slot={slot} />}
       </div>
     </header>
   );

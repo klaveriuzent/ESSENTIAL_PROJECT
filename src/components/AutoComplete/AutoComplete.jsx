@@ -2,11 +2,12 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import { createPortal } from '../ConfigProvider/portal.jsx';
 import { CircleX, Loader2 } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { HEIGHT, ROUNDED, cx, unless } from '../../lib/cx.js';
+import { cx } from '../../lib/cx.js';
 import { useEscapeLayer } from '../../lib/overlay.js';
-import { FIELD_SIZES, fieldBox, fullWidthUnless, innerInput, useControlled, useFieldProps } from '../Form/context.js';
+import { FIELD_SIZES, fieldBox, innerInput, useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
 import { filterOptions, nextEnabled, normalizeOptions, splitMatch } from './autoCompleteUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { CircleX, Loader2 };
@@ -51,39 +52,62 @@ export function Highlight({ text, query }) {
  * @param {React.ReactNode} prefix
  * @param {number} listHeight     max height of the list
  * @param {boolean} defaultActiveFirstOption   Enter picks the first suggestion without moving to it first
+ * @param {(option, { active, index, query }) => ReactNode} optionRender   content of a suggestion row
+ * @param {(menu: ReactNode) => ReactNode} popupRender   wrap the list, e.g. to add a footer
+ * @param {string} popupClassName / {object} popupStyle   same as classNames.popup / styles.popup
+ * @param {object} classNames / styles   class / style per part: root, prefix, input, loading, clear, popup, list,
+ *                                       option, label, description, empty (parts carry data-slot="auto-complete-<part>")
+ * Other props (data-*, ...) reach the outer box. Defaults for every AutoComplete can come from
+ * <ConfigProvider components={{ AutoComplete: {...} }}>.
  */
-export default function AutoComplete({
-  options: optionsProp = [],
-  value: valueProp,
-  defaultValue = '',
-  onChange,
-  onSelect,
-  onSearch,
-  onFocus,
-  onBlur,
-  filterOption = true,
-  loading = false,
-  backfill = false,
-  allowClear = false,
-  highlight = true,
-  defaultActiveFirstOption = true,
-  placeholder,
-  prefix,
-  notFoundContent,
-  listHeight = 256,
-  locale: localeProp,
-  size: sizeProp,
-  status: statusProp,
-  disabled: disabledProp,
-  id: idProp,
-  variant: variantProp,
-  className,
-  name,
-  'aria-label': ariaLabel,
-}) {
+export default function AutoComplete(props) {
+  const {
+    options: optionsProp = [],
+    value: valueProp,
+    defaultValue = '',
+    onChange,
+    onSelect,
+    onSearch,
+    onFocus,
+    onBlur,
+    filterOption = true,
+    loading = false,
+    backfill = false,
+    allowClear = false,
+    highlight = true,
+    defaultActiveFirstOption = true,
+    placeholder,
+    prefix,
+    notFoundContent,
+    listHeight = 256,
+    optionRender,
+    popupRender,
+    popupClassName,
+    popupStyle,
+    locale: localeProp,
+    size: _size, // resolved below, so a preset size sits under the Form size
+    status: statusProp,
+    disabled: _disabled,
+    id: idProp,
+    variant: _variant,
+    className,
+    style,
+    classNames,
+    styles,
+    name,
+    'aria-label': ariaLabel,
+    ...rest // data-* and other attributes reach the outer box
+  } = useComponentProps('AutoComplete', props);
+  const slot = slots('auto-complete', {
+    className,
+    style,
+    classNames: popupClassName ? { ...classNames, popup: cx(popupClassName, classNames?.popup) } : classNames,
+    styles: popupStyle ? { ...styles, popup: { ...popupStyle, ...styles?.popup } } : styles,
+  });
   const { CircleX, Loader2 } = useIcons(ICONS);
   const locale = useComponentLocale('AutoComplete', DEFAULT_LOCALE, localeProp);
-  const { size, disabled, status, id, variant } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
+  const preset = useFieldPreset('AutoComplete');
+  const { size, disabled, status, id, variant } = useFieldProps({ size: props.size, disabled: props.disabled, status: statusProp, id: idProp, variant: props.variant, preset });
   const [rawValue, setValue] = useControlled(valueProp, defaultValue);
   const text = rawValue ?? '';
   const s = FIELD_SIZES[size];
@@ -219,21 +243,61 @@ export default function AutoComplete({
 
   const listOpen = open && pos && (shown.length > 0 || loading || (typed.trim() !== '' && notFoundContent !== null));
 
+  // built only while the list is open
+  const menu = listOpen && (
+    <ul id={listId} role="listbox" aria-label={ariaLabel} {...slot('list', 'overflow-auto p-1 [scrollbar-width:thin]', { maxHeight: (pos?.maxHeight ?? listHeight) - 2 })}>
+      {shown.length === 0 ? (
+        <li {...slot('empty', 'flex items-center justify-center gap-2 px-3 py-3 text-ink/65 dark:text-ink-dark/65')}>
+          {loading ? (
+            <>
+              <Loader2 className="size-4 animate-spin" />
+              {locale.loading}
+            </>
+          ) : (
+            (notFoundContent ?? locale.notFound)
+          )}
+        </li>
+      ) : (
+        shown.map((o, i) => (
+          <li
+            key={`${String(o.value)}-${i}`}
+            id={optionId(i)}
+            data-index={i}
+            role="option"
+            aria-selected={i === active}
+            aria-disabled={o.disabled || undefined}
+            onMouseEnter={() => !o.disabled && setActive(i)}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => choose(o)}
+            {...slot(
+              'option',
+              cx('flex flex-col rounded-md px-3 py-1.5', o.disabled ? 'cursor-not-allowed opacity-40' : 'cursor-pointer', i === active && !o.disabled && 'bg-black/5 dark:bg-white/10')
+            )}
+          >
+            {optionRender ? (
+              optionRender(o, { active: i === active, index: i, query: typed })
+            ) : (
+              <>
+                <span {...slot('label', 'truncate')}>
+                  <Highlight text={o.label} query={query} />
+                </span>
+                {o.description && <span {...slot('description', 'truncate text-xs text-ink/65 dark:text-ink-dark/65')}>{o.description}</span>}
+              </>
+            )}
+          </li>
+        ))
+      )}
+    </ul>
+  );
+
   return (
     <>
       <span
+        {...rest}
         ref={boxRef}
-        className={cx(
-          'flex items-center gap-2',
-          fullWidthUnless(className),
-          unless(className, s.h, HEIGHT),
-          s.px,
-          s.text,
-          fieldBox({ status, disabled, variant, active: !!listOpen, rounded: unless(className, 'rounded-md', ROUNDED) }),
-          className
-        )}
+        {...slot('root', cx('flex w-full items-center gap-2', s.h, s.px, s.text, fieldBox({ status, disabled, variant, active: !!listOpen, rounded: 'rounded-md' })))}
       >
-        {prefix && <span className={iconSlot}>{prefix}</span>}
+        {prefix && <span {...slot('prefix', iconSlot)}>{prefix}</span>}
         <input
           ref={inputRef}
           id={id}
@@ -258,15 +322,15 @@ export default function AutoComplete({
           }}
           onBlur={onBlur}
           onClick={() => !open && show()}
-          className={innerInput}
+          {...slot('input', innerInput)}
         />
         {loading && (
-          <span className={iconSlot}>
+          <span {...slot('loading', iconSlot)}>
             <Loader2 className="animate-spin" />
           </span>
         )}
         {allowClear && text !== '' && !disabled && (
-          <button type="button" aria-label={locale.clear} onClick={clear} className={cx(iconSlot, 'cursor-pointer hover:text-ink/70 dark:hover:text-ink-dark/70')}>
+          <button type="button" aria-label={locale.clear} onClick={clear} {...slot('clear', cx(iconSlot, 'cursor-pointer hover:text-ink/70 dark:hover:text-ink-dark/70'))}>
             <CircleX />
           </button>
         )}
@@ -277,47 +341,13 @@ export default function AutoComplete({
           <div
             data-popup
             ref={listRef}
-            style={{ position: 'fixed', left: pos.left, width: pos.width, top: pos.top, bottom: pos.bottom }}
-            className="z-[1050] overflow-hidden rounded-md border border-line bg-surface text-sm text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark"
+            {...slot(
+              'popup',
+              'z-[1050] overflow-hidden rounded-md border border-line bg-surface text-sm text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark',
+              { position: 'fixed', left: pos.left, width: pos.width, top: pos.top, bottom: pos.bottom }
+            )}
           >
-            <ul id={listId} role="listbox" aria-label={ariaLabel} style={{ maxHeight: pos.maxHeight - 2 }} className="overflow-auto p-1 [scrollbar-width:thin]">
-              {shown.length === 0 ? (
-                <li className="flex items-center justify-center gap-2 px-3 py-3 text-ink/65 dark:text-ink-dark/65">
-                  {loading ? (
-                    <>
-                      <Loader2 className="size-4 animate-spin" />
-                      {locale.loading}
-                    </>
-                  ) : (
-                    (notFoundContent ?? locale.notFound)
-                  )}
-                </li>
-              ) : (
-                shown.map((o, i) => (
-                  <li
-                    key={`${String(o.value)}-${i}`}
-                    id={optionId(i)}
-                    data-index={i}
-                    role="option"
-                    aria-selected={i === active}
-                    aria-disabled={o.disabled || undefined}
-                    onMouseEnter={() => !o.disabled && setActive(i)}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => choose(o)}
-                    className={cx(
-                      'flex flex-col rounded-md px-3 py-1.5',
-                      o.disabled ? 'cursor-not-allowed opacity-40' : 'cursor-pointer',
-                      i === active && !o.disabled && 'bg-black/5 dark:bg-white/10'
-                    )}
-                  >
-                    <span className="truncate">
-                      <Highlight text={o.label} query={query} />
-                    </span>
-                    {o.description && <span className="truncate text-xs text-ink/65 dark:text-ink-dark/65">{o.description}</span>}
-                  </li>
-                ))
-              )}
-            </ul>
+            {popupRender ? popupRender(menu) : menu}
           </div>,
           document.body
         )}

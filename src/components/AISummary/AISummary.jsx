@@ -4,6 +4,7 @@ import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import Button from '../Button/Button.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 import { chunksOf, inlineParts, plainText, toBlocks } from './aiSummaryUtils.js';
 
 const ThumbsUp = createIcon('ThumbsUp', [
@@ -36,7 +37,24 @@ const DEFAULT_LOCALE = {
   retry: 'Try again',
   writing: 'Writing the summary…',
   disclaimer: 'Made by AI and may contain mistakes. Check important figures against the document.',
+  sources: 'Sources',
 };
+
+/** A source as text: a string, or { title, href?, description? }. */
+function DefaultSource({ source }) {
+  if (source == null || typeof source !== 'object' || !('title' in source)) return <span className="px-2 py-0.5">{source}</span>;
+  const inner = source.title;
+  // a link fills the whole chip, so the hover tint covers it
+  return source.href ? (
+    <a href={source.href} target="_blank" rel="noreferrer" title={source.description} className="flex px-2 py-0.5 text-primary-strong hover:bg-primary/10 hover:underline dark:text-primary-light">
+      {inner}
+    </a>
+  ) : (
+    <span title={source.description} className="px-2 py-0.5">
+      {inner}
+    </span>
+  );
+}
 
 /** One line with **bold** spans. */
 function Inline({ text }) {
@@ -99,8 +117,34 @@ const iconButton =
  * @param {(value: 'up' | 'down', text) => void} onFeedback   shows the thumbs
  * @param {(text) => void} onDone    after a complete summary
  * @param {boolean|React.ReactNode} disclaimer   note under the summary (false hides it)
+ * @param {(string | { key?, title, href?, description? })[]} sources   documents the summary is based on, shown under it
+ * @param {(source, index) => React.ReactNode} renderSource   draw one source yourself
+ * @param {React.ReactNode} actions  extra buttons in the header, before the built-in ones
+ * @param {object} classNames / styles   class / style per part: root, accent, header, icon, title, badge, actions,
+ *                                       body, intro, skeleton, error, stopped, sources, source, footer, disclaimer,
+ *                                       feedback (parts carry data-slot="ai-summary-<part>")
+ * Defaults for every AISummary can come from <ConfigProvider components={{ AISummary: {...} }}>.
  */
-export default function AISummary({ onGenerate, autoGenerate = false, defaultText, title, onFeedback, onDone, disclaimer = true, locale: localeProp, className, style }) {
+export default function AISummary(props) {
+  const {
+    onGenerate,
+    autoGenerate = false,
+    defaultText,
+    title,
+    onFeedback,
+    onDone,
+    disclaimer = true,
+    sources,
+    renderSource,
+    actions,
+    locale: localeProp,
+    className,
+    style,
+    classNames,
+    styles,
+    ...rest // id, aria-*, data-* reach the root element
+  } = useComponentProps('AISummary', props);
+  const slot = slots('ai-summary', { className, style, classNames, styles });
   const { Check, CircleAlert, Copy, RotateCcw, Stop: StopIcon, ThumbsDown, ThumbsUp, WandSparkles } = useIcons(ICONS);
   const locale = useComponentLocale('AISummary', DEFAULT_LOCALE, localeProp);
   const [text, setText] = useState(defaultText ?? '');
@@ -163,25 +207,19 @@ export default function AISummary({ onGenerate, autoGenerate = false, defaultTex
   const finished = state === 'done' || state === 'stopped';
 
   return (
-    <section
-      className={cx(
-        'relative overflow-hidden rounded-lg border border-primary/25 bg-surface text-sm text-ink dark:border-primary/30 dark:bg-surface-dark dark:text-ink-dark',
-        className
-      )}
-      style={style}
-      aria-label={typeof title === 'string' ? title : locale.title}
-    >
+    <section aria-label={typeof title === 'string' ? title : locale.title} {...rest} {...slot('root', 'relative overflow-hidden rounded-lg border border-primary/25 bg-surface text-sm text-ink dark:border-primary/30 dark:bg-surface-dark dark:text-ink-dark')}>
       {/* a thin brand line on top marks AI content at a glance */}
-      <span className="absolute inset-x-0 top-0 h-0.5 bg-linear-to-r from-primary via-sky-400 to-violet-500" aria-hidden="true" />
-      <header className="flex items-center gap-2 px-4 pt-3.5 pb-2">
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary-strong dark:bg-primary/20 dark:text-primary-light">
+      <span aria-hidden="true" {...slot('accent', 'absolute inset-x-0 top-0 h-0.5 bg-linear-to-r from-primary via-sky-400 to-violet-500')} />
+      <header {...slot('header', 'flex items-center gap-2 px-4 pt-3.5 pb-2')}>
+        <span {...slot('icon', 'flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary-strong dark:bg-primary/20 dark:text-primary-light')}>
           <WandSparkles className="size-4" />
         </span>
-        <h3 className="font-semibold">{title ?? locale.title}</h3>
+        <h3 {...slot('title', 'font-semibold')}>{title ?? locale.title}</h3>
         {(finished || busy) && (
-          <span className="rounded-full bg-primary/10 px-2 py-px text-[11px] font-medium text-primary-strong dark:bg-primary/20 dark:text-primary-light">{locale.aiGenerated}</span>
+          <span {...slot('badge', 'rounded-full bg-primary/10 px-2 py-px text-[11px] font-medium text-primary-strong dark:bg-primary/20 dark:text-primary-light')}>{locale.aiGenerated}</span>
         )}
-        <div className="ml-auto flex items-center gap-0.5">
+        <div {...slot('actions', 'ml-auto flex items-center gap-0.5')}>
+          {actions}
           {busy && (
             <button type="button" onClick={stop} className={iconButton} aria-label={locale.stop} title={locale.stop}>
               <StopIcon className="size-4" />
@@ -200,9 +238,9 @@ export default function AISummary({ onGenerate, autoGenerate = false, defaultTex
         </div>
       </header>
 
-      <div className="px-4 pb-3.5 leading-relaxed text-ink/85 dark:text-ink-dark/85" aria-live="polite" aria-busy={busy}>
+      <div aria-live="polite" aria-busy={busy} {...slot('body', 'px-4 pb-3.5 leading-relaxed text-ink/85 dark:text-ink-dark/85')}>
         {state === 'idle' && (
-          <div className="flex flex-wrap items-center gap-3">
+          <div {...slot('intro', 'flex flex-wrap items-center gap-3')}>
             <p className="min-w-0 flex-1 text-ink/65 dark:text-ink-dark/65">{locale.intro}</p>
             <Button type="primary" icon={<WandSparkles />} onClick={generate}>
               {locale.generate}
@@ -210,16 +248,16 @@ export default function AISummary({ onGenerate, autoGenerate = false, defaultTex
           </div>
         )}
         {state === 'loading' && (
-          <div className="space-y-2 py-1" role="status" aria-label={locale.writing}>
+          <div role="status" aria-label={locale.writing} {...slot('skeleton', 'space-y-2 py-1')}>
             {['w-11/12', 'w-full', 'w-3/4'].map((w) => (
               <div key={w} className={cx('h-3 animate-pulse rounded bg-black/[0.07] motion-reduce:animate-none dark:bg-white/10', w)} />
             ))}
           </div>
         )}
         {(state === 'streaming' || finished) && <Blocks text={text} caret={state === 'streaming'} />}
-        {state === 'stopped' && <p className="mt-2 text-xs text-ink/65 italic dark:text-ink-dark/65">{locale.stopped}</p>}
+        {state === 'stopped' && <p {...slot('stopped', 'mt-2 text-xs text-ink/65 italic dark:text-ink-dark/65')}>{locale.stopped}</p>}
         {state === 'error' && (
-          <div className="flex flex-wrap items-center gap-3 rounded-md bg-danger/[0.07] px-3 py-2 text-danger-strong dark:text-danger-light">
+          <div {...slot('error', 'flex flex-wrap items-center gap-3 rounded-md bg-danger/[0.07] px-3 py-2 text-danger-strong dark:text-danger-light')}>
             <CircleAlert className="size-4 shrink-0" />
             <span className="min-w-0 flex-1">{locale.error}</span>
             <Button size="small" onClick={generate}>
@@ -227,16 +265,31 @@ export default function AISummary({ onGenerate, autoGenerate = false, defaultTex
             </Button>
           </div>
         )}
+        {(state === 'streaming' || finished) && sources?.length > 0 && (
+          <div {...slot('sources', 'mt-3 flex flex-wrap items-center gap-1.5 text-xs')}>
+            <span className="text-ink/65 dark:text-ink-dark/65">{locale.sources}:</span>
+            <ul className="contents">
+              {sources.map((s, i) => (
+                <li
+                  key={(s && typeof s === 'object' && (s.key ?? s.href ?? (typeof s.title === 'string' ? s.title : null))) ?? i}
+                  {...slot('source', 'inline-flex overflow-hidden rounded-md border border-line bg-page/60 text-ink/80 dark:border-line-dark dark:bg-white/5 dark:text-ink-dark/80')}
+                >
+                  {renderSource ? renderSource(s, i) : <DefaultSource source={s} />}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
 
       {finished && (onFeedback || disclaimer) && (
-        <footer className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line px-4 py-2 text-xs text-ink/65 dark:border-line-dark dark:text-ink-dark/65">
-          {disclaimer && <span className="min-w-0 flex-1">{disclaimer === true ? locale.disclaimer : disclaimer}</span>}
+        <footer {...slot('footer', 'flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line px-4 py-2 text-xs text-ink/65 dark:border-line-dark dark:text-ink-dark/65')}>
+          {disclaimer && <span {...slot('disclaimer', 'min-w-0 flex-1')}>{disclaimer === true ? locale.disclaimer : disclaimer}</span>}
           {onFeedback &&
             (feedback ? (
-              <span className="ml-auto">{locale.thanks}</span>
+              <span {...slot('feedback', 'ml-auto')}>{locale.thanks}</span>
             ) : (
-              <span className="ml-auto flex items-center gap-0.5">
+              <span {...slot('feedback', 'ml-auto flex items-center gap-0.5')}>
                 {[
                   ['up', ThumbsUp, locale.good],
                   ['down', ThumbsDown, locale.bad],

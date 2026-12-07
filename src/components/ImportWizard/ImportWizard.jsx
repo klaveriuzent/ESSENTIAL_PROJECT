@@ -10,6 +10,7 @@ import { displayCell, isoDate } from '../EditableGrid/editableGridUtils.js';
 import Select from '../Select/Select.jsx';
 import Steps from '../Steps/Steps.jsx';
 import Switch from '../Switch/Switch.jsx';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 import { autoMap, buildRows, decodeText, findHeaderRow, gridColumns, rowProblems, templateSheet } from './importUtils.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
@@ -74,18 +75,26 @@ const EMPTY = { fileName: '', bytes: null, isCsv: false, sheetNames: [], sheet: 
  * @param {string} accept           file types (default '.xlsx,.csv')
  * @param {number} gridHeight       height of the review grid (default 340)
  * @param {object} locale
+ * @param {object} classNames / styles   class / style per part: root, steps, body, header, dropzone, table, field,
+ *                            grid, footer, error, result (parts carry data-slot="import-wizard-<part>")
+ * Defaults for every ImportWizard can come from <ConfigProvider components={{ ImportWizard: {...} }}>.
  */
-export default function ImportWizard({
-  fields = [],
-  onImport,
-  templateRows,
-  templateName = 'import-template',
-  accept = '.xlsx,.csv',
-  gridHeight = 340,
-  locale: localeProp,
-  className,
-  style,
-}) {
+export default function ImportWizard(props) {
+  const {
+    fields = [],
+    onImport,
+    templateRows,
+    templateName = 'import-template',
+    accept = '.xlsx,.csv',
+    gridHeight = 340,
+    locale: localeProp,
+    className,
+    style,
+    classNames,
+    styles,
+    ...rest // id, aria-*, data-* reach the root element
+  } = useComponentProps('ImportWizard', props);
+  const slot = slots('import-wizard', { className, style, classNames, styles });
   const { CircleAlert, CircleCheck, Download, FileText, RotateCcw } = useIcons(ICONS);
   const locale = useComponentLocale('ImportWizard', DEFAULT_LOCALE, localeProp);
   const fmt = useFormatLocale();
@@ -202,14 +211,18 @@ export default function ImportWizard({
     setStep(0);
   };
 
+  const bodyProps = (base) => slot('body', base);
+  const footerProps = slot('footer', 'flex flex-wrap items-center gap-2');
+  const fieldProps = slot('field', 'border-t border-line dark:border-line-dark');
   const errorLine = error && (
-    <p role="alert" className="flex items-center gap-2 text-sm text-danger dark:text-danger-light">
+
+    <p role="alert" {...slot('error', 'flex items-center gap-2 text-sm text-danger dark:text-danger-light')}>
       <CircleAlert className="size-4 shrink-0" />
       {error}
     </p>
   );
   const fileInfo = file.fileName && (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+    <div {...slot('header', 'flex flex-wrap items-center gap-x-3 gap-y-2 text-sm')}>
       <span className="flex min-w-0 items-center gap-2 font-medium">
         <FileText className="size-4 shrink-0 text-ink/65 dark:text-ink-dark/65" />
         <span className="truncate">{file.fileName}</span>
@@ -227,11 +240,18 @@ export default function ImportWizard({
   );
 
   return (
-    <div className={cx('grid gap-5 text-sm text-ink dark:text-ink-dark', className)} style={style}>
-      <Steps current={result ? 4 : step} items={locale.steps.map((title) => ({ title }))} stepLabel={locale.stepLabel} size="small" />
+    <div {...rest} {...slot('root', 'grid gap-5 text-sm text-ink dark:text-ink-dark')}>
+      <Steps
+        current={result ? 4 : step}
+        items={locale.steps.map((title) => ({ title }))}
+        stepLabel={locale.stepLabel}
+        size="small"
+        className={slot.cls('steps')}
+        style={slot.sty('steps')}
+      />
 
       {step === 0 && (
-        <div className="grid gap-3">
+        <div {...bodyProps('grid gap-3')}>
           <label
             htmlFor={inputId}
             onDragOver={(e) => {
@@ -245,10 +265,13 @@ export default function ImportWizard({
               const f = e.dataTransfer.files?.[0];
               if (f) load(f);
             }}
-            className={cx(
-              // the whole box is the click and drop target
-              'flex min-h-44 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-6 py-8 text-center transition-colors focus-within:ring-2 focus-within:ring-primary/30',
-              over ? 'border-primary bg-primary/[0.06]' : 'border-line hover:border-primary/60 hover:bg-black/[0.02] dark:border-line-dark dark:hover:bg-white/[0.03]'
+            {...slot(
+              'dropzone',
+              cx(
+                // the whole box is the click and drop target
+                'flex min-h-44 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-6 py-8 text-center transition-colors focus-within:ring-2 focus-within:ring-primary/30',
+                over ? 'border-primary bg-primary/[0.06]' : 'border-line hover:border-primary/60 hover:bg-black/[0.02] dark:border-line-dark dark:hover:bg-white/[0.03]'
+              )
             )}
           >
             <span className="flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary-strong dark:text-primary-light">
@@ -270,7 +293,7 @@ export default function ImportWizard({
             />
           </label>
           {errorLine}
-          <div className="flex flex-wrap items-center gap-3">
+          <div {...slot('footer', 'flex flex-wrap items-center gap-3')}>
             <Button size="small" icon={<Download />} onClick={downloadTemplate}>
               {locale.template}
             </Button>
@@ -280,10 +303,10 @@ export default function ImportWizard({
       )}
 
       {step === 1 && (
-        <div className="grid gap-4">
+        <div {...bodyProps('grid gap-4')}>
           {fileInfo}
           {errorLine}
-          <div className="overflow-x-auto rounded-md border border-line dark:border-line-dark">
+          <div {...slot('table', 'overflow-x-auto rounded-md border border-line dark:border-line-dark')}>
             <table className="w-full min-w-[560px] border-collapse">
               <thead>
                 <tr className="bg-page text-left text-xs font-semibold tracking-wide text-ink/65 uppercase dark:bg-page-dark dark:text-ink-dark/65">
@@ -297,7 +320,7 @@ export default function ImportWizard({
                   const idx = mapping[f.key];
                   const unmapped = idx === null || idx === undefined;
                   return (
-                    <tr key={f.key} className="border-t border-line dark:border-line-dark">
+                    <tr key={f.key} {...fieldProps}>
                       <td className="px-3 py-2 align-middle">
                         <span className="flex items-center gap-2">
                           {unmapped ? (
@@ -334,7 +357,7 @@ export default function ImportWizard({
               </tbody>
             </table>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div {...footerProps}>
             <Button onClick={reset} icon={<RotateCcw />}>
               {locale.changeFile}
             </Button>
@@ -349,7 +372,7 @@ export default function ImportWizard({
       )}
 
       {step === 2 && (
-        <div className="grid gap-3">
+        <div {...bodyProps('grid gap-3')}>
           {fileInfo}
           <div className="flex flex-wrap items-center gap-2">
             <Stat label={locale.total} value={rows.length} />
@@ -371,9 +394,11 @@ export default function ImportWizard({
             height={gridHeight}
             locale={locale.grid}
             aria-label={locale.steps[2]}
+            className={slot.cls('grid')}
+            style={slot.sty('grid')}
           />
           <p className="text-xs text-ink/65 dark:text-ink-dark/65">{locale.fixHint}</p>
-          <div className="flex flex-wrap items-center gap-2">
+          <div {...footerProps}>
             <Button onClick={() => setStep(1)}>{locale.back}</Button>
             <Button type="primary" className="ml-auto" onClick={() => setStep(3)}>
               {locale.next}
@@ -383,7 +408,7 @@ export default function ImportWizard({
       )}
 
       {step === 3 && !result && (
-        <div className="grid gap-4">
+        <div {...bodyProps('grid gap-4')}>
           {fileInfo}
           <div className="grid gap-2 rounded-lg border border-line bg-page px-4 py-4 dark:border-line-dark dark:bg-page-dark">
             <div className="flex flex-wrap gap-2">
@@ -393,7 +418,7 @@ export default function ImportWizard({
             <p className="text-sm">{!validRows.length ? locale.nothing : problemKeys.size ? locale.skipNote(problemKeys.size) : locale.allValid}</p>
           </div>
           {errorLine}
-          <div className="flex flex-wrap items-center gap-2">
+          <div {...footerProps}>
             <Button onClick={() => setStep(2)} disabled={importing}>
               {locale.back}
             </Button>
@@ -405,7 +430,7 @@ export default function ImportWizard({
       )}
 
       {result && (
-        <div className="flex flex-col items-center gap-3 rounded-lg border border-line px-6 py-8 text-center dark:border-line-dark" role="status">
+        <div {...slot('result', 'flex flex-col items-center gap-3 rounded-lg border border-line px-6 py-8 text-center dark:border-line-dark')} role="status">
           <CircleCheck className="size-10 text-success dark:text-success-light" />
           <p className="text-base font-semibold">{locale.done(result.imported)}</p>
           {result.skipped > 0 && <p className="text-ink/65 dark:text-ink-dark/65">{locale.doneSkipped(result.skipped)}</p>}

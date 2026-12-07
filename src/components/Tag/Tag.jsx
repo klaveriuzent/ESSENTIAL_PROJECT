@@ -4,6 +4,7 @@ import { useIcons } from '../ConfigProvider/icons.js';
 import { NAMED_SOLID_COLORS, SOLID_COLORS, textOn } from '../../lib/colors.js';
 import { cx } from '../../lib/cx.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { X };
@@ -46,7 +47,8 @@ const solidOf = (color) => {
   return SOLID_COLORS[k] ?? NAMED_SOLID_COLORS[k];
 };
 
-const base = 'inline-flex h-[22px] max-w-full items-center rounded-sm text-xs leading-5 whitespace-nowrap align-middle [&_svg]:size-3 [&_svg]:shrink-0';
+// corner rounding is added per `shape`, so a className rounded-* replaces it cleanly
+const base = 'inline-flex h-[22px] max-w-full items-center text-xs leading-5 whitespace-nowrap align-middle [&_svg]:size-3 [&_svg]:shrink-0';
 
 /**
  * Small label for status, category or keywords.
@@ -63,10 +65,32 @@ const base = 'inline-flex h-[22px] max-w-full items-center rounded-sm text-xs le
  * @param {boolean} closable      show a × button
  * @param {React.ReactNode} closeIcon
  * @param {(e) => void} onClose   call e.preventDefault() to keep the tag visible
+ * @param {'default'|'round'} shape  round = pill-shaped corners
+ * @param {object} classNames / styles   class / style per part: root, dot, icon, label, close
+ *                                       (parts carry data-slot="tag-<part>")
+ * Defaults for every Tag can come from <ConfigProvider components={{ Tag: {...} }}>.
  */
 const DEFAULT_LOCALE = { close: 'Close' };
 
-export default function Tag({ locale: localeProp, color = 'default', variant: variantProp, icon, bordered, closable = false, closeIcon, onClose, className, style, children, ...rest }) {
+export default function Tag(props) {
+  const {
+    locale: localeProp,
+    color = 'default',
+    variant: variantProp,
+    icon,
+    bordered,
+    closable = false,
+    closeIcon,
+    onClose,
+    shape = 'default',
+    className,
+    style,
+    classNames,
+    styles,
+    children,
+    ...rest // id, aria-*, data-* reach the root element
+  } = useComponentProps('Tag', props);
+  const slot = slots('tag', { className, style, classNames, styles });
   const { X } = useIcons(ICONS);
   const locale = useComponentLocale('Tag', DEFAULT_LOCALE, localeProp);
   const [visible, setVisible] = useState(true);
@@ -85,35 +109,33 @@ export default function Tag({ locale: localeProp, color = 'default', variant: va
     <span
       {...rest}
       // Border color and fill are separate classes, so 'border-transparent' never fights a preset border color.
-      className={cx(
-        base,
-        'border',
-        // padding per look (a dot tag has no box); kept out of `base` so classes never conflict
-        variant === 'dot' ? 'gap-1.5' : 'gap-1 px-[7px]',
-        variant === 'dot'
-          ? 'border-transparent text-ink/85 dark:text-ink-dark/85'
-          : variant === 'solid'
-            ? cx('border-transparent', solid)
-            : preset && cx(variant === 'outlined' ? preset[0] : 'border-transparent', preset[1]),
-        className
+      {...slot(
+        'root',
+        cx(
+          base,
+          shape === 'round' ? 'rounded-full' : 'rounded-sm',
+          'border',
+          // padding per look (a dot tag has no box); kept out of `base` so classes never conflict
+          variant === 'dot' ? 'gap-1.5' : 'gap-1 px-[7px]',
+          variant === 'dot'
+            ? 'border-transparent text-ink/85 dark:text-ink-dark/85'
+            : variant === 'solid'
+              ? cx('border-transparent', solid)
+              : preset && cx(variant === 'outlined' ? preset[0] : 'border-transparent', preset[1])
+        ),
+        // any CSS color: full color background with readable text
+        variant === 'dot' || (preset && (variant !== 'solid' || solid)) ? undefined : { background: color, borderColor: color, color: textOn(color) }
       )}
-      style={variant === 'dot' || (preset && (variant !== 'solid' || solid)) ? style : { background: color, borderColor: color, color: textOn(color), ...style }}
     >
-      {variant === 'dot' && (
-        <span
-          aria-hidden="true"
-          className={cx('size-1.5 shrink-0 rounded-full', solid?.split(' ')[0])}
-          style={solid ? undefined : { background: color }}
-        />
-      )}
-      {icon}
-      {children !== undefined && children !== null && <span className="min-w-0 truncate">{children}</span>}
+      {variant === 'dot' && <span aria-hidden="true" {...slot('dot', cx('size-1.5 shrink-0 rounded-full', solid?.split(' ')[0]), solid ? undefined : { background: color })} />}
+      {icon && <span {...slot('icon', 'inline-flex shrink-0 items-center')}>{icon}</span>}
+      {children !== undefined && children !== null && <span {...slot('label', 'min-w-0 truncate')}>{children}</span>}
       {(closable || closeIcon) && (
         <button
           type="button"
           aria-label={locale.close}
           onClick={close}
-          className="-me-0.5 flex cursor-pointer items-center opacity-60 transition-opacity hover:opacity-100"
+          {...slot('close', '-me-0.5 flex cursor-pointer items-center opacity-60 transition-opacity hover:opacity-100')}
         >
           {closeIcon ?? <X />}
         </button>
@@ -127,8 +149,13 @@ export default function Tag({ locale: localeProp, color = 'default', variant: va
  *
  * @param {boolean} checked
  * @param {(checked: boolean) => void} onChange
+ * @param {'default'|'round'} shape
+ * @param {object} classNames / styles   class / style per part: root, icon (data-slot="tag-checkable", "tag-checkable-icon")
+ * Defaults can come from <ConfigProvider components={{ 'Tag.CheckableTag': {...} }}>.
  */
-function CheckableTag({ checked = false, onChange, icon, className, children, ...rest }) {
+function CheckableTag(props) {
+  const { checked = false, onChange, icon, shape = 'default', className, style, classNames, styles, children, ...rest } = useComponentProps('Tag.CheckableTag', props);
+  const slot = slots('tag-checkable', { className, style, classNames, styles });
   return (
     <span
       {...rest}
@@ -142,15 +169,18 @@ function CheckableTag({ checked = false, onChange, icon, className, children, ..
           onChange?.(!checked);
         }
       }}
-      className={cx(
-        base,
-        'gap-1 px-[7px]',
-        'cursor-pointer border border-transparent transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
-        checked ? 'bg-primary text-white' : 'text-ink/85 hover:text-primary dark:hover:text-primary-light dark:text-ink-dark/85',
-        className
+      {...slot(
+        'root',
+        cx(
+          base,
+          shape === 'round' ? 'rounded-full' : 'rounded-sm',
+          'gap-1 px-[7px]',
+          'cursor-pointer border border-transparent transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
+          checked ? 'bg-primary text-white' : 'text-ink/85 hover:text-primary dark:hover:text-primary-light dark:text-ink-dark/85'
+        )
       )}
     >
-      {icon}
+      {icon && <span {...slot('icon', 'inline-flex shrink-0 items-center')}>{icon}</span>}
       {children}
     </span>
   );

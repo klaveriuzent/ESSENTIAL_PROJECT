@@ -8,6 +8,7 @@ import { FloatingTrigger } from '../Popover/Popover.jsx';
 import Radio from '../Radio/Radio.jsx';
 import { addMonths, clampDate, inRange, monthKey, monthMatrix, moveDate, moveMonth, parseISO, splitItems, toISO, weekdayOrder } from './calendarUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { ChevronLeft, ChevronRight };
@@ -41,7 +42,7 @@ const EVENT_COLORS = {
 const todayISO = () => toISO(new Date());
 
 /** One event line: a colored chip with the title (or a dot in the small calendar). */
-function EventChip({ event, onClick }) {
+function EventChip({ event, onClick, slot }) {
   const color = EVENT_COLORS[event.color] ?? EVENT_COLORS.primary;
   const custom = event.color && !EVENT_COLORS[event.color] ? { background: event.color, color: '#fff' } : undefined;
   const Tag = onClick ? 'button' : 'div';
@@ -56,8 +57,7 @@ function EventChip({ event, onClick }) {
         })
       }
       title={event.title}
-      className={cx('flex w-full min-w-0 items-center gap-1.5 rounded px-1.5 py-0.5 text-left text-xs leading-4', !custom && color.chip, onClick && 'cursor-pointer hover:brightness-95 dark:hover:brightness-125')}
-      style={custom}
+      {...slot('event', cx('flex w-full min-w-0 items-center gap-1.5 rounded px-1.5 py-0.5 text-left text-xs leading-4', !custom && color.chip, onClick && 'cursor-pointer hover:brightness-95 dark:hover:brightness-125'), custom)}
     >
       <span className="truncate">{event.title}</span>
     </Tag>
@@ -78,32 +78,48 @@ function EventChip({ event, onClick }) {
  * @param {number} maxEvents       lines per cell before "+n more" (default 3)
  * @param {(event) => void} onEventClick
  * @param {(date: string, info) => ReactNode} cellRender   extra content in a cell; info.type 'date' | 'month'
+ * @param {(date: string, info) => ReactNode} fullCellRender   the whole content of a cell instead of the
+ *                                 built-in number and events (the cell itself still selects and takes focus)
+ * @param {(info: { date, mode, title, onPrev, onNext, onToday, onModeChange }) => ReactNode} headerRender
+ *                                 your own header instead of the built-in title, arrows and Month / Year switch
  * @param {(date: string) => boolean} disabledDate
  * @param {[string, string]} validRange   earliest and latest selectable date
  * @param {number} firstDayOfWeek   0 = Sunday (default), 1 = Monday
  * @param {object} locale
+ * @param {object} classNames / styles   class / style per part: root, header, title, grid, weekday, cell,
+ *                                 cell-date (the day number or month name), cell-content (events and
+ *                                 cellRender), event
+ * Other props (data-*, id, ...) reach the root. Defaults for every Calendar can come from
+ * <ConfigProvider components={{ Calendar: {...} }}>.
  */
-export default function Calendar({
-  value: valueProp,
-  defaultValue,
-  onChange,
-  onSelect,
-  onPanelChange,
-  mode: modeProp,
-  defaultMode = 'month',
-  fullscreen = true,
-  events,
-  maxEvents = 3,
-  onEventClick,
-  cellRender,
-  disabledDate,
-  validRange,
-  firstDayOfWeek = 0,
-  locale: localeProp,
-  className,
-  style,
-  'aria-label': ariaLabel,
-}) {
+export default function Calendar(props) {
+  const {
+    value: valueProp,
+    defaultValue,
+    onChange,
+    onSelect,
+    onPanelChange,
+    mode: modeProp,
+    defaultMode = 'month',
+    fullscreen = true,
+    events,
+    maxEvents = 3,
+    onEventClick,
+    cellRender,
+    disabledDate,
+    validRange,
+    firstDayOfWeek = 0,
+    locale: localeProp,
+    className,
+    style,
+    classNames,
+    styles,
+    fullCellRender,
+    headerRender,
+    'aria-label': ariaLabel,
+    ...rest
+  } = useComponentProps('Calendar', props);
+  const slot = slots('calendar', { className, style, classNames, styles });
   const { ChevronLeft, ChevronRight } = useIcons(ICONS);
   const locale = useComponentLocale('Calendar', DEFAULT_LOCALE, localeProp);
   const [value, setValue] = useControlled(valueProp, defaultValue ?? null);
@@ -187,9 +203,17 @@ export default function Calendar({
   const title = mode === 'year' ? String(focus.getFullYear()) : `${locale.months[focus.getMonth()]} ${focus.getFullYear()}`;
   const iconBtn = 'size-8 justify-center p-0';
 
-  const header = (
-    <div className={cx('flex flex-wrap items-center gap-2', fullscreen ? 'mb-3' : 'mb-2 px-1')}>
-      <h3 className={cx('mr-auto font-semibold', fullscreen ? 'text-lg' : 'text-sm')} aria-live="polite">
+  const changeMode = (m) => {
+    setMode(m);
+    onPanelChange?.(toISO(focus), m);
+  };
+  const header = headerRender ? (
+    <div {...slot('header', fullscreen ? 'mb-3' : 'mb-2 px-1')}>
+      {headerRender({ date: toISO(focus), mode, title, onPrev: () => step(-1), onNext: () => step(1), onToday: () => pick(today), onModeChange: changeMode })}
+    </div>
+  ) : (
+    <div {...slot('header', cx('flex flex-wrap items-center gap-2', fullscreen ? 'mb-3' : 'mb-2 px-1'))}>
+      <h3 {...slot('title', cx('mr-auto font-semibold', fullscreen ? 'text-lg' : 'text-sm'))} aria-live="polite">
         {title}
       </h3>
       <div className="flex items-center gap-1">
@@ -205,10 +229,7 @@ export default function Calendar({
         optionType="button"
         size="small"
         value={mode}
-        onChange={(e) => {
-          setMode(e.target.value);
-          onPanelChange?.(toISO(focus), e.target.value);
-        }}
+        onChange={(e) => changeMode(e.target.value)}
         options={[
           { label: locale.month, value: 'month' },
           { label: locale.year, value: 'year' },
@@ -235,17 +256,21 @@ export default function Calendar({
     const focused = iso === toISO(focus);
     const list = eventsByDay.get(iso) ?? [];
     const { shown, more } = splitItems(list, maxEvents);
-    const extra = cellRender?.(iso, { type: 'date', date: d, today: isToday, inView: inMonth, selected });
+    const info = { type: 'date', date: d, today: isToday, inView: inMonth, selected };
+    const extra = fullCellRender ? null : cellRender?.(iso, info);
 
     const number = (
       <span
-        className={cx(
-          'inline-flex items-center justify-center rounded-full tabular-nums',
-          fullscreen ? 'size-7 self-end text-sm' : 'size-8 text-sm',
-          // days of the neighbouring months: only the number is muted, their events keep full contrast
-          !inMonth && !isToday && !selected && 'text-ink/65 dark:text-ink-dark/65',
-          isToday && !selected && 'font-semibold text-primary ring-1 ring-primary dark:text-primary-light dark:ring-primary-light',
-          selected && 'bg-primary font-semibold text-white'
+        {...slot(
+          'cell-date',
+          cx(
+            'inline-flex items-center justify-center rounded-full tabular-nums',
+            fullscreen ? 'size-7 self-end text-sm' : 'size-8 text-sm',
+            // days of the neighbouring months: only the number is muted, their events keep full contrast
+            !inMonth && !isToday && !selected && 'text-ink/65 dark:text-ink-dark/65',
+            isToday && !selected && 'font-semibold text-primary ring-1 ring-primary dark:text-primary-light dark:ring-primary-light',
+            selected && 'bg-primary font-semibold text-white'
+          )
         )}
       >
         {d.getDate()}
@@ -266,67 +291,76 @@ export default function Calendar({
           setKeyboard(false);
           pick(iso);
         }}
-        className={cx(
-          'group/cell relative outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-inset',
-          disabled ? 'cursor-not-allowed bg-black/[0.03] dark:bg-white/[0.03]' : 'cursor-pointer',
-          fullscreen
-            ? cx(
-                'flex min-h-28 min-w-0 flex-col gap-1 border-t-2 p-1.5 transition-colors',
-                selected ? 'border-primary bg-primary/[0.06] dark:bg-primary/15' : 'border-line dark:border-line-dark',
-                !disabled && !selected && 'hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'
-              )
-            : cx('flex h-10 flex-col items-center justify-center', !disabled && !selected && '[&>span:first-child]:hover:bg-black/[0.06] dark:[&>span:first-child]:hover:bg-white/10'),
-          disabled && 'opacity-40'
+        {...slot(
+          'cell',
+          cx(
+            'group/cell relative outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-inset',
+            disabled ? 'cursor-not-allowed bg-black/[0.03] dark:bg-white/[0.03]' : 'cursor-pointer',
+            fullscreen
+              ? cx(
+                  'flex min-h-28 min-w-0 flex-col gap-1 border-t-2 p-1.5 transition-colors',
+                  selected ? 'border-primary bg-primary/[0.06] dark:bg-primary/15' : 'border-line dark:border-line-dark',
+                  !disabled && !selected && 'hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'
+                )
+              : cx('flex h-10 flex-col items-center justify-center', !disabled && !selected && '[&>span:first-child]:hover:bg-black/[0.06] dark:[&>span:first-child]:hover:bg-white/10'),
+            disabled && 'opacity-40'
+          )
         )}
       >
-        {number}
-        {fullscreen ? (
-          <div className="flex min-w-0 flex-col gap-0.5">
-            {shown.map((ev, i) => (
-              <EventChip key={ev.key ?? i} event={ev} onClick={onEventClick} />
-            ))}
-            {more > 0 && (
-              // clicks and keys inside the "+n more" popup (rendered in a portal) must not select the day
-              <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
-              <FloatingTrigger
-                trigger="click"
-                placement="bottom"
-                role="dialog"
-                zIndex={1030}
-                panelClassName="rounded-lg border border-line bg-surface text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark"
-                arrowClassName="border border-line bg-surface dark:border-line-dark dark:bg-surface-dark"
-                popup={
-                  <div className="flex w-56 flex-col gap-1 p-2">
-                    <div className="px-1 pb-1 text-xs font-medium text-ink/65 dark:text-ink-dark/65">
-                      {d.getDate()} {locale.months[d.getMonth()]}
-                    </div>
-                    {list.map((ev, i) => (
-                      <EventChip key={ev.key ?? i} event={ev} onClick={onEventClick} />
-                    ))}
-                  </div>
-                }
-              >
-                <button
-                  type="button"
-                  className="w-full cursor-pointer rounded px-1.5 py-0.5 text-left text-xs text-ink/65 hover:bg-black/[0.05] hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark"
-                >
-                  {locale.more(more)}
-                </button>
-              </FloatingTrigger>
-              </div>
-            )}
-            {extra}
-          </div>
+        {fullCellRender ? (
+          fullCellRender(iso, info)
         ) : (
-          (list.length > 0 || extra) && (
-            <span className="flex h-1.5 items-center gap-0.5" aria-hidden="true">
-              {list.slice(0, 3).map((ev, i) => (
-                // small calendar: up to three colored dots instead of titles
-                <span key={i} className={cx('size-1 rounded-full', (EVENT_COLORS[ev.color] ?? EVENT_COLORS.primary).dot)} />
-              ))}
-              {extra}
-            </span>
-          )
+          <>
+            {number}
+            {fullscreen ? (
+              <div {...slot('cell-content', 'flex min-w-0 flex-col gap-0.5')}>
+                {shown.map((ev, i) => (
+                  <EventChip key={ev.key ?? i} event={ev} onClick={onEventClick} slot={slot} />
+                ))}
+                {more > 0 && (
+                  // clicks and keys inside the "+n more" popup (rendered in a portal) must not select the day
+                  <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+                  <FloatingTrigger
+                    trigger="click"
+                    placement="bottom"
+                    role="dialog"
+                    zIndex={1030}
+                    panelClassName="rounded-lg border border-line bg-surface text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark"
+                    arrowClassName="border border-line bg-surface dark:border-line-dark dark:bg-surface-dark"
+                    popup={
+                      <div className="flex w-56 flex-col gap-1 p-2">
+                        <div className="px-1 pb-1 text-xs font-medium text-ink/65 dark:text-ink-dark/65">
+                          {d.getDate()} {locale.months[d.getMonth()]}
+                        </div>
+                        {list.map((ev, i) => (
+                          <EventChip key={ev.key ?? i} event={ev} onClick={onEventClick} slot={slot} />
+                        ))}
+                      </div>
+                    }
+                  >
+                    <button
+                      type="button"
+                      className="w-full cursor-pointer rounded px-1.5 py-0.5 text-left text-xs text-ink/65 hover:bg-black/[0.05] hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark"
+                    >
+                      {locale.more(more)}
+                    </button>
+                  </FloatingTrigger>
+                  </div>
+                )}
+                {extra}
+              </div>
+            ) : (
+              (list.length > 0 || extra) && (
+                <span {...slot('cell-content', 'flex h-1.5 items-center gap-0.5')} aria-hidden="true">
+                  {list.slice(0, 3).map((ev, i) => (
+                    // small calendar: up to three colored dots instead of titles
+                    <span key={i} className={cx('size-1 rounded-full', (EVENT_COLORS[ev.color] ?? EVENT_COLORS.primary).dot)} />
+                  ))}
+                  {extra}
+                </span>
+              )
+            )}
+          </>
         )}
       </div>
     );
@@ -339,7 +373,8 @@ export default function Calendar({
     const isNow = today.slice(0, 7) === key;
     const disabled = !inRange(key, validRange);
     const count = [...eventsByDay.entries()].reduce((n, [k, l]) => (k.startsWith(key) ? n + l.length : n), 0);
-    const extra = cellRender?.(key, { type: 'month', date: d, today: isNow, inView: true, selected });
+    const info = { type: 'month', date: d, today: isNow, inView: true, selected };
+    const extra = fullCellRender ? null : cellRender?.(key, info);
     return (
       <div
         key={key}
@@ -353,17 +388,26 @@ export default function Calendar({
           setKeyboard(false);
           if (!disabled) pick(key, 'month');
         }}
-        className={cx(
-          'relative flex flex-col gap-1 outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-inset',
-          fullscreen ? 'min-h-24 border-t-2 p-2 transition-colors' : 'h-14 items-center justify-center rounded-md text-sm',
-          fullscreen && (selected ? 'border-primary bg-primary/[0.06] dark:bg-primary/15' : 'border-line dark:border-line-dark'),
-          !fullscreen && selected && 'bg-primary text-white',
-          disabled ? 'cursor-not-allowed opacity-40' : cx('cursor-pointer', !selected && 'hover:bg-black/[0.03] dark:hover:bg-white/[0.05]')
+        {...slot(
+          'cell',
+          cx(
+            'relative flex flex-col gap-1 outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-inset',
+            fullscreen ? 'min-h-24 border-t-2 p-2 transition-colors' : 'h-14 items-center justify-center rounded-md text-sm',
+            fullscreen && (selected ? 'border-primary bg-primary/[0.06] dark:bg-primary/15' : 'border-line dark:border-line-dark'),
+            !fullscreen && selected && 'bg-primary text-white',
+            disabled ? 'cursor-not-allowed opacity-40' : cx('cursor-pointer', !selected && 'hover:bg-black/[0.03] dark:hover:bg-white/[0.05]')
+          )
         )}
       >
-        <span className={cx('font-medium', isNow && !selected && 'text-primary dark:text-primary-light')}>{fullscreen ? locale.months[m] : locale.monthsShort[m]}</span>
-        {fullscreen && count > 0 && <span className="text-xs text-ink/65 dark:text-ink-dark/65">{locale.events(count)}</span>}
-        {extra}
+        {fullCellRender ? (
+          fullCellRender(key, info)
+        ) : (
+          <>
+            <span {...slot('cell-date', cx('font-medium', isNow && !selected && 'text-primary dark:text-primary-light'))}>{fullscreen ? locale.months[m] : locale.monthsShort[m]}</span>
+            {fullscreen && count > 0 && <span className="text-xs text-ink/65 dark:text-ink-dark/65">{locale.events(count)}</span>}
+            {extra}
+          </>
+        )}
       </div>
     );
   };
@@ -371,16 +415,9 @@ export default function Calendar({
   const order = weekdayOrder(firstDayOfWeek);
 
   return (
-    <div
-      className={cx(
-        'text-ink dark:text-ink-dark',
-        !fullscreen && 'w-80 rounded-lg border border-line bg-surface p-3 dark:border-line-dark dark:bg-surface-dark',
-        className
-      )}
-      style={style}
-    >
+    <div {...rest} {...slot('root', cx('text-ink dark:text-ink-dark', !fullscreen && 'w-80 rounded-lg border border-line bg-surface p-3 dark:border-line-dark dark:bg-surface-dark'))}>
       {header}
-      <div ref={gridRef} role="grid" aria-label={ariaLabel ?? title} onKeyDown={onGridKey} onBlur={() => setKeyboard(false)}>
+      <div ref={gridRef} role="grid" aria-label={ariaLabel ?? title} onKeyDown={onGridKey} onBlur={() => setKeyboard(false)} {...slot('grid', '')}>
         {mode === 'year' ? (
           [0, 3, 6, 9].map((start) => (
             <div key={start} role="row" className={cx('grid grid-cols-3', fullscreen ? 'gap-x-2' : 'gap-1 py-0.5')}>
@@ -391,7 +428,7 @@ export default function Calendar({
           <>
             <div role="row" className={cx('grid grid-cols-7', fullscreen ? 'gap-x-1.5 pb-1' : 'pb-1')}>
               {order.map((w) => (
-                <div key={w} role="columnheader" aria-label={locale.weekdays[w]} className={cx('text-xs font-medium text-ink/65 dark:text-ink-dark/65', fullscreen ? 'px-1.5 text-right' : 'text-center')}>
+                <div key={w} role="columnheader" aria-label={locale.weekdays[w]} {...slot('weekday', cx('text-xs font-medium text-ink/65 dark:text-ink-dark/65', fullscreen ? 'px-1.5 text-right' : 'text-center'))}>
                   {fullscreen ? locale.weekdays[w] : locale.weekdaysNarrow[w]}
                 </div>
               ))}

@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { X } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
 import { ROUNDED, cx, unless } from '../../lib/cx.js';
-import { FIELD_SIZES, fieldBox, fullWidthUnless, useControlled, useFieldProps } from '../Form/context.js';
+import { FIELD_SIZES, fieldBox, useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
 import { addTags, hasSeparator, splitTokens } from './tagInputUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { X };
@@ -36,32 +37,45 @@ const MIN_H = { small: 'min-h-6', middle: 'min-h-8', large: 'min-h-10' };
  * @param {boolean} addOnBlur          leaving the field turns the leftover text into a tag (default true)
  * @param {(tag, index) => object} tagProps   per-chip { className, title } (e.g. a color per domain)
  * @param {(rejected: {value, reason, message?}[]) => void} onReject
+ * @param {({ value, index, closable, onClose }) => ReactNode} tagRender   draw a chip yourself
+ * @param {object} classNames / styles   class / style per part: root, box, prefix, tag, remove, input, error
+ *                                       (parts carry data-slot="tag-input-<part>")
+ * Other props (data-*, ...) reach the outer element. Defaults for every TagInput can come from
+ * <ConfigProvider components={{ TagInput: {...} }}>.
  */
-export default function TagInput({
-  value: valueProp,
-  defaultValue = [],
-  onChange,
-  tokenSeparators = [','],
-  validate,
-  maxCount,
-  caseSensitive = false,
-  addOnBlur = true,
-  tagProps,
-  onReject,
-  placeholder,
-  prefix,
-  locale: localeProp,
-  size: sizeProp,
-  status: statusProp,
-  disabled: disabledProp,
-  id: idProp,
-  variant: variantProp,
-  className,
-  'aria-label': ariaLabel,
-}) {
+export default function TagInput(props) {
+  const {
+    value: valueProp,
+    defaultValue = [],
+    onChange,
+    tokenSeparators = [','],
+    validate,
+    maxCount,
+    caseSensitive = false,
+    addOnBlur = true,
+    tagProps,
+    tagRender,
+    onReject,
+    placeholder,
+    prefix,
+    locale: localeProp,
+    size: _size, // resolved below, so a preset size sits under the Form size
+    status: statusProp,
+    disabled: _disabled,
+    id: idProp,
+    variant: _variant,
+    className,
+    style,
+    classNames,
+    styles,
+    'aria-label': ariaLabel,
+    ...rest // data-* and other attributes reach the outer element
+  } = useComponentProps('TagInput', props);
   const { X } = useIcons(ICONS);
   const locale = useComponentLocale('TagInput', DEFAULT_LOCALE, localeProp);
-  const { size, disabled, status, id, variant } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
+  const preset = useFieldPreset('TagInput');
+  const { size, disabled, status, id, variant } = useFieldProps({ size: props.size, disabled: props.disabled, status: statusProp, id: idProp, variant: props.variant, preset });
+  const slot = slots('tag-input', { className, style, classNames, styles });
   const [rawTags, setTags] = useControlled(valueProp, defaultValue);
   const tags = Array.isArray(rawTags) ? rawTags : [];
   const [text, setText] = useState('');
@@ -137,26 +151,31 @@ export default function TagInput({
   const errorId = `${id ?? 'taginput'}-error`;
 
   return (
-    <div className={cx(fullWidthUnless(className), className)}>
+    <div {...rest} {...slot('root', 'w-full')}>
       <div
         aria-disabled={disabled || undefined}
         onClick={() => inputRef.current?.focus()}
-        className={cx(
-          'flex w-full cursor-text flex-wrap items-center gap-1 py-0.5 pr-1 pl-1',
-          MIN_H[size],
-          s.text,
-          fieldBox({ status: shownStatus, disabled, variant, rounded: unless(className, 'rounded-md', ROUNDED) }),
-          disabled && 'cursor-not-allowed'
+        {...slot(
+          'box',
+          cx(
+            'flex w-full cursor-text flex-wrap items-center gap-1 py-0.5 pr-1 pl-1',
+            MIN_H[size],
+            s.text,
+            // a rounded-* class on the field itself shapes the box (as before parts existed)
+            fieldBox({ status: shownStatus, disabled, variant, rounded: unless(className, 'rounded-md', ROUNDED) }),
+            disabled && 'cursor-not-allowed'
+          )
         )}
       >
-        {prefix && <span className="flex shrink-0 items-center pl-1 text-ink/65 dark:text-ink-dark/65 [&_svg]:size-4">{prefix}</span>}
+        {prefix && <span {...slot('prefix', 'flex shrink-0 items-center pl-1 text-ink/65 dark:text-ink-dark/65 [&_svg]:size-4')}>{prefix}</span>}
         {tags.map((tag, i) => {
+          if (tagRender) return <Fragment key={`${tag}-${i}`}>{tagRender({ value: tag, index: i, closable: !disabled, onClose: () => remove(i) })}</Fragment>;
           const extra = tagProps?.(tag, i) ?? {};
           return (
             <span
               key={`${tag}-${i}`}
               title={extra.title}
-              className={cx('flex max-w-full items-center gap-0.5 rounded bg-black/5 dark:bg-white/10', disabled ? 'pr-2' : 'pr-0.5', CHIP[size], extra.className)}
+              {...slot('tag', cx('flex max-w-full items-center gap-0.5 rounded bg-black/5 dark:bg-white/10', disabled ? 'pr-2' : 'pr-0.5', CHIP[size], extra.className))}
             >
               <span className="truncate">{tag}</span>
               {!disabled && (
@@ -167,7 +186,7 @@ export default function TagInput({
                     e.stopPropagation();
                     remove(i);
                   }}
-                  className="flex h-full cursor-pointer items-center rounded px-1 text-ink/65 hover:bg-black/10 hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/15 dark:hover:text-ink-dark"
+                  {...slot('remove', 'flex h-full cursor-pointer items-center rounded px-1 text-ink/65 hover:bg-black/10 hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/15 dark:hover:text-ink-dark')}
                 >
                   <X className="size-3" />
                 </button>
@@ -189,14 +208,14 @@ export default function TagInput({
           onKeyDown={onKeyDown}
           onPaste={onPaste}
           onBlur={() => addOnBlur && text.trim() && setText(add(splitTokens(text, tokenSeparators)))}
-          className={cx(
-            'h-6 min-w-[6ch] flex-1 bg-transparent px-1 outline-none placeholder:text-ink/65 disabled:cursor-not-allowed dark:placeholder:text-ink-dark/65',
-            error && 'text-danger'
+          {...slot(
+            'input',
+            cx('h-6 min-w-[6ch] flex-1 bg-transparent px-1 outline-none placeholder:text-ink/65 disabled:cursor-not-allowed dark:placeholder:text-ink-dark/65', error && 'text-danger')
           )}
         />
       </div>
       {error && (
-        <p id={errorId} role="alert" className="mt-1 text-xs text-danger dark:text-danger-light">
+        <p id={errorId} role="alert" {...slot('error', 'mt-1 text-xs text-danger dark:text-danger-light')}>
           {error}
         </p>
       )}

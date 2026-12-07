@@ -4,7 +4,8 @@ import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import Button from '../Button/Button.jsx';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
-import { FIELD_SIZES, fieldBox, useControlled, useFieldProps } from '../Form/context.js';
+import { FIELD_SIZES, fieldBox, useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 import { parseQuery } from './smartFilterUtils.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
@@ -78,31 +79,44 @@ function describe(filter, field, locale, fmt) {
  * @param {Date} now                 "today" for relative dates (default: now)
  * @param {'id'|'en'} lang           number words; default: guessed from the text ("M" = miliar in id)
  * @param {string[]} stopWords       extra words to ignore, e.g. ['po', 'pesanan']
+ * @param {(filter, { field, text }) => ReactNode} chipRender   own content of a recognized-filter chip (× stays)
+ * @param {object} classNames / styles   class / style per part: root, field, input, clear, preview, sentence,
+ *                                   mark, chips, chip, examples, example (parts carry data-slot="smart-filter-<part>")
+ * Defaults for every SmartFilter can come from <ConfigProvider components={{ SmartFilter: {...} }}>; its size /
+ * disabled / variant rank below a surrounding Form.
  */
-export default function SmartFilter({
-  fields = [],
-  onApply,
-  parse,
-  parseDelay = 600,
-  examples,
-  value: valueProp,
-  defaultValue = '',
-  onChange,
-  now,
-  lang,
-  stopWords,
-  placeholder,
-  size: sizeProp,
-  disabled: disabledProp,
-  locale: localeProp,
-  className,
-  style,
-  'aria-label': ariaLabel,
-}) {
+export default function SmartFilter(props) {
+  const {
+    fields = [],
+    onApply,
+    parse,
+    parseDelay = 600,
+    examples,
+    value: valueProp,
+    defaultValue = '',
+    onChange,
+    now,
+    lang,
+    stopWords,
+    placeholder,
+    chipRender,
+    locale: localeProp,
+    className,
+    style,
+    classNames,
+    styles,
+    'aria-label': ariaLabel,
+    size: _size,
+    disabled: _disabled,
+    variant: _variant,
+    ...rest // id, data-* reach the root element
+  } = useComponentProps('SmartFilter', props);
+  const slot = slots('smart-filter', { className, style, classNames, styles });
   const { Loader2, WandSparkles, X } = useIcons(ICONS);
   const locale = useComponentLocale('SmartFilter', DEFAULT_LOCALE, localeProp);
   const fmt = useFormatLocale();
-  const { size, disabled, variant } = useFieldProps({ size: sizeProp, disabled: disabledProp });
+  const preset = useFieldPreset('SmartFilter');
+  const { size, disabled, variant } = useFieldProps({ size: props.size, disabled: props.disabled, variant: props.variant, preset });
   const s = FIELD_SIZES[size];
   const [text, setTextState] = useControlled(valueProp, defaultValue);
   const [dropped, setDropped] = useState(() => new Set()); // filter indexes removed from the preview
@@ -152,12 +166,27 @@ export default function SmartFilter({
     onApply?.({ filters: kept, search: result.search ?? '', text });
   };
 
+  // part classes once per render, not per chip
+  const markBase = 'rounded px-0.5 text-ink underline decoration-primary/60 decoration-2 underline-offset-4 transition-colors dark:text-ink-dark';
+  const markClass = { on: slot.cls('mark', cx(markBase, 'bg-primary/20')), off: slot.cls('mark', cx(markBase, 'bg-primary/[0.08]')) };
+  const markStyle = slot.sty('mark');
+  const chipBase = 'inline-flex items-center gap-1 rounded-full border py-0.5 pr-1 pl-2.5 text-xs transition-colors';
+  const chipClass = {
+    on: slot.cls('chip', cx(chipBase, 'border-primary bg-primary/15 text-ink dark:text-ink-dark')),
+    off: slot.cls('chip', cx(chipBase, 'border-primary/30 bg-primary/[0.06] text-ink/85 dark:text-ink-dark/85')),
+  };
+  const chipStyle = slot.sty('chip');
+  const exampleProps = slot(
+    'example',
+    'cursor-pointer rounded-full border border-line bg-surface px-2.5 py-0.5 text-ink/75 transition-colors hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-50 dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark/75 dark:hover:text-primary-light'
+  );
   const hasText = text.trim().length > 0;
+
   const search = result.search ?? '';
 
   return (
-    <div className={cx('w-full', className)} style={style}>
-      <div className={cx(fieldBox({ disabled, variant }), 'flex items-center gap-2', s.h === 'h-6' ? 'h-8' : s.h === 'h-10' ? 'h-11' : 'h-10', 'pr-1 pl-3')}>
+    <div {...rest} {...slot('root', 'w-full')}>
+      <div {...slot('field', cx(fieldBox({ disabled, variant }), 'flex items-center gap-2', s.h === 'h-6' ? 'h-8' : s.h === 'h-10' ? 'h-11' : 'h-10', 'pr-1 pl-3'))}>
         <WandSparkles className="size-4 shrink-0 text-primary dark:text-primary-light" aria-hidden="true" />
         <input
           type="text"
@@ -175,7 +204,7 @@ export default function SmartFilter({
           aria-describedby={hasText ? previewId : undefined}
           spellCheck={false}
           autoComplete="off"
-          className={cx('h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink/65 disabled:cursor-not-allowed dark:placeholder:text-ink-dark/65', s.text)}
+          {...slot('input', cx('h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink/65 disabled:cursor-not-allowed dark:placeholder:text-ink-dark/65', s.text))}
         />
         {reading && <Loader2 className="size-4 shrink-0 animate-spin text-ink/65 dark:text-ink-dark/65" aria-label={locale.reading} />}
         {hasText && !disabled && (
@@ -183,7 +212,7 @@ export default function SmartFilter({
             type="button"
             aria-label={locale.remove}
             onClick={() => setText('')}
-            className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded text-ink/65 hover:bg-black/5 hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark"
+            {...slot('clear', 'flex size-6 shrink-0 cursor-pointer items-center justify-center rounded text-ink/65 hover:bg-black/5 hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark')}
           >
             <X className="size-3.5" />
           </button>
@@ -194,9 +223,9 @@ export default function SmartFilter({
       </div>
 
       {hasText ? (
-        <div id={previewId} className="mt-2 space-y-1.5 text-sm" aria-live="polite">
+        <div id={previewId} {...slot('preview', 'mt-2 space-y-1.5 text-sm')} aria-live="polite">
           {/* the sentence with the recognized pieces marked; hovering one lights up its chip */}
-          <p className="text-ink/70 dark:text-ink-dark/70">
+          <p {...slot('sentence', 'text-ink/70 dark:text-ink-dark/70')}>
             {(result.parts ?? [{ text }]).map((p, i) =>
               p.filter === undefined || dropped.has(p.filter) ? (
                 <span key={i}>{p.text}</span>
@@ -205,17 +234,16 @@ export default function SmartFilter({
                   key={i}
                   onPointerEnter={() => setHot(p.filter)}
                   onPointerLeave={() => setHot(null)}
-                  className={cx(
-                    'rounded px-0.5 text-ink underline decoration-primary/60 decoration-2 underline-offset-4 transition-colors dark:text-ink-dark',
-                    hot === p.filter ? 'bg-primary/20' : 'bg-primary/[0.08]'
-                  )}
+                  data-slot="smart-filter-mark"
+                  className={hot === p.filter ? markClass.on : markClass.off}
+                  style={markStyle}
                 >
                   {p.text}
                 </mark>
               )
             )}
           </p>
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div {...slot('chips', 'flex flex-wrap items-center gap-1.5')}>
             <span className="text-xs text-ink/65 dark:text-ink-dark/65">{locale.understood}:</span>
             {filters.map((f, i) =>
               dropped.has(i) ? null : (
@@ -223,12 +251,11 @@ export default function SmartFilter({
                   key={i}
                   onPointerEnter={() => setHot(i)}
                   onPointerLeave={() => setHot(null)}
-                  className={cx(
-                    'inline-flex items-center gap-1 rounded-full border py-0.5 pr-1 pl-2.5 text-xs transition-colors',
-                    hot === i ? 'border-primary bg-primary/15 text-ink dark:text-ink-dark' : 'border-primary/30 bg-primary/[0.06] text-ink/85 dark:text-ink-dark/85'
-                  )}
+                  data-slot="smart-filter-chip"
+                  className={hot === i ? chipClass.on : chipClass.off}
+                  style={chipStyle}
                 >
-                  {describe(f, byKey[f.field], locale, fmt)}
+                  {chipRender ? chipRender(f, { field: byKey[f.field], text: describe(f, byKey[f.field], locale, fmt) }) : describe(f, byKey[f.field], locale, fmt)}
                   <button
                     type="button"
                     aria-label={`${locale.remove}: ${describe(f, byKey[f.field], locale, fmt)}`}
@@ -251,7 +278,7 @@ export default function SmartFilter({
         </div>
       ) : (
         examples?.length > 0 && (
-          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
+          <div {...slot('examples', 'mt-2 flex flex-wrap items-center gap-1.5 text-xs')}>
             <span className="text-ink/65 dark:text-ink-dark/65">{locale.examples}:</span>
             {examples.map((ex) => (
               <button
@@ -259,7 +286,7 @@ export default function SmartFilter({
                 type="button"
                 disabled={disabled}
                 onClick={() => setText(ex)}
-                className="cursor-pointer rounded-full border border-line bg-surface px-2.5 py-0.5 text-ink/75 transition-colors hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-50 dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark/75 dark:hover:text-primary-light"
+                {...exampleProps}
               >
                 {ex}
               </button>

@@ -1,5 +1,6 @@
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
-import { cx } from '../../lib/cx.js';
+import { cx, tw } from '../../lib/cx.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { allowedOffset, gestureAxis, isFullSwipe, resist, settle, velocityOf } from './swipeUtils.js';
 
@@ -34,8 +35,10 @@ const buzz = () => {
  * Works with touch and mouse drag; keyboard users Tab to the actions (the row slides open to show
  * them) and Esc closes it.
  *
- * @param {{ key, text, icon?, color?, onClick? }[]} leftActions    uncovered by swiping right
- * @param {{ key, text, icon?, color?, onClick? }[]} rightActions   uncovered by swiping left
+ * @param {{ key, text, icon?, color?, onClick?, className?, style? }[]} leftActions    uncovered by swiping right
+ * @param {{ key, text, icon?, color?, onClick?, className?, style? }[]} rightActions   uncovered by swiping left
+ *        color: success / danger / warning / primary / info / default, or any CSS color; className / style
+ *        style that one action button
  * @param {boolean|'left'|'right'} fullSwipe   a long swipe runs the outer action (default true = both sides)
  * @param {number} fullRatio     share of the row width a full swipe needs (0.6)
  * @param {boolean} closeOnAction  slide back after an action ran (default true)
@@ -43,8 +46,13 @@ const buzz = () => {
  * @param {(side|null) => void} onOpenChange   a side was uncovered or closed
  * @param {boolean} disabled
  * @param ref    { open(side), close() }
+ * @param {object} classNames / styles   class / style per part: root, actions (each side's group, with
+ *                                       data-side="left" / "right"), action, action-icon, action-text, content
+ *                                       (data-slot="swipe-action-<part>")
+ * Defaults for every SwipeAction can come from <ConfigProvider components={{ SwipeAction: {...} }}>.
  */
-export default function SwipeAction({
+export default function SwipeAction(props) {
+  const {
   leftActions = [],
   rightActions = [],
   fullSwipe = true,
@@ -57,8 +65,12 @@ export default function SwipeAction({
   ref,
   className,
   style,
+  classNames,
+  styles,
   children,
-}) {
+  ...rest // id, aria-*, data-* reach the root element
+  } = useComponentProps('SwipeAction', props);
+  const slot = slots('swipe-action', { className, style, classNames, styles });
   const locale = useComponentLocale('SwipeAction', DEFAULT_LOCALE, localeProp);
   const rootRef = useRef(null);
   const leftRef = useRef(null);
@@ -203,6 +215,13 @@ export default function SwipeAction({
     if (e.currentTarget.matches(':focus-visible') && !dragging) open(side);
   };
 
+  // built-in color (any CSS color when not a named one), then styles.action, then the action's own style
+  const actionStyle = (a) => {
+    const base = COLORS[a.color] || !a.color ? undefined : { background: a.color, color: '#fff' };
+    const s = slot.sty('action', base);
+    return a.style ? { ...s, ...a.style } : s;
+  };
+
   const group = (actions, side) => {
     if (!actions.length) return null;
     const shown = side === 'left' ? Math.max(0, x) : Math.max(0, -x);
@@ -212,8 +231,12 @@ export default function SwipeAction({
         ref={side === 'left' ? leftRef : rightRef}
         role="group"
         aria-label={locale.actions}
-        className={cx('absolute inset-y-0 flex', side === 'left' ? 'left-0' : 'right-0', (side === 'left' ? x < 0 : x > 0) && 'invisible')}
-        style={{ width: Math.max(shown, side === 'left' ? sizes.left : sizes.right) || undefined }}
+        data-side={side}
+        {...slot(
+          'actions',
+          cx('absolute inset-y-0 flex', side === 'left' ? 'left-0' : 'right-0', (side === 'left' ? x < 0 : x > 0) && 'invisible'),
+          { width: Math.max(shown, side === 'left' ? sizes.left : sizes.right) || undefined }
+        )}
       >
         {actions.map((a, i) => {
           // the outer action (first on the left, last on the right) takes the whole row on a full swipe;
@@ -226,16 +249,24 @@ export default function SwipeAction({
               tabIndex={disabled ? -1 : 0}
               onFocus={onActionFocus(side)}
               onClick={() => run(a, side)}
-              className={cx(
-                'flex min-w-18 cursor-pointer flex-col items-center justify-center gap-1 px-3 text-xs font-medium transition-[flex-grow,filter] duration-200 outline-none hover:brightness-110 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-inset motion-reduce:transition-none',
-                COLORS[a.color] ?? COLORS.default,
-                outer ? 'grow' : 'grow-0',
+              data-slot="swipe-action-action"
+              className={tw(
+                slot.cls(
+                  'action',
+                  cx(
+                    'flex min-w-18 cursor-pointer flex-col items-center justify-center gap-1 px-3 text-xs font-medium transition-[flex-grow,filter] duration-200 outline-none hover:brightness-110 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-inset motion-reduce:transition-none',
+                    COLORS[a.color] ?? COLORS.default,
+                    outer ? 'grow' : 'grow-0'
+                  )
+                ),
+                a.className,
+                // a full swipe hides the inner actions whatever the user's classes say
                 isFull && !outer && 'hidden'
               )}
-              style={COLORS[a.color] || !a.color ? undefined : { background: a.color, color: '#fff' }}
+              style={actionStyle(a)}
             >
-              {a.icon && <span className={cx('flex transition-transform duration-200 motion-reduce:transition-none [&_svg]:size-5', isFull && outer && 'scale-125')}>{a.icon}</span>}
-              <span className="whitespace-nowrap">{a.text}</span>
+              {a.icon && <span {...slot('action-icon', cx('flex transition-transform duration-200 motion-reduce:transition-none [&_svg]:size-5', isFull && outer && 'scale-125'))}>{a.icon}</span>}
+              <span {...slot('action-text', 'whitespace-nowrap')}>{a.text}</span>
             </button>
           );
         })}
@@ -244,17 +275,20 @@ export default function SwipeAction({
   };
 
   return (
-    <div ref={rootRef} className={cx('relative flex flex-col overflow-hidden', className)} style={style} onKeyDown={onKeyDown}>
+    <div ref={rootRef} {...rest} {...slot('root', 'relative flex flex-col overflow-hidden')} onKeyDown={onKeyDown}>
       {group(leftActions, 'left')}
       {group(rightActions, 'right')}
       <div
         data-swipe-content=""
-        className={cx(
-          'relative z-[1] min-h-0 flex-1 touch-pan-y bg-surface select-none dark:bg-surface-dark',
-          !dragging && 'transition-transform duration-300 ease-[cubic-bezier(0.2,0.9,0.3,1.2)] motion-reduce:transition-none',
-          leaving && 'duration-200 ease-in'
+        {...slot(
+          'content',
+          cx(
+            'relative z-[1] min-h-0 flex-1 touch-pan-y bg-surface select-none dark:bg-surface-dark',
+            !dragging && 'transition-transform duration-300 ease-[cubic-bezier(0.2,0.9,0.3,1.2)] motion-reduce:transition-none',
+            leaving && 'duration-200 ease-in'
+          ),
+          { transform: `translate3d(${x}px, 0, 0)` }
         )}
-        style={{ transform: `translate3d(${x}px, 0, 0)` }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}

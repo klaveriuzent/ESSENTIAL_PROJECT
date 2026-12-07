@@ -1,9 +1,29 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { createContext, useContext, useLayoutEffect, useRef, useState } from 'react';
 import { cx } from '../../lib/cx.js';
+import { slots } from '../ConfigProvider/componentProps.js';
 import Empty from '../Empty/Empty.jsx';
 import Spin from '../Spin/Spin.jsx';
 import { scaleOf, valueAxis } from './chartAxis.js';
 import { formatNumber, labelStep, textWidth } from './chartUtils.js';
+
+/*
+ * Parts shared by every chart: root, legend, legend-item, plot (the measured drawing box), axis, tooltip.
+ * They carry data-slot="chart" / "chart-<part>", and take classNames / styles from the chart's props.
+ * ChartFrame puts the part helper in context so Legend, ChartTooltip, Axes and ChartPart reach it.
+ */
+const NO_PARTS = slots('chart');
+/** Context holding the part helper; ChartFrame fills it (Gantt fills it itself). */
+export const ChartParts = createContext(NO_PARTS);
+
+/** An element that is one of the chart parts: <ChartPart part="legend" as="ul" className="...">. */
+export function ChartPart({ part, as: Tag = 'div', className, style, children, ...rest }) {
+  const slot = useContext(ChartParts);
+  return (
+    <Tag {...rest} {...slot(part, className, style)}>
+      {children}
+    </Tag>
+  );
+}
 
 /** Width of an element, kept up to date with ResizeObserver: charts redraw to fit their container. */
 export function useWidth() {
@@ -40,12 +60,14 @@ function Swatch({ shape, color }) {
 
 /** Legend items are buttons: clicking one hides or shows that series (colors never shift). */
 export function Legend({ items, shape = 'rect', hidden, onToggle, className }) {
+  const slot = useContext(ChartParts);
+  const itemPart = slot('legend-item');
   return (
-    <ul className={cx('flex flex-wrap gap-x-4 gap-y-1 text-xs', className)}>
+    <ul {...slot('legend', cx('flex flex-wrap gap-x-4 gap-y-1 text-xs', className))}>
       {items.map((item) => {
         const off = hidden.has(item.name);
         return (
-          <li key={item.name}>
+          <li key={item.name} {...itemPart}>
             <button
               type="button"
               aria-pressed={!off}
@@ -71,13 +93,17 @@ export function Legend({ items, shape = 'rect', hidden, onToggle, className }) {
  * it never needs measuring. Values lead (strong), series names follow.
  */
 export function ChartTooltip({ x, y, width, height, title, rows }) {
+  const slot = useContext(ChartParts);
   const flip = x > width / 2;
   const top = Math.min(Math.max(y, 24), Math.max(24, height - 24));
   return (
     <div
       role="presentation"
-      className="pointer-events-none absolute z-10 min-w-32 rounded-md border border-line bg-surface px-3 py-2 text-xs whitespace-nowrap shadow-lg dark:border-line-dark dark:bg-surface-dark"
-      style={{ left: x, top, transform: `translate(${flip ? 'calc(-100% - 12px)' : '12px'}, -50%)` }}
+      {...slot(
+        'tooltip',
+        'pointer-events-none absolute z-10 min-w-32 rounded-md border border-line bg-surface px-3 py-2 text-xs whitespace-nowrap shadow-lg dark:border-line-dark dark:bg-surface-dark',
+        { left: x, top, transform: `translate(${flip ? 'calc(-100% - 12px)' : '12px'}, -50%)` }
+      )}
     >
       {title != null && <div className="mb-1 text-ink/65 dark:text-ink-dark/65">{title}</div>}
       <ul className="space-y-0.5">
@@ -159,8 +185,9 @@ export function PlotClip({ id, width, top, plotH, pad = 6 }) {
 /** Recessive hairline grid, the 0 baseline, y tick labels and (every `step`-th) x labels. */
 export function Axes({ layout, categories, xAt, xLabel = (c) => c }) {
   const { ticks, tickText, left, top, plotW, plotH, y, step } = layout;
+  const slot = useContext(ChartParts);
   return (
-    <g aria-hidden="true" className="text-[12px]">
+    <g aria-hidden="true" {...slot('axis', 'text-[12px]')}>
       {ticks.map((t) => (
         <g key={t}>
           <line
@@ -191,26 +218,31 @@ export function Axes({ layout, categories, xAt, xLabel = (c) => c }) {
 /**
  * Outer frame shared by every chart: legend, loading state (keeps the last drawing, dimmed),
  * empty state, and a measured box whose width is passed to `children(width)`.
+ * className / style / classNames / styles style the chart parts; rootProps (id, data-*) reach the root.
  */
-export function ChartFrame({ className, style, height, loading, empty, legend, children, table, frameProps }) {
+export function ChartFrame({ className, style, classNames, styles, rootProps, height, loading, empty, legend, children, table, frameProps }) {
   const [ref, width] = useWidth();
+  const slot = slots('chart', { className, style, classNames, styles });
+  const { className: plotClass, style: plotStyle, ...plotProps } = frameProps ?? {};
   return (
-    <div className={cx('isolate text-ink dark:text-ink-dark', className)} style={style}>
-      {legend?.position === 'top' && legend.node}
-      <Spin spinning={!!loading}>
-        <div ref={ref} className="relative" style={{ height }} {...frameProps}>
-          {empty ? (
-            <div className="flex h-full items-center justify-center">
-              <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
-            </div>
-          ) : (
-            width > 0 && children(width)
-          )}
-        </div>
-      </Spin>
-      {legend?.position === 'bottom' && legend.node}
-      {!empty && table}
-    </div>
+    <ChartParts.Provider value={slot}>
+      <div {...rootProps} {...slot('root', 'isolate text-ink dark:text-ink-dark')}>
+        {legend?.position === 'top' && legend.node}
+        <Spin spinning={!!loading}>
+          <div ref={ref} {...plotProps} {...slot('plot', plotClass ?? 'relative', { height, ...plotStyle })}>
+            {empty ? (
+              <div className="flex h-full items-center justify-center">
+                <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+              </div>
+            ) : (
+              width > 0 && children(width)
+            )}
+          </div>
+        </Spin>
+        {legend?.position === 'bottom' && legend.node}
+        {!empty && table}
+      </div>
+    </ChartParts.Provider>
   );
 }
 

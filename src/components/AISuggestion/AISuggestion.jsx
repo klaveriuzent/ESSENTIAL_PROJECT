@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, Info, WandSparkles, X } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 import Button from '../Button/Button.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import Popover from '../Popover/Popover.jsx';
@@ -88,24 +89,32 @@ function Value({ current, label }) {
  * @param {React.ReactNode} title   callout heading
  * @param {string} for              id of the input to bind Tab / Escape to
  * @param {boolean} open            controlled visibility (default: hides itself after accept / dismiss)
+ * @param {object} classNames / styles   class / style per part: root, icon, label, title, value, confidence, reason,
+ *                                       actions, accept, why, dismiss, hint (data-slot="ai-suggestion-<part>")
+ * Defaults for every AISuggestion can come from <ConfigProvider components={{ AISuggestion: {...} }}>.
  */
-export default function AISuggestion({
-  value,
-  label,
-  current,
-  reason,
-  source,
-  confidence,
-  onAccept,
-  onDismiss,
-  variant = 'inline',
-  title,
-  for: forId,
-  open: openProp,
-  locale: localeProp,
-  className,
-  style,
-}) {
+export default function AISuggestion(props) {
+  const {
+    value,
+    label,
+    current,
+    reason,
+    source,
+    confidence,
+    onAccept,
+    onDismiss,
+    variant = 'inline',
+    title,
+    for: forId,
+    open: openProp,
+    locale: localeProp,
+    className,
+    style,
+    classNames,
+    styles,
+    ...rest // id, aria-*, data-* reach the root element
+  } = useComponentProps('AISuggestion', props);
+  const slot = slots('ai-suggestion', { className, style, classNames, styles });
   const { Check, Info, WandSparkles, X } = useIcons(ICONS);
   const locale = useComponentLocale('AISuggestion', DEFAULT_LOCALE, localeProp);
   const [closed, setClosed] = useState(false);
@@ -154,20 +163,26 @@ export default function AISuggestion({
   const hasWhy = reason || source || confidence != null;
 
   const actions = (
-    <span className="inline-flex items-center gap-0.5">
-      <button type="button" onClick={accept} className={cx(chipButton, 'text-primary-strong hover:bg-primary/10 dark:text-primary-light')}>
+    <span {...slot('actions', 'inline-flex items-center gap-0.5')}>
+      <button type="button" onClick={accept} {...slot('accept', cx(chipButton, 'text-primary-strong hover:bg-primary/10 dark:text-primary-light'))}>
         <Check className="size-3.5" />
         {locale.accept}
       </button>
       {hasWhy && (
         <Popover trigger="click" placement="bottomLeft" title={locale.whyTitle} content={<WhyContent reason={reason} source={source} confidence={confidence} locale={locale} />}>
-          <button type="button" className={cx(chipButton, 'text-ink/75 hover:bg-black/5 hover:text-ink dark:text-ink-dark/75 dark:hover:bg-white/10 dark:hover:text-ink-dark')}>
+          <button type="button" {...slot('why', cx(chipButton, 'text-ink/75 hover:bg-black/5 hover:text-ink dark:text-ink-dark/75 dark:hover:bg-white/10 dark:hover:text-ink-dark'))}>
             <Info className="size-3.5" />
             {locale.why}
           </button>
         </Popover>
       )}
-      <button type="button" onClick={dismiss} aria-label={locale.dismiss} title={locale.dismiss} className={cx(chipButton, 'px-1 text-ink/75 hover:bg-black/5 hover:text-ink dark:text-ink-dark/75 dark:hover:bg-white/10 dark:hover:text-ink-dark')}>
+      <button
+        type="button"
+        onClick={dismiss}
+        aria-label={locale.dismiss}
+        title={locale.dismiss}
+        {...slot('dismiss', cx(chipButton, 'px-1 text-ink/75 hover:bg-black/5 hover:text-ink dark:text-ink-dark/75 dark:hover:bg-white/10 dark:hover:text-ink-dark'))}
+      >
         <X className="size-3.5" />
       </button>
     </span>
@@ -175,23 +190,19 @@ export default function AISuggestion({
 
   if (variant === 'callout') {
     return (
-      <div
-        role="status"
-        className={cx('flex items-start gap-3 rounded-lg border border-primary/25 bg-primary/[0.05] px-3 py-2.5 text-sm dark:border-primary/30 dark:bg-primary/10', className)}
-        style={style}
-      >
-        <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary-strong dark:text-primary-light">
+      <div role="status" {...rest} {...slot('root', 'flex items-start gap-3 rounded-lg border border-primary/25 bg-primary/[0.05] px-3 py-2.5 text-sm dark:border-primary/30 dark:bg-primary/10')}>
+        <span {...slot('icon', 'mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary-strong dark:text-primary-light')}>
           <WandSparkles className="size-3.5" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium text-primary-strong dark:text-primary-light">
+          <p {...slot('title', 'text-xs font-medium text-primary-strong dark:text-primary-light')}>
             {title ?? locale.suggestion}
-            {confidence != null && <span className="ml-1.5 font-normal text-ink/65 tabular-nums dark:text-ink-dark/65">{percent(confidence)}</span>}
+            {confidence != null && <span {...slot('confidence', 'ml-1.5 font-normal text-ink/65 tabular-nums dark:text-ink-dark/65')}>{percent(confidence)}</span>}
           </p>
-          <p className="mt-0.5">
+          <p {...slot('value', 'mt-0.5')}>
             <Value current={current} label={shown} />
           </p>
-          {reason && <p className="mt-1 text-xs text-ink/65 dark:text-ink-dark/65">{reason}</p>}
+          {reason && <p {...slot('reason', 'mt-1 text-xs text-ink/65 dark:text-ink-dark/65')}>{reason}</p>}
           <div className="mt-1.5 -ml-1.5">{actions}</div>
         </div>
       </div>
@@ -199,13 +210,15 @@ export default function AISuggestion({
   }
 
   return (
-    <div role="status" className={cx('mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-ink/65 dark:text-ink-dark/65', className)} style={style}>
-      <WandSparkles className="size-3.5 shrink-0 text-primary dark:text-primary-light" aria-hidden="true" />
-      <span>{locale.suggestion}:</span>
-      <Value current={current} label={shown} />
-      {confidence != null && <span className="text-ink/65 tabular-nums dark:text-ink-dark/65">{percent(confidence)}</span>}
+    <div role="status" {...rest} {...slot('root', 'mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-ink/65 dark:text-ink-dark/65')}>
+      <WandSparkles aria-hidden="true" className={slot.cls('icon', 'size-3.5 shrink-0 text-primary dark:text-primary-light')} style={slot.sty('icon')} data-slot="ai-suggestion-icon" />
+      <span {...slot('label')}>{locale.suggestion}:</span>
+      <span {...slot('value')}>
+        <Value current={current} label={shown} />
+      </span>
+      {confidence != null && <span {...slot('confidence', 'text-ink/65 tabular-nums dark:text-ink-dark/65')}>{percent(confidence)}</span>}
       {actions}
-      {forId && fieldFocused && <kbd className="rounded border border-line px-1 font-sans text-[10px] text-ink/65 dark:border-line-dark dark:text-ink-dark/65">{locale.tabHint}</kbd>}
+      {forId && fieldFocused && <kbd {...slot('hint', 'rounded border border-line px-1 font-sans text-[10px] text-ink/65 dark:border-line-dark dark:text-ink-dark/65')}>{locale.tabHint}</kbd>}
     </div>
   );
 }
@@ -217,21 +230,91 @@ export default function AISuggestion({
  * @param {(item) => void} onAccept / onDismiss
  * @param {(items) => void} onAcceptAll     defaults to calling onAccept for each
  * @param {React.ReactNode} title
+ * @param {(item, { origin, accept, dismiss }) => React.ReactNode} itemRender   draw a row's content yourself;
+ *                                          origin is the built-in content, accept() / dismiss() decide the item
+ * @param {object} classNames / styles   class / style per part: root, header, icon, title, toolbar, list, item,
+ *                                       item-title, value, confidence, actions, accept, why, dismiss, empty
+ *                                       (data-slot="ai-suggestion-group-<part>")
+ * Defaults can come from <ConfigProvider components={{ 'AISuggestion.Group': {...} }}>.
  */
-function Group({ items = [], onAccept, onDismiss, onAcceptAll, title, locale: localeProp, className, style }) {
+function Group(props) {
+  const {
+    items = [],
+    onAccept,
+    onDismiss,
+    onAcceptAll,
+    title,
+    itemRender,
+    locale: localeProp,
+    className,
+    style,
+    classNames,
+    styles,
+    ...rest // id, aria-*, data-* reach the root element
+  } = useComponentProps('AISuggestion.Group', props);
+  const slot = slots('ai-suggestion-group', { className, style, classNames, styles });
   const { Check, Info, WandSparkles, X } = useIcons(ICONS);
   const locale = useComponentLocale('AISuggestion', DEFAULT_LOCALE, localeProp);
   const [decided, setDecided] = useState({});
   const left = remaining(items, decided);
   const mark = (item, how) => setDecided((d) => ({ ...d, [item.key]: how }));
 
+  // part classes once per render, not per row
+  const cls = {
+    item: slot('item', 'flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.03]'),
+    itemTitle: slot('item-title', 'w-full min-w-0 text-xs text-ink/65 sm:w-40 sm:shrink-0 dark:text-ink-dark/65'),
+    value: slot('value', 'min-w-0 flex-1'),
+    confidence: slot('confidence', 'ml-2 text-xs text-ink/65 tabular-nums dark:text-ink-dark/65'),
+    actions: slot('actions', 'inline-flex items-center gap-0.5'),
+    accept: slot('accept', cx(chipButton, 'text-primary-strong hover:bg-primary/10 dark:text-primary-light')),
+    why: slot('why', cx(chipButton, 'px-1 text-ink/75 hover:bg-black/5 hover:text-ink dark:text-ink-dark/75 dark:hover:bg-white/10 dark:hover:text-ink-dark')),
+    dismiss: slot('dismiss', cx(chipButton, 'px-1 text-ink/75 hover:bg-black/5 hover:text-ink dark:text-ink-dark/75 dark:hover:bg-white/10 dark:hover:text-ink-dark')),
+  };
+
+  const rowContent = (item) => {
+    const accept = () => {
+      mark(item, 'accepted');
+      onAccept?.(item);
+    };
+    const dismiss = () => {
+      mark(item, 'dismissed');
+      onDismiss?.(item);
+    };
+    const origin = (
+      <>
+        <span {...cls.itemTitle}>{item.title}</span>
+        <span {...cls.value}>
+          <Value current={item.current} label={item.label ?? show(item.value)} />
+          {item.confidence != null && <span {...cls.confidence}>{percent(item.confidence)}</span>}
+        </span>
+        <span {...cls.actions}>
+          <button type="button" onClick={accept} {...cls.accept}>
+            <Check className="size-3.5" />
+            {locale.accept}
+          </button>
+          {(item.reason || item.source) && (
+            <Popover trigger="click" placement="bottomRight" title={locale.whyTitle} content={<WhyContent reason={item.reason} source={item.source} confidence={item.confidence} locale={locale} />}>
+              <button type="button" aria-label={`${locale.why} ${item.title ?? ''}`} {...cls.why}>
+                <Info className="size-3.5" />
+              </button>
+            </Popover>
+          )}
+          <button type="button" aria-label={`${locale.dismiss} ${item.title ?? ''}`} title={locale.dismiss} onClick={dismiss} {...cls.dismiss}>
+            <X className="size-3.5" />
+          </button>
+        </span>
+      </>
+    );
+    return itemRender ? itemRender(item, { origin, accept, dismiss }) : origin;
+  };
+
   return (
-    <section className={cx('overflow-hidden rounded-lg border border-primary/25 bg-surface text-sm dark:border-primary/30 dark:bg-surface-dark', className)} style={style}>
-      <header className="flex flex-wrap items-center gap-2 border-b border-line bg-primary/[0.05] px-4 py-2.5 dark:border-line-dark dark:bg-primary/10">
-        <WandSparkles className="size-4 text-primary dark:text-primary-light" aria-hidden="true" />
-        <h3 className="font-semibold">{title ?? locale.suggestions(items.length)}</h3>
+    <section {...rest} {...slot('root', 'overflow-hidden rounded-lg border border-primary/25 bg-surface text-sm dark:border-primary/30 dark:bg-surface-dark')}>
+      <header {...slot('header', 'flex flex-wrap items-center gap-2 border-b border-line bg-primary/[0.05] px-4 py-2.5 dark:border-line-dark dark:bg-primary/10')}>
+        <WandSparkles aria-hidden="true" className={slot.cls('icon', 'size-4 text-primary dark:text-primary-light')} style={slot.sty('icon')} data-slot="ai-suggestion-group-icon" />
+        <h3 {...slot('title', 'font-semibold')}>{title ?? locale.suggestions(items.length)}</h3>
         {left.length > 0 && (
-          <span className="ml-auto flex items-center gap-1.5">
+          <span {...slot('toolbar', 'ml-auto flex items-center gap-1.5')}>
             <Button
               size="small"
               onClick={() => {
@@ -257,48 +340,12 @@ function Group({ items = [], onAccept, onDismiss, onAcceptAll, title, locale: lo
         )}
       </header>
       {left.length === 0 ? (
-        <p className="px-4 py-4 text-center text-ink/65 dark:text-ink-dark/65">{locale.allDone}</p>
+        <p {...slot('empty', 'px-4 py-4 text-center text-ink/65 dark:text-ink-dark/65')}>{locale.allDone}</p>
       ) : (
-        <ul className="divide-y divide-line dark:divide-line-dark">
+        <ul {...slot('list', 'divide-y divide-line dark:divide-line-dark')}>
           {left.map((item) => (
-            <li key={item.key} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.03]">
-              <span className="w-full min-w-0 text-xs text-ink/65 sm:w-40 sm:shrink-0 dark:text-ink-dark/65">{item.title}</span>
-              <span className="min-w-0 flex-1">
-                <Value current={item.current} label={item.label ?? show(item.value)} />
-                {item.confidence != null && <span className="ml-2 text-xs text-ink/65 tabular-nums dark:text-ink-dark/65">{percent(item.confidence)}</span>}
-              </span>
-              <span className="inline-flex items-center gap-0.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    mark(item, 'accepted');
-                    onAccept?.(item);
-                  }}
-                  className={cx(chipButton, 'text-primary-strong hover:bg-primary/10 dark:text-primary-light')}
-                >
-                  <Check className="size-3.5" />
-                  {locale.accept}
-                </button>
-                {(item.reason || item.source) && (
-                  <Popover trigger="click" placement="bottomRight" title={locale.whyTitle} content={<WhyContent reason={item.reason} source={item.source} confidence={item.confidence} locale={locale} />}>
-                    <button type="button" aria-label={`${locale.why} ${item.title ?? ''}`} className={cx(chipButton, 'px-1 text-ink/75 hover:bg-black/5 hover:text-ink dark:text-ink-dark/75 dark:hover:bg-white/10 dark:hover:text-ink-dark')}>
-                      <Info className="size-3.5" />
-                    </button>
-                  </Popover>
-                )}
-                <button
-                  type="button"
-                  aria-label={`${locale.dismiss} ${item.title ?? ''}`}
-                  title={locale.dismiss}
-                  onClick={() => {
-                    mark(item, 'dismissed');
-                    onDismiss?.(item);
-                  }}
-                  className={cx(chipButton, 'px-1 text-ink/75 hover:bg-black/5 hover:text-ink dark:text-ink-dark/75 dark:hover:bg-white/10 dark:hover:text-ink-dark')}
-                >
-                  <X className="size-3.5" />
-                </button>
-              </span>
+            <li key={item.key} {...cls.item}>
+              {rowContent(item)}
             </li>
           ))}
         </ul>

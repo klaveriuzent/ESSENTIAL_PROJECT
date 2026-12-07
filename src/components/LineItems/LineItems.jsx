@@ -13,6 +13,7 @@ import { FormItemContext } from '../Form/context.js';
 import Table from '../Table/Table.jsx';
 import { amountOf, newLineKey, totals } from './lineItems.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { Plus, Trash2 };
@@ -74,11 +75,21 @@ const withKeys = (rows) => (rows ?? []).map((r) => (r.key == null ? { ...r, key:
  * @param {'auto'|'table'|'stacked'} layout   auto (default): stacked under 560px container width, else table
  * @param {boolean} summary                  false hides the subtotal / tax / total rows (e.g. when a TaxSummary shows them)
  * @param {(totals) => void} onTotalsChange  { subtotal, discount, tax, total } whenever they change
+ * @param {{ key?, dataIndex, title, width?, align?, render? }[]} columns   extra fields per line, shown before the
+ *        amount (stacked: under the price). Without render: a text input while editable, else the value;
+ *        render(value, line, { update(patch), editable, index }) draws your own
+ * @param {(totals, info) => ReactNode} summaryRender   own summary under the lines instead of the built-in rows;
+ *        info: { lines, money }
  * @param {object} locale                    override texts
+ * @param {object} classNames / styles       class / style per part: root, table, row, cell, summary, summary-row,
+ *        total, add, empty (parts carry data-slot="line-items-<part>"; row / cell / summary in the table go to the
+ *        table's own parts)
+ * Defaults for every LineItems can come from <ConfigProvider components={{ LineItems: {...} }}>.
  */
 const NO_ITEM = {};
 
-export default function LineItems({
+export default function LineItems(props) {
+  const {
   value,
   defaultValue,
   onChange,
@@ -95,9 +106,16 @@ export default function LineItems({
   layout = 'auto',
   disabled = false,
   onTotalsChange,
+  columns: extraColumns,
+  summaryRender,
   locale: localeProp,
   className,
-}) {
+  style,
+  classNames,
+  styles,
+  ...rest
+  } = useComponentProps('LineItems', props);
+  const slot = slots('line-items', { className, style, classNames, styles });
   const { Plus, Trash2 } = useIcons(ICONS);
   const locale = useComponentLocale('LineItems', DEFAULT_LOCALE, localeProp);
   const [inner, setInner] = useState(() => withKeys(defaultValue ?? [{}]));
@@ -148,6 +166,14 @@ export default function LineItems({
     ) : (
       money(v ?? 0)
     );
+  // extra fields from the `columns` prop
+  const extras = (extraColumns ?? []).map((c) => ({ ...c, key: c.key ?? c.dataIndex }));
+  const extraField = (c, r, i) => {
+    const v = c.dataIndex != null ? r[c.dataIndex] : undefined;
+    if (c.render) return c.render(v, r, { update: (patch) => update(r.key, patch), editable, index: i });
+    if (!editable) return v;
+    return <Input value={v ?? ''} onChange={(e) => update(r.key, { [c.dataIndex]: e.target.value })} disabled={disabled} aria-label={typeof c.title === 'string' ? c.title : undefined} />;
+  };
   const removeButton = (r) => (
     <Button type="text" danger size="small" icon={<Trash2 />} aria-label={locale.remove} title={locale.remove} disabled={disabled} onClick={() => remove(r.key)} />
   );
@@ -162,6 +188,13 @@ export default function LineItems({
     { title: locale.qty, dataIndex: 'qty', width: 96, align: 'right', render: fit(96, qtyField) },
     showUnit ? { title: locale.unit, dataIndex: 'unit', width: 112, render: fit(112, unitField) } : null,
     { title: locale.price, dataIndex: 'price', width: 168, align: 'right', render: fit(168, priceField) },
+    ...extras.map((c) => ({
+      title: c.title,
+      key: `x-${c.key}`,
+      width: c.width ?? 140,
+      align: c.align,
+      render: (_, r, i) => (editable && !c.render ? <div style={{ width: (c.width ?? 140) - 16 }}>{extraField(c, r, i)}</div> : extraField(c, r, i)),
+    })),
     { title: locale.amount, key: 'amount', width: 152, align: 'right', render: (_, r) => <span className="tabular-nums">{money(amountOf(r, precision))}</span> },
     editable ? { title: '', key: 'remove', width: 48, align: 'center', render: (_, r) => removeButton(r) } : null,
   ].filter(Boolean);
@@ -169,8 +202,9 @@ export default function LineItems({
   // below this the table scrolls sideways instead of squeezing the item column
   const tableMin = columns.reduce((w, c) => w + (c.width ?? ITEM_MIN), 0);
   const labelSpan = columns.length - (editable ? 2 : 1);
+  const summaryRowProps = (strong, base) => (strong ? slot('total', slot.cls('summary-row', base), slot.sty('summary-row')) : slot('summary-row', base));
   const summaryRow = (label, amount, strong) => (
-    <Table.Summary.Row>
+    <Table.Summary.Row {...summaryRowProps(strong)}>
       <Table.Summary.Cell colSpan={labelSpan} align="right" className={cx(!strong && 'font-normal text-ink/70 dark:text-ink-dark/70')}>
         {label}
       </Table.Summary.Cell>
@@ -192,11 +226,11 @@ export default function LineItems({
   const stackedView = (
     <>
       {rows.length === 0 ? (
-        <div className="rounded-lg border border-line px-3 py-6 text-center text-sm text-ink/65 dark:border-line-dark dark:text-ink-dark/65">{locale.empty}</div>
+        <div {...slot('empty', 'rounded-lg border border-line px-3 py-6 text-center text-sm text-ink/65 dark:border-line-dark dark:text-ink-dark/65')}>{locale.empty}</div>
       ) : (
         <ol className="divide-y divide-line rounded-lg border border-line dark:divide-line-dark dark:border-line-dark">
           {rows.map((r, i) => (
-            <li key={r.key} className="flex gap-2 p-3">
+            <li key={r.key} {...slot('row', 'flex gap-2 p-3')}>
               <span className={cx('w-5 shrink-0 text-sm text-ink/65 tabular-nums dark:text-ink-dark/65', editable && 'pt-1.5')}>{i + 1}</span>
               <div className="grid min-w-0 flex-1 gap-2">
                 <div className={cx('min-w-0', !editable && 'font-medium')}>{itemField(r.item, r)}</div>
@@ -222,11 +256,25 @@ export default function LineItems({
                       </span>
                       {priceField(r.price, r)}
                     </div>
+                    {extras.map((c) => (
+                      <div key={c.key} className={cx(showUnit && 'col-span-2')}>
+                        <span className={fieldLabel} aria-hidden="true">
+                          {c.title}
+                        </span>
+                        {extraField(c, r, i)}
+                      </div>
+                    ))}
                   </div>
                 ) : (
                   <div className="text-sm text-ink/70 tabular-nums dark:text-ink-dark/70">
                     {qtyField(r.qty, r)}
                     {showUnit && r.unit ? ` ${r.unit}` : ''} × {priceField(r.price, r)}
+                    {extras.map((c) => (
+                      <div key={c.key}>
+                        <span className="text-ink/65 dark:text-ink-dark/65">{c.title}: </span>
+                        {extraField(c, r, i)}
+                      </div>
+                    ))}
                   </div>
                 )}
                 <div className="flex items-baseline justify-between gap-3 text-sm">
@@ -239,10 +287,10 @@ export default function LineItems({
           ))}
         </ol>
       )}
-      {summary && (
-        <dl className="mt-2 grid gap-1 px-3 text-sm">
+      {summary && !summaryRender && (
+        <dl {...slot('summary', 'mt-2 grid gap-1 px-3 text-sm')}>
           {summaryLines.map((l) => (
-            <div key={l.key} className={cx('flex items-baseline justify-between gap-4', l.strong && 'border-t border-line pt-1.5 dark:border-line-dark')}>
+            <div key={l.key} {...summaryRowProps(l.strong, cx('flex items-baseline justify-between gap-4', l.strong && 'border-t border-line pt-1.5 dark:border-line-dark'))}>
               <dt className={cx(l.strong ? 'font-semibold' : 'text-ink/70 dark:text-ink-dark/70')}>{l.label}</dt>
               <dd className={cx('tabular-nums', l.strong && 'text-base font-semibold')}>{l.amount}</dd>
             </div>
@@ -252,8 +300,15 @@ export default function LineItems({
     </>
   );
 
+  // row / cell / summary of the table view go to the table's own parts
+  const tableParts = classNames && (classNames.row || classNames.cell || classNames.summary) ? { row: classNames.row, cell: classNames.cell, summary: classNames.summary } : undefined;
+  const tableStyles = styles && (styles.row || styles.cell || styles.summary) ? { row: styles.row, cell: styles.cell, summary: styles.summary } : undefined;
   const tableView = (
     <Table
+      className={slot.cls('table')}
+      style={slot.sty('table')}
+      classNames={tableParts}
+      styles={tableStyles}
       size="small"
       rowKey="key"
       dataSource={rows}
@@ -264,7 +319,7 @@ export default function LineItems({
       scroll={{ x: tableMin }}
       locale={{ emptyText: locale.empty }}
       summary={
-        summary
+        summary && !summaryRender
           ? () => (
               <>
                 {summaryLines.map((l) => (
@@ -281,10 +336,11 @@ export default function LineItems({
   return (
     <FormItemContext.Provider value={NO_ITEM}>
       {/* w-full min-w-0: inside a flex row (a Form.Item) the table must not stretch the field past its column */}
-      <div ref={boxRef} className={cx('w-full min-w-0', className)}>
+      <div ref={boxRef} {...rest} {...slot('root', 'w-full min-w-0')}>
         {stacked ? stackedView : tableView}
+        {summary && summaryRender && <div {...slot('summary', 'mt-2')}>{summaryRender(sum, { lines: rows, money })}</div>}
         {editable && (
-          <Button type="dashed" block icon={<Plus />} onClick={add} disabled={disabled} className="mt-2">
+          <Button type="dashed" block icon={<Plus />} onClick={add} disabled={disabled} className={slot.cls('add', 'mt-2')} style={slot.sty('add')}>
             {locale.add}
           </Button>
         )}

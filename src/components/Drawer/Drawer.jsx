@@ -5,6 +5,7 @@ import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import { useOverlay, usePresence } from '../../lib/overlay.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { X };
@@ -32,13 +33,21 @@ const DEFAULT_LOCALE = { close: 'Close' };
  * @param {React.ReactNode} extra           actions on the right of the header
  * @param {React.ReactNode} footer
  * @param {boolean} closable
+ * @param {React.ReactNode|false} closeIcon replaces the × icon; false / null hides the button
  * @param {boolean} mask
  * @param {boolean} maskClosable
  * @param {boolean} keyboard                Esc closes
  * @param {boolean} destroyOnHidden         unmount the content when closed (destroyOnClose also works)
  * @param {(open: boolean) => void} afterOpenChange
+ * @param {(node) => React.ReactNode} drawerRender   wraps the drawer panel
+ * @param {string} className / style        on the drawer panel (role="dialog"); id, aria-*, data-* too
+ * @param {object} classNames / styles      class / style per part: root (the drawer panel), mask, header,
+ *                                          close, title, extra, body, footer
+ *                                          (parts carry data-slot="drawer-<part>", the panel "drawer")
+ * Defaults for every Drawer can come from <ConfigProvider components={{ Drawer: {...} }}>.
  */
-export default function Drawer({
+export default function Drawer(props) {
+  const {
   locale: localeProp,
   open = false,
   title,
@@ -50,16 +59,23 @@ export default function Drawer({
   extra,
   footer,
   closable = true,
+  closeIcon,
   mask = true,
   maskClosable = true,
   keyboard = true,
   destroyOnHidden,
   destroyOnClose,
   afterOpenChange,
+  drawerRender,
   zIndex = 1000,
   className,
+  style,
+  classNames,
+  styles,
   children,
-}) {
+  ...rest // id, aria-*, data-* reach the drawer panel
+  } = useComponentProps('Drawer', props);
+  const slot = slots('drawer', { className, style, classNames, styles });
   const { X } = useIcons(ICONS);
   const locale = useComponentLocale('Drawer', DEFAULT_LOCALE, localeProp);
   const { mounted, visible } = usePresence(open, 300);
@@ -89,6 +105,51 @@ export default function Drawer({
   const sizeStyle = p.horizontal
     ? { width: width ?? defaultSize, maxWidth: '100vw' }
     : { height: height ?? defaultSize, maxHeight: '100vh' };
+  const showClose = closable && closeIcon !== false && closeIcon !== null;
+
+  const panel = (
+    <div
+      ref={panelRef}
+      role="dialog"
+      aria-modal={mask || undefined}
+      aria-labelledby={title ? titleId : undefined}
+      tabIndex={-1}
+      {...rest}
+      {...slot(
+        'root',
+        cx(
+          'absolute flex flex-col bg-surface text-ink shadow-2xl outline-none transition-transform duration-300 ease-out dark:bg-surface-dark dark:text-ink-dark',
+          p.panel,
+          visible ? cx('translate-x-0 translate-y-0', p.start) : p.hidden
+        ),
+        { ...sizeStyle, pointerEvents: 'auto' }
+      )}
+    >
+      {(title || showClose || extra) && (
+        <div {...slot('header', 'flex shrink-0 items-center gap-3 border-b border-line px-6 py-4 dark:border-line-dark')}>
+          {showClose && (
+            <button
+              type="button"
+              aria-label={locale.close}
+              onClick={onClose}
+              {...slot(
+                'close',
+                '-ml-1.5 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded text-ink/65 transition-colors hover:bg-black/5 hover:text-ink dark:hover:text-ink-dark dark:text-ink-dark/65 dark:hover:bg-white/10'
+              )}
+            >
+              {closeIcon === undefined || closeIcon === true ? <X className="size-4" /> : closeIcon}
+            </button>
+          )}
+          <div id={titleId} {...slot('title', 'min-w-0 flex-1 truncate text-base font-semibold')}>
+            {title}
+          </div>
+          {extra && <div {...slot('extra', 'flex shrink-0 items-center gap-2')}>{extra}</div>}
+        </div>
+      )}
+      <div {...slot('body', 'min-h-0 flex-1 overflow-auto p-6 text-sm')}>{children}</div>
+      {footer && <div {...slot('footer', 'shrink-0 border-t border-line px-6 py-3 dark:border-line-dark')}>{footer}</div>}
+    </div>
+  );
 
   return createPortal(
     <div className={cx(!mounted && 'hidden')} style={{ position: 'fixed', inset: 0, zIndex, pointerEvents: mask ? undefined : 'none' }}>
@@ -96,44 +157,10 @@ export default function Drawer({
         <div
           aria-hidden="true"
           onClick={(e) => maskClosable && onClose?.(e)}
-          className={cx('absolute inset-0 bg-black/45 transition-opacity duration-300', visible ? 'opacity-100 starting:opacity-0' : 'opacity-0')}
+          {...slot('mask', cx('absolute inset-0 bg-black/45 transition-opacity duration-300', visible ? 'opacity-100 starting:opacity-0' : 'opacity-0'))}
         />
       )}
-      <div
-        ref={panelRef}
-        role="dialog"
-        aria-modal={mask || undefined}
-        aria-labelledby={title ? titleId : undefined}
-        tabIndex={-1}
-        style={{ ...sizeStyle, pointerEvents: 'auto' }}
-        className={cx(
-          'absolute flex flex-col bg-surface text-ink shadow-2xl outline-none transition-transform duration-300 ease-out dark:bg-surface-dark dark:text-ink-dark',
-          p.panel,
-          visible ? cx('translate-x-0 translate-y-0', p.start) : p.hidden,
-          className
-        )}
-      >
-        {(title || closable || extra) && (
-          <div className="flex shrink-0 items-center gap-3 border-b border-line px-6 py-4 dark:border-line-dark">
-            {closable && (
-              <button
-                type="button"
-                aria-label={locale.close}
-                onClick={onClose}
-                className="-ml-1.5 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded text-ink/65 transition-colors hover:bg-black/5 hover:text-ink dark:hover:text-ink-dark dark:text-ink-dark/65 dark:hover:bg-white/10"
-              >
-                <X className="size-4" />
-              </button>
-            )}
-            <div id={titleId} className="min-w-0 flex-1 truncate text-base font-semibold">
-              {title}
-            </div>
-            {extra && <div className="flex shrink-0 items-center gap-2">{extra}</div>}
-          </div>
-        )}
-        <div className="min-h-0 flex-1 overflow-auto p-6 text-sm">{children}</div>
-        {footer && <div className="shrink-0 border-t border-line px-6 py-3 dark:border-line-dark">{footer}</div>}
-      </div>
+      {drawerRender ? drawerRender(panel) : panel}
     </div>,
     document.body
   );

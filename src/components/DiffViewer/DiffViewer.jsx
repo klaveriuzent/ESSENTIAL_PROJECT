@@ -1,7 +1,8 @@
 import { Fragment, useMemo, useState } from 'react';
-import { cx } from '../../lib/cx.js';
+import { cx, tw } from '../../lib/cx.js';
 import { countChanges, diffFields, diffRows, foldRows, wordDiff } from './diffUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 const DEFAULT_LOCALE = {
   before: 'Before',
@@ -58,34 +59,65 @@ const textCell = 'px-2 align-top whitespace-pre-wrap [overflow-wrap:anywhere]';
  * @param {boolean} showLineNumbers
  * @param {React.ReactNode} oldTitle / newTitle   column headings
  * @param {object} locale
+ * @param {object} classNames / styles   class / style per part: root, header, table, line, line-number, sign,
+ *        content, added, removed, fold, empty, label, footer (data-slot="diff-viewer-<part>"). The text cell of a
+ *        line is "content", or "added" / "removed" when it changed (it then takes classNames.content too);
+ *        in record mode a row is a "line", its name a "label" and its values "content" / "removed" / "added".
+ * Defaults for every DiffViewer can come from <ConfigProvider components={{ DiffViewer: {...} }}>.
  */
-export default function DiffViewer({
-  oldValue,
-  newValue,
-  fields,
-  splitView = true,
-  context = 3,
-  hideUnchanged = false,
-  ignoreWhitespace = false,
-  showLineNumbers = true,
-  wordDiff: words = true,
-  oldTitle,
-  newTitle,
-  locale: localeProp,
-  className,
-  style,
-  'aria-label': ariaLabel,
-}) {
+export default function DiffViewer(props) {
+  const {
+    oldValue,
+    newValue,
+    fields,
+    splitView = true,
+    context = 3,
+    hideUnchanged = false,
+    ignoreWhitespace = false,
+    showLineNumbers = true,
+    wordDiff: words = true,
+    oldTitle,
+    newTitle,
+    locale: localeProp,
+    className,
+    style,
+    classNames,
+    styles,
+    'aria-label': ariaLabel,
+    ...rest // id, data-* reach the root element
+  } = useComponentProps('DiffViewer', props);
   const locale = useComponentLocale('DiffViewer', DEFAULT_LOCALE, localeProp);
   const recordMode = isRecord(oldValue) || isRecord(newValue) || !!fields;
-
-  const box = cx('overflow-hidden rounded-lg border border-line bg-surface text-ink dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark', className);
+  const slot = slots('diff-viewer', { className, style, classNames, styles });
+  const root = { ...rest, ...slot('root', 'overflow-hidden rounded-lg border border-line bg-surface text-ink dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark') };
 
   return recordMode ? (
-    <FieldDiff {...{ oldValue, newValue, fields, hideUnchanged, oldTitle, newTitle, locale, box, style, ariaLabel, words }} />
+    <FieldDiff {...{ oldValue, newValue, fields, hideUnchanged, oldTitle, newTitle, locale, root, slot, ariaLabel, words }} />
   ) : (
-    <TextDiff {...{ oldValue, newValue, splitView, context, ignoreWhitespace, showLineNumbers, words, oldTitle, newTitle, locale, box, style, ariaLabel }} />
+    <TextDiff {...{ oldValue, newValue, splitView, context, ignoreWhitespace, showLineNumbers, words, oldTitle, newTitle, locale, root, slot, ariaLabel }} />
   );
+}
+
+/**
+ * Props of a line's text cell: "content" for an unchanged line, "added" / "removed" for a changed one (with the
+ * content classes under them). Cached per look, so a long diff merges classes only a few times.
+ */
+function textCellProps(slot) {
+  const cache = new Map();
+  return (kind, base) => {
+    const key = `${kind}|${base}`;
+    let hit = cache.get(key);
+    if (!hit) {
+      const content = slot.cls('content', base);
+      const s = slot.sty('content');
+      hit =
+        kind === 'content'
+          ? { 'data-slot': 'diff-viewer-content', className: content, style: s }
+          : { 'data-slot': `diff-viewer-${kind}`, className: slot.cls(kind, content), style: slot.sty(kind, s) };
+      cache.set(key, hit);
+    }
+    return hit;
+  };
 }
 
 /** "+3 −2" summary, colored and spelled out for screen readers. */
@@ -106,26 +138,40 @@ function Summary({ added, removed, locale }) {
 
 const headerBase = 'border-b border-line bg-page py-2 text-sm font-medium dark:border-line-dark dark:bg-page-dark';
 
-function TextDiff({ oldValue, newValue, splitView, context, ignoreWhitespace, showLineNumbers, words, oldTitle, newTitle, locale, box, style, ariaLabel }) {
+function TextDiff({ oldValue, newValue, splitView, context, ignoreWhitespace, showLineNumbers, words, oldTitle, newTitle, locale, root, slot, ariaLabel }) {
   const rows = useMemo(() => diffRows(oldValue, newValue, { ignoreWhitespace, words }), [oldValue, newValue, ignoreWhitespace, words]);
   const parts = useMemo(() => foldRows(rows, context), [rows, context]);
   const { added, removed } = countChanges(rows);
   const [opened, setOpened] = useState(() => new Set()); // fold starts the user expanded
+  const foldProps = slot(
+    'fold',
+    'flex w-full cursor-pointer items-center justify-center gap-2 border-y border-line bg-primary/[0.06] py-1 font-sans text-xs text-primary-strong transition-colors hover:bg-primary/[0.12] focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none focus-visible:ring-inset dark:border-line-dark dark:text-primary-light'
+  );
   const cols = splitView ? (showLineNumbers ? 6 : 4) : showLineNumbers ? 4 : 2;
+  // part props once per render (or once per look), not per line
+  const KIND = { add: 'added', remove: 'removed', equal: 'content' };
+  const textProps = textCellProps(slot);
+  const numUser = slot.cls('line-number', '');
+  const numStyle = slot.sty('line-number');
+  const signUser = slot.cls('sign', '');
+  const signStyle = slot.sty('sign');
+  const lineProps = slot('line');
+  const numProps = (cls) => ({ 'data-slot': 'diff-viewer-line-number', className: numUser ? tw(cls, numUser) : cls, style: numStyle });
+  const signProps = (cls) => ({ 'data-slot': 'diff-viewer-sign', className: signUser ? tw(cls, signUser) : cls, style: signStyle });
 
   const sideCells = (line, type, keyPrefix) => {
     const tone = TONE[line ? type : 'equal'];
     const empty = !line;
     return [
       showLineNumbers && (
-        <td key={`${keyPrefix}n`} className={cx(numCell, empty ? 'bg-page dark:bg-page-dark' : tone.gutter)}>
+        <td key={`${keyPrefix}n`} {...numProps(cx(numCell, empty ? 'bg-page dark:bg-page-dark' : tone.gutter))}>
           {line?.num}
         </td>
       ),
-      <td key={`${keyPrefix}s`} className={cx(signCell, empty ? 'bg-page dark:bg-page-dark' : cx(tone.row, type === 'remove' ? 'text-danger' : 'text-success'))} aria-hidden="true">
+      <td key={`${keyPrefix}s`} {...signProps(cx(signCell, empty ? 'bg-page dark:bg-page-dark' : cx(tone.row, type === 'remove' ? 'text-danger' : 'text-success')))} aria-hidden="true">
         {line && tone.sign}
       </td>,
-      <td key={`${keyPrefix}t`} className={cx(textCell, empty ? 'bg-page dark:bg-page-dark' : tone.row, splitView && keyPrefix === 'o' && 'border-r border-line dark:border-line-dark')}>
+      <td key={`${keyPrefix}t`} {...textProps(empty ? 'content' : KIND[type], cx(textCell, empty ? 'bg-page dark:bg-page-dark' : tone.row, splitView && keyPrefix === 'o' && 'border-r border-line dark:border-line-dark'))}>
         <Text line={line} side={type} />
       </td>,
     ];
@@ -135,7 +181,7 @@ function TextDiff({ oldValue, newValue, splitView, context, ignoreWhitespace, sh
     const oldType = r.type === 'equal' ? 'equal' : 'remove';
     const newType = r.type === 'equal' ? 'equal' : 'add';
     return (
-      <tr key={i}>
+      <tr key={i} {...lineProps}>
         {sideCells(r.old, r.old ? oldType : 'equal', 'o')}
         {sideCells(r.new, r.new ? newType : 'equal', 'n')}
       </tr>
@@ -149,13 +195,13 @@ function TextDiff({ oldValue, newValue, splitView, context, ignoreWhitespace, sh
     const line = (type, l, key) => {
       const tone = TONE[type];
       out.push(
-        <tr key={key}>
-          {showLineNumbers && <td className={cx(numCell, tone.gutter)}>{type !== 'add' ? l.old.num : ''}</td>}
-          {showLineNumbers && <td className={cx(numCell, tone.gutter)}>{type !== 'remove' ? l.new.num : ''}</td>}
-          <td className={cx(signCell, tone.row, type === 'remove' ? 'text-danger' : 'text-success')} aria-hidden="true">
+        <tr key={key} {...lineProps}>
+          {showLineNumbers && <td {...numProps(cx(numCell, tone.gutter))}>{type !== 'add' ? l.old.num : ''}</td>}
+          {showLineNumbers && <td {...numProps(cx(numCell, tone.gutter))}>{type !== 'remove' ? l.new.num : ''}</td>}
+          <td {...signProps(cx(signCell, tone.row, type === 'remove' ? 'text-danger' : 'text-success'))} aria-hidden="true">
             {tone.sign}
           </td>
-          <td className={cx(textCell, tone.row)}>
+          <td {...textProps(KIND[type], cx(textCell, tone.row))}>
             <Text line={type === 'remove' ? l.old : type === 'add' ? l.new : l.old} side={type} />
           </td>
         </tr>
@@ -177,9 +223,9 @@ function TextDiff({ oldValue, newValue, splitView, context, ignoreWhitespace, sh
   };
 
   return (
-    <div className={box} style={style}>
+    <div {...root}>
       {(oldTitle || newTitle || rows.length > 0) && (
-        <div className={cx(headerBase, splitView ? 'grid grid-cols-2' : 'flex items-center gap-3 px-3')}>
+        <div {...slot('header', cx(headerBase, splitView ? 'grid grid-cols-2' : 'flex items-center gap-3 px-3'))}>
           {splitView ? (
             <>
               <span className="truncate border-r border-line px-3 dark:border-line-dark">{oldTitle ?? locale.before}</span>
@@ -199,7 +245,7 @@ function TextDiff({ oldValue, newValue, splitView, context, ignoreWhitespace, sh
         </div>
       )}
       <div className="overflow-x-auto">
-        <table className="w-full table-fixed border-collapse font-mono text-[13px] leading-5" aria-label={ariaLabel}>
+        <table {...slot('table', 'w-full table-fixed border-collapse font-mono text-[13px] leading-5')} aria-label={ariaLabel}>
           {splitView && (
             <colgroup>
               {showLineNumbers && <col className="w-12" />}
@@ -221,7 +267,7 @@ function TextDiff({ oldValue, newValue, splitView, context, ignoreWhitespace, sh
           <tbody>
             {added === 0 && removed === 0 ? (
               <tr>
-                <td colSpan={cols} className="px-3 py-6 text-center font-sans text-sm text-ink/65 dark:text-ink-dark/65">
+                <td colSpan={cols} {...slot('empty', 'px-3 py-6 text-center font-sans text-sm text-ink/65 dark:text-ink-dark/65')}>
                   {locale.noChanges}
                 </td>
               </tr>
@@ -234,7 +280,7 @@ function TextDiff({ oldValue, newValue, splitView, context, ignoreWhitespace, sh
                         <button
                           type="button"
                           onClick={() => setOpened((s) => new Set(s).add(p.start))}
-                          className="flex w-full cursor-pointer items-center justify-center gap-2 border-y border-line bg-primary/[0.06] py-1 font-sans text-xs text-primary-strong transition-colors hover:bg-primary/[0.12] focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none focus-visible:ring-inset dark:border-line-dark dark:text-primary-light"
+                          {...foldProps}
                         >
                           <span aria-hidden="true">↕</span>
                           {locale.unchanged(p.rows.length)}
@@ -272,12 +318,20 @@ function Delta({ from, to, render }) {
   );
 }
 
-function FieldDiff({ oldValue, newValue, fields, hideUnchanged, oldTitle, newTitle, locale, box, style, ariaLabel, words }) {
+function FieldDiff({ oldValue, newValue, fields, hideUnchanged, oldTitle, newTitle, locale, root, slot, ariaLabel, words }) {
   const all = useMemo(() => diffFields(oldValue, newValue, fields), [oldValue, newValue, fields]);
   const changed = all.filter((f) => f.changed);
   const list = hideUnchanged ? changed : all;
   const hidden = all.length - list.length;
   const empty = <span className="text-ink/65 dark:text-ink-dark/65">—</span>;
+  // part props once per render, not per row
+  const textProps = textCellProps(slot);
+  const valueCell = 'px-3 py-2 align-top break-words';
+  const rowProps = slot('line', 'border-b border-line last:border-b-0 dark:border-line-dark');
+  const labelBase = 'px-3 py-2 text-left align-top font-normal whitespace-nowrap';
+  const labelOn = slot('label', cx(labelBase, 'font-medium'));
+  const labelOff = slot('label', cx(labelBase, 'text-ink/65 dark:text-ink-dark/65'));
+
 
   const cell = (f, side) => {
     const v = side === 'old' ? f.old : f.new;
@@ -297,11 +351,11 @@ function FieldDiff({ oldValue, newValue, fields, hideUnchanged, oldTitle, newTit
   };
 
   return (
-    <div className={box} style={style}>
+    <div {...root}>
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-sm" aria-label={ariaLabel}>
+        <table {...slot('table', 'w-full border-collapse text-sm')} aria-label={ariaLabel}>
           <thead>
-            <tr className="border-b border-line bg-page text-left font-medium dark:border-line-dark dark:bg-page-dark">
+            <tr {...slot('header', 'border-b border-line bg-page text-left font-medium dark:border-line-dark dark:bg-page-dark')}>
               <th className="w-[1%] px-3 py-2 font-medium whitespace-nowrap">{locale.field}</th>
               <th className="px-3 py-2 font-medium">{oldTitle ?? locale.before}</th>
               <th className="px-3 py-2 font-medium">
@@ -317,22 +371,22 @@ function FieldDiff({ oldValue, newValue, fields, hideUnchanged, oldTitle, newTit
           <tbody>
             {list.length === 0 && (
               <tr>
-                <td colSpan={3} className="px-3 py-6 text-center text-ink/65 dark:text-ink-dark/65">
+                <td colSpan={3} {...slot('empty', 'px-3 py-6 text-center text-ink/65 dark:text-ink-dark/65')}>
                   {locale.noChanges}
                 </td>
               </tr>
             )}
             {list.map((f) => (
-              <tr key={f.key} className="border-b border-line last:border-b-0 dark:border-line-dark">
-                <th scope="row" className={cx('px-3 py-2 text-left align-top font-normal whitespace-nowrap', f.changed ? 'font-medium' : 'text-ink/65 dark:text-ink-dark/65')}>
+              <tr key={f.key} {...rowProps}>
+                <th scope="row" {...(f.changed ? labelOn : labelOff)}>
                   <span className="flex items-center gap-2">
                     <span className={cx('size-1.5 shrink-0 rounded-full', f.changed ? 'bg-warning' : 'bg-transparent')} aria-hidden="true" />
                     {f.label}
                     {f.changed && <span className="sr-only"> ({locale.changed})</span>}
                   </span>
                 </th>
-                <td className={cx('px-3 py-2 align-top break-words', f.changed && f.old != null && f.old !== '' && 'bg-danger/[0.07]')}>{cell(f, 'old')}</td>
-                <td className={cx('px-3 py-2 align-top break-words', f.changed && f.new != null && f.new !== '' && 'bg-success/[0.07]')}>
+                <td {...(f.changed && f.old != null && f.old !== '' ? textProps('removed', cx(valueCell, 'bg-danger/[0.07]')) : textProps('content', valueCell))}>{cell(f, 'old')}</td>
+                <td {...(f.changed && f.new != null && f.new !== '' ? textProps('added', cx(valueCell, 'bg-success/[0.07]')) : textProps('content', valueCell))}>
                   {cell(f, 'new')}
                   {f.changed && <Delta from={f.old} to={f.new} render={f.render} />}
                 </td>
@@ -341,7 +395,7 @@ function FieldDiff({ oldValue, newValue, fields, hideUnchanged, oldTitle, newTit
           </tbody>
         </table>
       </div>
-      {hidden > 0 && <div className="border-t border-line px-3 py-1.5 text-xs text-ink/65 dark:border-line-dark dark:text-ink-dark/65">{locale.unchangedFields(hidden)}</div>}
+      {hidden > 0 && <div {...slot('footer', 'border-t border-line px-3 py-1.5 text-xs text-ink/65 dark:border-line-dark dark:text-ink-dark/65')}>{locale.unchangedFields(hidden)}</div>}
     </div>
   );
 }

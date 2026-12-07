@@ -47,6 +47,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   templates use only built-in icons, so copying a demo needs no icon package.
 - `ConfigProvider` `icons`: replace any icon drawn inside the components app-wide (also in popups,
   `message`, `notification` and `Modal.confirm`); `useIcons()` lets app components follow the same map.
+- Customization layer: components take `classNames` / `styles` per part next to `className` /
+  `style`, and mark their parts with `data-slot` (`card`, `card-header`, ...) for plain CSS. Your
+  classes win over the built-in ones for the same property (`p-0` replaces the built-in padding).
+  Every component has it, plus a ConfigProvider preset (sub-components under dotted keys such as
+  `'Form.Item'`); `message` / `notification` take the same keys in their call config and `config()`.
+- New render props and options found while doing it, among others: Select `optionRender` /
+  `popupRender` / `tagRender` and option groups, DatePicker / Calendar `cellRender`, Table and
+  EditableGrid column `onCell`, Modal `footer` as a function, Tabs `tabRender`, Form `requiredMark`
+  / `labelWidth` / `itemClassNames`, Upload `itemRender`, Pagination `itemRender`, AppSidebar
+  `menuItemRender`, Kanban `columnHeaderRender`, Scheduler `resourceRender` / `slotClassName`,
+  ApprovalFlow / DocumentHeader / SlaBadge `statusMap`, ApprovalFlow `stepRender`, ApprovalInbox
+  `itemRender`, LineItems extra `columns`, Button / Avatar / FloatButton any CSS `color`.
+- `ConfigProvider` `components`: default props per component name
+  (`{ Card: { variant: 'outlined' }, Button: { shape: 'round' } }`); the props where a component is
+  used still win, classes and styles merge.
+- `ConfigProvider` `theme`: `borderRadius` (scales every corner radius), `radiusSm` / `radiusMd` /
+  `radiusLg` / `radiusXl`, and `spacing` (the spacing step: denser or roomier layouts).
 
 ### Fixed
 - Form fields in the default horizontal layout collapsed to zero width on phones.
@@ -62,6 +79,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Minimum Node.js is 22.13 (Node 20 is no longer supported).
 - Overlays (Modal, Drawer, Popover, Dropdown, Tour, Image preview, BottomSheet) render nothing on the
   server instead of failing.
+- A user class now replaces the built-in class for the same CSS property everywhere (before, only
+  some defaults such as margin or width were dropped).
+- `style` lands on the outer element of fields (Input, TextArea, DatePicker, RangePicker, TimePicker,
+  InputNumber, Checkbox, ...); it used to reach the native `<input>`. Use `styles.input` for that.
+- Unknown props (id, aria-*, data-*) now reach the root element of every component; several used to
+  drop them. Popover `className` lands on the whole bubble instead of its inner content box. Button
+  wraps its text, icon and spinner in their own elements. Alert `closeIcon={false}` hides the close
+  button even with `closable`.
+- A ConfigProvider preset also reaches components used inside other components (the Spin in Table,
+  the Buttons in a Modal footer), so an app-wide look applies everywhere.
 
 ## [0.1.0] - 2026-12-04
 

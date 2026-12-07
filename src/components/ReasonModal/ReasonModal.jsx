@@ -3,6 +3,7 @@ import Input from '../Input/Input.jsx';
 import Modal from '../Modal/Modal.jsx';
 import Button from '../Button/Button.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 const DEFAULT_LOCALE = {
   quickReasons: 'Common reasons',
@@ -10,6 +11,15 @@ const DEFAULT_LOCALE = {
   placeholder: 'Explain what needs to change',
   required: 'Please give a reason',
   cancel: 'Cancel',
+};
+
+// parts that belong to the Modal underneath and are passed on to it
+const MODAL_PARTS = ['root', 'mask', 'wrapper', 'header', 'title', 'close', 'body', 'footer'];
+const pick = (map, keys) => {
+  if (!map) return undefined;
+  const out = {};
+  for (const k of keys) if (map[k] != null) out[k] = map[k];
+  return out;
 };
 
 /**
@@ -30,8 +40,14 @@ const DEFAULT_LOCALE = {
  * @param {boolean} danger              red OK button (reject); default false (revision)
  * @param {number} maxLength            note length limit, shown as a counter
  * @param {object} locale               override texts
+ * @param {object} classNames / styles  class / style per part. Dialog parts, passed on to the Modal: root (the panel),
+ *        mask, wrapper, header, title, close, body, footer (data-slot="modal-<part>"). Own parts: description,
+ *        reasons, reasons-label, reason, label, note, error (data-slot="reason-modal-<part>")
+ * className / style / id / aria-* reach the dialog panel.
+ * Defaults for every ReasonModal can come from <ConfigProvider components={{ ReasonModal: {...} }}>.
  */
-export default function ReasonModal({
+export default function ReasonModal(props) {
+  const {
   open = false,
   title,
   description,
@@ -43,7 +59,13 @@ export default function ReasonModal({
   danger = false,
   maxLength = 500,
   locale: localeProp,
-}) {
+  className,
+  style,
+  classNames,
+  styles,
+  ...rest
+  } = useComponentProps('ReasonModal', props);
+  const slot = slots('reason-modal', { classNames, styles });
   const locale = useComponentLocale('ReasonModal', DEFAULT_LOCALE, localeProp);
   const [picked, setPicked] = useState([]);
   const [note, setNote] = useState('');
@@ -94,11 +116,16 @@ export default function ReasonModal({
       confirmLoading={loading}
       okButtonProps={{ danger }}
       destroyOnHidden
+      {...rest}
+      className={className}
+      style={style}
+      classNames={pick(classNames, MODAL_PARTS)}
+      styles={pick(styles, MODAL_PARTS)}
     >
-      {description && <div className="mb-4 text-sm text-ink/70 dark:text-ink-dark/70">{description}</div>}
+      {description && <div {...slot('description', 'mb-4 text-sm text-ink/70 dark:text-ink-dark/70')}>{description}</div>}
       {reasons.length > 0 && (
-        <div className="mb-4">
-          <div className="mb-2 text-sm text-ink/70 dark:text-ink-dark/70">{locale.quickReasons}</div>
+        <div {...slot('reasons', 'mb-4')}>
+          <div {...slot('reasons-label', 'mb-2 text-sm text-ink/70 dark:text-ink-dark/70')}>{locale.quickReasons}</div>
           <div className="flex flex-wrap gap-2">
             {reasons.map((r) => (
               <Button
@@ -108,6 +135,8 @@ export default function ReasonModal({
                 variant={picked.includes(r) ? 'filled' : 'outlined'}
                 color={picked.includes(r) ? (danger ? 'danger' : 'primary') : 'default'}
                 aria-pressed={picked.includes(r)}
+                className={slot.cls('reason')}
+                style={slot.sty('reason')}
                 onClick={() => toggle(r)}
               >
                 {r}
@@ -116,7 +145,7 @@ export default function ReasonModal({
           </div>
         </div>
       )}
-      <label htmlFor={noteId} className="mb-2 block text-sm text-ink/70 dark:text-ink-dark/70">
+      <label htmlFor={noteId} {...slot('label', 'mb-2 block text-sm text-ink/70 dark:text-ink-dark/70')}>
         {required && reasons.length === 0 && <span className="mr-1 text-danger dark:text-danger-light">*</span>}
         {locale.note}
       </label>
@@ -133,9 +162,11 @@ export default function ReasonModal({
         showCount
         status={error ? 'error' : undefined}
         aria-invalid={error || undefined}
+        className={slot.cls('note')}
+        style={slot.sty('note')}
       />
       {error && (
-        <div role="alert" className="mt-1 text-sm text-danger dark:text-danger-light">
+        <div role="alert" {...slot('error', 'mt-1 text-sm text-danger dark:text-danger-light')}>
           {locale.required}
         </div>
       )}

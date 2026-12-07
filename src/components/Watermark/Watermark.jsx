@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { cx } from '../../lib/cx.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 /** True while the element sits inside a `.dark` ancestor; follows class changes on <html>. */
 function useDarkAncestor(ref) {
@@ -90,8 +90,12 @@ function drawTile({ lines, img, width, height, rotate, gap, font, color, family 
  * @param {{ color?, fontSize?, fontWeight?, fontStyle?, fontFamily? }} font   default color: a faint
  *                                    black, or a faint white inside dark mode
  * @param {number} zIndex             default 9
+ * @param {object} classNames / styles   class / style per part: root, layer (the repeated marks)
+ *                                    (data-slot="watermark-<part>")
+ * Defaults for every Watermark can come from <ConfigProvider components={{ Watermark: {...} }}>.
  */
-export default function Watermark({
+export default function Watermark(props) {
+  const {
   children,
   content,
   image,
@@ -104,7 +108,11 @@ export default function Watermark({
   zIndex = 9,
   className,
   style,
-}) {
+  classNames,
+  styles,
+  ...rest // id, aria-*, data-* reach the root element
+  } = useComponentProps('Watermark', props);
+  const slot = slots('watermark', { className, style, classNames, styles });
   const boxRef = useRef(null);
   const layerRef = useRef(null);
   const dark = useDarkAncestor(boxRef);
@@ -143,20 +151,19 @@ export default function Watermark({
   }, [tile, zIndex, ox, oy]); // eslint-disable-line react-hooks/exhaustive-deps -- re-read the layer's style whenever React changes it
 
   return (
-    <div ref={boxRef} className={cx('relative', className)} style={style}>
+    <div {...rest} ref={boxRef} {...slot('root', 'relative')}>
       {children}
       {tile && (
         <div
           ref={layerRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
+          {...slot('layer', 'pointer-events-none absolute inset-0', {
             zIndex,
             backgroundImage: `url(${tile.url})`,
             backgroundRepeat: 'repeat',
             backgroundSize: `${tile.w}px ${tile.h}px`,
             backgroundPosition: `${ox}px ${oy}px`,
-          }}
+          })}
         />
       )}
     </div>

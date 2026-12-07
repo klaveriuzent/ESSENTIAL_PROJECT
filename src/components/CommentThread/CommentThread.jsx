@@ -8,6 +8,7 @@ import Avatar, { initialsOf } from '../Avatar/Avatar.jsx';
 import Button from '../Button/Button.jsx';
 import { insertMention, matchNames, mentionQuery, mentionsIn, parseMentions } from './mentions.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { MessageSquare, Paperclip, Reply, Send };
@@ -40,10 +41,12 @@ const DOT = {
 const nameOf = (person) => (typeof person === 'string' ? person : (person?.name ?? ''));
 const srcOf = (person) => (typeof person === 'string' ? undefined : person?.src);
 
-function Face({ person, size = 32 }) {
+const FACE = 'relative z-[1] shrink-0 ring-4 ring-surface dark:ring-surface-dark';
+
+function Face({ person, size = 32, className = FACE, style, slot }) {
   const name = nameOf(person);
   return (
-    <Avatar src={srcOf(person)} variant="gradient" seed={name} size={size} className="relative z-[1] shrink-0 ring-4 ring-surface dark:ring-surface-dark">
+    <Avatar src={srcOf(person)} variant="gradient" seed={name} size={size} className={className} style={style} data-slot={slot}>
       {initialsOf(name)}
     </Avatar>
   );
@@ -216,8 +219,31 @@ function Composer({ user, names, placeholder, initial = '', autoFocus, onSubmit,
  * @param {boolean} showFilter                  All / Comments / Activity switch (default: when both kinds are present)
  * @param {boolean} allowReply                  default true
  * @param {object} locale                       texts and `lang` for relative times
+ * @param {(item, { depth }) => ReactNode} commentRender   own content of a comment (name, time, text and files);
+ *   the avatar, the Reply button and the replies stay around it
+ * @param {object} classNames / styles          class / style per part: root, filter, list, comment, avatar, author,
+ *   time, body, attachment, actions, replies, activity, editor, empty (parts carry data-slot="comment-thread-<part>")
+ * Defaults for every CommentThread can come from <ConfigProvider components={{ CommentThread: {...} }}>.
  */
-export default function CommentThread({ items = [], onSubmit, users = [], currentUser, order = 'oldest', showFilter, allowReply = true, placeholder, locale: localeProp, className }) {
+export default function CommentThread(props) {
+  const {
+    items = [],
+    onSubmit,
+    users = [],
+    currentUser,
+    order = 'oldest',
+    showFilter,
+    allowReply = true,
+    placeholder,
+    locale: localeProp,
+    commentRender,
+    className,
+    style,
+    classNames,
+    styles,
+    ...rest // id, aria-*, data-* reach the root element
+  } = useComponentProps('CommentThread', props);
+  const slot = slots('comment-thread', { className, style, classNames, styles });
   const { MessageSquare, Paperclip, Reply } = useIcons(ICONS);
   const locale = useComponentLocale('CommentThread', DEFAULT_LOCALE, localeProp);
   const now = useNow(60000);
@@ -239,15 +265,33 @@ export default function CommentThread({ items = [], onSubmit, users = [], curren
   let shown = items.filter((it) => filter === 'all' || (filter === 'activity') === isActivity(it));
   if (order === 'newest') shown = [...shown].reverse();
 
+  // part props once per render, not per comment
+  const timeProps = slot('time', 'text-xs text-ink/65 dark:text-ink-dark/65');
+  const activityProps = slot('activity', 'flex items-center gap-3 py-1.5');
+  const comment0 = slot('comment', 'flex gap-3 py-2');
+  const comment1 = slot('comment', 'flex gap-3 pt-3');
+  const faceClass = slot.cls('avatar', FACE);
+  const faceStyle = slot.sty('avatar');
+  const authorProps = slot('author', 'text-sm font-semibold');
+  const bodyProps = slot('body', 'mt-1 text-sm leading-relaxed break-words whitespace-pre-wrap text-ink/85 dark:text-ink-dark/85');
+  const fileBase = 'flex max-w-60 items-center gap-1.5 rounded-md border border-line bg-page px-2 py-1 text-xs dark:border-line-dark dark:bg-page-dark';
+  const fileProps = slot('attachment', fileBase);
+  const fileLinkProps = slot('attachment', cx(fileBase, 'transition-colors hover:border-primary/50 hover:text-primary dark:hover:text-primary-light'));
+  const actionsProps = slot(
+    'actions',
+    '-ml-1.5 mt-1 inline-flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-xs font-medium text-ink/65 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark [&_svg]:size-3.5'
+  );
+  const repliesProps = slot('replies', 'mt-1 border-l-2 border-line pl-3 dark:border-line-dark');
+
   const time = (t) =>
     t && (
-      <time title={fullTime(t, locale.lang)} className="text-xs text-ink/65 dark:text-ink-dark/65">
+      <time title={fullTime(t, locale.lang)} {...timeProps}>
         {relativeTime(t, now, locale.lang)}
       </time>
     );
 
   const activity = (it) => (
-    <li key={it.key} className="flex items-center gap-3 py-1.5">
+    <li key={it.key} {...activityProps}>
       <span className="flex w-8 shrink-0 justify-center">
         <span className={cx('relative z-[1] flex size-6 items-center justify-center rounded-full ring-4 ring-surface dark:ring-surface-dark [&_svg]:size-3.5', DOT[it.color] ?? DOT.default)}>
           {it.icon ?? <span className="size-1.5 rounded-full bg-current" />}
@@ -261,14 +305,18 @@ export default function CommentThread({ items = [], onSubmit, users = [], curren
   );
 
   const comment = (it, depth = 0) => (
-    <li key={it.key} className={cx('flex gap-3', depth ? 'pt-3' : 'py-2')}>
-      <Face person={it.author} size={depth ? 24 : 32} />
+    <li key={it.key} {...(depth ? comment1 : comment0)}>
+      <Face person={it.author} size={depth ? 24 : 32} className={faceClass} style={faceStyle} slot="comment-thread-avatar" />
       <div className="min-w-0 flex-1">
+        {commentRender ? (
+          commentRender(it, { depth })
+        ) : (
+          <>
         <div className="flex flex-wrap items-baseline gap-x-2">
-          <span className="text-sm font-semibold">{nameOf(it.author)}</span>
+          <span {...authorProps}>{nameOf(it.author)}</span>
           {time(it.time)}
         </div>
-        <div className="mt-1 text-sm leading-relaxed break-words whitespace-pre-wrap text-ink/85 dark:text-ink-dark/85">
+        <div {...bodyProps}>
           <Content content={it.content} names={names} />
         </div>
         {it.attachments?.length > 0 && (
@@ -281,24 +329,25 @@ export default function CommentThread({ items = [], onSubmit, users = [], curren
                   {f.size && <span className="shrink-0 text-ink/65 dark:text-ink-dark/65">{f.size}</span>}
                 </>
               );
-              const cls = 'flex max-w-60 items-center gap-1.5 rounded-md border border-line bg-page px-2 py-1 text-xs dark:border-line-dark dark:bg-page-dark';
               return f.url ? (
-                <a key={f.name} href={f.url} target="_blank" rel="noreferrer" className={cx(cls, 'transition-colors hover:border-primary/50 hover:text-primary dark:hover:text-primary-light')}>
+                <a key={f.name} href={f.url} target="_blank" rel="noreferrer" {...fileLinkProps}>
                   {body}
                 </a>
               ) : (
-                <span key={f.name} className={cls}>
+                <span key={f.name} {...fileProps}>
                   {body}
                 </span>
               );
             })}
           </div>
         )}
+          </>
+        )}
         {allowReply && onSubmit && depth === 0 && (
           <button
             type="button"
             onClick={() => setReplyTo(replyTo === it.key ? null : it.key)}
-            className="-ml-1.5 mt-1 inline-flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-xs font-medium text-ink/65 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark [&_svg]:size-3.5"
+            {...actionsProps}
           >
             <Reply />
             {locale.reply}
@@ -306,7 +355,7 @@ export default function CommentThread({ items = [], onSubmit, users = [], curren
           </button>
         )}
         {(it.replies?.length > 0 || replyTo === it.key) && (
-          <ul className="mt-1 border-l-2 border-line pl-3 dark:border-line-dark">
+          <ul {...repliesProps}>
             {it.replies?.map((r) => comment(r, depth + 1))}
             {replyTo === it.key && (
               <li className="pt-3">
@@ -333,7 +382,7 @@ export default function CommentThread({ items = [], onSubmit, users = [], curren
   );
 
   const composer = onSubmit && (
-    <div className={order === 'newest' ? 'mb-4' : 'mt-4'}>
+    <div {...slot('editor', order === 'newest' ? 'mb-4' : 'mt-4')}>
       <Composer user={currentUser} names={names} placeholder={placeholder ?? locale.placeholder} locale={locale} onSubmit={(text, mentions) => onSubmit(text, { mentions })} />
     </div>
   );
@@ -355,20 +404,21 @@ export default function CommentThread({ items = [], onSubmit, users = [], curren
   );
 
   return (
-    <div className={cx('text-ink dark:text-ink-dark', className)}>
+    <div {...rest} {...slot('root', 'text-ink dark:text-ink-dark')}>
       {filterOn && (
-        <div role="tablist" className="mb-3 inline-flex rounded-md bg-black/5 p-0.5 dark:bg-white/10">
+        <div role="tablist" {...slot('filter', 'mb-3 inline-flex rounded-md bg-black/5 p-0.5 dark:bg-white/10')}>
           {['all', 'comments', 'activity'].map(filterButton)}
         </div>
       )}
       {order === 'newest' && composer}
       {shown.length ? (
         // one line runs behind the avatars and activity dots
-        <ul className="relative before:absolute before:top-4 before:bottom-4 before:left-[15px] before:w-px before:bg-line dark:before:bg-line-dark">
+        <ul {...slot('list', 'relative before:absolute before:top-4 before:bottom-4 before:left-[15px] before:w-px before:bg-line dark:before:bg-line-dark')}>
           {shown.map((it) => (isActivity(it) ? activity(it) : comment(it)))}
         </ul>
       ) : (
-        <div className="flex items-center gap-2 py-4 text-sm text-ink/65 dark:text-ink-dark/65 [&_svg]:size-4">
+        <div {...slot('empty', 'flex items-center gap-2 py-4 text-sm text-ink/65 dark:text-ink-dark/65 [&_svg]:size-4')}>
+
           <MessageSquare />
           {locale.empty}
         </div>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from '../ConfigProvider/portal.jsx';
-import { cx } from '../../lib/cx.js';
+import { cx, tw } from '../../lib/cx.js';
 import { computePosition } from '../../lib/floating.js';
 import { useEscapeLayer } from '../../lib/overlay.js';
 import { innerInput } from '../Form/context.js';
@@ -15,6 +15,8 @@ const nowSeconds = () => {
  * One time text field + its popup of columns (hour, minute, second?, AM/PM?). Used by TimePicker
  * (one) and TimeRangePicker (two). The field box around it belongs to the caller.
  * Focus stays in the input; the columns are listboxes driven by aria-activedescendant.
+ * `slot` is the caller's part helper (slots('time-picker', ...)): input, popup, columns, column, column-title,
+ * cell, extra, footer, now, ok. `renderExtraFooter` adds content above the Now / OK row.
  */
 export default function TimeInput({
   value,
@@ -36,6 +38,8 @@ export default function TimeInput({
   anchorRef,
   inputRef: inputRefProp,
   className,
+  slot,
+  renderExtraFooter,
   inputProps = {},
 }) {
   const { onKeyDown: onKeyDownProp, onBlur: onBlurProp, ...rest } = inputProps;
@@ -275,8 +279,14 @@ export default function TimeInput({
   const onBlur = () => !open && applyText();
 
   const now = snapTime(nowSeconds(), steps);
+  // the cell part's class / style once per render, not per cell
+  const cellBase = slot.cls('cell', '');
+  const cellStyle = slot.sty('cell');
+  const cellSlot = slot('cell')['data-slot'];
+  const cellClass = (...classes) => ({ 'data-slot': cellSlot, className: cellBase ? tw(cx(...classes), cellBase) : cx(...classes), style: cellStyle });
 
   return (
+
     <>
       <input
         ref={inputRef}
@@ -303,7 +313,7 @@ export default function TimeInput({
           onBlur();
           onBlurProp?.(e);
         }}
-        className={cx(innerInput, 'tabular-nums', className)}
+        {...slot('input', cx(innerInput, 'tabular-nums', className))}
       />
 
       {open &&
@@ -315,13 +325,16 @@ export default function TimeInput({
             role="dialog"
             aria-label={texts.selectTime}
             onMouseDown={(e) => e.preventDefault()} // keep focus in the input
-            style={{ position: 'fixed', top: pos?.top ?? 0, left: pos?.left ?? 0, visibility: pos ? 'visible' : 'hidden' }}
-            className="z-[1050] rounded-md border border-line bg-surface text-sm text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark"
+            {...slot(
+              'popup',
+              'z-[1050] rounded-md border border-line bg-surface text-sm text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark',
+              { position: 'fixed', top: pos?.top ?? 0, left: pos?.left ?? 0, visibility: pos ? 'visible' : 'hidden' }
+            )}
           >
-            <div className="flex divide-x divide-line dark:divide-line-dark">
+            <div {...slot('columns', 'flex divide-x divide-line dark:divide-line-dark')}>
               {columns.map((c, ci) => (
-                <div key={c.key} className={cx('flex flex-col', c.key === 'p' ? 'w-16' : 'w-14')}>
-                  <span id={`${uid}-h${ci}`} className="border-b border-line px-1 py-1 text-center text-xs text-ink/65 dark:border-line-dark dark:text-ink-dark/65">
+                <div key={c.key} {...slot('column', cx('flex flex-col', c.key === 'p' ? 'w-16' : 'w-14'))}>
+                  <span id={`${uid}-h${ci}`} {...slot('column-title', 'border-b border-line px-1 py-1 text-center text-xs text-ink/65 dark:border-line-dark dark:text-ink-dark/65')}>
                     {c.label}
                   </span>
                   <ul
@@ -343,7 +356,7 @@ export default function TimeInput({
                           setCol(ci);
                           choose(it.to());
                         }}
-                        className={cx(
+                        {...cellClass(
                           'flex h-7 items-center justify-center rounded tabular-nums',
                           it.off
                             ? 'cursor-not-allowed text-ink/25 dark:text-ink-dark/25'
@@ -362,12 +375,16 @@ export default function TimeInput({
                 </div>
               ))}
             </div>
-            <div className="flex items-center justify-between gap-2 border-t border-line px-2 py-1.5 dark:border-line-dark">
+            {renderExtraFooter && <div {...slot('extra', 'border-t border-line px-2 py-1.5 dark:border-line-dark')}>{renderExtraFooter()}</div>}
+            <div {...slot('footer', 'flex items-center justify-between gap-2 border-t border-line px-2 py-1.5 dark:border-line-dark')}>
               <button
                 type="button"
                 disabled={!okTime(now)}
                 onClick={() => confirm(now)}
-                className="cursor-pointer rounded px-2 py-0.5 text-primary-strong hover:bg-primary/10 disabled:cursor-not-allowed disabled:text-ink/30 disabled:hover:bg-transparent dark:text-primary-light dark:disabled:text-ink-dark/30"
+                {...slot(
+                  'now',
+                  'cursor-pointer rounded px-2 py-0.5 text-primary-strong hover:bg-primary/10 disabled:cursor-not-allowed disabled:text-ink/30 disabled:hover:bg-transparent dark:text-primary-light dark:disabled:text-ink-dark/30'
+                )}
               >
                 {texts.now}
               </button>
@@ -375,7 +392,7 @@ export default function TimeInput({
                 type="button"
                 disabled={draft === null && fromText(text) === null}
                 onClick={() => confirm(draft ?? fromText(text))}
-                className="cursor-pointer rounded bg-primary px-2.5 py-0.5 font-medium text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-40"
+                {...slot('ok', 'cursor-pointer rounded bg-primary px-2.5 py-0.5 font-medium text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-40')}
               >
                 {texts.ok}
               </button>

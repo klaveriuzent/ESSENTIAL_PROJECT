@@ -167,6 +167,7 @@ for (const t of tables) propsBody(t.props);
   }
   rmSync(tmp, { force: true });
   if (invalid.size) console.log(`${invalid.size} doc types did not parse and are typed as any`);
+  if (process.env.DEBUG_TYPES) for (const t of invalid) console.log(`  ${t}`);
 }
 referenced.clear();
 
@@ -334,6 +335,14 @@ export interface ThemeConfig {
   ink?: string;
   inkDark?: string;
   fontFamily?: string;
+  /** Medium corner radius (default 0.375rem); the small, large and extra-large radii scale with it. A number is pixels */
+  borderRadius?: number | string;
+  radiusSm?: number | string;
+  radiusMd?: number | string;
+  radiusLg?: number | string;
+  radiusXl?: number | string;
+  /** Spacing step (default 0.25rem): heights, paddings and gaps are multiples of it. Smaller = denser. A number is pixels */
+  spacing?: number | string;
 }
 
 export interface ConfigProviderProps {
@@ -347,6 +356,8 @@ export interface ConfigProviderProps {
   variant?: 'outlined' | 'filled' | 'underlined' | 'borderless';
   /** Theme colors as CSS values; popups opened from inside follow them too */
   theme?: ThemeConfig;
+  /** Default props per component name; the props where a component is used still win */
+  components?: ComponentsConfig;
   children?: React.ReactNode;
 }
 
@@ -356,6 +367,7 @@ export interface ConfigValue {
   componentDisabled?: boolean;
   variant?: 'outlined' | 'filled' | 'underlined' | 'borderless';
   theme?: ThemeConfig;
+  components?: ComponentsConfig;
 }
 
 export interface ModalFuncProps extends ModalFuncConfig {
@@ -383,7 +395,11 @@ export declare const enUS: Locale;
 let out = header;
 for (const [name, body, from] of interfaces) out += `\n/** ${from} */\nexport interface ${name} {\n${body}  [key: string]: any;\n}\n`;
 
-const declared = new Set(interfaces.map(([n]) => n).concat(['BaseProps', 'IconComponent', 'ThemeConfig', 'ConfigProviderProps', 'ConfigValue', 'ModalFuncProps', 'ModalRef', 'Locale', 'LocaleGlobal']));
+// ConfigProvider `components`: default props per exported component that has a props interface
+const presetNames = exportNames.filter((n) => n !== 'ConfigProvider' && interfaces.some(([i]) => i === `${n}Props`));
+out += `\n/** ConfigProvider components: default props per component; className / style / classNames / styles merge with the props where the component is used */\nexport interface ComponentsConfig {\n${presetNames.map((n) => `  ${n}?: Partial<${n}Props>;\n`).join('')}  [component: string]: Record<string, any> | undefined;\n}\n`;
+
+const declared = new Set(interfaces.map(([n]) => n).concat(['BaseProps', 'IconComponent', 'ThemeConfig', 'ComponentsConfig','ConfigProviderProps', 'ConfigValue', 'ModalFuncProps', 'ModalRef', 'Locale', 'LocaleGlobal']));
 const missingTypes = [...referenced].filter((r) => !declared.has(r) && !components.has(r)).sort();
 if (missingTypes.length) out += `\n// names the docs mention without a table of their own\n${missingTypes.map((n) => `export type ${n} = any;`).join('\n')}\n`;
 if (!declared.has('MenuItem')) out += 'export type MenuItem = any;\n';

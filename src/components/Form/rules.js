@@ -18,6 +18,7 @@ export const RULE_MESSAGES = {
   min: (name, n, text) => `${name} must be at least ${n}${text ? ' characters' : ''}`,
   max: (name, n, text) => `${name} cannot be longer than ${n}${text ? ' characters' : ''}`,
   pattern: (name) => `${name} does not match the pattern`,
+  optional: 'optional', // after the label with requiredMark="optional"
 };
 
 /** Runs the rules of one field; resolves to a list of error messages. */

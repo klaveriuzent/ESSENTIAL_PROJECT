@@ -5,6 +5,7 @@ import { lockScroll, unlockScroll, useEscapeLayer } from '../../lib/overlay.js';
 import Breadcrumb from '../Breadcrumb/Breadcrumb.jsx';
 import LoadingBar from '../LoadingBar/LoadingBar.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 const DEFAULT_LOCALE = { skipLink: 'Skip to main content' };
 
@@ -43,11 +44,11 @@ function useMediaQuery(query) {
   return matches;
 }
 
-function PageHeader({ title, breadcrumb }) {
+function PageHeader({ title, breadcrumb, slot }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-4">
-      <h1 className="text-[1.75rem] leading-tight font-medium">{title}</h1>
-      {breadcrumb.length > 0 && <Breadcrumb items={breadcrumb} />}
+    <div {...slot('page-header', 'flex flex-wrap items-center justify-between gap-2 px-4 py-4')}>
+      <h1 {...slot('title', 'text-[1.75rem] leading-tight font-medium')}>{title}</h1>
+      {breadcrumb.length > 0 && <Breadcrumb items={breadcrumb} className={slot.cls('breadcrumb')} style={slot.sty('breadcrumb')} />}
     </div>
   );
 }
@@ -68,8 +69,12 @@ function PageHeader({ title, breadcrumb }) {
  * @param {string|false} skipLink   text of the "skip to content" link shown on the first Tab press; false removes it
  * @param {boolean} loading          shows a LoadingBar along the top of the window, e.g. while a page's data
  *                                    loads after navigation (show Skeleton in the content meanwhile)
+ * @param {object} classNames / styles   class / style per part: root, skip-link, body, main, page-header, title,
+ *                                    breadcrumb, content, backdrop (parts carry data-slot="admin-layout-<part>")
+ * Defaults can come from <ConfigProvider components={{ AdminLayout: {...} }}>.
  */
-export default function AdminLayout({
+export default function AdminLayout(props) {
+  const {
   header,
   sider,
   footer,
@@ -82,8 +87,14 @@ export default function AdminLayout({
   skipLink: skipLinkProp,
   loading = false,
   locale: localeProp,
+  className,
+  style,
+  classNames,
+  styles,
   children,
-}) {
+  ...rest
+  } = useComponentProps('AdminLayout', props);
+  const slot = slots('admin-layout', { className, style, classNames, styles });
   const locale = useComponentLocale('AdminLayout', DEFAULT_LOCALE, localeProp);
   const skipLink = skipLinkProp === undefined ? locale.skipLink : skipLinkProp;
   const mainId = useId();
@@ -175,21 +186,21 @@ export default function AdminLayout({
             e.preventDefault();
             document.getElementById(mainId)?.focus();
           }}
-          className="sr-only rounded-md bg-primary text-sm font-medium text-white shadow-lg focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[2000]"
+          {...slot('skip-link', 'sr-only rounded-md bg-primary text-sm font-medium text-white shadow-lg focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[2000]')}
         >
           {/* padding on the inner span: not-sr-only resets the link's own padding to 0 */}
           <span className="block px-4 py-2">{skipLink}</span>
         </a>
       )}
-      <div className="flex min-h-screen">
+      <div {...rest} {...slot('root', 'flex min-h-screen')}>
         <div ref={siderRef} className="contents">
           {sider}
         </div>
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div {...slot('body', 'flex min-w-0 flex-1 flex-col')}>
           {header}
-          <main id={mainId} tabIndex={-1} className="flex-1 outline-none">
-            {title && <PageHeader title={title} breadcrumb={breadcrumb} />}
-            <div className={cx('px-4 pb-4', !title && 'pt-4')}>{children}</div>
+          <main id={mainId} tabIndex={-1} {...slot('main', 'flex-1 outline-none')}>
+            {title && <PageHeader title={title} breadcrumb={breadcrumb} slot={slot} />}
+            <div {...slot('content', cx('px-4 pb-4', !title && 'pt-4'))}>{children}</div>
           </main>
           {footer}
         </div>
@@ -197,10 +208,7 @@ export default function AdminLayout({
         <div
           aria-hidden="true"
           onClick={closeMobile}
-          className={cx(
-            'fixed inset-0 z-30 bg-black/20 transition-opacity duration-300 lg:hidden',
-            ctx.mobileOpen ? 'opacity-100' : 'pointer-events-none opacity-0'
-          )}
+          {...slot('backdrop', cx('fixed inset-0 z-30 bg-black/20 transition-opacity duration-300 lg:hidden', ctx.mobileOpen ? 'opacity-100' : 'pointer-events-none opacity-0'))}
         />
       </div>
     </LayoutContext.Provider>

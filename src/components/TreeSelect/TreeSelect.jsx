@@ -2,12 +2,13 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from '../ConfigProvider/portal.jsx';
 import { ChevronDown, CircleX, Search, X } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { HEIGHT, ROUNDED, cx, unless } from '../../lib/cx.js';
+import { cx } from '../../lib/cx.js';
 import { useEscapeLayer } from '../../lib/overlay.js';
-import { FIELD_SIZES, fieldBox, fullWidthUnless, nameProps, useControlled, useFieldProps } from '../Form/context.js';
+import { FIELD_SIZES, fieldBox, nameProps, useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
 import Tree from '../Tree/Tree.jsx';
 import { conductCheck, indexTree, parentKeys, summarizeChecked, textOfTitle, toggleCheck } from '../Tree/treeUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { ChevronDown, CircleX, Search, X };
@@ -33,41 +34,66 @@ const DEFAULT_LOCALE = { empty: 'No data', clear: 'Clear', remove: (label) => `R
  * @param {number} maxTagCount         tags shown before a "+n" tag
  * @param {number} listHeight          max height of the dropdown (default 300)
  * @param {number} popupWidth
+ * @param {(node) => ReactNode} treeTitleRender   content of a tree row
+ * @param {ReactNode} notFoundContent  shown when the tree (or the search) has no nodes
+ * @param {(menu: ReactNode) => ReactNode} popupRender   wrap the tree, e.g. to add a footer
+ * @param {string} popupClassName / {object} popupStyle   same as classNames.popup / styles.popup
+ * @param {object} classNames / styles   class / style per part: root, tag, more, value, placeholder, search, arrow,
+ *                                       clear, popup, tree (parts carry data-slot="tree-select-<part>")
+ * Other props (data-*, ...) reach the outer element. Defaults for every TreeSelect can come from
+ * <ConfigProvider components={{ TreeSelect: {...} }}>.
  */
-export default function TreeSelect({
-  treeData = [],
-  value: valueProp,
-  defaultValue,
-  onChange,
-  multiple: multipleProp = false,
-  treeCheckable = false,
-  showCheckedStrategy = 'child',
-  showSearch = false,
-  filterTreeNode,
-  treeDefaultExpandAll = false,
-  treeDefaultExpandedKeys,
-  treeLine = false,
-  treeIcon,
-  allowClear = false,
-  placeholder,
-  maxTagCount,
-  listHeight = 300,
-  popupWidth,
-  locale: localeProp,
-  size: sizeProp,
-  status: statusProp,
-  disabled: disabledProp,
-  id: idProp,
-  variant: variantProp,
-  className,
-  'aria-label': ariaLabel,
-  'aria-labelledby': ariaLabelledby,
-}) {
+export default function TreeSelect(props) {
+  const {
+    treeData = [],
+    value: valueProp,
+    defaultValue,
+    onChange,
+    multiple: multipleProp = false,
+    treeCheckable = false,
+    showCheckedStrategy = 'child',
+    showSearch = false,
+    filterTreeNode,
+    treeDefaultExpandAll = false,
+    treeDefaultExpandedKeys,
+    treeLine = false,
+    treeIcon,
+    treeTitleRender,
+    allowClear = false,
+    placeholder,
+    notFoundContent,
+    maxTagCount,
+    listHeight = 300,
+    popupWidth,
+    popupRender,
+    popupClassName,
+    popupStyle,
+    locale: localeProp,
+    size: _size, // resolved below, so a preset size sits under the Form size
+    status: statusProp,
+    disabled: _disabled,
+    id: idProp,
+    variant: _variant,
+    className,
+    style,
+    classNames,
+    styles,
+    'aria-label': ariaLabel,
+    'aria-labelledby': ariaLabelledby,
+    ...rest // data-* and other attributes reach the outer element
+  } = useComponentProps('TreeSelect', props);
+  const slot = slots('tree-select', {
+    className,
+    style,
+    classNames: popupClassName ? { ...classNames, popup: cx(popupClassName, classNames?.popup) } : classNames,
+    styles: popupStyle ? { ...styles, popup: { ...popupStyle, ...styles?.popup } } : styles,
+  });
   const { ChevronDown, CircleX, Search, X } = useIcons(ICONS);
   const locale = useComponentLocale('TreeSelect', DEFAULT_LOCALE, localeProp);
   const multiple = multipleProp || treeCheckable;
   const searchable = showSearch || multiple;
-  const { size, disabled, status, id, variant, labelId } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
+  const preset = useFieldPreset('TreeSelect');
+  const { size, disabled, status, id, variant, labelId } = useFieldProps({ size: props.size, disabled: props.disabled, status: statusProp, id: idProp, variant: props.variant, preset });
   const [value, setValue] = useControlled(valueProp, defaultValue ?? (multiple ? [] : undefined));
   const chosen = useMemo(() => (multiple ? (value ?? []) : value === undefined || value === null ? [] : [value]), [multiple, value]);
 
@@ -209,26 +235,55 @@ export default function TreeSelect({
   // the combobox role and its state sit on the div, or on the search input when there is one
   const combo = { role: 'combobox', 'aria-expanded': open, 'aria-controls': treeId, 'aria-haspopup': 'tree', 'aria-invalid': status === 'error' || undefined };
 
+  const tree = (
+    <Tree
+      id={treeId}
+      className={slot.cls('tree')}
+      style={slot.sty('tree')}
+      treeData={treeData}
+      height={(pos?.maxHeight ?? listHeight) - 10}
+      showLine={treeLine}
+      icon={treeIcon}
+      titleRender={treeTitleRender}
+      expandedKeys={expanded}
+      onExpand={setExpanded}
+      searchValue={search}
+      filterTreeNode={search ? matcher : undefined}
+      multiple={multiple}
+      selectable={!treeCheckable}
+      selectedKeys={treeCheckable ? [] : chosen}
+      onSelect={onTreeSelect}
+      checkable={treeCheckable}
+      checkedKeys={fullChecked}
+      onCheck={onTreeCheck}
+      onKeyDown={onTreeKeyDown}
+      locale={{ empty: notFoundContent ?? locale.empty }}
+      aria-label={ariaLabel}
+    />
+  );
+
   return (
     <>
       <div
+        {...rest}
         ref={triggerRef}
         {...(searchable ? {} : { id, tabIndex: disabled ? -1 : 0, ...combo, ...nameProps(ariaLabel, ariaLabelledby, labelId), 'aria-disabled': disabled || undefined })}
         onClick={() => (open && !searchable ? close() : (openList(), inputRef.current?.focus()))}
         onKeyDown={onKeyDown}
-        className={cx(
-          'group/field relative flex cursor-pointer items-center gap-1 pr-8 outline-none',
-          fullWidthUnless(className),
-          multiple ? 'min-h-8 flex-wrap py-0.5 pl-1' : cx(unless(className, s.h, HEIGHT), s.pl),
-          s.text,
-          fieldBox({ status, disabled, variant, active: open, rounded: unless(className, 'rounded-md', ROUNDED) }),
-          disabled && 'cursor-not-allowed',
-          className
+        {...slot(
+          'root',
+          cx(
+            'group/field relative flex w-full cursor-pointer items-center gap-1 pr-8 outline-none',
+            multiple ? 'min-h-8 flex-wrap py-0.5 pl-1' : cx(s.h, s.pl),
+            s.text,
+            fieldBox({ status, disabled, variant, active: open, rounded: 'rounded-md' }),
+            disabled && 'cursor-not-allowed'
+          )
         )}
       >
         {multiple &&
           shownTags.map((k) => (
-            <span key={String(k)} className="flex h-6 max-w-full items-center gap-1 rounded bg-black/5 pr-1 pl-2 text-sm dark:bg-white/10">
+            <span key={String(k)} {...slot('tag', 'flex h-6 max-w-full items-center gap-1 rounded bg-black/5 pr-1 pl-2 text-sm dark:bg-white/10')}>
               <span className="truncate">{labelOf(k)}</span>
               {!disabled && (
                 <button
@@ -242,12 +297,16 @@ export default function TreeSelect({
               )}
             </span>
           ))}
-        {multiple && hiddenCount > 0 && <span className="flex h-6 items-center rounded bg-black/5 px-2 text-sm text-ink/65 dark:bg-white/10 dark:text-ink-dark/65">{locale.more(hiddenCount)}</span>}
+        {multiple && hiddenCount > 0 && (
+          <span {...slot('more', 'flex h-6 items-center rounded bg-black/5 px-2 text-sm text-ink/65 dark:bg-white/10 dark:text-ink-dark/65')}>{locale.more(hiddenCount)}</span>
+        )}
 
         {searchable ? (
           <span className={cx('relative flex min-w-[4ch] flex-1 items-center', multiple && 'pl-1')}>
-            {!multiple && !search && hasValue && <span className="pointer-events-none absolute inset-0 truncate">{labelOf(chosen[0])}</span>}
-            {!search && !hasValue && placeholder && <span className="pointer-events-none absolute inset-0 truncate text-ink/65 dark:text-ink-dark/65">{placeholder}</span>}
+            {!multiple && !search && hasValue && <span {...slot('value', 'pointer-events-none absolute inset-0 truncate')}>{labelOf(chosen[0])}</span>}
+            {!search && !hasValue && placeholder && (
+              <span {...slot('placeholder', 'pointer-events-none absolute inset-0 truncate text-ink/65 dark:text-ink-dark/65')}>{placeholder}</span>
+            )}
             <input
               ref={inputRef}
               id={id}
@@ -262,14 +321,16 @@ export default function TreeSelect({
                 if (!open) openList();
               }}
               onFocus={() => !open && openList()}
-              className="h-6 w-full min-w-0 bg-transparent outline-none"
+              {...slot('search', 'h-6 w-full min-w-0 bg-transparent outline-none')}
             />
           </span>
+        ) : hasValue ? (
+          <span {...slot('value', 'flex-1 truncate')}>{labelOf(chosen[0])}</span>
         ) : (
-          <span className={cx('flex-1 truncate', !hasValue && 'text-ink/65 dark:text-ink-dark/65')}>{hasValue ? labelOf(chosen[0]) : placeholder}</span>
+          <span {...slot('placeholder', 'flex-1 truncate text-ink/65 dark:text-ink-dark/65')}>{placeholder}</span>
         )}
 
-        <span className="pointer-events-none absolute top-1/2 right-2.5 flex -translate-y-1/2 text-ink/65 dark:text-ink-dark/65 [&_svg]:size-4">
+        <span {...slot('arrow', 'pointer-events-none absolute top-1/2 right-2.5 flex -translate-y-1/2 text-ink/65 dark:text-ink-dark/65 [&_svg]:size-4')}>
           {open && searchable ? <Search /> : <ChevronDown className={cx('transition-transform', open && 'rotate-180')} />}
         </span>
         {allowClear && hasValue && !disabled && (
@@ -277,7 +338,10 @@ export default function TreeSelect({
             type="button"
             aria-label={locale.clear}
             onClick={clear}
-            className="absolute top-1/2 right-2.5 flex -translate-y-1/2 cursor-pointer bg-surface text-ink/65 opacity-0 group-hover/field:opacity-100 hover:text-ink/70 focus-visible:opacity-100 dark:bg-surface-dark dark:text-ink-dark/65 dark:hover:text-ink-dark/70 [@media(hover:none)]:opacity-100 [&_svg]:size-4"
+            {...slot(
+              'clear',
+              'absolute top-1/2 right-2.5 flex -translate-y-1/2 cursor-pointer bg-surface text-ink/65 opacity-0 group-hover/field:opacity-100 hover:text-ink/70 focus-visible:opacity-100 dark:bg-surface-dark dark:text-ink-dark/65 dark:hover:text-ink-dark/70 [@media(hover:none)]:opacity-100 [&_svg]:size-4'
+            )}
           >
             <CircleX />
           </button>
@@ -292,30 +356,13 @@ export default function TreeSelect({
             ref={popupRef}
             // keep focus in the search field while clicking in the tree
             onMouseDown={(e) => searchable && e.preventDefault()}
-            style={{ position: 'fixed', left: pos.left, width: pos.width, top: pos.top, bottom: pos.bottom }}
-            className="z-[1050] overflow-hidden rounded-md border border-line bg-surface p-1 text-sm text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark"
+            {...slot(
+              'popup',
+              'z-[1050] overflow-hidden rounded-md border border-line bg-surface p-1 text-sm text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark',
+              { position: 'fixed', left: pos.left, width: pos.width, top: pos.top, bottom: pos.bottom }
+            )}
           >
-            <Tree
-              id={treeId}
-              treeData={treeData}
-              height={pos.maxHeight - 10}
-              showLine={treeLine}
-              icon={treeIcon}
-              expandedKeys={expanded}
-              onExpand={setExpanded}
-              searchValue={search}
-              filterTreeNode={search ? matcher : undefined}
-              multiple={multiple}
-              selectable={!treeCheckable}
-              selectedKeys={treeCheckable ? [] : chosen}
-              onSelect={onTreeSelect}
-              checkable={treeCheckable}
-              checkedKeys={fullChecked}
-              onCheck={onTreeCheck}
-              onKeyDown={onTreeKeyDown}
-              locale={{ empty: locale.empty }}
-              aria-label={ariaLabel}
-            />
+            {popupRender ? popupRender(tree) : tree}
           </div>,
           document.body
         )}

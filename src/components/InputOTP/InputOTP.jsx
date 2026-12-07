@@ -1,8 +1,9 @@
 import { Fragment, useEffect, useRef } from 'react';
 import { cx } from '../../lib/cx.js';
-import { fieldBox, nameProps, useControlled, useFieldProps } from '../Form/context.js';
+import { fieldBox, nameProps, useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
 import { cleanChars, fillFrom, toCells, toValue } from './otpUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 const DEFAULT_LOCALE = {
   digit: (i, n) => `Character ${i} of ${n}`,
@@ -27,36 +28,48 @@ const BOX = {
  * @param {'numeric'|'alphanumeric'|'alphabetic'} type   which characters are accepted (default numeric)
  * @param {(char: string) => string} formatter     e.g. (c) => c.toUpperCase()
  * @param {boolean|string} mask    hide the characters (true = '•', or your own character)
- * @param {(index: number) => ReactNode} separator   shown after box `index` (0-based), e.g. a dash in the middle
+ * @param {ReactNode|(index: number) => ReactNode} separator   between the boxes: one node for every gap, or a
+ *                                 function for the gap after box `index` (0-based), e.g. a dash in the middle only
  * @param {boolean} autoFocus
  * @param {'small'|'middle'|'large'} size
  * @param {'error'|'warning'} status
  * @param {'outlined'|'filled'|'underlined'|'borderless'} variant
+ * @param {object} classNames / styles   class / style per part: root, cell (each box), separator
+ *                                       (parts carry data-slot="input-otp-<part>")
+ * Other props (data-*, ...) reach the outer element. Defaults for every InputOTP can come from
+ * <ConfigProvider components={{ InputOTP: {...} }}>.
  */
-export default function InputOTP({
-  length = 6,
-  value: valueProp,
-  defaultValue = '',
-  onChange,
-  onComplete,
-  type = 'numeric',
-  formatter,
-  mask = false,
-  separator,
-  autoFocus = false,
-  size: sizeProp,
-  status: statusProp,
-  disabled: disabledProp,
-  variant: variantProp,
-  id: idProp,
-  locale: localeProp,
-  className,
-  style,
-  'aria-label': ariaLabel,
-  'aria-labelledby': ariaLabelledby,
-}) {
+export default function InputOTP(props) {
+  const {
+    length = 6,
+    value: valueProp,
+    defaultValue = '',
+    onChange,
+    onComplete,
+    type = 'numeric',
+    formatter,
+    mask = false,
+    separator,
+    autoFocus = false,
+    size: _size, // resolved below, so a preset size sits under the Form size
+    status: statusProp,
+    disabled: _disabled,
+    variant: _variant,
+    id: idProp,
+    locale: localeProp,
+    className,
+    style,
+    classNames,
+    styles,
+    'aria-label': ariaLabel,
+    'aria-labelledby': ariaLabelledby,
+    ...rest // data-* and other attributes reach the outer element
+  } = useComponentProps('InputOTP', props);
   const locale = useComponentLocale('InputOTP', DEFAULT_LOCALE, localeProp);
-  const { size, disabled, status, id, variant, labelId } = useFieldProps({ size: sizeProp, disabled: disabledProp, status: statusProp, id: idProp, variant: variantProp });
+  const preset = useFieldPreset('InputOTP');
+  const { size, disabled, status, id, variant, labelId } = useFieldProps({ size: props.size, disabled: props.disabled, status: statusProp, id: idProp, variant: props.variant, preset });
+  const slot = slots('input-otp', { className, style, classNames, styles });
+  const sepAt = (i) => (typeof separator === 'function' ? separator(i) : separator);
   const [raw, setRaw] = useControlled(valueProp, defaultValue);
   const rendered = toCells(raw ?? '', length);
   // the boxes as last written: focus moves before React re-renders, so handlers read this, not `rendered`
@@ -133,7 +146,7 @@ export default function InputOTP({
   const shownChar = (c) => (c && mask ? (mask === true ? '•' : mask) : c);
 
   return (
-    <div role="group" {...nameProps(ariaLabel, ariaLabelledby, labelId)} className={cx('inline-flex items-center gap-2', className)} style={style}>
+    <div role="group" {...rest} {...nameProps(ariaLabel, ariaLabelledby, labelId)} {...slot('root', 'inline-flex items-center gap-2')}>
       {rendered.map((c, i) => (
         <Fragment key={i}>
           <input
@@ -163,16 +176,19 @@ export default function InputOTP({
               write(i, e.clipboardData.getData('text'));
             }}
             onKeyDown={onKeyDown(i)}
-            className={cx(
-              fieldBox({ status, disabled, variant, rounded: 'rounded-md' }),
-              BOX[size] ?? BOX.middle,
-              'text-center font-semibold tabular-nums caret-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20',
-              c && variant === 'outlined' && !status && 'border-ink/25 dark:border-ink-dark/30'
+            {...slot(
+              'cell',
+              cx(
+                fieldBox({ status, disabled, variant, rounded: 'rounded-md' }),
+                BOX[size] ?? BOX.middle,
+                'text-center font-semibold tabular-nums caret-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20',
+                c && variant === 'outlined' && !status && 'border-ink/25 dark:border-ink-dark/30'
+              )
             )}
           />
-          {i < length - 1 && separator?.(i) != null && (
-            <span aria-hidden="true" className="text-ink/65 select-none dark:text-ink-dark/65">
-              {separator(i)}
+          {i < length - 1 && sepAt(i) != null && sepAt(i) !== false && (
+            <span aria-hidden="true" {...slot('separator', 'text-ink/65 select-none dark:text-ink-dark/65')}>
+              {sepAt(i)}
             </span>
           )}
         </Fragment>

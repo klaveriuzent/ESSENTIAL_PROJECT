@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { Check, X } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { Check, X };
@@ -61,13 +62,14 @@ function StepIcon({ status, index, icon, small, dot }) {
 /**
  * Progress through a sequence of steps.
  *
- * @param {{title, description?, subTitle?, status?, icon?, disabled?}[]} items
+ * @param {{title, description?, subTitle?, status?, icon?, disabled?, className?, style?}[]} items
  * @param {number} current                      index of the current step (0-based)
  * @param {'wait'|'process'|'finish'|'error'} status   status of the current step
  * @param {'horizontal'|'vertical'} direction
  * @param {'horizontal'|'vertical'} labelPlacement     labels beside or below the icons (horizontal only)
  * @param {'default'|'small'} size
- * @param {boolean} progressDot                 dots instead of numbered circles
+ * @param {boolean|(dot, info) => ReactNode} progressDot   dots instead of numbered circles; a function draws
+ *                                              each dot: (dot, { index, status, title, description })
  * @param {'bar'|'numbered'} type               bar (default when horizontal): each step is a segment of one
  *                                              progress bar with a small "Step N" caption and the title below
  *                                              it; the current step is half filled. numbered = numbered circles
@@ -76,22 +78,32 @@ function StepIcon({ status, index, icon, small, dot }) {
  * @param {(current) => void} onChange          makes steps clickable
  * @param {number} initial                      number shown on the first step - 1
  * @param {boolean} responsive                  switch to vertical when narrower than 532px
+ * @param {object} classNames / styles          class / style per part: root, item, icon, title, subtitle,
+ *                                              description, connector, bar, bar-fill, label
+ *                                              (parts carry data-slot="steps-<part>")
+ * Defaults can come from <ConfigProvider components={{ Steps: {...} }}>.
  */
-export default function Steps({
-  items = [],
-  current = 0,
-  status = 'process',
-  direction = 'horizontal',
-  labelPlacement = 'horizontal',
-  size = 'default',
-  progressDot = false,
-  type: typeProp,
-  stepLabel = (n) => `Step ${n}`,
-  onChange,
-  initial = 0,
-  responsive = true,
-  className,
-}) {
+export default function Steps(props) {
+  const {
+    items = [],
+    current = 0,
+    status = 'process',
+    direction = 'horizontal',
+    labelPlacement = 'horizontal',
+    size = 'default',
+    progressDot = false,
+    type: typeProp,
+    stepLabel = (n) => `Step ${n}`,
+    onChange,
+    initial = 0,
+    responsive = true,
+    className,
+    style,
+    classNames,
+    styles,
+    ...rest
+  } = useComponentProps('Steps', props);
+  const slot = slots('steps', { className, style, classNames, styles });
   const ref = useRef(null);
   const narrow = useNarrow(ref, 532, responsive && direction === 'horizontal');
   const vertical = direction === 'vertical' || narrow;
@@ -101,13 +113,19 @@ export default function Steps({
 
   const statusOf = (item, i) => item.status ?? (i < current ? 'finish' : i === current ? status : 'wait');
   const line = (done) => (done ? 'bg-primary' : 'bg-line dark:bg-line-dark');
+  // the step's own className / style go on its item element
+  const itemSlot = (item, base) => {
+    const p = slot('item', cx(base, item.className));
+    if (item.style) p.style = { ...p.style, ...item.style };
+    return p;
+  };
 
   // the bar look is horizontal only: vertical, narrow and dot steps use the numbered look
   const type = typeProp === 'default' ? 'numbered' : (typeProp ?? (vertical || progressDot ? 'numbered' : 'bar'));
 
   if (type === 'bar') {
     return (
-      <div ref={ref} role="list" className={cx('flex gap-2', className)}>
+      <div ref={ref} role="list" {...rest} {...slot('root', 'flex gap-2')}>
         {items.map((item, i) => {
           const st = statusOf(item, i);
           const clickable = onChange && !item.disabled && i !== current;
@@ -115,7 +133,7 @@ export default function Steps({
           // track + fill: done = full, current = half, error = full red, waiting = empty
           const fill = st === 'finish' ? 'w-full bg-primary' : st === 'process' ? 'w-1/2 bg-primary' : st === 'error' ? 'w-full bg-danger' : 'w-0';
           return (
-            <div key={item.key ?? i} role="listitem" aria-current={i === current ? 'step' : undefined} className="min-w-0 flex-1">
+            <div key={item.key ?? i} role="listitem" aria-current={i === current ? 'step' : undefined} {...itemSlot(item, 'min-w-0 flex-1')}>
               <Tag
                 {...(clickable ? { type: 'button', onClick: () => onChange(i) } : {})}
                 aria-disabled={item.disabled || undefined}
@@ -125,15 +143,15 @@ export default function Steps({
                   item.disabled && 'cursor-not-allowed opacity-50'
                 )}
               >
-                <span className={cx('block overflow-hidden rounded-full', small ? 'h-1' : 'h-1.5', st === 'error' ? 'bg-danger/20' : st === 'wait' ? 'bg-line dark:bg-line-dark' : 'bg-primary/20')}>
-                  <span className={cx('block h-full rounded-full transition-[width] duration-300', fill)} />
+                <span {...slot('bar', cx('block overflow-hidden rounded-full', small ? 'h-1' : 'h-1.5', st === 'error' ? 'bg-danger/20' : st === 'wait' ? 'bg-line dark:bg-line-dark' : 'bg-primary/20'))}>
+                  <span {...slot('bar-fill', cx('block h-full rounded-full transition-[width] duration-300', fill))} />
                 </span>
-                <span className={cx('mt-2 block text-xs font-medium tracking-wide uppercase', st === 'error' ? 'text-danger dark:text-danger-light' : st === 'wait' ? 'text-ink/65 dark:text-ink-dark/65' : 'text-primary dark:text-primary-light')}>
+                <span {...slot('label', cx('mt-2 block text-xs font-medium tracking-wide uppercase', st === 'error' ? 'text-danger dark:text-danger-light' : st === 'wait' ? 'text-ink/65 dark:text-ink-dark/65' : 'text-primary dark:text-primary-light'))}>
                   {stepLabel(i + 1 + initial)}
                 </span>
-                <span className={cx('block truncate', small ? 'text-sm' : 'text-base', TITLE[st])}>{item.title}</span>
+                <span {...slot('title', cx('block truncate', small ? 'text-sm' : 'text-base', TITLE[st]))}>{item.title}</span>
                 {item.description && (
-                  <span className={cx('block text-sm', st === 'error' ? 'text-danger dark:text-danger-light' : 'text-ink/65 dark:text-ink-dark/65')}>{item.description}</span>
+                  <span {...slot('description', cx('block text-sm', st === 'error' ? 'text-danger dark:text-danger-light' : 'text-ink/65 dark:text-ink-dark/65'))}>{item.description}</span>
                 )}
               </Tag>
             </div>
@@ -144,26 +162,24 @@ export default function Steps({
   }
 
   return (
-    <div ref={ref} role="list" className={cx('flex', vertical ? 'flex-col' : 'items-start', className)}>
+    <div ref={ref} role="list" {...rest} {...slot('root', cx('flex', vertical ? 'flex-col' : 'items-start'))}>
       {items.map((item, i) => {
         const st = statusOf(item, i);
         const last = i === items.length - 1;
         const doneLine = statusOf(item, i) === 'finish';
         const clickable = onChange && !item.disabled && i !== current;
         const Tag = clickable ? 'button' : 'div';
-        const icon = (
-          <span className={cx('flex shrink-0 items-center justify-center', iconBox)}>
-            <StepIcon status={st} index={i + initial} icon={item.icon} small={small} dot={progressDot} />
-          </span>
-        );
+        let mark = <StepIcon status={st} index={i + initial} icon={item.icon} small={small} dot={!!progressDot} />;
+        if (typeof progressDot === 'function') mark = progressDot(mark, { index: i, status: st, title: item.title, description: item.description });
+        const icon = <span {...slot('icon', cx('flex shrink-0 items-center justify-center', iconBox))}>{mark}</span>;
         const title = (
-          <span className={cx(small ? 'text-sm leading-6' : 'text-base leading-8', TITLE[st])}>
+          <span {...slot('title', cx(small ? 'text-sm leading-6' : 'text-base leading-8', TITLE[st]))}>
             {item.title}
-            {item.subTitle && <span className="ml-2 text-sm font-normal text-ink/65 dark:text-ink-dark/65">{item.subTitle}</span>}
+            {item.subTitle && <span {...slot('subtitle', 'ml-2 text-sm font-normal text-ink/65 dark:text-ink-dark/65')}>{item.subTitle}</span>}
           </span>
         );
         const description = item.description && (
-          <span className={cx('block text-sm', st === 'error' ? 'text-danger dark:text-danger-light' : 'text-ink/65 dark:text-ink-dark/65', below && 'mt-0.5')}>
+          <span {...slot('description', cx('block text-sm', st === 'error' ? 'text-danger dark:text-danger-light' : 'text-ink/65 dark:text-ink-dark/65', below && 'mt-0.5'))}>
             {item.description}
           </span>
         );
@@ -173,7 +189,7 @@ export default function Steps({
           <span className="flex gap-3 text-left">
             <span className="flex flex-col items-center">
               {icon}
-              {!last && <span className={cx('my-1 min-h-6 w-px flex-1', line(doneLine))} />}
+              {!last && <span {...slot('connector', cx('my-1 min-h-6 w-px flex-1', line(doneLine)))} />}
             </span>
             <span className={cx('min-w-0', !last && 'pb-5')}>
               {title}
@@ -184,9 +200,9 @@ export default function Steps({
           // labels below the icons: line between icons, text centered underneath
           <span className="flex flex-col items-center text-center">
             <span className="relative flex w-full items-center justify-center">
-              {i > 0 && <span className={cx('absolute top-1/2 right-1/2 left-0 mr-5 h-px', line(statusOf(items[i - 1], i - 1) === 'finish'))} />}
+              {i > 0 && <span {...slot('connector', cx('absolute top-1/2 right-1/2 left-0 mr-5 h-px', line(statusOf(items[i - 1], i - 1) === 'finish')))} />}
               {icon}
-              {!last && <span className={cx('absolute top-1/2 right-0 left-1/2 ml-5 h-px', line(doneLine))} />}
+              {!last && <span {...slot('connector', cx('absolute top-1/2 right-0 left-1/2 ml-5 h-px', line(doneLine)))} />}
             </span>
             <span className="mt-2 px-2">
               {title}
@@ -200,7 +216,7 @@ export default function Steps({
             <span className="min-w-0 flex-1">
               <span className="flex items-start gap-3">
                 <span className="min-w-0 break-words">{title}</span>
-                {!last && <span className={cx('h-px min-w-6 flex-1', small ? 'mt-3' : 'mt-4', line(doneLine))} />}
+                {!last && <span {...slot('connector', cx('h-px min-w-6 flex-1', small ? 'mt-3' : 'mt-4', line(doneLine)))} />}
               </span>
               {description}
             </span>
@@ -212,7 +228,7 @@ export default function Steps({
             key={item.key ?? i}
             role="listitem"
             aria-current={i === current ? 'step' : undefined}
-            className={cx(vertical ? '' : below ? 'min-w-0 flex-1' : cx('min-w-0', last ? 'flex-initial' : 'flex-1', !last && 'mr-3'))}
+            {...itemSlot(item, cx(vertical ? '' : below ? 'min-w-0 flex-1' : cx('min-w-0', last ? 'flex-initial' : 'flex-1', !last && 'mr-3')))}
           >
             <Tag
               {...(clickable ? { type: 'button', onClick: () => onChange(i) } : {})}

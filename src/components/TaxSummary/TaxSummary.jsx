@@ -1,8 +1,9 @@
-import { cx } from '../../lib/cx.js';
+import { cx, tw } from '../../lib/cx.js';
 import AmountInWords from '../AmountInWords/AmountInWords.jsx';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
 import { formatAmount } from '../CurrencyInput/currency.js';
 import { computeTax } from './tax.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 const DEFAULT_LOCALE = {
   subtotal: 'Subtotal',
@@ -37,9 +38,15 @@ const DEFAULT_LOCALE = {
  * @param {string} currency                 prefix of money values, default ConfigProvider currencySymbol or "Rp"
  * @param {boolean|'total'|'payable'} inWords  add the amount in words; true = payable (or total without PPh)
  * @param {object} wordsProps               AmountInWords props (lang, currency, suffix, capitalize, ...)
+ * @param {(row, info) => ReactNode} rowRender   own content of a row; row: { key, type, value, rate?, strong?, negative? },
+ *                                          info: { label, amount } (the built-in texts)
  * @param {object} locale                   override texts
+ * @param {object} classNames / styles      class / style per part: root, box, list, row, label, value, total, note, words
+ *        (parts carry data-slot="tax-summary-<part>"; the total and payable rows are "total" and also take the row class)
+ * Defaults for every TaxSummary can come from <ConfigProvider components={{ TaxSummary: {...} }}>.
  */
-export default function TaxSummary({
+export default function TaxSummary(props) {
+  const {
   lines,
   subtotal,
   value,
@@ -55,10 +62,15 @@ export default function TaxSummary({
   currency: currencyProp,
   inWords = false,
   wordsProps,
+  rowRender,
   locale: localeProp,
   className,
+  style,
+  classNames,
+  styles,
   ...rest
-}) {
+  } = useComponentProps('TaxSummary', props);
+  const slot = slots('tax-summary', { className, style, classNames, styles });
   const locale = useComponentLocale('TaxSummary', DEFAULT_LOCALE, localeProp);
   const fmt = useFormatLocale();
   const currency = currencyProp === undefined ? (fmt.currencySymbol ?? 'Rp') : currencyProp;
@@ -88,33 +100,38 @@ export default function TaxSummary({
   const wordsKey = inWords === true ? (sum.pphLines?.length ? 'payable' : 'total') : inWords || null;
 
   return (
-    <div className={cx('flex justify-end text-ink dark:text-ink-dark', className)} {...rest}>
-      <div className="w-full max-w-sm">
-        <dl className="text-sm">
-          {sum.rows.map((row) => (
-            <div
-              key={row.key}
-              className={cx(
-                'flex items-baseline justify-between gap-4 py-1',
-                (row.type === 'total' || row.type === 'payable') && 'mt-1 border-t border-line pt-2 dark:border-line-dark',
-                row.strong && 'font-semibold',
-              )}
-            >
-              <dt className={cx(!row.strong && 'text-ink/65 dark:text-ink-dark/65')}>{labelOf(row)}</dt>
-              <dd className={cx('tabular-nums', row.strong && 'text-base')}>
-                {row.negative ? `- ${money(row.value)}` : money(row.value)}
-              </dd>
-            </div>
-          ))}
+    <div {...rest} {...slot('root', 'flex justify-end text-ink dark:text-ink-dark')}>
+      <div {...slot('box', 'w-full max-w-sm')}>
+        <dl {...slot('list', 'text-sm')}>
+          {sum.rows.map((row) => {
+            const isTotal = row.type === 'total' || row.type === 'payable';
+            const base = cx('flex items-baseline justify-between gap-4 py-1', isTotal && 'mt-1 border-t border-line pt-2 dark:border-line-dark', row.strong && 'font-semibold');
+            const rowProps = isTotal ? slot('total', slot.cls('row', base), slot.sty('row')) : slot('row', base);
+            const label = labelOf(row);
+            const amount = row.negative ? `- ${money(row.value)}` : money(row.value);
+            return (
+              <div key={row.key} data-type={row.type} {...rowProps}>
+                {rowRender ? (
+                  rowRender(row, { label, amount })
+                ) : (
+                  <>
+                    <dt {...slot('label', cx(!row.strong && 'text-ink/65 dark:text-ink-dark/65'))}>{label}</dt>
+                    <dd {...slot('value', cx('tabular-nums', row.strong && 'text-base'))}>{amount}</dd>
+                  </>
+                )}
+              </div>
+            );
+          })}
         </dl>
-        {inclusive && !value && <p className="mt-1 text-right text-xs text-ink/65 dark:text-ink-dark/65">{locale.inclusiveNote}</p>}
+        {inclusive && !value && <p {...slot('note', 'mt-1 text-right text-xs text-ink/65 dark:text-ink-dark/65')}>{locale.inclusiveNote}</p>}
         {wordsKey && (
           <AmountInWords
             value={sum[wordsKey]}
             label={locale.inWords}
             precision={precision}
             {...wordsProps}
-            className={cx('mt-2 border-t border-line pt-2 text-right dark:border-line-dark', wordsProps?.className)}
+            className={tw(slot.cls('words', 'mt-2 border-t border-line pt-2 text-right dark:border-line-dark'), wordsProps?.className)}
+            style={slot.sty('words', wordsProps?.style)}
           />
         )}
       </div>

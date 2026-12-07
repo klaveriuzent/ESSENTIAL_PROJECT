@@ -4,6 +4,7 @@ import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
 import { encodeQR, modulesToPath } from './qrUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { CircleCheck, Loader2, RotateCcw };
@@ -32,8 +33,12 @@ const DEFAULT_LOCALE = {
  * @param {number} margin         quiet zone in modules (default: 1 with a border, 4 without)
  * @param {'active'|'expired'|'loading'|'scanned'} status   overlay over the code
  * @param {() => void} onRefresh  "Refresh" button on an expired code
+ * @param {object} classNames / styles   class / style per part: root, code (the svg), icon, status (the overlay),
+ *                                refresh (data-slot="qrcode-<part>")
+ * Defaults for every QRCode can come from <ConfigProvider components={{ QRCode: {...} }}>.
  */
-export default function QRCode({
+export default function QRCode(props) {
+  const {
   value = '',
   size = 160,
   errorLevel,
@@ -48,8 +53,12 @@ export default function QRCode({
   locale: localeProp,
   className,
   style,
+  classNames,
+  styles,
   'aria-label': ariaLabel,
-}) {
+  ...rest // id, data-* reach the root element
+  } = useComponentProps('QRCode', props);
+  const slot = slots('qrcode', { className, style, classNames, styles });
   const { CircleCheck, Loader2, RotateCcw } = useIcons(ICONS);
   const locale = useComponentLocale('QRCode', DEFAULT_LOCALE, localeProp);
   const level = errorLevel ?? (icon ? 'H' : 'M');
@@ -66,14 +75,7 @@ export default function QRCode({
   const at = (span - iconModules) / 2;
 
   return (
-    <div
-      className={cx(
-        'relative inline-flex shrink-0 overflow-hidden',
-        bordered && 'rounded-lg border border-line p-2 dark:border-line-dark',
-        className
-      )}
-      style={{ background: bgColor, ...style }}
-    >
+    <div {...rest} {...slot('root', cx('relative inline-flex shrink-0 overflow-hidden', bordered && 'rounded-lg border border-line p-2 dark:border-line-dark'), { background: bgColor })}>
       {qr ? (
         <svg
           role="img"
@@ -82,25 +84,25 @@ export default function QRCode({
           height={size}
           viewBox={`0 0 ${span} ${span}`}
           shapeRendering="crispEdges"
-          className="block"
+          {...slot('code', 'block')}
         >
           <rect width={span} height={span} fill={bgColor} />
           <path d={modulesToPath(qr.modules, quiet)} fill={color} />
           {icon && (
             <>
               <rect x={at - 0.5} y={at - 0.5} width={iconModules + 1} height={iconModules + 1} rx={1} fill={bgColor} />
-              <image href={icon} x={at} y={at} width={iconModules} height={iconModules} preserveAspectRatio="xMidYMid meet" />
+              <image href={icon} x={at} y={at} width={iconModules} height={iconModules} preserveAspectRatio="xMidYMid meet" {...slot('icon')} />
             </>
           )}
         </svg>
       ) : (
-        <div role="img" aria-label={locale.tooLong} className="flex items-center justify-center p-3 text-center text-xs text-danger" style={{ width: size, height: size }}>
+        <div role="img" aria-label={locale.tooLong} {...slot('code', 'flex items-center justify-center p-3 text-center text-xs text-danger', { width: size, height: size })}>
           {locale.tooLong}
         </div>
       )}
 
       {status !== 'active' && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-white/90 text-sm text-ink" role="status">
+        <div {...slot('status', 'absolute inset-0 flex flex-col items-center justify-center gap-2 bg-white/90 text-sm text-ink')} role="status">
           {status === 'loading' && (
             <>
               <Loader2 className="size-6 animate-spin text-primary" />
@@ -114,7 +116,10 @@ export default function QRCode({
                 <button
                   type="button"
                   onClick={onRefresh}
-                  className="flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-primary transition-colors hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
+                  {...slot(
+                    'refresh',
+                    'flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-primary transition-colors hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none'
+                  )}
                 >
                   <RotateCcw className="size-4" />
                   {locale.refresh}

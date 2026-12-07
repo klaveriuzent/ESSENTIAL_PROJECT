@@ -2,6 +2,7 @@ import { Children, useEffect, useImperativeHandle, useRef, useState } from 'reac
 import { ChevronLeft, ChevronRight } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '../../lib/cx.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 import { plan, restPos, swipeDirection, wrap } from './carouselUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 
@@ -54,8 +55,14 @@ const DEFAULT_LOCALE = { label: 'Carousel', prev: 'Previous slide', next: 'Next 
  * @param {(from, to) => void} beforeChange
  * @param {(current) => void} afterChange   once the animation has finished
  * @param ref                    { goTo(index, dontAnimate?), next(), prev() }
+ * @param {(index, active) => React.ReactNode} dotRender   own look inside each dot button
+ * @param {React.ReactNode} prevArrow / nextArrow   own icons for the arrow buttons
+ * @param {object} classNames / styles   class / style per part: root, viewport, track, slide, arrow, dots, dot,
+ *                               indicator (the bar inside a dot) (data-slot="carousel-<part>")
+ * Defaults for every Carousel can come from <ConfigProvider components={{ Carousel: {...} }}>.
  */
-export default function Carousel({
+export default function Carousel(props) {
+  const {
   locale: localeProp,
   children,
   autoplay = false,
@@ -71,10 +78,17 @@ export default function Carousel({
   beforeChange,
   afterChange,
   ref,
+  dotRender,
+  prevArrow,
+  nextArrow,
   className,
   style,
+  classNames,
+  styles,
   'aria-label': ariaLabelProp,
-}) {
+  ...rest // id, data-*, aria-describedby reach the root element
+  } = useComponentProps('Carousel', props);
+  const slot = slots('carousel', { className, style, classNames, styles });
   const { ChevronLeft, ChevronRight } = useIcons(ICONS);
   const locale = useComponentLocale('Carousel', DEFAULT_LOCALE, localeProp);
   const ariaLabel = ariaLabelProp ?? locale.label;
@@ -239,14 +253,26 @@ export default function Carousel({
   const navButton =
     'flex size-8 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm transition-colors hover:bg-black/55 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none disabled:pointer-events-none disabled:opacity-0';
 
+  // part classes computed once per render, not per slide / dot
+  const fadeOn = slot.cls('slide', 'min-w-0 [grid-area:1/1] z-[1] opacity-100');
+  const fadeOff = slot.cls('slide', 'min-w-0 [grid-area:1/1] pointer-events-none opacity-0');
+  const scrollSlide = slot.cls('slide', 'w-full min-w-0 shrink-0 grow-0 basis-full');
+  const slideSty = slot.sty('slide');
+  const dotPart = slot('dot', 'group/dot flex cursor-pointer items-center px-0.5 py-2 focus-visible:outline-none');
+  const indicatorBase =
+    'relative block h-[3px] overflow-hidden rounded-full shadow-[0_0_0_0.5px_rgba(0,0,0,0.25)] transition-all duration-300 group-focus-visible/dot:ring-2 group-focus-visible/dot:ring-white';
+  const indicatorOn = slot.cls('indicator', cx(indicatorBase, 'w-6', dotDuration ? 'bg-white/50 group-hover/dot:bg-white/80' : 'bg-white'));
+  const indicatorOff = slot.cls('indicator', cx(indicatorBase, 'w-4 bg-white/50 group-hover/dot:bg-white/80'));
+  const indicatorSty = slot.sty('indicator');
+
   return (
     <div
       role="region"
       aria-roledescription="carousel"
       aria-label={ariaLabel}
       tabIndex={count > 1 ? 0 : undefined}
-      className={cx('group/carousel relative overflow-hidden focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none', className)}
-      style={style}
+      {...rest}
+      {...slot('root', 'group/carousel relative overflow-hidden focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none')}
       onKeyDown={onKeyDown}
       onPointerEnter={(e) => e.pointerType === 'mouse' && setHovered(true)}
       onPointerLeave={() => setHovered(false)}
@@ -255,7 +281,7 @@ export default function Carousel({
     >
       <div
         ref={viewportRef}
-        className={cx('relative touch-pan-y overflow-hidden', draggable && count > 1 && (dragging ? 'cursor-grabbing' : 'cursor-grab'), dragging && 'select-none')}
+        {...slot('viewport', cx('relative touch-pan-y overflow-hidden', draggable && count > 1 && (dragging ? 'cursor-grabbing' : 'cursor-grab'), dragging && 'select-none'))}
         aria-live={auto && !paused ? 'off' : 'polite'}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -269,7 +295,7 @@ export default function Carousel({
         onDragStart={(e) => dragging && e.preventDefault()}
       >
         {fade ? (
-          <div className="grid">
+          <div {...slot('track', 'grid')}>
             {items.map(({ key, node, index }) => {
               const on = index === active;
               return (
@@ -280,8 +306,9 @@ export default function Carousel({
                   aria-label={`${index + 1} / ${count}`}
                   aria-hidden={!on || undefined}
                   inert={!on || undefined}
-                  className={cx('min-w-0 [grid-area:1/1]', on ? 'z-[1] opacity-100' : 'pointer-events-none opacity-0')}
-                  style={{ transition: duration > 0 ? `opacity ${duration}ms ease` : undefined }}
+                  data-slot="carousel-slide"
+                  className={on ? fadeOn : fadeOff}
+                  style={{ transition: duration > 0 ? `opacity ${duration}ms ease` : undefined, ...slideSty }}
                 >
                   {node}
                 </div>
@@ -290,11 +317,10 @@ export default function Carousel({
           </div>
         ) : (
           <div
-            className="flex"
-            style={{
+            {...slot('track', 'flex', {
               transform: `translateX(calc(${-pos * 100}% + ${dragX}px))`,
               transition: transition ? `transform ${duration}ms ease` : 'none',
-            }}
+            })}
           >
             {items.map(({ key, node, index, copy }) => {
               const on = !copy && index === active;
@@ -306,7 +332,9 @@ export default function Carousel({
                   aria-label={copy ? undefined : `${index + 1} / ${count}`}
                   aria-hidden={!on || undefined}
                   inert={!on || undefined}
-                  className="w-full min-w-0 shrink-0 grow-0 basis-full"
+                  data-slot="carousel-slide"
+                  className={scrollSlide}
+                  style={slideSty}
                 >
                   {node}
                 </div>
@@ -324,9 +352,9 @@ export default function Carousel({
             aria-label={locale.prev}
             disabled={!canPrev}
             onClick={() => go(active - 1)}
-            className={cx(navButton, 'absolute top-1/2 left-2 z-10 -translate-y-1/2')}
+            {...slot('arrow', cx(navButton, 'absolute top-1/2 left-2 z-10 -translate-y-1/2'))}
           >
-            <ChevronLeft className="size-5" />
+            {prevArrow ?? <ChevronLeft className="size-5" />}
           </button>
           <button
             type="button"
@@ -334,15 +362,15 @@ export default function Carousel({
             aria-label={locale.next}
             disabled={!canNext}
             onClick={() => go(active + 1)}
-            className={cx(navButton, 'absolute top-1/2 right-2 z-10 -translate-y-1/2')}
+            {...slot('arrow', cx(navButton, 'absolute top-1/2 right-2 z-10 -translate-y-1/2'))}
           >
-            <ChevronRight className="size-5" />
+            {nextArrow ?? <ChevronRight className="size-5" />}
           </button>
         </>
       )}
 
       {dots && count > 1 && (
-        <div className={cx('absolute inset-x-0 z-10 flex justify-center gap-1', dotPlacement === 'top' ? 'top-1.5' : 'bottom-1.5')}>
+        <div {...slot('dots', cx('absolute inset-x-0 z-10 flex justify-center gap-1', dotPlacement === 'top' ? 'top-1.5' : 'bottom-1.5'))}>
           {slides.map((_, i) => {
             const on = i === active;
             return (
@@ -353,17 +381,15 @@ export default function Carousel({
                 aria-label={locale.slide(i + 1)}
                 aria-current={on || undefined}
                 onClick={() => go(i)}
-                className="group/dot flex cursor-pointer items-center px-0.5 py-2 focus-visible:outline-none"
+                {...dotPart}
               >
-                <span
-                  className={cx(
-                    'relative block h-[3px] overflow-hidden rounded-full shadow-[0_0_0_0.5px_rgba(0,0,0,0.25)] transition-all duration-300 group-focus-visible/dot:ring-2 group-focus-visible/dot:ring-white',
-                    on ? 'w-6' : 'w-4',
-                    on && !dotDuration ? 'bg-white' : 'bg-white/50 group-hover/dot:bg-white/80'
-                  )}
-                >
-                  {on && dotDuration && <span ref={fillRef} className="absolute inset-0 origin-left scale-x-0 bg-white" />}
-                </span>
+                {dotRender ? (
+                  dotRender(i, on)
+                ) : (
+                  <span data-slot="carousel-indicator" className={on ? indicatorOn : indicatorOff} style={indicatorSty}>
+                    {on && dotDuration && <span ref={fillRef} className="absolute inset-0 origin-left scale-x-0 bg-white" />}
+                  </span>
+                )}
               </button>
             );
           })}

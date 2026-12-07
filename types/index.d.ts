@@ -45,6 +45,14 @@ export interface ThemeConfig {
   ink?: string;
   inkDark?: string;
   fontFamily?: string;
+  /** Medium corner radius (default 0.375rem); the small, large and extra-large radii scale with it. A number is pixels */
+  borderRadius?: number | string;
+  radiusSm?: number | string;
+  radiusMd?: number | string;
+  radiusLg?: number | string;
+  radiusXl?: number | string;
+  /** Spacing step (default 0.25rem): heights, paddings and gaps are multiples of it. Smaller = denser. A number is pixels */
+  spacing?: number | string;
 }
 
 export interface ConfigProviderProps {
@@ -58,6 +66,8 @@ export interface ConfigProviderProps {
   variant?: 'outlined' | 'filled' | 'underlined' | 'borderless';
   /** Theme colors as CSS values; popups opened from inside follow them too */
   theme?: ThemeConfig;
+  /** Default props per component name; the props where a component is used still win */
+  components?: ComponentsConfig;
   children?: React.ReactNode;
 }
 
@@ -67,6 +77,7 @@ export interface ConfigValue {
   componentDisabled?: boolean;
   variant?: 'outlined' | 'filled' | 'underlined' | 'borderless';
   theme?: ThemeConfig;
+  components?: ComponentsConfig;
 }
 
 export interface ModalFuncProps extends ModalFuncConfig {
@@ -136,6 +147,7 @@ export interface Locale {
     retry?: string;
     writing?: string;
     disclaimer?: string;
+    sources?: string;
   };
   Alert?: {
     close?: string;
@@ -518,6 +530,7 @@ export interface Locale {
     min?: (...args: any[]) => any;
     max?: (...args: any[]) => any;
     pattern?: (...args: any[]) => any;
+    optional?: string;
   };
   Funnel?: {
     conversion?: string;
@@ -1030,10 +1043,12 @@ export interface ConfigProviderProps {
    * @default 'outlined'
    */
   variant?: 'outlined' | 'filled' | 'underlined' | 'borderless';
-  /** Theme colors as CSS values: primary, success, warning, danger, info, secondary, *Light shades for dark mode and *Strong shades for text on a tint of the same color (worked out when left out), page, surface, line, ink (+ *Dark), fontFamily. Popups opened from inside follow them too */
+  /** Theme colors as CSS values: primary, success, warning, danger, info, secondary, *Light shades for dark mode and *Strong shades for text on a tint of the same color (worked out when left out), page, surface, line, ink (+ *Dark), fontFamily. Shape and density: borderRadius (medium corner radius, default 0.375rem; the small and large radii follow it), radiusSm / radiusMd / radiusLg / radiusXl, spacing (spacing step, default 0.25rem; heights, paddings and gaps are multiples of it, so a smaller value is denser). Numbers are pixels. Popups opened from inside follow them too */
   theme?: ThemeConfig;
   /** Replacements for the icons drawn inside the components, per built-in icon name: { ChevronDown: MyChevron, X: MyClose, ... }. Each is a component that takes the same props as a built-in icon (className, size, strokeWidth, aria-hidden, other SVG attributes); define them once, outside components. Nested providers merge per name, a component's own icon props (suffixIcon, expandIcon, closeIcon, ...) still win. Also applies to popups, message, notification and Modal.confirm */
   icons?: Record<string, ComponentType>;
+  /** Default props per component, keyed by component name: { Button: { shape: "round" }, Card: { variant: "outlined", classNames: { header: "bg-page" } } }. The props given where a component is used still win; className, style, classNames and styles merge (your class wins for the same property). Nested providers merge per component */
+  components?: ComponentsConfig;
   /** Content */
   children?: React.ReactNode;
   [key: string]: any;
@@ -1092,6 +1107,14 @@ export interface AdminLayoutProps {
   children?: React.ReactNode;
   /** This component's texts; can also be set for all of them through ConfigProvider */
   locale?: { skipLink: any };
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, skip-link, body, main, page-header, title, breadcrumb, content, backdrop. Each part carries data-slot="admin-layout-<part>" (the outer element data-slot="admin-layout") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'skip-link' | 'body' | 'main' | 'page-header' | 'title' | 'breadcrumb' | 'content' | 'backdrop', string>>;
+  /** Class / style per part: root, skip-link, body, main, page-header, title, breadcrumb, content, backdrop. Each part carries data-slot="admin-layout-<part>" (the outer element data-slot="admin-layout") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'skip-link' | 'body' | 'main' | 'page-header' | 'title' | 'breadcrumb' | 'content' | 'backdrop', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -1101,6 +1124,14 @@ export interface AppFooterProps {
   children?: React.ReactNode;
   /** Right content, hidden on very small screens */
   extra?: React.ReactNode;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, content, extra. Each part carries data-slot="app-footer-<part>" (the outer element data-slot="app-footer") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'content' | 'extra', string>>;
+  /** Class / style per part: root, content, extra. Each part carries data-slot="app-footer-<part>" (the outer element data-slot="app-footer") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'content' | 'extra', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -1152,8 +1183,18 @@ export interface AppSidebarProps {
    * @default 72
    */
   collapsedWidth?: number | string;
+  /** Content of each menu item next to its icon, e.g. text with a count. The link, keyboard keys and clicks keep working as usual */
+  menuItemRender?: (...args: any[]) => React.ReactNode;
   /** This component's texts; can also be set for all of them through ConfigProvider */
   locale?: { menu: any };
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, brand, logo, title, menu, menu-item, icon, label, extra, arrow, submenu, group, group-title, divider. Each part carries data-slot="app-sidebar-<part>" (the outer element data-slot="app-sidebar") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'brand' | 'logo' | 'title' | 'menu' | 'menu-item' | 'icon' | 'label' | 'extra' | 'arrow' | 'submenu' | 'group' | 'group-title' | 'divider', string>>;
+  /** Class / style per part: root, brand, logo, title, menu, menu-item, icon, label, extra, arrow, submenu, group, group-title, divider. Each part carries data-slot="app-sidebar-<part>" (the outer element data-slot="app-sidebar") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'brand' | 'logo' | 'title' | 'menu' | 'menu-item' | 'icon' | 'label' | 'extra' | 'arrow' | 'submenu' | 'group' | 'group-title' | 'divider', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -1216,8 +1257,18 @@ export interface AppHeaderProps {
   onThemeChange?: (theme: 'light' | 'dark') => void;
   /** Free content on the right before the actions, e.g. a search box */
   children?: React.ReactNode;
+  /** Content of each menuItems link; the link and its click keep working */
+  menuItemRender?: (...args: any[]) => React.ReactNode;
   /** This component's texts; can also be set for all of them through ConfigProvider */
   locale?: { toggleSidebar: any; toggleFullscreen: any };
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, toggle, menu, menu-item, actions, action, user. Each part carries data-slot="app-header-<part>" (the outer element data-slot="app-header") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'toggle' | 'menu' | 'menu-item' | 'actions' | 'action' | 'user', string>>;
+  /** Class / style per part: root, toggle, menu, menu-item, actions, action, user. Each part carries data-slot="app-header-<part>" (the outer element data-slot="app-header") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'toggle' | 'menu' | 'menu-item' | 'actions' | 'action' | 'user', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -1302,8 +1353,18 @@ export interface NotificationCenterProps {
   placement?: string;
   /** Own trigger instead of the bell */
   children?: React.ReactNode;
+  /** Draw one notification's content yourself; it stays inside the clickable row. origin is the built-in content */
+  itemRender?: (...args: any[]) => React.ReactNode;
   /** Texts and lang for relative times */
   locale?: Record<string, any>;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, trigger, badge, popup, header, title, count, read-all, tabs, tab, list, group, group-title, item, item-icon, item-content, item-title, item-description, item-time, item-dot, empty, footer. Each part carries data-slot="notification-center-<part>" (the outer element data-slot="notification-center") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'trigger' | 'badge' | 'popup' | 'header' | 'title' | 'count' | 'read-all' | 'tabs' | 'tab' | 'list' | 'group' | 'group-title' | 'item' | 'item-icon' | 'item-content' | 'item-title' | 'item-description' | 'item-time' | 'item-dot' | 'empty' | 'footer', string>>;
+  /** Class / style per part: root, trigger, badge, popup, header, title, count, read-all, tabs, tab, list, group, group-title, item, item-icon, item-content, item-title, item-description, item-time, item-dot, empty, footer. Each part carries data-slot="notification-center-<part>" (the outer element data-slot="notification-center") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'trigger' | 'badge' | 'popup' | 'header' | 'title' | 'count' | 'read-all' | 'tabs' | 'tab' | 'list' | 'group' | 'group-title' | 'item' | 'item-icon' | 'item-content' | 'item-title' | 'item-description' | 'item-time' | 'item-dot' | 'empty' | 'footer', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -1323,6 +1384,14 @@ export interface RowProps {
    * @default true
    */
   wrap?: boolean;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root. Each part carries data-slot="row-<part>" (the outer element data-slot="row") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root', string>>;
+  /** Class / style per part: root. Each part carries data-slot="row-<part>" (the outer element data-slot="row") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -1361,6 +1430,14 @@ export interface ColProps {
   xl?: number | Record<string, any>;
   /** span, or { span, offset, ... }, for screens ≥ 0 / 576 / 768 / 992 / 1200 / 1600 px */
   xxl?: number | Record<string, any>;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root. Each part carries data-slot="col-<part>" (the outer element data-slot="col") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root', string>>;
+  /** Class / style per part: root. Each part carries data-slot="col-<part>" (the outer element data-slot="col") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -1388,6 +1465,14 @@ export interface SpaceProps {
   wrap?: boolean;
   /** Separator between items (separator also works) */
   split?: React.ReactNode;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, item, split. Each part carries data-slot="space-<part>" (the outer element data-slot="space") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'item' | 'split', string>>;
+  /** Class / style per part: root, item, split. Each part carries data-slot="space-<part>" (the outer element data-slot="space") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'item' | 'split', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -1408,10 +1493,16 @@ export interface SplitterProps {
   onCollapse?: (...args: any[]) => void;
   /** Texts: resize, collapse, expand */
   locale?: Record<string, any>;
-  /** Extra class / style; give it a height (e.g. h-80) for the horizontal layout */
+  /** Replaces the small grip in the middle of a divider, e.g. a dotted icon */
+  handleRender?: (...args: any[]) => React.ReactNode;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
   className?: string;
-  /** Extra class / style; give it a height (e.g. h-80) for the horizontal layout */
-  style?: Record<string, any>;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, panel, divider, handle, collapse. Each part carries data-slot="splitter-<part>" (the outer element data-slot="splitter") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'panel' | 'divider' | 'handle' | 'collapse', string>>;
+  /** Class / style per part: root, panel, divider, handle, collapse. Each part carries data-slot="splitter-<part>" (the outer element data-slot="splitter") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'panel' | 'divider' | 'handle' | 'collapse', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -1495,8 +1586,20 @@ export interface TabsProps {
    * @default false
    */
   destroyOnHidden?: boolean;
+  /** Content of a tab button in place of icon + label (the button itself, keyboard and accessibility stay) */
+  tabRender?: (...args: any[]) => React.ReactNode;
+  /** Active line (line type): false hides it; size shortens it (px, or a function of the full length), align puts it at the start, center or end of the tab */
+  indicator?: false | { size?: number | ((full: any) => number); align?: 'start' | 'center' | 'end' };
   /** This component's texts; can also be set for all of them through ConfigProvider */
   locale?: { close: any; tab: any; add: any };
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, nav, list, item, tab, indicator, extra, add, remove, panels, panel. Each part carries data-slot="tabs-<part>" (the outer element data-slot="tabs") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'nav' | 'list' | 'item' | 'tab' | 'indicator' | 'extra' | 'add' | 'remove' | 'panels' | 'panel', string>>;
+  /** Class / style per part: root, nav, list, item, tab, indicator, extra, add, remove, panels, panel. Each part carries data-slot="tabs-<part>" (the outer element data-slot="tabs") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'nav' | 'list' | 'item' | 'tab' | 'indicator' | 'extra' | 'add' | 'remove' | 'panels' | 'panel', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -1520,6 +1623,14 @@ export interface TabItem {
    * @default true
    */
   closable?: boolean;
+  /** Extra class / style for this tab button only */
+  className?: string;
+  /** Extra class / style for this tab button only */
+  style?: React.CSSProperties;
+  /** Class / style for this tab and its panel only */
+  classNames?: Partial<Record<'tab' | 'panel', string>>;
+  /** Class / style for this tab and its panel only */
+  styles?: Partial<Record<'tab' | 'panel', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -1553,6 +1664,16 @@ export interface DropdownProps {
    * @default false
    */
   disabled?: boolean;
+  /** Class for the popup box (same as classNames.popup) */
+  popupClassName?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, popup, arrow, menu, item, label, extra, divider, group, group-title. Each part carries data-slot="dropdown-<part>" (the outer element data-slot="dropdown") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'popup' | 'arrow' | 'menu' | 'item' | 'label' | 'extra' | 'divider' | 'group' | 'group-title', string>>;
+  /** Class / style per part: root, popup, arrow, menu, item, label, extra, divider, group, group-title. Each part carries data-slot="dropdown-<part>" (the outer element data-slot="dropdown") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'popup' | 'arrow' | 'menu' | 'item' | 'label' | 'extra' | 'divider' | 'group' | 'group-title', React.CSSProperties>>;
   /** Trigger element */
   children?: React.ReactNode;
   [key: string]: any;
@@ -1645,6 +1766,14 @@ export interface BreadcrumbProps {
   params?: Record<string, any>;
   /** This component's texts; can also be set for all of them through ConfigProvider */
   locale?: { label: any };
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, list, item, link, current, text, separator. Each part carries data-slot="breadcrumb-<part>" (the outer element data-slot="breadcrumb") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'list' | 'item' | 'link' | 'current' | 'text' | 'separator', string>>;
+  /** Class / style per part: root, list, item, link, current, text, separator. Each part carries data-slot="breadcrumb-<part>" (the outer element data-slot="breadcrumb") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'list' | 'item' | 'link' | 'current' | 'text' | 'separator', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -1745,6 +1874,16 @@ export interface PaginationProps {
   disabled?: boolean;
   /** Override built-in texts */
   locale?: { itemsPerPage: any; jumpTo: any; prevPage: any; nextPage: any; prevText: any; nextText: any; pageOf: any };
+  /** Replace a button: page numbers, previous / next, and the jump-5-pages buttons. Return originalElement to keep the built-in one */
+  itemRender?: (page: number, type: 'page' | 'prev' | 'next' | 'jump-prev' | 'jump-next', originalElement: React.ReactNode) => React.ReactNode;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, total, prev, next, item, item-active, jump, simple, page-of, size-changer, quick-jumper. Each part carries data-slot="pagination-<part>" (the outer element data-slot="pagination") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'total' | 'prev' | 'next' | 'item' | 'item-active' | 'jump' | 'simple' | 'page-of' | 'size-changer' | 'quick-jumper', string>>;
+  /** Class / style per part: root, total, prev, next, item, item-active, jump, simple, page-of, size-changer, quick-jumper. Each part carries data-slot="pagination-<part>" (the outer element data-slot="pagination") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'total' | 'prev' | 'next' | 'item' | 'item-active' | 'jump' | 'simple' | 'page-of' | 'size-changer' | 'quick-jumper', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -1783,10 +1922,10 @@ export interface StepsProps {
    */
   size?: 'default' | 'small';
   /**
-   * Dots instead of numbers
+   * Dots instead of numbers. A function draws each dot itself: (dot, { index, status, title, description })
    * @default false
    */
-  progressDot?: boolean;
+  progressDot?: boolean | ((...args: any[]) => React.ReactNode);
   /**
    * bar: each step is a segment of a progress bar with a "Step N" caption (horizontal only); numbered: numbered circles joined by lines
    * @default 'bar'; 'numbered' when vertical, narrow, or progressDot
@@ -1807,6 +1946,14 @@ export interface StepsProps {
    * @default true
    */
   responsive?: boolean;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, item, icon, title, subtitle, description, connector, bar, bar-fill, label. Each part carries data-slot="steps-<part>" (the outer element data-slot="steps") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'item' | 'icon' | 'title' | 'subtitle' | 'description' | 'connector' | 'bar' | 'bar-fill' | 'label', string>>;
+  /** Class / style per part: root, item, icon, title, subtitle, description, connector, bar, bar-fill, label. Each part carries data-slot="steps-<part>" (the outer element data-slot="steps") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'item' | 'icon' | 'title' | 'subtitle' | 'description' | 'connector' | 'bar' | 'bar-fill' | 'label', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -1827,6 +1974,10 @@ export interface StepItem {
    * @default false
    */
   disabled?: boolean;
+  /** Extra class / style for this step only */
+  className?: string;
+  /** Extra class / style for this step only */
+  style?: React.CSSProperties;
   [key: string]: any;
 }
 
@@ -1844,8 +1995,8 @@ export interface ButtonProps {
   danger?: boolean;
   /** Look; filled = soft tinted background without a border. Wins over type when given */
   variant?: 'solid' | 'outlined' | 'dashed' | 'filled' | 'text' | 'link';
-  /** Color for variant */
-  color?: 'default' | 'primary' | 'danger' | 'success' | 'warning';
+  /** Color for variant, or any CSS color, e.g. '#7c3aed' (works with every variant and stays readable in dark mode) */
+  color?: 'default' | 'primary' | 'danger' | 'success' | 'warning' | string;
   /**
    * Button size
    * @default 'middle'
@@ -1882,6 +2033,14 @@ export interface ButtonProps {
   href?: string;
   /** Called when the button is clicked */
   onClick?: (event: any) => void;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, icon, label, spinner. Each part carries data-slot="button-<part>" (the outer element data-slot="button") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'icon' | 'label' | 'spinner', string>>;
+  /** Class / style per part: root, icon, label, spinner. Each part carries data-slot="button-<part>" (the outer element data-slot="button") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'icon' | 'label' | 'spinner', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -1919,6 +2078,16 @@ export interface FloatButtonProps {
    * @default 'fixed' (right 24, bottom 48)
    */
   position?: 'fixed' | 'absolute';
+  /** Background: a theme color name or any CSS color (white icon) */
+  color?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, icon, description, badge. Each part carries data-slot="float-button-<part>" (the outer element data-slot="float-button") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'icon' | 'description' | 'badge', string>>;
+  /** Class / style per part: root, icon, description, badge. Each part carries data-slot="float-button-<part>" (the outer element data-slot="float-button") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'icon' | 'description' | 'badge', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -1958,14 +2127,21 @@ export interface FloatButtonGroupProps {
   description?: any;
   /** For the main button */
   badge?: any;
-  /** Same as FloatButton */
-  position?: any;
-  /** Same as FloatButton */
-  style?: any;
-  /** Same as FloatButton */
-  className?: any;
+  /**
+   * Same as FloatButton; style places the group
+   * @default 'fixed'
+   */
+  position?: 'fixed' | 'absolute';
   /** Texts: open, close */
   locale?: Record<string, any>;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, trigger, menu. Each part carries data-slot="float-button-group-<part>" (the outer element data-slot="float-button-group") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'trigger' | 'menu', string>>;
+  /** Class / style per part: root, trigger, menu. Each part carries data-slot="float-button-group-<part>" (the outer element data-slot="float-button-group") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'trigger' | 'menu', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -1995,6 +2171,12 @@ export interface FloatButtonBackTopProps {
   style?: any;
   /** Texts: backTop */
   locale?: Record<string, any>;
+  /** Class of the wrapper that fades in / out (data-slot="float-button-back-top") */
+  className?: string;
+  /** Passed to the FloatButton inside: root, icon, description, badge */
+  classNames?: Partial<Record<'root' | 'icon' | 'description' | 'badge', string>>;
+  /** Passed to the FloatButton inside: root, icon, description, badge */
+  styles?: Partial<Record<'root' | 'icon' | 'description' | 'badge', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -2039,17 +2221,31 @@ export interface FormProps {
    */
   variant?: 'outlined' | 'filled' | 'underlined' | 'borderless';
   /**
-   * Show a red * after the label of required fields
+   * Label mark. true: a red * after the label of required fields. false: no mark. 'optional': no *, "(optional)" after the label of fields that are not required. A function draws the whole label content
    * @default true
    */
-  requiredMark?: boolean;
+  requiredMark?: boolean | 'optional' | ((label: any, info: any) => React.ReactNode);
   /**
    * Show ":" after labels (horizontal)
    * @default false
    */
   colon?: boolean;
+  /** Fixed label width in the horizontal layout (number = px, or a CSS length like "10rem"); replaces labelCol */
+  labelWidth?: number | string;
+  /** Default classNames / styles for every Form.Item inside; an item's own classNames still win per part */
+  itemClassNames?: Partial<Record<'root' | 'label-col' | 'label' | 'required' | 'optional' | 'wrapper' | 'control' | 'help' | 'extra', string>>;
+  /** Default classNames / styles for every Form.Item inside; an item's own classNames still win per part */
+  itemStyles?: Partial<Record<'root' | 'label-col' | 'label' | 'required' | 'optional' | 'wrapper' | 'control' | 'help' | 'extra', React.CSSProperties>>;
   /** This component's texts; can also be set for all of them through ConfigProvider */
-  locale?: { field: any; required: any; email: any; url: any; number: any; len: any; min: any; max: any; pattern: any };
+  locale?: { field: any; required: any; email: any; url: any; number: any; len: any; min: any; max: any; pattern: any; optional: any };
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root. Each part carries data-slot="form-<part>" (the outer element data-slot="form") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root', string>>;
+  /** Class / style per part: root. Each part carries data-slot="form-<part>" (the outer element data-slot="form") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -2083,11 +2279,23 @@ export interface FormItemProps {
   labelCol?: { span: any };
   /** Override the column widths for this item */
   wrapperCol?: { span: any };
+  /** Override the Form's label width / label mark for this item only */
+  labelWidth?: number | string;
+  /** Override the Form's label width / label mark for this item only */
+  requiredMark?: boolean | 'optional' | ((label: any, info: any) => React.ReactNode);
   /**
    * Only connect the field, no label or spacing
    * @default false
    */
   noStyle?: boolean;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, label-col, label, required, optional, wrapper, control, help, extra. Each part carries data-slot="form-item-<part>" (the outer element data-slot="form-item") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'label-col' | 'label' | 'required' | 'optional' | 'wrapper' | 'control' | 'help' | 'extra', string>>;
+  /** Class / style per part: root, label-col, label, required, optional, wrapper, control, help, extra. Each part carries data-slot="form-item-<part>" (the outer element data-slot="form-item") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'label-col' | 'label' | 'required' | 'optional' | 'wrapper' | 'control' | 'help' | 'extra', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -2190,6 +2398,20 @@ export interface SchemaFormProps {
   name?: any;
   /** Texts: submit, reset, yes, no, empty, upload, signature, mustCheck(label), unknownType(type) */
   locale?: Record<string, any>;
+  /** Passed to Form: class / style per part for every Form.Item (label, control, help, ...) */
+  itemClassNames?: Record<string, any>;
+  /** Passed to Form: class / style per part for every Form.Item (label, control, help, ...) */
+  itemStyles?: Record<string, any>;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, section, title, description, grid, field, label, value, actions. Each part carries data-slot="schema-form-<part>" (the outer element data-slot="schema-form") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'section' | 'title' | 'description' | 'grid' | 'field' | 'label' | 'value' | 'actions', string>>;
+  /** Class / style per part: root, section, title, description, grid, field, label, value, actions. Each part carries data-slot="schema-form-<part>" (the outer element data-slot="schema-form") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'section' | 'title' | 'description' | 'grid' | 'field' | 'label' | 'value' | 'actions', React.CSSProperties>>;
+  /** While editing the outer element is the Form (data-slot="form") and each field a Form.Item (data-slot="form-item"); label and value exist in readOnly mode only */
+  'data-slot'?: string;
   [key: string]: any;
 }
 
@@ -2334,8 +2556,20 @@ export interface LineItemsProps {
   layout?: 'auto' | 'table' | 'stacked';
   /** Called when the totals change */
   onTotalsChange?: (...args: any[]) => void;
+  /** Extra fields per line, shown before the amount (stacked: under the price). Without render: a text input while editable, else the value. render draws your own content and can change the line through update */
+  columns?: { key?: string; dataIndex: string; title: React.ReactNode; width?: number; align?: string; render?: ((...args: any[]) => React.ReactNode) }[];
+  /** Your own summary under the lines, in place of the built-in subtotal, tax and total rows */
+  summaryRender?: (...args: any[]) => React.ReactNode;
   /** Override built-in texts (column titles, buttons, total labels) */
   locale?: Record<string, any>;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, table, row, cell, summary, summary-row, total, add, empty. Each part carries data-slot="line-items-<part>" (the outer element data-slot="line-items") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'table' | 'row' | 'cell' | 'summary' | 'summary-row' | 'total' | 'add' | 'empty', string>>;
+  /** Class / style per part: root, table, row, cell, summary, summary-row, total, add, empty. Each part carries data-slot="line-items-<part>" (the outer element data-slot="line-items") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'table' | 'row' | 'cell' | 'summary' | 'summary-row' | 'total' | 'add' | 'empty', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -2374,10 +2608,12 @@ export interface UploadProps {
    */
   listType?: 'text' | 'picture' | 'picture-card';
   /**
-   * Show the file list
+   * Show the file list. An object hides the remove button (showRemoveIcon) or the preview button (showPreviewIcon, in picture-card)
    * @default true
    */
-  showUploadList?: boolean;
+  showUploadList?: boolean | { showRemoveIcon?: boolean; showPreviewIcon?: boolean };
+  /** Your own row per file. originNode is the built-in row (you can place it inside yours), actions.remove / actions.preview run remove / preview */
+  itemRender?: (originNode: React.ReactNode, file: UploadFile, fileList: UploadFile[], actions: { remove: () => void; preview: () => void }) => React.ReactNode;
   /** Return false to keep the file */
   onRemove?: (file: any) => boolean | void;
   /** Name or preview button clicked */
@@ -2409,6 +2645,14 @@ export interface UploadProps {
   disabled?: boolean;
   /** This component's texts; can also be set for all of them through ConfigProvider */
   locale?: { remove: any; preview: any };
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, trigger, list, item, item-icon, item-name, item-actions, item-action, progress. Each part carries data-slot="upload-<part>" (the outer element data-slot="upload") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'trigger' | 'list' | 'item' | 'item-icon' | 'item-name' | 'item-actions' | 'item-action' | 'progress', string>>;
+  /** Class / style per part: root, trigger, list, item, item-icon, item-name, item-actions, item-action, progress. Each part carries data-slot="upload-<part>" (the outer element data-slot="upload") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'trigger' | 'list' | 'item' | 'item-icon' | 'item-name' | 'item-actions' | 'item-action' | 'progress', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -2473,10 +2717,14 @@ export interface ImportWizardProps {
   gridHeight?: number;
   /** Step, button and message texts; locale.grid goes to the EditableGrid. Also from ConfigProvider locale.ImportWizard */
   locale?: Record<string, any>;
-  /** Extra class / style */
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
   className?: string;
-  /** Extra class / style */
-  style?: Record<string, any>;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, steps, body, header, dropzone, table, field, grid, footer, error, result. Each part carries data-slot="import-wizard-<part>" (the outer element data-slot="import-wizard") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'steps' | 'body' | 'header' | 'dropzone' | 'table' | 'field' | 'grid' | 'footer' | 'error' | 'result', string>>;
+  /** Class / style per part: root, steps, body, header, dropzone, table, field, grid, footer, error, result. Each part carries data-slot="import-wizard-<part>" (the outer element data-slot="import-wizard") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'steps' | 'body' | 'header' | 'dropzone' | 'table' | 'field' | 'grid' | 'footer' | 'error' | 'result', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -2546,6 +2794,14 @@ export interface SignatureProps {
   status?: 'error' | 'warning';
   /** Button texts and screen reader label */
   locale?: { clear: any; undo: any; label: any };
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, canvas, line, placeholder, toolbar, undo, clear. Each part carries data-slot="signature-<part>" (the outer element data-slot="signature") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'canvas' | 'line' | 'placeholder' | 'toolbar' | 'undo' | 'clear', string>>;
+  /** Class / style per part: root, canvas, line, placeholder, toolbar, undo, clear. Each part carries data-slot="signature-<part>" (the outer element data-slot="signature") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'canvas' | 'line' | 'placeholder' | 'toolbar' | 'undo' | 'clear', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -2562,7 +2818,7 @@ export interface InputProps {
   /** Placeholder text */
   placeholder?: string;
   /**
-   * Size
+   * Size. Order used: the prop on this field > Form size > ConfigProvider components.Input > ConfigProvider componentSize
    * @default 'middle'
    */
   size?: 'large' | 'middle' | 'small';
@@ -2582,10 +2838,10 @@ export interface InputProps {
   /** Grey boxes outside */
   addonAfter?: React.ReactNode;
   /**
-   * Clear button
+   * Clear button; { clearIcon } replaces its icon
    * @default false
    */
-  allowClear?: boolean;
+  allowClear?: boolean | { clearIcon: React.ReactNode };
   /** Character limit & count */
   maxLength?: number;
   /** Character limit & count */
@@ -2597,6 +2853,18 @@ export interface InputProps {
   disabled?: boolean;
   /** This component's texts; can also be set for all of them through ConfigProvider */
   locale?: { clear: any; search: any; showPassword: any; hidePassword: any };
+  /** Other props go to the <input> element */
+  name?: any;
+  /** Other props go to the <input> element */
+  autoComplete?: any;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, box, input, prefix, suffix, clear, count, addon-before, addon-after. Each part carries data-slot="input-<part>" (the outer element data-slot="input") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'box' | 'input' | 'prefix' | 'suffix' | 'clear' | 'count' | 'addon-before' | 'addon-after', string>>;
+  /** Class / style per part: root, box, input, prefix, suffix, clear, count, addon-before, addon-after. Each part carries data-slot="input-<part>" (the outer element data-slot="input") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'box' | 'input' | 'prefix' | 'suffix' | 'clear' | 'count' | 'addon-before' | 'addon-after', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -2616,6 +2884,14 @@ export interface InputTextAreaProps {
   maxLength?: number;
   /** Character limit & count */
   showCount?: boolean;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, textarea, count. Each part carries data-slot="textarea-<part>" (the outer element data-slot="textarea") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'textarea' | 'count', string>>;
+  /** Class / style per part: root, textarea, count. Each part carries data-slot="textarea-<part>" (the outer element data-slot="textarea") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'textarea' | 'count', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -2633,6 +2909,10 @@ export interface InputSearchProps {
    * @default false
    */
   loading?: boolean;
+  /** Same parts as Input, plus search (the search button, data-slot="input-search") */
+  classNames?: Record<string, any>;
+  /** Same parts as Input, plus search (the search button, data-slot="input-search") */
+  styles?: Record<string, any>;
   [key: string]: any;
 }
 
@@ -2643,6 +2923,12 @@ export interface InputPasswordProps {
    * @default true
    */
   visibilityToggle?: boolean;
+  /** Replace the show/hide icon; visible is true while the password is shown */
+  iconRender?: (visible: any) => React.ReactNode;
+  /** Same parts as Input, plus toggle (the show/hide button, data-slot="input-toggle") */
+  classNames?: Record<string, any>;
+  /** Same parts as Input, plus toggle (the show/hide button, data-slot="input-toggle") */
+  styles?: Record<string, any>;
   [key: string]: any;
 }
 
@@ -2692,8 +2978,20 @@ export interface InputNumberProps {
   status?: any;
   /** Same as Input */
   disabled?: any;
+  /** Text shown while the field is not being typed in, e.g. thousands dots or a unit; while typing the plain number shows */
+  formatter?: (text: string) => string;
+  /** Reads typed text back into a number; pair it with formatter when the text holds more than digits */
+  parser?: (text: string) => string | number;
   /** This component's texts; can also be set for all of them through ConfigProvider */
   locale?: { increase: any; decrease: any };
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, box, input, prefix, decrease, increase, controls, addon-before, addon-after. Each part carries data-slot="input-number-<part>" (the outer element data-slot="input-number") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'box' | 'input' | 'prefix' | 'decrease' | 'increase' | 'controls' | 'addon-before' | 'addon-after', string>>;
+  /** Class / style per part: root, box, input, prefix, decrease, increase, controls, addon-before, addon-after. Each part carries data-slot="input-number-<part>" (the outer element data-slot="input-number") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'box' | 'input' | 'prefix' | 'decrease' | 'increase' | 'controls' | 'addon-before' | 'addon-after', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -2754,10 +3052,14 @@ export interface SliderProps {
   disabled?: boolean;
   /** Name for screen readers; range: one text or [start, end] */
   'aria-label'?: string | [string, string];
-  /** Extra class / style; full width unless given a w-* class */
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
   className?: string;
-  /** Extra class / style; full width unless given a w-* class */
-  style?: Record<string, any>;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, rail, track, dot, handle, tooltip, mark. Each part carries data-slot="slider-<part>" (the outer element data-slot="slider") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'rail' | 'track' | 'dot' | 'handle' | 'tooltip' | 'mark', string>>;
+  /** Class / style per part: root, rail, track, dot, handle, tooltip, mark. Each part carries data-slot="slider-<part>" (the outer element data-slot="slider") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'rail' | 'track' | 'dot' | 'handle' | 'tooltip' | 'mark', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -2835,6 +3137,22 @@ export interface AutoCompleteProps {
   status?: any;
   /** Same as Input; can be set once on Form */
   disabled?: any;
+  /** Content of a suggestion row; query = the typed text */
+  optionRender?: (...args: any[]) => React.ReactNode;
+  /** Wraps the suggestion list, e.g. to add a button below it */
+  popupRender?: (menu: React.ReactNode) => React.ReactNode;
+  /** Same as classNames.popup / styles.popup */
+  popupClassName?: string;
+  /** Same as classNames.popup / styles.popup */
+  popupStyle?: React.CSSProperties;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, prefix, input, loading, clear, popup, list, option, label, description, empty. Each part carries data-slot="auto-complete-<part>" (the outer element data-slot="auto-complete") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'prefix' | 'input' | 'loading' | 'clear' | 'popup' | 'list' | 'option' | 'label' | 'description' | 'empty', string>>;
+  /** Class / style per part: root, prefix, input, loading, clear, popup, list, option, label, description, empty. Each part carries data-slot="auto-complete-<part>" (the outer element data-slot="auto-complete") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'prefix' | 'input' | 'loading' | 'clear' | 'popup' | 'list' | 'option' | 'label' | 'description' | 'empty', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -2892,6 +3210,16 @@ export interface TagInputProps {
   status?: any;
   /** Same as Input; can be set once on Form */
   disabled?: any;
+  /** Draw a chip yourself; call onClose to remove it */
+  tagRender?: (props: { value: string; index: number; closable: boolean; onClose: () => void }) => React.ReactNode;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, box, prefix, tag, remove, input, error. Each part carries data-slot="tag-input-<part>" (the outer element data-slot="tag-input") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'box' | 'prefix' | 'tag' | 'remove' | 'input' | 'error', string>>;
+  /** Class / style per part: root, box, prefix, tag, remove, input, error. Each part carries data-slot="tag-input-<part>" (the outer element data-slot="tag-input") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'box' | 'prefix' | 'tag' | 'remove' | 'input' | 'error', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -2928,8 +3256,8 @@ export interface InputOTPProps {
    * @default false
    */
   mask?: boolean | string;
-  /** Divider after box `index` (0-based); null = none */
-  separator?: (index: number) => React.ReactNode;
+  /** Divider between the boxes: one node for every gap, or a function for the gap after box `index` (0-based); null = none */
+  separator?: React.ReactNode | ((index: number) => React.ReactNode);
   /**
    * Focus the first box on mount
    * @default false
@@ -2947,6 +3275,14 @@ export interface InputOTPProps {
   locale?: Record<string, any>;
   /** Name of the group of boxes */
   'aria-label'?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, cell, separator. Each part carries data-slot="input-otp-<part>" (the outer element data-slot="input-otp") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'cell' | 'separator', string>>;
+  /** Class / style per part: root, cell, separator. Each part carries data-slot="input-otp-<part>" (the outer element data-slot="input-otp") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'cell' | 'separator', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -2997,6 +3333,14 @@ export interface CurrencyInputProps {
   disabled?: any;
   /** Same as Input */
   placeholder?: any;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, box, input, prefix, suffix, clear, addon-before, addon-after. Each part carries data-slot="input-<part>" (the outer element data-slot="input") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'box' | 'input' | 'prefix' | 'suffix' | 'clear' | 'addon-before' | 'addon-after', string>>;
+  /** Class / style per part: root, box, input, prefix, suffix, clear, addon-before, addon-after. Each part carries data-slot="input-<part>" (the outer element data-slot="input") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'box' | 'input' | 'prefix' | 'suffix' | 'clear' | 'addon-before' | 'addon-after', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -3037,6 +3381,22 @@ export interface DatePickerProps {
    * @default { placeholder: 'Select date', today: 'Today', ... }
    */
   locale?: Record<string, any>;
+  /** Content of each day in the calendar, e.g. a mark for holidays or deadlines. date is a 'YYYY-MM-DD' string */
+  cellRender?: (...args: any[]) => React.ReactNode;
+  /** Extra content under the calendar, e.g. a legend for the marks */
+  renderExtraFooter?: () => React.ReactNode;
+  /** Same as classNames.popup / styles.popup */
+  popupClassName?: string;
+  /** Same as classNames.popup / styles.popup */
+  popupStyle?: React.CSSProperties;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, input, suffix, clear, popup, header, body, weekday, cell, extra, footer. Each part carries data-slot="date-picker-<part>" (the outer element data-slot="date-picker") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'input' | 'suffix' | 'clear' | 'popup' | 'header' | 'body' | 'weekday' | 'cell' | 'extra' | 'footer', string>>;
+  /** Class / style per part: root, input, suffix, clear, popup, header, body, weekday, cell, extra, footer. Each part carries data-slot="date-picker-<part>" (the outer element data-slot="date-picker") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'input' | 'suffix' | 'clear' | 'popup' | 'header' | 'body' | 'weekday' | 'cell' | 'extra' | 'footer', React.CSSProperties>>;
   /** Same as Input */
   size?: any;
   /** Same as Input */
@@ -3069,6 +3429,22 @@ export interface DatePickerRangePickerProps {
   allowClear?: any;
   /** Texts: placeholders, months, weekdays, presets (label per name), days(n), pickEnd */
   locale?: Record<string, any>;
+  /** Like DatePicker; info also holds inRange (inside the range), start, and end */
+  cellRender?: (...args: any[]) => React.ReactNode;
+  /** Same as DatePicker */
+  renderExtraFooter?: () => React.ReactNode;
+  /** Same as DatePicker */
+  popupClassName?: string;
+  /** Same as DatePicker */
+  popupStyle?: React.CSSProperties;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, input, separator, suffix, clear, popup, presets, preset, panel, header, body, weekday, cell, extra, footer. Each part carries data-slot="range-picker-<part>" (the outer element data-slot="range-picker") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'input' | 'separator' | 'suffix' | 'clear' | 'popup' | 'presets' | 'preset' | 'panel' | 'header' | 'body' | 'weekday' | 'cell' | 'extra' | 'footer', string>>;
+  /** Class / style per part: root, input, separator, suffix, clear, popup, presets, preset, panel, header, body, weekday, cell, extra, footer. Each part carries data-slot="range-picker-<part>" (the outer element data-slot="range-picker") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'input' | 'separator' | 'suffix' | 'clear' | 'popup' | 'presets' | 'preset' | 'panel' | 'header' | 'body' | 'weekday' | 'cell' | 'extra' | 'footer', React.CSSProperties>>;
   /** Same as Input */
   size?: any;
   /** Same as Input */
@@ -3150,6 +3526,20 @@ export interface TimePickerProps {
    * @default { placeholder: 'Select time', now: 'Now', ... }
    */
   locale?: Record<string, any>;
+  /** Extra content in the panel above the Now / OK buttons, e.g. working hours */
+  renderExtraFooter?: () => React.ReactNode;
+  /** Same as classNames.popup / styles.popup */
+  popupClassName?: string;
+  /** Same as classNames.popup / styles.popup */
+  popupStyle?: React.CSSProperties;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, input, suffix, clear, popup, columns, column, column-title, cell, extra, footer, now, ok. Each part carries data-slot="time-picker-<part>" (the outer element data-slot="time-picker") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'input' | 'suffix' | 'clear' | 'popup' | 'columns' | 'column' | 'column-title' | 'cell' | 'extra' | 'footer' | 'now' | 'ok', string>>;
+  /** Class / style per part: root, input, suffix, clear, popup, columns, column, column-title, cell, extra, footer, now, ok. Each part carries data-slot="time-picker-<part>" (the outer element data-slot="time-picker") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'input' | 'suffix' | 'clear' | 'popup' | 'columns' | 'column' | 'column-title' | 'cell' | 'extra' | 'footer' | 'now' | 'ok', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -3201,6 +3591,20 @@ export interface TimePickerRangePickerProps {
   disabled?: any;
   /** Same as Input */
   variant?: any;
+  /** Extra content in the panel of both times, above the Now / OK buttons */
+  renderExtraFooter?: () => React.ReactNode;
+  /** Same as classNames.popup / styles.popup */
+  popupClassName?: string;
+  /** Same as classNames.popup / styles.popup */
+  popupStyle?: React.CSSProperties;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, input, separator, suffix, clear, popup, columns, column, column-title, cell, extra, footer, now, ok. Each part carries data-slot="time-range-picker-<part>" (the outer element data-slot="time-range-picker") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'input' | 'separator' | 'suffix' | 'clear' | 'popup' | 'columns' | 'column' | 'column-title' | 'cell' | 'extra' | 'footer' | 'now' | 'ok', string>>;
+  /** Class / style per part: root, input, separator, suffix, clear, popup, columns, column, column-title, cell, extra, footer, now, ok. Each part carries data-slot="time-range-picker-<part>" (the outer element data-slot="time-range-picker") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'input' | 'separator' | 'suffix' | 'clear' | 'popup' | 'columns' | 'column' | 'column-title' | 'cell' | 'extra' | 'footer' | 'now' | 'ok', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -3244,10 +3648,10 @@ export interface SelectProps {
    */
   variant?: 'outlined' | 'filled' | 'underlined' | 'borderless';
   /**
-   * Options
+   * Options; an item shaped { label, options } becomes a group with a title
    * @default []
    */
-  options?: { label: any; value: any; disabled?: any }[];
+  options?: ({ label: any; value: any; disabled?: any } | { label: any; options: any })[];
   /** Selected value; an array in multiple mode */
   value?: any;
   /** Selected value; an array in multiple mode */
@@ -3295,6 +3699,24 @@ export interface SelectProps {
    * @default the field's width; with columns: the columns' widths
    */
   popupWidth?: number;
+  /** Content of each option row (without columns), e.g. name + city + rating */
+  optionRender?: (...args: any[]) => React.ReactNode;
+  /** Wrap the list with extra content, e.g. an "Add vendor" button under it */
+  popupRender?: (menu: React.ReactNode) => React.ReactNode;
+  /** Draw the chosen values yourself in multiple mode; onClose removes one */
+  tagRender?: (...args: any[]) => React.ReactNode;
+  /** Same as classNames.popup / styles.popup */
+  popupClassName?: string;
+  /** Same as classNames.popup / styles.popup */
+  popupStyle?: React.CSSProperties;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, value, placeholder, tag, search, arrow, clear, popup, header, list, group, option, empty. Each part carries data-slot="select-<part>" (the outer element data-slot="select") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'value' | 'placeholder' | 'tag' | 'search' | 'arrow' | 'clear' | 'popup' | 'header' | 'list' | 'group' | 'option' | 'empty', string>>;
+  /** Class / style per part: root, value, placeholder, tag, search, arrow, clear, popup, header, list, group, option, empty. Each part carries data-slot="select-<part>" (the outer element data-slot="select") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'value' | 'placeholder' | 'tag' | 'search' | 'arrow' | 'clear' | 'popup' | 'header' | 'list' | 'group' | 'option' | 'empty', React.CSSProperties>>;
   /** Same as Input */
   size?: any;
   /** Same as Input */
@@ -3334,6 +3756,14 @@ export interface CheckboxProps {
   disabled?: boolean;
   /** Label */
   children?: React.ReactNode;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, control, indicator, label. Each part carries data-slot="checkbox-<part>" (the outer element data-slot="checkbox") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'control' | 'indicator' | 'label', string>>;
+  /** Class / style per part: root, control, indicator, label. Each part carries data-slot="checkbox-<part>" (the outer element data-slot="checkbox") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'control' | 'indicator' | 'label', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -3361,6 +3791,14 @@ export interface CheckboxGroupProps {
    * @default false
    */
   disabled?: boolean;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root (data-slot="checkbox-group") and item, every checkbox in the group (data-slot="checkbox") */
+  classNames?: Partial<Record<'root' | 'item', string>>;
+  /** Class / style per part: root (data-slot="checkbox-group") and item, every checkbox in the group (data-slot="checkbox") */
+  styles?: Partial<Record<'root' | 'item', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -3394,6 +3832,14 @@ export interface RadioGroupProps {
    * @default false
    */
   disabled?: boolean;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root (data-slot="radio-group") and item, every radio in the group (data-slot="radio") */
+  classNames?: Partial<Record<'root' | 'item', string>>;
+  /** Class / style per part: root (data-slot="radio-group") and item, every radio in the group (data-slot="radio") */
+  styles?: Partial<Record<'root' | 'item', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -3415,6 +3861,14 @@ export interface RadioProps {
   disabled?: boolean;
   /** Label */
   children?: React.ReactNode;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, control, indicator, label. Each part carries data-slot="radio-<part>" (the outer element data-slot="radio") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'control' | 'indicator' | 'label', string>>;
+  /** Class / style per part: root, control, indicator, label. Each part carries data-slot="radio-<part>" (the outer element data-slot="radio") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'control' | 'indicator' | 'label', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -3464,6 +3918,14 @@ export interface SwitchProps {
   disabled?: boolean;
   /** This component's texts; can also be set for all of them through ConfigProvider */
   locale?: { on: any; off: any };
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, label, thumb, option. Each part carries data-slot="switch-<part>" (the outer element data-slot="switch") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'label' | 'thumb' | 'option', string>>;
+  /** Class / style per part: root, label, thumb, option. Each part carries data-slot="switch-<part>" (the outer element data-slot="switch") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'label' | 'thumb' | 'option', React.CSSProperties>>;
   /** Name for screen readers when there is no label (inside a Form.Item its label is used) */
   'aria-label'?: string;
   [key: string]: any;
@@ -3523,6 +3985,14 @@ export interface RateProps {
   color?: string;
   /** Name for screen readers */
   'aria-label'?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, item. Each part carries data-slot="rate-<part>" (the outer element data-slot="rate") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'item', string>>;
+  /** Class / style per part: root, item. Each part carries data-slot="rate-<part>" (the outer element data-slot="rate") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'item', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -3598,6 +4068,27 @@ export interface TreeSelectProps {
   disabled?: any;
   /** Texts: empty, clear, remove(label), more(n) */
   locale?: Record<string, any>;
+  /** Content of each tree row title */
+  treeTitleRender?: (node: any) => React.ReactNode;
+  /**
+   * Shown when the tree or the search result is empty
+   * @default 'No data'
+   */
+  notFoundContent?: React.ReactNode;
+  /** Wraps the tree, e.g. to add a button below it */
+  popupRender?: (menu: React.ReactNode) => React.ReactNode;
+  /** Same as classNames.popup / styles.popup */
+  popupClassName?: string;
+  /** Same as classNames.popup / styles.popup */
+  popupStyle?: React.CSSProperties;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, tag, more, value, placeholder, search, arrow, clear, popup, tree. Each part carries data-slot="tree-select-<part>" (the outer element data-slot="tree-select") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'tag' | 'more' | 'value' | 'placeholder' | 'search' | 'arrow' | 'clear' | 'popup' | 'tree', string>>;
+  /** Class / style per part: root, tag, more, value, placeholder, search, arrow, clear, popup, tree. Each part carries data-slot="tree-select-<part>" (the outer element data-slot="tree-select") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'tag' | 'more' | 'value' | 'placeholder' | 'search' | 'arrow' | 'clear' | 'popup' | 'tree', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -3674,6 +4165,22 @@ export interface CascaderProps {
   status?: any;
   /** Same as Select; can be set once on Form */
   disabled?: any;
+  /** Content of an option row in a column; level = the column level (from 0) */
+  optionRender?: (...args: any[]) => React.ReactNode;
+  /** Wraps the columns, e.g. to add a button below them */
+  popupRender?: (menu: React.ReactNode) => React.ReactNode;
+  /** Same as classNames.popup / styles.popup */
+  popupClassName?: string;
+  /** Same as classNames.popup / styles.popup */
+  popupStyle?: React.CSSProperties;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, value, placeholder, search, arrow, clear, popup, column, list, option, empty. Each part carries data-slot="cascader-<part>" (the outer element data-slot="cascader") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'value' | 'placeholder' | 'search' | 'arrow' | 'clear' | 'popup' | 'column' | 'list' | 'option' | 'empty', string>>;
+  /** Class / style per part: root, value, placeholder, search, arrow, clear, popup, column, list, option, empty. Each part carries data-slot="cascader-<part>" (the outer element data-slot="cascader") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'value' | 'placeholder' | 'search' | 'arrow' | 'clear' | 'popup' | 'column' | 'list' | 'option' | 'empty', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -3729,12 +4236,22 @@ export interface TransferProps {
    * @default 240
    */
   listHeight?: number;
+  /** Content under each list, e.g. a button or a note; direction 'left' / 'right' tells which list. Return null for no footer */
+  footer?: (...args: any[]) => React.ReactNode;
   /** Disabled / validation status; can come from Form */
   disabled?: boolean;
   /** Disabled / validation status; can come from Form */
   status?: string;
   /** Texts: items(n), selected(n, total), searchPlaceholder, notFound, selectAll, moveRight, moveLeft, remove(title) */
   locale?: Record<string, any>;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, list, list-header, list-title, search, list-body, item, list-footer, operation. Each part carries data-slot="transfer-<part>" (the outer element data-slot="transfer") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'list' | 'list-header' | 'list-title' | 'search' | 'list-body' | 'item' | 'list-footer' | 'operation', string>>;
+  /** Class / style per part: root, list, list-header, list-title, search, list-body, item, list-footer, operation. Each part carries data-slot="transfer-<part>" (the outer element data-slot="transfer") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'list' | 'list-header' | 'list-title' | 'search' | 'list-body' | 'item' | 'list-footer' | 'operation', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -3802,6 +4319,20 @@ export interface ColorPickerProps {
   children?: React.ReactNode;
   /** Texts: picker, area, hue, alpha, clear, empty, hex, rgb, hsb, ... */
   locale?: Record<string, any>;
+  /** Wraps the panel, e.g. to add a note or your own button below it */
+  panelRender?: (panel: React.ReactNode) => React.ReactNode;
+  /** Same as classNames.popup / styles.popup */
+  popupClassName?: string;
+  /** Same as classNames.popup / styles.popup */
+  popupStyle?: React.CSSProperties;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, swatch, text, popup, panel, area, track, preview, format, inputs, presets, preset-title, preset, clear. Each part carries data-slot="color-picker-<part>" (the outer element data-slot="color-picker") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'swatch' | 'text' | 'popup' | 'panel' | 'area' | 'track' | 'preview' | 'format' | 'inputs' | 'presets' | 'preset-title' | 'preset' | 'clear', string>>;
+  /** Class / style per part: root, swatch, text, popup, panel, area, track, preview, format, inputs, presets, preset-title, preset, clear. Each part carries data-slot="color-picker-<part>" (the outer element data-slot="color-picker") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'swatch' | 'text' | 'popup' | 'panel' | 'area' | 'track' | 'preview' | 'format' | 'inputs' | 'presets' | 'preset-title' | 'preset' | 'clear', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -3894,8 +4425,10 @@ export interface TableProps {
   title?: (pageData: any) => React.ReactNode;
   /** Content below the table */
   footer?: (pageData: any) => React.ReactNode;
-  /** Extra props for each row, e.g. onClick */
+  /** Extra props for each row, e.g. onClick, onDoubleClick, className, style */
   onRow?: (record: any, index: any) => Record<string, any>;
+  /** Extra props for the title row (index 0) and the filter row (index 1) */
+  onHeaderRow?: (columns: any, index: any) => Record<string, any>;
   /** Classes for a row, e.g. 'bg-warning/[0.07]' for low stock. The row background also shows on fixed columns and stays visible under the stripe, hover and selected tints. Use light tints so text keeps its contrast */
   rowClassName?: string | ((record: any, index: any) => string);
   /** Called when the page, filters, or sorting change */
@@ -3915,6 +4448,14 @@ export interface TableProps {
   summary?: (pageData: any) => React.ReactNode;
   /** Table name for screen readers */
   'aria-label'?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, title, toolbar, container, scroll, table, thead, header-row, header-cell, filter-row, filter-cell, sorter, filter, tbody, row, cell, selection, expand, expanded-row, expanded-cell, group-row, subtotal-row, empty, summary, footer, pagination, loading. Each part carries data-slot="table-<part>" (the outer element data-slot="table") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'title' | 'toolbar' | 'container' | 'scroll' | 'table' | 'thead' | 'header-row' | 'header-cell' | 'filter-row' | 'filter-cell' | 'sorter' | 'filter' | 'tbody' | 'row' | 'cell' | 'selection' | 'expand' | 'expanded-row' | 'expanded-cell' | 'group-row' | 'subtotal-row' | 'empty' | 'summary' | 'footer' | 'pagination' | 'loading', string>>;
+  /** Class / style per part: root, title, toolbar, container, scroll, table, thead, header-row, header-cell, filter-row, filter-cell, sorter, filter, tbody, row, cell, selection, expand, expanded-row, expanded-cell, group-row, subtotal-row, empty, summary, footer, pagination, loading. Each part carries data-slot="table-<part>" (the outer element data-slot="table") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'title' | 'toolbar' | 'container' | 'scroll' | 'table' | 'thead' | 'header-row' | 'header-cell' | 'filter-row' | 'filter-cell' | 'sorter' | 'filter' | 'tbody' | 'row' | 'cell' | 'selection' | 'expand' | 'expanded-row' | 'expanded-cell' | 'group-row' | 'subtotal-row' | 'empty' | 'summary' | 'footer' | 'pagination' | 'loading', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -3931,6 +4472,12 @@ export interface TableColumn {
   key?: string;
   /** Customizes the cell content */
   render?: (value: any, record: any, index: any) => React.ReactNode;
+  /** Extra class for the title and every cell of this column; wins over the built-in ones for the same property */
+  className?: string;
+  /** Extra props for each cell of this column, e.g. className / style to color a cell by its value, or onClick. colSpan / rowSpan merge cells; 0 hides a cell covered by the merge. rowSpan does not suit virtual */
+  onCell?: (record: any, index: any) => Record<string, any>;
+  /** Extra props for this column title, e.g. className, style, title */
+  onHeaderCell?: (column: any) => Record<string, any>;
   /** Column width */
   width?: number | string;
   /**
@@ -4235,12 +4782,20 @@ export interface EditableGridProps {
   size?: 'middle' | 'small';
   /** Texts: addRow, deleteRow, undo, redo, total, errors(n), noErrors, required, number, date, option, min(v), max(v), cellLabel(row, column), edited, newRow, hint. Also from ConfigProvider locale.EditableGrid */
   locale?: Record<string, any>;
-  /** Grid name for screen readers, extra class / style */
+  /** Grid name for screen readers / id of the grid element */
   'aria-label'?: string;
-  /** Grid name for screen readers, extra class / style */
+  /** Grid name for screen readers / id of the grid element */
+  id?: string;
+  /** Classes for a body row, e.g. to mark rows that need a check */
+  rowClassName?: string | ((row: any, index: any) => string);
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
   className?: string;
-  /** Grid name for screen readers, extra class / style */
-  style?: Record<string, any>;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, scroll, table, thead, header-row, header-cell, row-number, tbody, row, cell, summary, summary-cell, empty, footer, status. Each part carries data-slot="editable-grid-<part>" (the outer element data-slot="editable-grid") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'scroll' | 'table' | 'thead' | 'header-row' | 'header-cell' | 'row-number' | 'tbody' | 'row' | 'cell' | 'summary' | 'summary-cell' | 'empty' | 'footer' | 'status', string>>;
+  /** Class / style per part: root, scroll, table, thead, header-row, header-cell, row-number, tbody, row, cell, summary, summary-cell, empty, footer, status. Each part carries data-slot="editable-grid-<part>" (the outer element data-slot="editable-grid") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'scroll' | 'table' | 'thead' | 'header-row' | 'header-cell' | 'row-number' | 'tbody' | 'row' | 'cell' | 'summary' | 'summary-cell' | 'empty' | 'footer' | 'status', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -4286,6 +4841,8 @@ export interface ColumnProps {
   render?: (value: any, row: any, index: any) => React.ReactNode;
   /** Alignment; numbers align right */
   align?: 'left' | 'right' | 'center';
+  /** Extra props for this cell's <td> (className, style, data-*); its class wins over the built-in ones */
+  onCell?: (row: any, rowIndex: any) => Record<string, any>;
   [key: string]: any;
 }
 
@@ -4338,6 +4895,16 @@ export interface FilterBarProps {
   extra?: React.ReactNode;
   /** Texts, incl. ops (condition labels) */
   locale?: Record<string, any>;
+  /** Own content of a filter chip; clicking it still opens the editor and × still removes it */
+  chipRender?: (...args: any[]) => React.ReactNode;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, search, chip, add, clear, actions, saved, popup. Each part carries data-slot="filter-bar-<part>" (the outer element data-slot="filter-bar") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'search' | 'chip' | 'add' | 'clear' | 'actions' | 'saved' | 'popup', string>>;
+  /** Class / style per part: root, search, chip, add, clear, actions, saved, popup. Each part carries data-slot="filter-bar-<part>" (the outer element data-slot="filter-bar") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'search' | 'chip' | 'add' | 'clear' | 'actions' | 'saved' | 'popup', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -4429,8 +4996,10 @@ export interface KanbanBoardProps {
   onCollapse?: string[] | ((keys: any) => void);
   /** Shows "+ Add card" at the bottom of every column / cell */
   onAddItem?: (column: any, lane: any) => void;
-  /** Own card content (replaces the built-in fields) */
-  itemRender?: (item: any) => React.ReactNode;
+  /** Own card content (replaces the built-in fields). Dragging, keys and clicks keep working on the card */
+  itemRender?: (...args: any[]) => React.ReactNode;
+  /** Own column title (replaces the title, color dot and count); columnExtra and the fold button stay */
+  columnHeaderRender?: (column: any, count: any, items: any) => React.ReactNode;
   /** When a card is clicked or tapped (not dragged), or Enter is pressed on a focused card. Space still picks the card up to move it with the arrow keys */
   onItemClick?: (item: any) => void;
   /** Content at the right of a column title, e.g. a total */
@@ -4449,6 +5018,14 @@ export interface KanbanBoardProps {
   disabled?: boolean;
   /** Texts, incl. screen reader announcements */
   locale?: Record<string, any>;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, column, column-header, column-title, count, wip, list, card, add, empty, lane, lane-header, folded. Each part carries data-slot="kanban-board-<part>" (the outer element data-slot="kanban-board") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'column' | 'column-header' | 'column-title' | 'count' | 'wip' | 'list' | 'card' | 'add' | 'empty' | 'lane' | 'lane-header' | 'folded', string>>;
+  /** Class / style per part: root, column, column-header, column-title, count, wip, list, card, add, empty, lane, lane-header, folded. Each part carries data-slot="kanban-board-<part>" (the outer element data-slot="kanban-board") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'column' | 'column-header' | 'column-title' | 'count' | 'wip' | 'list' | 'card' | 'add' | 'empty' | 'lane' | 'lane-header' | 'folded', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -4536,6 +5113,8 @@ export interface TreeProps {
   filterTreeNode?: (node: any) => boolean;
   /** Custom title content */
   titleRender?: (node: any) => React.ReactNode;
+  /** Own open / close arrow. A node turns 90° when open; a function draws both states itself */
+  switcherIcon?: React.ReactNode | ((...args: any[]) => React.ReactNode);
   /** Max height (px); the rest scrolls */
   height?: number;
   /**
@@ -4547,6 +5126,14 @@ export interface TreeProps {
   locale?: { empty: any };
   /** Tree name for screen readers */
   'aria-label'?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, node, switcher, checkbox, icon, title, empty. Each part carries data-slot="tree-<part>" (the outer element data-slot="tree") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'node' | 'switcher' | 'checkbox' | 'icon' | 'title' | 'empty', string>>;
+  /** Class / style per part: root, node, switcher, checkbox, icon, title, empty. Each part carries data-slot="tree-<part>" (the outer element data-slot="tree") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'node' | 'switcher' | 'checkbox' | 'icon' | 'title' | 'empty', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -4605,8 +5192,14 @@ export interface CardProps {
   onClose?: (e: any) => void;
   /** Screen reader names of the buttons */
   toolLabels?: { collapse: any; expand: any; maximize: any; restore: any; reload: any; close: any };
-  /** Extra classes */
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
   className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, header, title, extra, tools, body, actions, action. Each part carries data-slot="card-<part>" (the outer element data-slot="card") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'header' | 'title' | 'extra' | 'tools' | 'body' | 'actions' | 'action', string>>;
+  /** Class / style per part: root, header, title, extra, tools, body, actions, action. Each part carries data-slot="card-<part>" (the outer element data-slot="card") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'header' | 'title' | 'extra' | 'tools' | 'body' | 'actions' | 'action', React.CSSProperties>>;
   /** Card content */
   children?: React.ReactNode;
   [key: string]: any;
@@ -4657,6 +5250,14 @@ export interface StatisticProps {
   color?: 'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info' | string;
   /** Change against an earlier period (extra): green when it moves the good way, red when not; good: 'down' for numbers that are better when lower */
   trend?: { value: number; suffix?: string; label?: React.ReactNode; good?: 'up' | 'down' };
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, icon, body, title, value, prefix, suffix, trend. Each part carries data-slot="statistic-<part>" (the outer element data-slot="statistic") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'icon' | 'body' | 'title' | 'value' | 'prefix' | 'suffix' | 'trend', string>>;
+  /** Class / style per part: root, icon, body, title, value, prefix, suffix, trend. Each part carries data-slot="statistic-<part>" (the outer element data-slot="statistic") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'icon' | 'body' | 'title' | 'value' | 'prefix' | 'suffix' | 'trend', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -4745,6 +5346,14 @@ export interface CollapseProps {
    * @default false
    */
   destroyOnHidden?: boolean;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, item, header, icon, label, extra, panel, content. Each part carries data-slot="collapse-<part>" (the outer element data-slot="collapse") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'item' | 'header' | 'icon' | 'label' | 'extra' | 'panel' | 'content', string>>;
+  /** Class / style per part: root, item, header, icon, label, extra, panel, content. Each part carries data-slot="collapse-<part>" (the outer element data-slot="collapse") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'item' | 'header' | 'icon' | 'label' | 'extra' | 'panel' | 'content', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -4770,6 +5379,14 @@ export interface CollapseItem {
    * @default false
    */
   forceRender?: boolean;
+  /** Extra class / style for this panel box */
+  className?: string;
+  /** Extra class / style for this panel box */
+  style?: React.CSSProperties;
+  /** Class / style per part for this panel only; layered over the Collapse ones */
+  classNames?: Partial<Record<'item' | 'header' | 'icon' | 'label' | 'extra' | 'panel' | 'content', string>>;
+  /** Class / style per part for this panel only; layered over the Collapse ones */
+  styles?: Partial<Record<'item' | 'header' | 'icon' | 'label' | 'extra' | 'panel' | 'content', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -4838,10 +5455,20 @@ export interface CarouselProps {
    * @default 'Carousel'
    */
   'aria-label'?: string;
-  /** Extra class / style, e.g. rounded-lg */
+  /** Own content inside each dot button; active = the dot of the shown slide */
+  dotRender?: (index: number, active: boolean) => React.ReactNode;
+  /** Own icons for the arrow buttons */
+  prevArrow?: React.ReactNode;
+  /** Own icons for the arrow buttons */
+  nextArrow?: React.ReactNode;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
   className?: string;
-  /** Extra class / style, e.g. rounded-lg */
-  style?: Record<string, any>;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, viewport, track, slide, arrow, dots, dot, indicator. Each part carries data-slot="carousel-<part>" (the outer element data-slot="carousel") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'viewport' | 'track' | 'slide' | 'arrow' | 'dots' | 'dot' | 'indicator', string>>;
+  /** Class / style per part: root, viewport, track, slide, arrow, dots, dot, indicator. Each part carries data-slot="carousel-<part>" (the outer element data-slot="carousel") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'viewport' | 'track' | 'slide' | 'arrow' | 'dots' | 'dot' | 'indicator', React.CSSProperties>>;
   /** This component's texts; can also be set for all of them through ConfigProvider */
   locale?: { label: any; prev: any; next: any; slide: any };
   [key: string]: any;
@@ -4865,18 +5492,22 @@ export interface ImageProps {
    */
   placeholder?: boolean | React.ReactNode;
   /**
-   * false turns the preview off. src: another image (e.g. high resolution) for the preview; open / onOpenChange: controlled; download: a download button
+   * false turns the preview off. src: another image (e.g. high resolution) for the preview; open / onOpenChange: controlled; download: a download button; mask: own content of the hover layer (default an eye icon and "Preview")
    * @default true
    */
-  preview?: boolean | { src?: any; open?: any; onOpenChange?: any; download?: any };
-  /** Outer box class / style (e.g. rounded-lg, aspect-square) */
+  preview?: boolean | { src?: string; open?: boolean; onOpenChange?: ((open: boolean) => void); download?: boolean; mask?: React.ReactNode };
+  /** Outer box class / style (e.g. rounded-lg, aspect-square); same as classNames.root / styles.root */
   rootClassName?: string;
-  /** Outer box class / style (e.g. rounded-lg, aspect-square) */
-  rootStyle?: Record<string, any>;
-  /** Class / style of the <img> */
+  /** Outer box class / style (e.g. rounded-lg, aspect-square); same as classNames.root / styles.root */
+  rootStyle?: React.CSSProperties;
+  /** Class / style of the <img> (not the outer box) */
   className?: string;
-  /** Class / style of the <img> */
-  style?: Record<string, any>;
+  /** Class / style of the <img> (not the outer box) */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, img, placeholder, error, mask, preview, toolbar. Each part carries data-slot="image-<part>" (the outer element data-slot="image") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'img' | 'placeholder' | 'error' | 'mask' | 'preview' | 'toolbar', string>>;
+  /** Class / style per part: root, img, placeholder, error, mask, preview, toolbar. Each part carries data-slot="image-<part>" (the outer element data-slot="image") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'img' | 'placeholder' | 'error' | 'mask' | 'preview' | 'toolbar', React.CSSProperties>>;
   /** Texts: preview, dialog, close, previous, next, zoomIn, zoomOut, rotateLeft, rotateRight, flipHorizontal, flipVertical, reset, download, error, counter(i, n) */
   locale?: Record<string, any>;
   [key: string]: any;
@@ -4892,6 +5523,10 @@ export interface ImagePreviewGroupProps {
   preview?: { open?: any; onOpenChange?: any; current?: any; onChange?: any; loop?: any; download?: any };
   /** Texts, same as Image */
   locale?: Record<string, any>;
+  /** Class / style of the shared preview: preview (full screen), toolbar */
+  classNames?: Partial<Record<'preview' | 'toolbar', string>>;
+  /** Class / style of the shared preview: preview (full screen), toolbar */
+  styles?: Partial<Record<'preview' | 'toolbar', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -4943,8 +5578,14 @@ export interface BarProps {
   loading?: boolean;
   /** Chart name for screen readers */
   'aria-label'?: string;
-  /** Extra classes */
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
   className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, legend, legend-item, plot, axis, tooltip. Each part carries data-slot="chart-<part>" (the outer element data-slot="chart") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'legend' | 'legend-item' | 'plot' | 'axis' | 'tooltip', string>>;
+  /** Class / style per part: root, legend, legend-item, plot, axis, tooltip. Each part carries data-slot="chart-<part>" (the outer element data-slot="chart") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'legend' | 'legend-item' | 'plot' | 'axis' | 'tooltip', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -5002,8 +5643,14 @@ export interface LineProps {
   loading?: boolean;
   /** Chart name for screen readers */
   'aria-label'?: string;
-  /** Extra classes */
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
   className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, legend, legend-item, plot, axis, tooltip. Each part carries data-slot="chart-<part>" (the outer element data-slot="chart") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'legend' | 'legend-item' | 'plot' | 'axis' | 'tooltip', string>>;
+  /** Class / style per part: root, legend, legend-item, plot, axis, tooltip. Each part carries data-slot="chart-<part>" (the outer element data-slot="chart") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'legend' | 'legend-item' | 'plot' | 'axis' | 'tooltip', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -5063,8 +5710,14 @@ export interface AreaProps {
   loading?: boolean;
   /** Chart name for screen readers */
   'aria-label'?: string;
-  /** Extra classes */
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
   className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, legend, legend-item, plot, axis, tooltip. Each part carries data-slot="chart-<part>" (the outer element data-slot="chart") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'legend' | 'legend-item' | 'plot' | 'axis' | 'tooltip', string>>;
+  /** Class / style per part: root, legend, legend-item, plot, axis, tooltip. Each part carries data-slot="chart-<part>" (the outer element data-slot="chart") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'legend' | 'legend-item' | 'plot' | 'axis' | 'tooltip', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -5108,12 +5761,18 @@ export interface DualAxesProps {
   height?: number;
   /** Display name and number format per field */
   meta?: any;
-  /** Same as the other charts */
-  loading?: any;
-  /** Same as the other charts */
-  'aria-label'?: any;
-  /** Same as the other charts */
-  className?: any;
+  /** Loading indicator / chart name for screen readers */
+  loading?: boolean;
+  /** Loading indicator / chart name for screen readers */
+  'aria-label'?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, legend, legend-item, plot, axis, tooltip. Each part carries data-slot="chart-<part>" (the outer element data-slot="chart") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'legend' | 'legend-item' | 'plot' | 'axis' | 'tooltip', string>>;
+  /** Class / style per part: root, legend, legend-item, plot, axis, tooltip. Each part carries data-slot="chart-<part>" (the outer element data-slot="chart") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'legend' | 'legend-item' | 'plot' | 'axis' | 'tooltip', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -5166,8 +5825,14 @@ export interface PieProps {
   loading?: boolean;
   /** Chart name for screen readers */
   'aria-label'?: string;
-  /** Extra classes */
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
   className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, legend, legend-item, plot, axis, tooltip. Each part carries data-slot="chart-<part>" (the outer element data-slot="chart") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'legend' | 'legend-item' | 'plot' | 'axis' | 'tooltip', string>>;
+  /** Class / style per part: root, legend, legend-item, plot, axis, tooltip. Each part carries data-slot="chart-<part>" (the outer element data-slot="chart") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'legend' | 'legend-item' | 'plot' | 'axis' | 'tooltip', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -5205,12 +5870,18 @@ export interface FunnelProps {
   meta?: any;
   /** Texts: conversion, ofFirst, stage */
   locale?: Record<string, any>;
-  /** Same as the other charts */
-  loading?: any;
-  /** Same as the other charts */
-  'aria-label'?: any;
-  /** Same as the other charts */
-  className?: any;
+  /** Loading indicator / chart name for screen readers */
+  loading?: boolean;
+  /** Loading indicator / chart name for screen readers */
+  'aria-label'?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, legend, legend-item, plot, tooltip. Each part carries data-slot="chart-<part>" (the outer element data-slot="chart") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'legend' | 'legend-item' | 'plot' | 'tooltip', string>>;
+  /** Class / style per part: root, legend, legend-item, plot, tooltip. Each part carries data-slot="chart-<part>" (the outer element data-slot="chart") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'legend' | 'legend-item' | 'plot' | 'tooltip', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -5251,12 +5922,18 @@ export interface WaterfallProps {
   meta?: any;
   /** Texts: increase, decrease, total, runningTotal */
   locale?: Record<string, any>;
-  /** Same as the other charts */
-  loading?: any;
-  /** Same as the other charts */
-  'aria-label'?: any;
-  /** Same as the other charts */
-  className?: any;
+  /** Loading indicator / chart name for screen readers */
+  loading?: boolean;
+  /** Loading indicator / chart name for screen readers */
+  'aria-label'?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, legend, legend-item, plot, axis, tooltip. Each part carries data-slot="chart-<part>" (the outer element data-slot="chart") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'legend' | 'legend-item' | 'plot' | 'axis' | 'tooltip', string>>;
+  /** Class / style per part: root, legend, legend-item, plot, axis, tooltip. Each part carries data-slot="chart-<part>" (the outer element data-slot="chart") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'legend' | 'legend-item' | 'plot' | 'axis' | 'tooltip', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -5296,12 +5973,18 @@ export interface GaugeProps {
   color?: string;
   /** Texts: target */
   locale?: Record<string, any>;
-  /** Same as the other charts (role="meter") */
-  loading?: any;
-  /** Same as the other charts (role="meter") */
-  'aria-label'?: any;
-  /** Same as the other charts (role="meter") */
-  className?: any;
+  /** Loading indicator / name for screen readers (role="meter") */
+  loading?: boolean;
+  /** Loading indicator / name for screen readers (role="meter") */
+  'aria-label'?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, legend, legend-item, plot. Each part carries data-slot="chart-<part>" (the outer element data-slot="chart") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'legend' | 'legend-item' | 'plot', string>>;
+  /** Class / style per part: root, legend, legend-item, plot. Each part carries data-slot="chart-<part>" (the outer element data-slot="chart") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'legend' | 'legend-item' | 'plot', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -5361,12 +6044,18 @@ export interface HeatmapProps {
   meta?: any;
   /** Texts: less, more, noData */
   locale?: Record<string, any>;
-  /** Same as the other charts; all four arrows move between cells */
-  loading?: any;
-  /** Same as the other charts; all four arrows move between cells */
-  'aria-label'?: any;
-  /** Same as the other charts; all four arrows move between cells */
-  className?: any;
+  /** Loading indicator / name for screen readers; all four arrow keys move between cells */
+  loading?: boolean;
+  /** Loading indicator / name for screen readers; all four arrow keys move between cells */
+  'aria-label'?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, legend, plot, tooltip. Each part carries data-slot="chart-<part>" (the outer element data-slot="chart") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'legend' | 'plot' | 'tooltip', string>>;
+  /** Class / style per part: root, legend, plot, tooltip. Each part carries data-slot="chart-<part>" (the outer element data-slot="chart") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'legend' | 'plot' | 'tooltip', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -5395,8 +6084,14 @@ export interface TinyChartProps {
   yAxis?: { min?: any; max?: any };
   /** Name for screen readers; default: the chart type and the last value */
   'aria-label'?: string;
-  /** Extra classes */
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
   className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, tooltip. Each part carries data-slot="chart-<part>" (the outer element data-slot="chart") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'tooltip', string>>;
+  /** Class / style per part: root, tooltip. Each part carries data-slot="chart-<part>" (the outer element data-slot="chart") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'tooltip', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -5440,6 +6135,16 @@ export interface DescriptionsProps {
   labelStyle?: React.CSSProperties;
   /** Label / value style */
   contentStyle?: React.CSSProperties;
+  /** Fixed label width in the horizontal layout, e.g. 160 or "30%" */
+  labelWidth?: number | string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, header, title, extra, view, row, item, label, content. Each part carries data-slot="descriptions-<part>" (the outer element data-slot="descriptions") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'header' | 'title' | 'extra' | 'view' | 'row' | 'item' | 'label' | 'content', string>>;
+  /** Class / style per part: root, header, title, extra, view, row, item, label, content. Each part carries data-slot="descriptions-<part>" (the outer element data-slot="descriptions") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'header' | 'title' | 'extra' | 'view' | 'row' | 'item' | 'label' | 'content', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -5454,6 +6159,14 @@ export interface DescriptionsItem {
    * @default 1
    */
   span?: number | 'filled';
+  /** Class / style for this item: on the item cell (plain) or on the value cell (bordered) */
+  className?: string;
+  /** Class / style for this item: on the item cell (plain) or on the value cell (bordered) */
+  style?: React.CSSProperties;
+  /** Class / style of this item’s label and value only; layered over the Descriptions ones */
+  classNames?: Partial<Record<'label' | 'content', string>>;
+  /** Class / style of this item’s label and value only; layered over the Descriptions ones */
+  styles?: Partial<Record<'label' | 'content', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -5488,6 +6201,14 @@ export interface TimelineProps {
    * @default false
    */
   reverse?: boolean;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, item, dot, tail, label, content. Each part carries data-slot="timeline-<part>" (the outer element data-slot="timeline") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'item' | 'dot' | 'tail' | 'label' | 'content', string>>;
+  /** Class / style per part: root, item, dot, tail, label, content. Each part carries data-slot="timeline-<part>" (the outer element data-slot="timeline") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'item' | 'dot' | 'tail' | 'label' | 'content', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -5510,6 +6231,10 @@ export interface TimelineItem {
   dot?: React.ReactNode;
   /** Force the content side (alternate/right mode) */
   position?: 'left' | 'right';
+  /** Class / style for this event row */
+  className?: string;
+  /** Class / style for this event row */
+  style?: React.CSSProperties;
   [key: string]: any;
 }
 
@@ -5527,6 +6252,18 @@ export interface ApprovalFlowProps {
   orientation?: 'vertical' | 'horizontal';
   /** Status labels */
   locale?: { approved: any; rejected: any; revision: any; pending: any; waiting: any; skipped: any };
+  /** Rename, recolor or change the icon of a status, or add your own. color: a Tag color or CSS color; icon: the icon on the avatar badge; done: the line after it turns green */
+  statusMap?: Record<string, { label?: React.ReactNode; color?: string; icon?: React.ReactNode; done?: boolean }>;
+  /** Draw the content of one level yourself; statuses are still worked out and the connecting line stays. info holds the built-in avatar and statusTag to reuse */
+  stepRender?: (...args: any[]) => React.ReactNode;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, step, connector, avatar, badge, title, time, name, description, status, note. Each part carries data-slot="approval-flow-<part>" (the outer element data-slot="approval-flow") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'step' | 'connector' | 'avatar' | 'badge' | 'title' | 'time' | 'name' | 'description' | 'status' | 'note', string>>;
+  /** Class / style per part: root, step, connector, avatar, badge, title, time, name, description, status, note. Each part carries data-slot="approval-flow-<part>" (the outer element data-slot="approval-flow") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'step' | 'connector' | 'avatar' | 'badge' | 'title' | 'time' | 'name' | 'description' | 'status' | 'note', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -5583,6 +6320,16 @@ export interface CommentThreadProps {
    * @default { lang: 'en', ... }
    */
   locale?: Record<string, any>;
+  /** Own content of a comment (name, time, text, files); the avatar, Reply button and replies stay */
+  commentRender?: (...args: any[]) => React.ReactNode;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, filter, list, comment, avatar, author, time, body, attachment, actions, replies, activity, editor, empty. Each part carries data-slot="comment-thread-<part>" (the outer element data-slot="comment-thread") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'filter' | 'list' | 'comment' | 'avatar' | 'author' | 'time' | 'body' | 'attachment' | 'actions' | 'replies' | 'activity' | 'editor' | 'empty', string>>;
+  /** Class / style per part: root, filter, list, comment, avatar, author, time, body, attachment, actions, replies, activity, editor, empty. Each part carries data-slot="comment-thread-<part>" (the outer element data-slot="comment-thread") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'filter' | 'list' | 'comment' | 'avatar' | 'author' | 'time' | 'body' | 'attachment' | 'actions' | 'replies' | 'activity' | 'editor' | 'empty', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -5636,12 +6383,22 @@ export interface DiffViewerProps {
   newTitle?: React.ReactNode;
   /** Texts: before, after, field, noChanges, unchanged(n), unchangedFields(n), added, removed, changed */
   locale?: Record<string, any>;
-  /** Table name for screen readers, extra class / style */
+  /** Table name for screen readers */
   'aria-label'?: string;
-  /** Table name for screen readers, extra class / style */
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
   className?: string;
-  /** Table name for screen readers, extra class / style */
-  style?: Record<string, any>;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, header, table, line, line-number, sign, content, added, removed, fold, empty, label, footer. Each part carries data-slot="diff-viewer-<part>" (the outer element data-slot="diff-viewer") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'header' | 'table' | 'line' | 'line-number' | 'sign' | 'content' | 'added' | 'removed' | 'fold' | 'empty' | 'label' | 'footer', string>>;
+  /** Class / style per part: root, header, table, line, line-number, sign, content, added, removed, fold, empty, label, footer. Each part carries data-slot="diff-viewer-<part>" (the outer element data-slot="diff-viewer") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'header' | 'table' | 'line' | 'line-number' | 'sign' | 'content' | 'added' | 'removed' | 'fold' | 'empty' | 'label' | 'footer', React.CSSProperties>>;
+  /** The text cell of an unchanged line is "content"; a changed one is "added" / "removed" and still takes classNames.content under it. In record mode: a row = line, the field name = label */
+  added?: string;
+  /** The text cell of an unchanged line is "content"; a changed one is "added" / "removed" and still takes classNames.content under it. In record mode: a row = line, the field name = label */
+  removed?: string;
+  /** The text cell of an unchanged line is "content"; a changed one is "added" / "removed" and still takes classNames.content under it. In record mode: a row = line, the field name = label */
+  content?: string;
   [key: string]: any;
 }
 
@@ -5741,6 +6498,16 @@ export interface FlowDiagramProps {
   'aria-label'?: string;
   /** Button texts */
   locale?: { zoomIn: any; zoomOut: any; fit: any; steps: any; addStep: any; addAfter: any; undo: any; redo: any; remove: any; newStep: any; duplicate: any; disconnect: any; addToGroup: any; newGroup: any; removeFromGroup: any; editGroup: any; groupColor: any; ungroup: any; groupTitle: any; groupDescription: any; colors: any; close: any; editLabel: any; label: any; issueCount: any; noIssues: any; issueUnlinked: any; issueOpenOutput: any; issueUnreachable: any; issueNoEnd: any; copy: any; cut: any; paste: any; selectAll: any; tidy: any; addHere: any; addNote: any; editNote: any; notePlaceholder: any; minimap: any; copyItems: any; duplicateItems: any; deleteItems: any };
+  /** Own caption under a step (in place of its title and description), e.g. the approver and a deadline. The step card, links, clicks, dragging and keys keep working */
+  nodeRender?: (...args: any[]) => React.ReactNode;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, canvas, group, edge, label, count, node, card, caption, toolbar, issues, inspector, controls. Each part carries data-slot="flow-diagram-<part>" (the outer element data-slot="flow-diagram") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'canvas' | 'group' | 'edge' | 'label' | 'count' | 'node' | 'card' | 'caption' | 'toolbar' | 'issues' | 'inspector' | 'controls', string>>;
+  /** Class / style per part: root, canvas, group, edge, label, count, node, card, caption, toolbar, issues, inspector, controls. Each part carries data-slot="flow-diagram-<part>" (the outer element data-slot="flow-diagram") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'canvas' | 'group' | 'edge' | 'label' | 'count' | 'node' | 'card' | 'caption' | 'toolbar' | 'issues' | 'inspector' | 'controls', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -5782,6 +6549,10 @@ export interface CalendarProps {
   onEventClick?: (event: any) => void;
   /** Extra content in a cell; info.type 'date' or 'month' */
   cellRender?: (...args: any[]) => React.ReactNode;
+  /** Your own content for the whole cell, replacing the built-in day number and events. The cell can still be clicked and picked with the keyboard */
+  fullCellRender?: (...args: any[]) => React.ReactNode;
+  /** Your own header, replacing the title, arrows and Month / Year switch. onPrev / onNext / onToday / onModeChange run the navigation */
+  headerRender?: (info: { date: string; mode: 'month' | 'year'; title: string; onPrev: () => void; onNext: () => void; onToday: () => void; onModeChange: (mode: 'month' | 'year') => void }) => React.ReactNode;
   /** Dates that cannot be picked */
   disabledDate?: (date: string, d: Date) => boolean;
   /** Earliest and latest selectable date; navigation is limited too */
@@ -5793,12 +6564,16 @@ export interface CalendarProps {
   firstDayOfWeek?: number;
   /** Texts: today, month, year, months, monthsShort, weekdays, weekdaysNarrow, more(n), events(n), prev/next */
   locale?: Record<string, any>;
-  /** Grid name for screen readers, extra class / style */
+  /** Grid name for screen readers */
   'aria-label'?: string;
-  /** Grid name for screen readers, extra class / style */
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
   className?: string;
-  /** Grid name for screen readers, extra class / style */
-  style?: Record<string, any>;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, header, title, grid, weekday, cell, cell-date, cell-content, event. Each part carries data-slot="calendar-<part>" (the outer element data-slot="calendar") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'header' | 'title' | 'grid' | 'weekday' | 'cell' | 'cell-date' | 'cell-content' | 'event', string>>;
+  /** Class / style per part: root, header, title, grid, weekday, cell, cell-date, cell-content, event. Each part carries data-slot="calendar-<part>" (the outer element data-slot="calendar") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'header' | 'title' | 'grid' | 'weekday' | 'cell' | 'cell-date' | 'cell-content' | 'event', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -5847,10 +6622,14 @@ export interface GanttProps {
   locale?: Record<string, any>;
   /** Name for screen readers; up / down arrows move between tasks, left / right fold groups */
   'aria-label'?: string;
-  /** Name for screen readers; up / down arrows move between tasks, left / right fold groups */
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
   className?: string;
-  /** Name for screen readers; up / down arrows move between tasks, left / right fold groups */
-  style?: Record<string, any>;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, toolbar, list, plot, tooltip. Each part carries data-slot="chart-<part>" (the outer element data-slot="chart") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'toolbar' | 'list' | 'plot' | 'tooltip', string>>;
+  /** Class / style per part: root, toolbar, list, plot, tooltip. Each part carries data-slot="chart-<part>" (the outer element data-slot="chart") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'toolbar' | 'list' | 'plot' | 'tooltip', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -5933,6 +6712,10 @@ export interface SchedulerProps {
   slotDisabled?: (slot: any) => boolean;
   /** Custom booking content; the full name for screen readers is still built automatically */
   eventRender?: (...args: any[]) => React.ReactNode;
+  /** Own content of a resource's row header (e.g. a vehicle photo, room capacity) */
+  resourceRender?: (resource: any) => React.ReactNode;
+  /** Extra classes per slot (day view) or day cell (week view), e.g. to tint lunch breaks */
+  slotClassName?: (...args: any[]) => string;
   /**
    * Time of the "now" line; false hides it
    * @default the current time
@@ -5974,12 +6757,16 @@ export interface SchedulerProps {
   height?: number | string;
   /** Texts: today, day, week, view, prevDay, nextDay, prevWeek, nextWeek, resource, free, busy, events(n), noResources, status { tentative, pending, confirmed, cancelled }, lang */
   locale?: Record<string, any>;
-  /** Grid name for screen readers (default the title), extra class / style */
+  /** Grid name for screen readers (default the title) */
   'aria-label'?: string;
-  /** Grid name for screen readers (default the title), extra class / style */
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
   className?: string;
-  /** Grid name for screen readers (default the title), extra class / style */
-  style?: Record<string, any>;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, toolbar, title, body, header, header-cell, group, row, resource, slot, event, now, empty. Each part carries data-slot="scheduler-<part>" (the outer element data-slot="scheduler") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'toolbar' | 'title' | 'body' | 'header' | 'header-cell' | 'group' | 'row' | 'resource' | 'slot' | 'event' | 'now' | 'empty', string>>;
+  /** Class / style per part: root, toolbar, title, body, header, header-cell, group, row, resource, slot, event, now, empty. Each part carries data-slot="scheduler-<part>" (the outer element data-slot="scheduler") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'toolbar' | 'title' | 'body' | 'header' | 'header-cell' | 'group' | 'row' | 'resource' | 'slot' | 'event' | 'now' | 'empty', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -6026,10 +6813,14 @@ export interface WatermarkProps {
   zIndex?: number;
   /** Content to mark; the layer does not block clicks */
   children?: React.ReactNode;
-  /** Container class / style */
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
   className?: string;
-  /** Container class / style */
-  style?: Record<string, any>;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, layer. Each part carries data-slot="watermark-<part>" (the outer element data-slot="watermark") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'layer', string>>;
+  /** Class / style per part: root, layer. Each part carries data-slot="watermark-<part>" (the outer element data-slot="watermark") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'layer', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -6086,12 +6877,16 @@ export interface QRCodeProps {
   onRefresh?: () => void;
   /** Texts: label, expired, refresh, scanned, loading, tooLong */
   locale?: Record<string, any>;
-  /** Name for screen readers (default "QR code: <value>"), extra class / style */
+  /** Name for screen readers (default "QR code: <value>") */
   'aria-label'?: string;
-  /** Name for screen readers (default "QR code: <value>"), extra class / style */
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
   className?: string;
-  /** Name for screen readers (default "QR code: <value>"), extra class / style */
-  style?: Record<string, any>;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, code, icon, status, refresh. Each part carries data-slot="qrcode-<part>" (the outer element data-slot="qrcode") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'code' | 'icon' | 'status' | 'refresh', string>>;
+  /** Class / style per part: root, code, icon, status, refresh. Each part carries data-slot="qrcode-<part>" (the outer element data-slot="qrcode") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'code' | 'icon' | 'status' | 'refresh', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -6136,12 +6931,16 @@ export interface BarcodeProps {
   fontSize?: number;
   /** Texts: label, invalid */
   locale?: Record<string, any>;
-  /** Name for screen readers (default "Barcode: <value>"), extra class / style */
+  /** Name for screen readers (default "Barcode: <value>") */
   'aria-label'?: string;
-  /** Name for screen readers (default "Barcode: <value>"), extra class / style */
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
   className?: string;
-  /** Name for screen readers (default "Barcode: <value>"), extra class / style */
-  style?: Record<string, any>;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, bars, text, error. Each part carries data-slot="barcode-<part>" (the outer element data-slot="barcode") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'bars' | 'text' | 'error', string>>;
+  /** Class / style per part: root, bars, text, error. Each part carries data-slot="barcode-<part>" (the outer element data-slot="barcode") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'bars' | 'text' | 'error', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -6179,13 +6978,26 @@ export interface AvatarProps {
   alt?: string;
   /** When the image fails to load; icon / children show instead unless this returns false */
   onError?: () => boolean | void;
+  /**
+   * Background color: a theme color or any CSS color
+   * @default 'secondary'
+   */
+  color?: 'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info' | string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, image, text. Each part carries data-slot="avatar-<part>" (the outer element data-slot="avatar") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'image' | 'text', string>>;
+  /** Class / style per part: root, image, text. Each part carries data-slot="avatar-<part>" (the outer element data-slot="avatar") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'image' | 'text', React.CSSProperties>>;
   [key: string]: any;
 }
 
 /** Avatar.Group (docs: avatar) */
 export interface AvatarGroupProps {
-  /** count = how many show, the rest become "+N"; style for the "+N" avatar; popover: false turns the list off, or Popover props */
-  max?: { count?: number; style?: React.CSSProperties; popover?: Record<string, any> | false };
+  /** count = how many show, the rest become "+N"; style for the "+N" avatar; popover: false turns the list off, or Popover props; render(count, hidden) = own content for the "+N" avatar */
+  max?: { count?: number; style?: React.CSSProperties; popover?: Record<string, any> | false; render?: ((...args: any[]) => React.ReactNode) };
   /**
    * Size for avatars that don't set their own
    * @default 'default'
@@ -6196,6 +7008,14 @@ export interface AvatarGroupProps {
    * @default 'circle'
    */
   shape?: 'circle' | 'square';
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, item, more. Each part carries data-slot="avatar-group-<part>" (the outer element data-slot="avatar-group") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'item' | 'more', string>>;
+  /** Class / style per part: root, item, more. Each part carries data-slot="avatar-group-<part>" (the outer element data-slot="avatar-group") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'item' | 'more', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -6230,6 +7050,14 @@ export interface BadgeProps {
   title?: string;
   /** Element that gets the badge; without it the badge stands alone */
   children?: React.ReactNode;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, indicator, count, dot. Each part carries data-slot="badge-<part>" (the outer element data-slot="badge") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'indicator' | 'count' | 'dot', string>>;
+  /** Class / style per part: root, indicator, count, dot. Each part carries data-slot="badge-<part>" (the outer element data-slot="badge") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'indicator' | 'count' | 'dot', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -6261,8 +7089,21 @@ export interface TagProps {
   closeIcon?: React.ReactNode;
   /** On close; e.preventDefault() cancels it */
   onClose?: (e: any) => void;
+  /**
+   * Corner shape; round = fully rounded ends, like a pill
+   * @default 'default'
+   */
+  shape?: 'default' | 'round';
   /** This component's texts; can also be set for all of them through ConfigProvider */
   locale?: { close: any };
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, dot, icon, label, close. Each part carries data-slot="tag-<part>" (the outer element data-slot="tag") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'dot' | 'icon' | 'label' | 'close', string>>;
+  /** Class / style per part: root, dot, icon, label, close. Each part carries data-slot="tag-<part>" (the outer element data-slot="tag") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'dot' | 'icon' | 'label' | 'close', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -6277,6 +7118,19 @@ export interface TagCheckableTagProps {
   onChange?: (checked: any) => void;
   /** Icon before the text */
   icon?: React.ReactNode;
+  /**
+   * Corner shape; round = fully rounded ends
+   * @default 'default'
+   */
+  shape?: 'default' | 'round';
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, icon. Each part carries data-slot="tag-checkable-<part>" (the outer element data-slot="tag-checkable") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'icon', string>>;
+  /** Class / style per part: root, icon. Each part carries data-slot="tag-checkable-<part>" (the outer element data-slot="tag-checkable") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'icon', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -6304,8 +7158,18 @@ export interface SlaBadgeProps {
   format?: (...args: any[]) => React.ReactNode;
   /** Once, when the deadline passes while shown */
   onExpire?: () => void;
+  /** Change the text, color or icon per state: ok, warn (near), over (passed), done (finished in time), late (finished late). label may be a function that gets the time left; color: a theme color ('danger', ...) or CSS color */
+  statusMap?: Partial<Record<'ok' | 'warn' | 'over' | 'done' | 'late', { label?: React.ReactNode | ((...args: any[]) => React.ReactNode); color?: string; icon?: React.ReactNode }>>;
   /** Texts: left(d), overdue(d), doneEarly(d), doneOnTime, doneLate(d), due, units, lang */
   locale?: Record<string, any>;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, tag, icon, label, time, track, bar. Each part carries data-slot="sla-badge-<part>" (the outer element data-slot="sla-badge") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'tag' | 'icon' | 'label' | 'time' | 'track' | 'bar', string>>;
+  /** Class / style per part: root, tag, icon, label, time, track, bar. Each part carries data-slot="sla-badge-<part>" (the outer element data-slot="sla-badge") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'tag' | 'icon' | 'label' | 'time' | 'track' | 'bar', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -6359,8 +7223,18 @@ export interface DocumentHeaderProps {
   stickyTop?: number | string;
   /** Content under the meta, e.g. an Alert or Steps */
   children?: React.ReactNode;
+  /** Label and Tag color per status key; the tag for the current status shows by itself when statusTag is left out */
+  statusMap?: Record<string, { label: React.ReactNode; color?: string }>;
   /** Texts: back, more, actions */
   locale?: Record<string, any>;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, breadcrumb, back, type, number, status, title, actions, meta, meta-item, meta-label, meta-value, body. Each part carries data-slot="document-header-<part>" (the outer element data-slot="document-header") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'breadcrumb' | 'back' | 'type' | 'number' | 'status' | 'title' | 'actions' | 'meta' | 'meta-item' | 'meta-label' | 'meta-value' | 'body', string>>;
+  /** Class / style per part: root, breadcrumb, back, type, number, status, title, actions, meta, meta-item, meta-label, meta-value, body. Each part carries data-slot="document-header-<part>" (the outer element data-slot="document-header") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'breadcrumb' | 'back' | 'type' | 'number' | 'status' | 'title' | 'actions' | 'meta' | 'meta-item' | 'meta-label' | 'meta-value' | 'body', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -6400,6 +7274,16 @@ export interface ApprovalInboxProps {
   maxHeight?: number | string;
   /** List texts, plus sla (SlaBadge texts) and reasonModal (reject dialog texts) */
   locale?: Record<string, any>;
+  /** Draw the content of one row yourself; selection, arrow keys and Enter keep working. actions holds approve / reject / open / toggle, the row state, the formatted amount, and the built-in checkbox and buttons to reuse */
+  itemRender?: (...args: any[]) => React.ReactNode;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, delegation, tabs, count, search, toolbar, list, item, item-check, item-body, item-title, item-meta, amount, sla, actions, action, empty. Each part carries data-slot="approval-inbox-<part>" (the outer element data-slot="approval-inbox") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'delegation' | 'tabs' | 'count' | 'search' | 'toolbar' | 'list' | 'item' | 'item-check' | 'item-body' | 'item-title' | 'item-meta' | 'amount' | 'sla' | 'actions' | 'action' | 'empty', string>>;
+  /** Class / style per part: root, delegation, tabs, count, search, toolbar, list, item, item-check, item-body, item-title, item-meta, amount, sla, actions, action, empty. Each part carries data-slot="approval-inbox-<part>" (the outer element data-slot="approval-inbox") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'delegation' | 'tabs' | 'count' | 'search' | 'toolbar' | 'list' | 'item' | 'item-check' | 'item-body' | 'item-title' | 'item-meta' | 'amount' | 'sla' | 'actions' | 'action' | 'empty', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -6441,6 +7325,14 @@ export interface ApprovalMatrixProps {
   'aria-label'?: string;
   /** Texts: band labels (upTo, over, between), buttons, placeholders, dimensions / anyValue per condition, and issues.<code> per problem (functions get { from, to, index }) */
   locale?: Record<string, any>;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, rule, header, band, range, steps, step, issues, add-band, add-rule, empty. Each part carries data-slot="approval-matrix-<part>" (the outer element data-slot="approval-matrix") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'rule' | 'header' | 'band' | 'range' | 'steps' | 'step' | 'issues' | 'add-band' | 'add-rule' | 'empty', string>>;
+  /** Class / style per part: root, rule, header, band, range, steps, step, issues, add-band, add-rule, empty. Each part carries data-slot="approval-matrix-<part>" (the outer element data-slot="approval-matrix") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'rule' | 'header' | 'band' | 'range' | 'steps' | 'step' | 'issues' | 'add-band' | 'add-rule' | 'empty', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -6515,8 +7407,18 @@ export interface BudgetMeterProps {
    * @default true
    */
   showLegend?: boolean;
+  /** Your own color per bar segment (spent, committed, this request), in the bar and the legend: a theme color ('success', ...) or CSS color */
+  colors?: { actual?: string; committed?: string; request?: string };
   /** Texts: budget, actual, committed, request, remaining, over, overBy(a), nearLimit, used(p), total */
   locale?: Record<string, any>;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, header, title, description, total, bar, segment, over, marker, alert, legend, legend-item, swatch, value. Each part carries data-slot="budget-meter-<part>" (the outer element data-slot="budget-meter") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'header' | 'title' | 'description' | 'total' | 'bar' | 'segment' | 'over' | 'marker' | 'alert' | 'legend' | 'legend-item' | 'swatch' | 'value', string>>;
+  /** Class / style per part: root, header, title, description, total, bar, segment, over, marker, alert, legend, legend-item, swatch, value. Each part carries data-slot="budget-meter-<part>" (the outer element data-slot="budget-meter") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'header' | 'title' | 'description' | 'total' | 'bar' | 'segment' | 'over' | 'marker' | 'alert' | 'legend' | 'legend-item' | 'swatch' | 'value', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -6543,6 +7445,16 @@ export interface BudgetMeterListProps {
   formatter?: any;
   /** Same as BudgetMeter */
   locale?: any;
+  /** Segment colors for every card (item.colors wins) */
+  colors?: { actual?: string; committed?: string; request?: string };
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, total, grid, card. Each part carries data-slot="budget-meter-list-<part>" (the outer element data-slot="budget-meter-list") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'total' | 'grid' | 'card', string>>;
+  /** Class / style per part: root, total, grid, card. Each part carries data-slot="budget-meter-list-<part>" (the outer element data-slot="budget-meter-list") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'total' | 'grid' | 'card', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -6581,6 +7493,14 @@ export interface ThreeWayMatchProps {
   title?: React.ReactNode;
   /** Column texts, statuses (per status), summary(counts, n), toleranceNote(t) */
   locale?: Record<string, any>;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, header, title, status, summary, counts, container, table, thead, header-cell, row, item, cell, footer, action. Each part carries data-slot="three-way-match-<part>" (the outer element data-slot="three-way-match") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'header' | 'title' | 'status' | 'summary' | 'counts' | 'container' | 'table' | 'thead' | 'header-cell' | 'row' | 'item' | 'cell' | 'footer' | 'action', string>>;
+  /** Class / style per part: root, header, title, status, summary, counts, container, table, thead, header-cell, row, item, cell, footer, action. Each part carries data-slot="three-way-match-<part>" (the outer element data-slot="three-way-match") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'header' | 'title' | 'status' | 'summary' | 'counts' | 'container' | 'table' | 'thead' | 'header-cell' | 'row' | 'item' | 'cell' | 'footer' | 'action', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -6607,6 +7527,10 @@ export interface ThreeWayMatchBadgeProps {
   showCount?: boolean;
   /** ThreeWayMatch texts used: statuses and summary(counts, n) */
   locale?: Record<string, any>;
+  /** Extra class / style on the badge (data-slot="three-way-match-badge"); your classes win over the built-in ones */
+  className?: string;
+  /** Extra class / style on the badge (data-slot="three-way-match-badge"); your classes win over the built-in ones */
+  style?: React.CSSProperties;
   [key: string]: any;
 }
 
@@ -6633,6 +7557,14 @@ export interface VendorScorecardProps {
   extra?: React.ReactNode;
   /** Texts: score, grade, weight, trend, vendor, rank, overall, notScored, best, change(d) */
   locale?: Record<string, any>;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, header, ring, name, grade, description, trend, criteria, criterion, criterion-label, bar, fill, value, history. Each part carries data-slot="vendor-scorecard-<part>" (the outer element data-slot="vendor-scorecard") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'header' | 'ring' | 'name' | 'grade' | 'description' | 'trend' | 'criteria' | 'criterion' | 'criterion-label' | 'bar' | 'fill' | 'value' | 'history', string>>;
+  /** Class / style per part: root, header, ring, name, grade, description, trend, criteria, criterion, criterion-label, bar, fill, value, history. Each part carries data-slot="vendor-scorecard-<part>" (the outer element data-slot="vendor-scorecard") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'header' | 'ring' | 'name' | 'grade' | 'description' | 'trend' | 'criteria' | 'criterion' | 'criterion-label' | 'bar' | 'fill' | 'value' | 'history', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -6653,6 +7585,14 @@ export interface VendorScorecardCompareProps {
   locale?: any;
   /** Makes rows clickable / Enter */
   onSelect?: (vendor: any) => void;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, table, thead, header-cell, row, cell, best, grade. Each part carries data-slot="vendor-scorecard-compare-<part>" (the outer element data-slot="vendor-scorecard-compare") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'table' | 'thead' | 'header-cell' | 'row' | 'cell' | 'best' | 'grade', string>>;
+  /** Class / style per part: root, table, thead, header-cell, row, cell, best, grade. Each part carries data-slot="vendor-scorecard-compare-<part>" (the outer element data-slot="vendor-scorecard-compare") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'table' | 'thead' | 'header-cell' | 'row' | 'cell' | 'best' | 'grade', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -6709,6 +7649,14 @@ export interface PrintLayoutProps {
   onAfterPrint?: () => void;
   /** Texts: print, pageText(page, pages) → text parts, hint, signedBy, date */
   locale?: Record<string, any>;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, toolbar, page, header, company, meta, body, signatures, signature, footer. Each part carries data-slot="print-layout-<part>" (the outer element data-slot="print-layout") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'toolbar' | 'page' | 'header' | 'company' | 'meta' | 'body' | 'signatures' | 'signature' | 'footer', string>>;
+  /** Class / style per part: root, toolbar, page, header, company, meta, body, signatures, signature, footer. Each part carries data-slot="print-layout-<part>" (the outer element data-slot="print-layout") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'toolbar' | 'page' | 'header' | 'company' | 'meta' | 'body' | 'signatures' | 'signature' | 'footer', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -6729,6 +7677,14 @@ export interface PrintLayoutTableProps {
    * @default []
    */
   summary?: { label: any; value: any; strong?: any }[];
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, header-row, header-cell, row, cell, summary. Each part carries data-slot="print-table-<part>" (the outer element data-slot="print-table") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'header-row' | 'header-cell' | 'row' | 'cell' | 'summary', string>>;
+  /** Class / style per part: root, header-row, header-cell, row, cell, summary. Each part carries data-slot="print-table-<part>" (the outer element data-slot="print-table") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'header-row' | 'header-cell' | 'row' | 'cell' | 'summary', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -6806,6 +7762,16 @@ export interface TaxSummaryProps {
   wordsProps?: Record<string, any>;
   /** Texts: subtotal, discount, net, dpp, ppn, total, pph, payable, inWords, inclusiveNote */
   locale?: Record<string, any>;
+  /** Draw the content of one row yourself; the tax math stays the same. info holds the built-in label and formatted amount */
+  rowRender?: (...args: any[]) => React.ReactNode;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, box, list, row, label, value, total, note, words. Each part carries data-slot="tax-summary-<part>" (the outer element data-slot="tax-summary") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'box' | 'list' | 'row' | 'label' | 'value' | 'total' | 'note' | 'words', string>>;
+  /** Class / style per part: root, box, list, row, label, value, total, note, words. Each part carries data-slot="tax-summary-<part>" (the outer element data-slot="tax-summary") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'box' | 'list' | 'row' | 'label' | 'value' | 'total' | 'note' | 'words', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -6878,6 +7844,14 @@ export interface AmountInWordsProps {
   label?: React.ReactNode | false;
   /** Texts: label */
   locale?: Record<string, any>;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, label, text. Each part carries data-slot="amount-in-words-<part>" (the outer element data-slot="amount-in-words") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'label' | 'text', string>>;
+  /** Class / style per part: root, label, text. Each part carries data-slot="amount-in-words-<part>" (the outer element data-slot="amount-in-words") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'label' | 'text', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -6942,6 +7916,16 @@ export interface SmartFilterProps {
   disabled?: any;
   /** Texts: placeholder, understood, search, apply, examples, nothing, reading, parseError, remove, ariaLabel, ops */
   locale?: Record<string, any>;
+  /** Own content of a recognized-filter chip; the × button stays */
+  chipRender?: (...args: any[]) => React.ReactNode;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, field, input, clear, preview, sentence, mark, chips, chip, examples, example. Each part carries data-slot="smart-filter-<part>" (the outer element data-slot="smart-filter") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'field' | 'input' | 'clear' | 'preview' | 'sentence' | 'mark' | 'chips' | 'chip' | 'examples' | 'example', string>>;
+  /** Class / style per part: root, field, input, clear, preview, sentence, mark, chips, chip, examples, example. Each part carries data-slot="smart-filter-<part>" (the outer element data-slot="smart-filter") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'field' | 'input' | 'clear' | 'preview' | 'sentence' | 'mark' | 'chips' | 'chip' | 'examples' | 'example', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -6982,8 +7966,22 @@ export interface AISummaryProps {
    * @default true
    */
   disclaimer?: boolean | React.ReactNode;
-  /** Texts: title, aiGenerated, intro, generate, regenerate, stop, stopped, copy, copied, good, bad, thanks, error, retry, writing, disclaimer */
+  /** Documents the summary is based on, shown under it; href makes one a link */
+  sources?: (string | { key?: string; title: React.ReactNode; href?: string; description?: string })[];
+  /** Draw one source yourself */
+  renderSource?: (source: any, index: number) => React.ReactNode;
+  /** Extra buttons in the header, before the built-in ones */
+  actions?: React.ReactNode;
+  /** Texts: title, aiGenerated, intro, generate, regenerate, stop, stopped, copy, copied, good, bad, thanks, error, retry, writing, disclaimer, sources */
   locale?: Record<string, any>;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, accent, header, icon, title, badge, actions, body, intro, skeleton, error, stopped, sources, source, footer, disclaimer, feedback. Each part carries data-slot="ai-summary-<part>" (the outer element data-slot="ai-summary") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'accent' | 'header' | 'icon' | 'title' | 'badge' | 'actions' | 'body' | 'intro' | 'skeleton' | 'error' | 'stopped' | 'sources' | 'source' | 'footer' | 'disclaimer' | 'feedback', string>>;
+  /** Class / style per part: root, accent, header, icon, title, badge, actions, body, intro, skeleton, error, stopped, sources, source, footer, disclaimer, feedback. Each part carries data-slot="ai-summary-<part>" (the outer element data-slot="ai-summary") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'accent' | 'header' | 'icon' | 'title' | 'badge' | 'actions' | 'body' | 'intro' | 'skeleton' | 'error' | 'stopped' | 'sources' | 'source' | 'footer' | 'disclaimer' | 'feedback', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -7029,6 +8027,16 @@ export interface ExtractReviewProps {
   title?: React.ReactNode;
   /** Panel title; texts: title, document, reviewed(done, total), acceptAbove(n, pct), accept, edit, reject, undo, save, cancel, submit(n), status, level, was, empty, noSource */
   locale?: Record<string, any>;
+  /** Own content of a field row (label, confidence, value); the Accept / Edit / Reject buttons and the edit box stay */
+  fieldRender?: (...args: any[]) => React.ReactNode;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, preview, box, panel, header, body, field, label, value, actions, footer. Each part carries data-slot="extract-review-<part>" (the outer element data-slot="extract-review") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'preview' | 'box' | 'panel' | 'header' | 'body' | 'field' | 'label' | 'value' | 'actions' | 'footer', string>>;
+  /** Class / style per part: root, preview, box, panel, header, body, field, label, value, actions, footer. Each part carries data-slot="extract-review-<part>" (the outer element data-slot="extract-review") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'preview' | 'box' | 'panel' | 'header' | 'body' | 'field' | 'label' | 'value' | 'actions' | 'footer', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -7066,6 +8074,14 @@ export interface AISuggestionProps {
   open?: boolean;
   /** Texts: suggestion, accept, dismiss, why, whyTitle, confidence, source, tabHint, suggestions(n), acceptAll, dismissAll, allDone */
   locale?: Record<string, any>;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, icon, label, title, value, confidence, reason, actions, accept, why, dismiss, hint. Each part carries data-slot="ai-suggestion-<part>" (the outer element data-slot="ai-suggestion") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'icon' | 'label' | 'title' | 'value' | 'confidence' | 'reason' | 'actions' | 'accept' | 'why' | 'dismiss' | 'hint', string>>;
+  /** Class / style per part: root, icon, label, title, value, confidence, reason, actions, accept, why, dismiss, hint. Each part carries data-slot="ai-suggestion-<part>" (the outer element data-slot="ai-suggestion") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'icon' | 'label' | 'title' | 'value' | 'confidence' | 'reason' | 'actions' | 'accept' | 'why' | 'dismiss' | 'hint', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -7087,6 +8103,16 @@ export interface AISuggestionGroupProps {
    * @default 'n suggestions'
    */
   title?: React.ReactNode;
+  /** Draw one row's content yourself; origin is the built-in content, accept() / dismiss() decide that item */
+  itemRender?: (item, info: { origin: React.ReactNode; accept: () => void; dismiss: () => void }) => React.ReactNode;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, header, icon, title, toolbar, list, item, item-title, value, confidence, actions, accept, why, dismiss, empty. Each part carries data-slot="ai-suggestion-group-<part>" (the outer element data-slot="ai-suggestion-group") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'header' | 'icon' | 'title' | 'toolbar' | 'list' | 'item' | 'item-title' | 'value' | 'confidence' | 'actions' | 'accept' | 'why' | 'dismiss' | 'empty', string>>;
+  /** Class / style per part: root, header, icon, title, toolbar, list, item, item-title, value, confidence, actions, accept, why, dismiss, empty. Each part carries data-slot="ai-suggestion-group-<part>" (the outer element data-slot="ai-suggestion-group") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'header' | 'icon' | 'title' | 'toolbar' | 'list' | 'item' | 'item-title' | 'value' | 'confidence' | 'actions' | 'accept' | 'why' | 'dismiss' | 'empty', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -7096,12 +8122,16 @@ export interface SwipeActionProps {
    * Actions uncovered by swiping right; the first one is the outer action
    * @default []
    */
-  leftActions?: { key: any; text: any; icon?: any; color?: any; onClick?: any }[];
+  leftActions?: { key: any; text: any; icon?: any; color?: any; onClick?: any; className?: string; style?: React.CSSProperties }[];
   /**
    * Actions uncovered by swiping left; the last one is the outer action
    * @default []
    */
-  rightActions?: { key: any; text: any; icon?: any; color?: any; onClick?: any }[];
+  rightActions?: { key: any; text: any; icon?: any; color?: any; onClick?: any; className?: string; style?: React.CSSProperties }[];
+  /** Class / style for that one action button, wins over classNames.action */
+  className?: string;
+  /** Class / style for that one action button, wins over classNames.action */
+  style?: React.CSSProperties;
   /**
    * Action color: a theme color name or any CSS color
    * @default 'default'
@@ -7135,10 +8165,10 @@ export interface SwipeActionProps {
   ref?: {  };
   /** Texts: actions (name of the action group for screen readers) */
   locale?: Record<string, any>;
-  /** Extra class / style, e.g. rounded-2xl for a card */
-  className?: string;
-  /** Extra class / style, e.g. rounded-2xl for a card */
-  style?: Record<string, any>;
+  /** Class / style per part: root, actions, action, action-icon, action-text, content. Each part carries data-slot="swipe-action-<part>" (the outer element data-slot="swipe-action") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'actions' | 'action' | 'action-icon' | 'action-text' | 'content', string>>;
+  /** Class / style per part: root, actions, action, action-icon, action-text, content. Each part carries data-slot="swipe-action-<part>" (the outer element data-slot="swipe-action") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'actions' | 'action' | 'action-icon' | 'action-text' | 'content', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -7208,8 +8238,14 @@ export interface BottomSheetProps {
   zIndex?: number;
   /** Texts: close, resize, dialog */
   locale?: Record<string, any>;
-  /** Panel class */
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
   className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, mask, handle, header, title, close, body, footer. Each part carries data-slot="bottom-sheet-<part>" (the outer element data-slot="bottom-sheet") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'mask' | 'handle' | 'header' | 'title' | 'close' | 'body' | 'footer', string>>;
+  /** Class / style per part: root, mask, handle, header, title, close, body, footer. Each part carries data-slot="bottom-sheet-<part>" (the outer element data-slot="bottom-sheet") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'mask' | 'handle' | 'header' | 'title' | 'close' | 'body' | 'footer', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -7248,10 +8284,14 @@ export interface PullToRefreshProps {
   height?: number | string;
   /** Texts: pull, release, refreshing, done, refresh */
   locale?: Record<string, any>;
-  /** Scroll area class / style */
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
   className?: string;
-  /** Scroll area class / style */
-  style?: Record<string, any>;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, refresh, indicator, content. Each part carries data-slot="pull-to-refresh-<part>" (the outer element data-slot="pull-to-refresh") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'refresh' | 'indicator' | 'content', string>>;
+  /** Class / style per part: root, refresh, indicator, content. Each part carries data-slot="pull-to-refresh-<part>" (the outer element data-slot="pull-to-refresh") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'refresh' | 'indicator' | 'content', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -7274,15 +8314,12 @@ export interface AlertProps {
   /** Custom icon */
   icon?: React.ReactNode;
   /**
-   * Close button
+   * Show a close button
    * @default false
    */
   closable?: boolean;
-  /**
-   * Close button
-   * @default false
-   */
-  closeIcon?: React.ReactNode;
+  /** Close button icon (setting it also shows the button); false hides the button even when closable */
+  closeIcon?: React.ReactNode | false;
   /** On close / after the animation */
   onClose?: (e: any) => void;
   /** On close / after the animation */
@@ -7301,6 +8338,14 @@ export interface AlertProps {
   variant?: 'accent' | 'soft' | 'solid';
   /** This component's texts; can also be set for all of them through ConfigProvider */
   locale?: { close: any };
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, box, icon, content, message, description, action, close. Each part carries data-slot="alert-<part>" (the outer element data-slot="alert") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'box' | 'icon' | 'content' | 'message' | 'description' | 'action' | 'close', string>>;
+  /** Class / style per part: root, box, icon, content, message, description, action, close. Each part carries data-slot="alert-<part>" (the outer element data-slot="alert") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'box' | 'icon' | 'content' | 'message' | 'description' | 'action' | 'close', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -7323,10 +8368,14 @@ export interface MessageConfig {
   onClick?: () => void;
   /** On click / after it closes */
   onClose?: () => void;
-  /** Class and style of the message box */
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
   className?: string;
-  /** Class and style of the message box */
-  style?: Record<string, any>;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, icon, content. Each part carries data-slot="message-<part>" (the outer element data-slot="message") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'icon' | 'content', string>>;
+  /** Class / style per part: root, icon, content. Each part carries data-slot="message-<part>" (the outer element data-slot="message") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'icon' | 'content', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -7371,10 +8420,14 @@ export interface NotificationConfig {
   onClick?: () => void;
   /** On click / after it closes */
   onClose?: () => void;
-  /** Class and style of the card */
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
   className?: string;
-  /** Class and style of the card */
-  style?: Record<string, any>;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, strip, icon, content, title, description, actions, close. Each part carries data-slot="notification-<part>" (the outer element data-slot="notification") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'strip' | 'icon' | 'content' | 'title' | 'description' | 'actions' | 'close', string>>;
+  /** Class / style per part: root, strip, icon, content, title, description, actions, close. Each part carries data-slot="notification-<part>" (the outer element data-slot="notification") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'strip' | 'icon' | 'content' | 'title' | 'description' | 'actions' | 'close', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -7418,6 +8471,8 @@ export interface ProgressProps {
    * @default 'default'
    */
   size?: 'default' | 'small' | number | [w, h];
+  /** Thickness in px: the bar height, or the ring thickness on circle / dashboard */
+  strokeWidth?: number;
   /** Split the bar into blocks */
   steps?: number;
   /** Green segment in front */
@@ -7434,6 +8489,14 @@ export interface ProgressProps {
   percentPosition?: { type?: 'inner' | 'outer'; align?: 'start' | 'center' | 'end' };
   /** Name for screen readers, e.g. what is measured */
   'aria-label'?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, rail, track, success, step, text. Each part carries data-slot="progress-<part>" (the outer element data-slot="progress") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'rail' | 'track' | 'success' | 'step' | 'text', string>>;
+  /** Class / style per part: root, rail, track, success, step, text. Each part carries data-slot="progress-<part>" (the outer element data-slot="progress") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'rail' | 'track' | 'success' | 'step' | 'text', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -7469,6 +8532,14 @@ export interface LoadingBarProps {
    * @default 'Loading'
    */
   'aria-label'?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, bar, glow. Each part carries data-slot="loading-bar-<part>" (the outer element data-slot="loading-bar") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'bar' | 'glow', string>>;
+  /** Class / style per part: root, bar, glow. Each part carries data-slot="loading-bar-<part>" (the outer element data-slot="loading-bar") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'bar' | 'glow', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -7499,6 +8570,14 @@ export interface SpinProps {
   children?: React.ReactNode;
   /** This component's texts; can also be set for all of them through ConfigProvider */
   locale?: { loading: any };
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, indicator, tip, mask, container. Each part carries data-slot="spin-<part>" (the outer element data-slot="spin") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'indicator' | 'tip' | 'mask' | 'container', string>>;
+  /** Class / style per part: root, indicator, tip, mask, container. Each part carries data-slot="spin-<part>" (the outer element data-slot="spin") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'indicator' | 'tip' | 'mask' | 'container', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -7536,6 +8615,14 @@ export interface SkeletonProps {
   round?: boolean;
   /** Real content, shown when loading={false} */
   children?: React.ReactNode;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, avatar, content, title, paragraph, line. Each part carries data-slot="skeleton-<part>" (the outer element data-slot="skeleton") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'avatar' | 'content' | 'title' | 'paragraph' | 'line', string>>;
+  /** Class / style per part: root, avatar, content, title, paragraph, line. Each part carries data-slot="skeleton-<part>" (the outer element data-slot="skeleton") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'avatar' | 'content' | 'title' | 'paragraph' | 'line', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -7558,6 +8645,14 @@ export interface SkeletonElementProps {
    * @default false
    */
   block?: boolean;
+  /** Extra class / style; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, plus icon for Image. They carry data-slot="skeleton-avatar", "skeleton-button", "skeleton-input", "skeleton-image" (its icon "skeleton-image-icon"), "skeleton-node". Defaults can come from ConfigProvider components with the keys 'Skeleton.Avatar', 'Skeleton.Button', etc. */
+  classNames?: Partial<Record<'root' | 'icon', string>>;
+  /** Class / style per part: root, plus icon for Image. They carry data-slot="skeleton-avatar", "skeleton-button", "skeleton-input", "skeleton-image" (its icon "skeleton-image-icon"), "skeleton-node". Defaults can come from ConfigProvider components with the keys 'Skeleton.Avatar', 'Skeleton.Button', etc. */
+  styles?: Partial<Record<'root' | 'icon', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -7574,20 +8669,28 @@ export interface ResultProps {
   subTitle?: React.ReactNode;
   /** Actions, e.g. buttons */
   extra?: React.ReactNode;
-  /** Custom icon (not for 403/404/500) */
+  /** Custom icon; on 403/404/500 it replaces the badge on the number */
   icon?: React.ReactNode;
   /** Extra details in a grey box */
   children?: React.ReactNode;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, image, icon, code, title, subtitle, extra, content. Each part carries data-slot="result-<part>" (the outer element data-slot="result") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'image' | 'icon' | 'code' | 'title' | 'subtitle' | 'extra' | 'content', string>>;
+  /** Class / style per part: root, image, icon, code, title, subtitle, extra, content. Each part carries data-slot="result-<part>" (the outer element data-slot="result") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'image' | 'icon' | 'code' | 'title' | 'subtitle' | 'extra' | 'content', React.CSSProperties>>;
   [key: string]: any;
 }
 
 /** Empty (docs: empty) */
 export interface EmptyProps {
   /**
-   * Picture: an element, a URL, Empty.PRESENTED_IMAGE_SIMPLE, or null
+   * Picture: an element, a URL, a preset name 'default' / 'simple' (small, for tight places), Empty.PRESENTED_IMAGE_SIMPLE, or null
    * @default Empty.PRESENTED_IMAGE_DEFAULT
    */
-  image?: React.ReactNode | string;
+  image?: React.ReactNode | 'default' | 'simple' | string;
   /** Style of the picture box, e.g. { marginBottom: 4 } */
   imageStyle?: Record<string, any>;
   /**
@@ -7599,6 +8702,14 @@ export interface EmptyProps {
   children?: React.ReactNode;
   /** This component's texts; can also be set for all of them through ConfigProvider */
   locale?: { description: any };
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, image, description, footer. Each part carries data-slot="empty-<part>" (the outer element data-slot="empty") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'image' | 'description' | 'footer', string>>;
+  /** Class / style per part: root, image, description, footer. Each part carries data-slot="empty-<part>" (the outer element data-slot="empty") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'image' | 'description' | 'footer', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -7637,6 +8748,18 @@ export interface TooltipProps {
    * @default 0.1
    */
   mouseLeaveDelay?: number;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, arrow. Each part carries data-slot="tooltip-<part>" (the outer element data-slot="tooltip") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'arrow', string>>;
+  /** Class / style per part: root, arrow. Each part carries data-slot="tooltip-<part>" (the outer element data-slot="tooltip") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'arrow', React.CSSProperties>>;
+  /** Other names for className / style: both style the hint bubble (so does classNames.popup) */
+  popupClassName?: string;
+  /** Other names for className / style: both style the hint bubble (so does classNames.popup) */
+  popupStyle?: React.CSSProperties;
   [key: string]: any;
 }
 
@@ -7659,6 +8782,18 @@ export interface PopoverProps {
   onOpenChange?: any;
   /** Same as Tooltip */
   arrow?: any;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, arrow, title, content. Each part carries data-slot="popover-<part>" (the outer element data-slot="popover") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'arrow' | 'title' | 'content', string>>;
+  /** Class / style per part: root, arrow, title, content. Each part carries data-slot="popover-<part>" (the outer element data-slot="popover") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'arrow' | 'title' | 'content', React.CSSProperties>>;
+  /** Other names for className / style: both style the popup card (so does classNames.popup) */
+  popupClassName?: string;
+  /** Other names for className / style: both style the popup card (so does classNames.popup) */
+  popupStyle?: React.CSSProperties;
   [key: string]: any;
 }
 
@@ -7692,7 +8827,7 @@ export interface PopconfirmProps {
   /** Extra button props, e.g. { danger: true } */
   cancelButtonProps?: ButtonProps;
   /**
-   * Icon before the title
+   * Icon before the title; null hides it
    * @default <CircleAlert />
    */
   icon?: React.ReactNode;
@@ -7706,6 +8841,11 @@ export interface PopconfirmProps {
    * @default 'top'
    */
   placement?: string;
+  /**
+   * Show the arrow
+   * @default true
+   */
+  arrow?: boolean;
   /** Open state (controlled) */
   open?: boolean;
   /** Open state (controlled) */
@@ -7717,6 +8857,18 @@ export interface PopconfirmProps {
   disabled?: boolean;
   /** This component's texts; can also be set for all of them through ConfigProvider */
   locale?: { okText: any; cancelText: any };
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, arrow, body, icon, title, description, buttons. Each part carries data-slot="popconfirm-<part>" (the outer element data-slot="popconfirm") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'arrow' | 'body' | 'icon' | 'title' | 'description' | 'buttons', string>>;
+  /** Class / style per part: root, arrow, body, icon, title, description, buttons. Each part carries data-slot="popconfirm-<part>" (the outer element data-slot="popconfirm") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'arrow' | 'body' | 'icon' | 'title' | 'description' | 'buttons', React.CSSProperties>>;
+  /** Other names for className / style: both style the confirmation box (so does classNames.popup) */
+  popupClassName?: string;
+  /** Other names for className / style: both style the confirmation box (so does classNames.popup) */
+  popupStyle?: React.CSSProperties;
   [key: string]: any;
 }
 
@@ -7753,8 +8905,8 @@ export interface ModalProps {
    * @default false
    */
   confirmLoading?: boolean;
-  /** Custom footer; null hides it */
-  footer?: React.ReactNode | null;
+  /** Custom footer; null hides it. Can also be a function that gets the built-in buttons, as one node (originNode) and as components (OkBtn, CancelBtn), to rearrange or extend them */
+  footer?: React.ReactNode | null | ((...args: any[]) => React.ReactNode);
   /**
    * Width
    * @default 520
@@ -7770,6 +8922,8 @@ export interface ModalProps {
    * @default true
    */
   closable?: boolean;
+  /** Replaces the × icon; false or null hides the button */
+  closeIcon?: React.ReactNode | false;
   /**
    * Clicking outside closes it
    * @default true
@@ -7791,6 +8945,8 @@ export interface ModalProps {
   cancelButtonProps?: ButtonProps;
   /** After the close animation */
   afterClose?: () => void;
+  /** Wraps the dialog panel, e.g. to make it draggable */
+  modalRender?: (node: any) => React.ReactNode;
   /**
    * Stacking order
    * @default 1000
@@ -7803,6 +8959,14 @@ export interface ModalProps {
   variant?: 'sectioned' | 'classic';
   /** This component's texts; can also be set for all of them through ConfigProvider */
   locale?: { okText: any; cancelText: any; close: any };
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, mask, wrapper, header, title, close, body, footer. Each part carries data-slot="modal-<part>" (the outer element data-slot="modal") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'mask' | 'wrapper' | 'header' | 'title' | 'close' | 'body' | 'footer', string>>;
+  /** Class / style per part: root, mask, wrapper, header, title, close, body, footer. Each part carries data-slot="modal-<part>" (the outer element data-slot="modal") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'mask' | 'wrapper' | 'header' | 'title' | 'close' | 'body' | 'footer', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -7837,6 +9001,14 @@ export interface ModalFuncConfig {
    * @default 'sectioned'
    */
   variant?: 'sectioned' | 'classic';
+  /** Same as Modal (ConfigProvider presets do not apply here, since the dialog is created outside the app) */
+  className?: string;
+  /** Same as Modal (ConfigProvider presets do not apply here, since the dialog is created outside the app) */
+  style?: React.CSSProperties;
+  /** Same as Modal (ConfigProvider presets do not apply here, since the dialog is created outside the app) */
+  classNames?: Partial<Record<'root' | 'mask' | 'wrapper' | 'header' | 'title' | 'close' | 'body' | 'footer', string>>;
+  /** Same as Modal (ConfigProvider presets do not apply here, since the dialog is created outside the app) */
+  styles?: Partial<Record<'root' | 'mask' | 'wrapper' | 'header' | 'title' | 'close' | 'body' | 'footer', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -7882,6 +9054,14 @@ export interface ReasonModalProps {
   maxLength?: number;
   /** Override built-in texts */
   locale?: { quickReasons: any; note: any; placeholder: any; required: any; cancel: any };
+  /** Extra class / style on the dialog panel; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the dialog panel; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part. Dialog parts are passed to the Modal: root (the panel), mask, wrapper, header, title, close, body, footer (data-slot="modal-<part>"). Own parts: description, reasons, reasons-label, reason (a reason button), label, note (the note box), error (data-slot="reason-modal-<part>") */
+  classNames?: Partial<Record<'root' | 'mask' | 'wrapper' | 'header' | 'title' | 'close' | 'body' | 'footer' | 'description' | 'reasons' | 'reasons-label' | 'reason' | 'label' | 'note' | 'error', string>>;
+  /** Class / style per part. Dialog parts are passed to the Modal: root (the panel), mask, wrapper, header, title, close, body, footer (data-slot="modal-<part>"). Own parts: description, reasons, reasons-label, reason (a reason button), label, note (the note box), error (data-slot="reason-modal-<part>") */
+  styles?: Partial<Record<'root' | 'mask' | 'wrapper' | 'header' | 'title' | 'close' | 'body' | 'footer' | 'description' | 'reasons' | 'reasons-label' | 'reason' | 'label' | 'note' | 'error', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -7919,6 +9099,8 @@ export interface DrawerProps {
    * @default true
    */
   closable?: boolean;
+  /** Replaces the × icon; false or null hides the button */
+  closeIcon?: React.ReactNode | false;
   /**
    * Dark mask & outside click closes
    * @default true
@@ -7941,6 +9123,8 @@ export interface DrawerProps {
   destroyOnHidden?: boolean;
   /** After the open/close animation */
   afterOpenChange?: (open: any) => void;
+  /** Wraps the drawer panel */
+  drawerRender?: (node: any) => React.ReactNode;
   /**
    * Stacking order
    * @default 1000
@@ -7948,6 +9132,14 @@ export interface DrawerProps {
   zIndex?: number;
   /** This component's texts; can also be set for all of them through ConfigProvider */
   locale?: { close: any };
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, mask, header, close, title, extra, body, footer. Each part carries data-slot="drawer-<part>" (the outer element data-slot="drawer") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'mask' | 'header' | 'close' | 'title' | 'extra' | 'body' | 'footer', string>>;
+  /** Class / style per part: root, mask, header, close, title, extra, body, footer. Each part carries data-slot="drawer-<part>" (the outer element data-slot="drawer") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'mask' | 'header' | 'close' | 'title' | 'extra' | 'body' | 'footer', React.CSSProperties>>;
   [key: string]: any;
 }
 
@@ -7961,10 +9153,10 @@ export interface TourProps {
   /** The × button, Esc, and after Finish */
   onClose?: (current: any) => void;
   /**
-   * The steps. target: element, ref or function; without one the step shows centered. cover: a picture on top. placement, mask, type, arrow can be set per step
+   * The steps. target: element, ref or function; without one the step shows centered. cover: a picture on top. placement, mask, type, arrow can be set per step, plus className / style added to the panel while that step shows
    * @default []
    */
-  steps?: { target?: any; title: any; description?: any; cover?: any; placement?: any; mask?: any; type?: any; arrow?: any; nextButtonProps?: any; prevButtonProps?: any }[];
+  steps?: { target?: any; title: any; description?: any; cover?: any; placement?: any; mask?: any; type?: any; arrow?: any; className?: any; style?: any; nextButtonProps?: any; prevButtonProps?: any }[];
   /**
    * Active step (controlled / starting)
    * @default 0
@@ -8018,7 +9210,126 @@ export interface TourProps {
   zIndex?: number;
   /** Texts: next, previous, finish, close, counter(i, n) */
   locale?: Record<string, any>;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  className?: string;
+  /** Extra class / style on the outer element; your classes win over the built-in ones for the same property */
+  style?: React.CSSProperties;
+  /** Class / style per part: root, mask, arrow, cover, close, header, title, description, footer, indicators, indicator, prev, next. Each part carries data-slot="tour-<part>" (the outer element data-slot="tour") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  classNames?: Partial<Record<'root' | 'mask' | 'arrow' | 'cover' | 'close' | 'header' | 'title' | 'description' | 'footer' | 'indicators' | 'indicator' | 'prev' | 'next', string>>;
+  /** Class / style per part: root, mask, arrow, cover, close, header, title, description, footer, indicators, indicator, prev, next. Each part carries data-slot="tour-<part>" (the outer element data-slot="tour") for your own CSS; a part drawn by another component (e.g. a Tag or Button inside) keeps that component's data-slot */
+  styles?: Partial<Record<'root' | 'mask' | 'arrow' | 'cover' | 'close' | 'header' | 'title' | 'description' | 'footer' | 'indicators' | 'indicator' | 'prev' | 'next', React.CSSProperties>>;
   [key: string]: any;
+}
+
+/** ConfigProvider components: default props per component; className / style / classNames / styles merge with the props where the component is used */
+export interface ComponentsConfig {
+  AdminLayout?: Partial<AdminLayoutProps>;
+  AISuggestion?: Partial<AISuggestionProps>;
+  AISummary?: Partial<AISummaryProps>;
+  Alert?: Partial<AlertProps>;
+  AmountInWords?: Partial<AmountInWordsProps>;
+  AppFooter?: Partial<AppFooterProps>;
+  AppHeader?: Partial<AppHeaderProps>;
+  ApprovalInbox?: Partial<ApprovalInboxProps>;
+  ApprovalMatrix?: Partial<ApprovalMatrixProps>;
+  AppSidebar?: Partial<AppSidebarProps>;
+  ApprovalFlow?: Partial<ApprovalFlowProps>;
+  Area?: Partial<AreaProps>;
+  Avatar?: Partial<AvatarProps>;
+  AutoComplete?: Partial<AutoCompleteProps>;
+  Badge?: Partial<BadgeProps>;
+  Bar?: Partial<BarProps>;
+  Barcode?: Partial<BarcodeProps>;
+  BottomSheet?: Partial<BottomSheetProps>;
+  Breadcrumb?: Partial<BreadcrumbProps>;
+  BudgetMeter?: Partial<BudgetMeterProps>;
+  Button?: Partial<ButtonProps>;
+  Calendar?: Partial<CalendarProps>;
+  Card?: Partial<CardProps>;
+  Carousel?: Partial<CarouselProps>;
+  Cascader?: Partial<CascaderProps>;
+  Checkbox?: Partial<CheckboxProps>;
+  Collapse?: Partial<CollapseProps>;
+  ColorPicker?: Partial<ColorPickerProps>;
+  CommentThread?: Partial<CommentThreadProps>;
+  Column?: Partial<ColumnProps>;
+  CurrencyInput?: Partial<CurrencyInputProps>;
+  DatePicker?: Partial<DatePickerProps>;
+  Descriptions?: Partial<DescriptionsProps>;
+  DiffViewer?: Partial<DiffViewerProps>;
+  DocumentHeader?: Partial<DocumentHeaderProps>;
+  Drawer?: Partial<DrawerProps>;
+  Dropdown?: Partial<DropdownProps>;
+  DualAxes?: Partial<DualAxesProps>;
+  EditableGrid?: Partial<EditableGridProps>;
+  Empty?: Partial<EmptyProps>;
+  ExtractReview?: Partial<ExtractReviewProps>;
+  FilterBar?: Partial<FilterBarProps>;
+  FloatButton?: Partial<FloatButtonProps>;
+  FlowDiagram?: Partial<FlowDiagramProps>;
+  Form?: Partial<FormProps>;
+  Funnel?: Partial<FunnelProps>;
+  Gantt?: Partial<GanttProps>;
+  Gauge?: Partial<GaugeProps>;
+  Col?: Partial<ColProps>;
+  Row?: Partial<RowProps>;
+  Heatmap?: Partial<HeatmapProps>;
+  Image?: Partial<ImageProps>;
+  ImportWizard?: Partial<ImportWizardProps>;
+  Input?: Partial<InputProps>;
+  InputNumber?: Partial<InputNumberProps>;
+  InputOTP?: Partial<InputOTPProps>;
+  Line?: Partial<LineProps>;
+  KanbanBoard?: Partial<KanbanBoardProps>;
+  LineItems?: Partial<LineItemsProps>;
+  LoadingBar?: Partial<LoadingBarProps>;
+  Modal?: Partial<ModalProps>;
+  NotificationCenter?: Partial<NotificationCenterProps>;
+  Pagination?: Partial<PaginationProps>;
+  Pie?: Partial<PieProps>;
+  Popconfirm?: Partial<PopconfirmProps>;
+  Popover?: Partial<PopoverProps>;
+  PrintLayout?: Partial<PrintLayoutProps>;
+  Progress?: Partial<ProgressProps>;
+  PullToRefresh?: Partial<PullToRefreshProps>;
+  QRCode?: Partial<QRCodeProps>;
+  Radio?: Partial<RadioProps>;
+  Rate?: Partial<RateProps>;
+  ReasonModal?: Partial<ReasonModalProps>;
+  Result?: Partial<ResultProps>;
+  Scheduler?: Partial<SchedulerProps>;
+  SchemaForm?: Partial<SchemaFormProps>;
+  Select?: Partial<SelectProps>;
+  Signature?: Partial<SignatureProps>;
+  SlaBadge?: Partial<SlaBadgeProps>;
+  Slider?: Partial<SliderProps>;
+  Skeleton?: Partial<SkeletonProps>;
+  SmartFilter?: Partial<SmartFilterProps>;
+  Space?: Partial<SpaceProps>;
+  Spin?: Partial<SpinProps>;
+  Splitter?: Partial<SplitterProps>;
+  Statistic?: Partial<StatisticProps>;
+  Steps?: Partial<StepsProps>;
+  SwipeAction?: Partial<SwipeActionProps>;
+  Switch?: Partial<SwitchProps>;
+  Table?: Partial<TableProps>;
+  Tabs?: Partial<TabsProps>;
+  Tag?: Partial<TagProps>;
+  TagInput?: Partial<TagInputProps>;
+  TaxSummary?: Partial<TaxSummaryProps>;
+  ThreeWayMatch?: Partial<ThreeWayMatchProps>;
+  Timeline?: Partial<TimelineProps>;
+  TimePicker?: Partial<TimePickerProps>;
+  Tooltip?: Partial<TooltipProps>;
+  Tour?: Partial<TourProps>;
+  Transfer?: Partial<TransferProps>;
+  Tree?: Partial<TreeProps>;
+  TreeSelect?: Partial<TreeSelectProps>;
+  Upload?: Partial<UploadProps>;
+  VendorScorecard?: Partial<VendorScorecardProps>;
+  Waterfall?: Partial<WaterfallProps>;
+  Watermark?: Partial<WatermarkProps>;
+  [component: string]: Record<string, any> | undefined;
 }
 
 // names the docs mention without a table of their own

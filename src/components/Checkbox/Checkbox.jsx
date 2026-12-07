@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useRef } from 'react';
 import ChoiceBox from '../../lib/choiceBox.jsx';
-import { cx } from '../../lib/cx.js';
-import { nameProps, useControlled, useFieldProps } from '../Form/context.js';
+import { cx, tw } from '../../lib/cx.js';
+import { nameProps, useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 const GroupContext = createContext(null);
 
@@ -14,42 +15,53 @@ const normalize = (o) => (typeof o === 'object' ? o : { label: String(o), value:
  * @param {boolean} defaultChecked
  * @param {boolean} indeterminate  "partly checked" look, e.g. for a select-all box
  * @param {(e) => void} onChange
+ * @param {object} classNames / styles   class / style per part: root (the <label>), control (the box, a
+ *                                       native input), indicator (the check / dash), label (the text)
+ * Other props (name, aria-*, data-*, ...) reach the native <input>; className / style go to the root.
+ * Defaults for every Checkbox can come from <ConfigProvider components={{ Checkbox: {...} }}>.
  */
-export default function Checkbox({
-  checked: checkedProp,
-  defaultChecked = false,
-  indeterminate = false,
-  disabled: disabledProp,
-  onChange,
-  value,
-  id: idProp,
-  className,
-  children,
-  ...rest
-}) {
+export default function Checkbox(props) {
+  const {
+    checked: checkedProp,
+    defaultChecked = false,
+    indeterminate = false,
+    disabled: _disabled,
+    onChange,
+    value,
+    id: idProp,
+    className,
+    style,
+    classNames,
+    styles,
+    children,
+    ...rest
+  } = useComponentProps('Checkbox', props);
   const group = useContext(GroupContext);
-  const field = useFieldProps({ disabled: disabledProp ?? group?.disabled, id: idProp });
+  const preset = useFieldPreset('Checkbox');
+  const field = useFieldProps({ disabled: props.disabled ?? group?.disabled, id: idProp, preset });
   // Inside a group, Form.Item's id belongs to the group, not to every checkbox in it.
   const id = group ? idProp : field.id;
   const [innerChecked, setChecked] = useControlled(group ? undefined : checkedProp, defaultChecked);
   const checked = group ? group.value.includes(value) : !!innerChecked;
   const ref = useRef(null);
+  // the group's classNames.item / styles.item sit under this checkbox's own className / style
+  const slot = slots('checkbox', {
+    className: group?.itemClass ? tw(group.itemClass, className) : className,
+    style: group?.itemStyle ? { ...group.itemStyle, ...style } : style,
+    classNames,
+    styles,
+  });
 
   useEffect(() => {
     if (ref.current) ref.current.indeterminate = indeterminate;
   }, [indeterminate]);
 
   return (
-    <label
-      className={cx(
-        'inline-flex items-center gap-2 select-none',
-        field.disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
-        className
-      )}
-    >
+    <label {...slot('root', cx('inline-flex items-center gap-2 select-none', field.disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'))}>
       <ChoiceBox
         ref={ref}
         type="checkbox"
+        slot={slot}
         id={id}
         value={value}
         checked={checked}
@@ -62,7 +74,7 @@ export default function Checkbox({
         }}
         {...rest}
       />
-      {children !== undefined && <span>{children}</span>}
+      {children !== undefined && <span {...slot('label', '')}>{children}</span>}
     </label>
   );
 }
@@ -74,12 +86,33 @@ export default function Checkbox({
  * @param {any[]} value
  * @param {any[]} defaultValue
  * @param {(checkedValues: any[]) => void} onChange
+ * @param {object} classNames / styles   root (data-slot="checkbox-group") and item: every checkbox in the
+ *                                       group (their root, data-slot="checkbox")
+ * Other props (aria-*, data-*, ...) reach the root. Preset key: 'Checkbox.Group'.
  */
-function Group({ options = [], value: valueProp, defaultValue = [], onChange, disabled: disabledProp, id: idProp, className, children, 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledby }) {
-  const { disabled, id, labelId } = useFieldProps({ disabled: disabledProp, id: idProp });
+function Group(props) {
+  const {
+    options = [],
+    value: valueProp,
+    defaultValue = [],
+    onChange,
+    disabled: _disabled,
+    id: idProp,
+    className,
+    style,
+    classNames,
+    styles,
+    children,
+    'aria-label': ariaLabel,
+    'aria-labelledby': ariaLabelledby,
+    ...rest
+  } = useComponentProps('Checkbox.Group', props);
+  const preset = useFieldPreset('Checkbox.Group');
+  const { disabled, id, labelId } = useFieldProps({ disabled: props.disabled, id: idProp, preset });
   const [value, setValue] = useControlled(valueProp, defaultValue);
   const list = value ?? [];
   const order = options.map((o) => normalize(o).value);
+  const slot = slots('checkbox-group', { className, style, classNames, styles });
 
   const toggle = (v) => {
     const next = list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
@@ -90,8 +123,8 @@ function Group({ options = [], value: valueProp, defaultValue = [], onChange, di
   };
 
   return (
-    <GroupContext.Provider value={{ value: list, toggle, disabled }}>
-      <div id={id} role="group" {...nameProps(ariaLabel, ariaLabelledby, labelId)} className={cx('flex flex-wrap gap-x-4 gap-y-2', className)}>
+    <GroupContext.Provider value={{ value: list, toggle, disabled, itemClass: classNames?.item, itemStyle: styles?.item }}>
+      <div id={id} role="group" {...nameProps(ariaLabel, ariaLabelledby, labelId)} {...slot('root', 'flex flex-wrap gap-x-4 gap-y-2')} {...rest}>
         {options.map((o) => {
           const opt = normalize(o);
           return (

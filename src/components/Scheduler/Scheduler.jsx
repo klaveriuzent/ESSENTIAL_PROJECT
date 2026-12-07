@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
+import { cx, tw } from '../../lib/cx.js';
 import Button from '../Button/Button.jsx';
 import { useControlled } from '../Form/context.js';
 import Radio from '../Radio/Radio.jsx';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
+import { slots as partSlots, useComponentProps } from '../ConfigProvider/componentProps.js';
 import {
   buildSlots,
   busySlots,
@@ -101,9 +102,16 @@ function eventLook(color) {
  * @param {(event) => void} onEventClick
  * @param {(slot) => boolean} slotDisabled
  * @param {(event, info) => ReactNode} eventRender
+ * @param {(resource) => ReactNode} resourceRender   own content of a resource's row header
+ * @param {(slot: { resource, start, end, date, view, disabled }) => string} slotClassName   extra classes per
+ *        slot (day view) or day cell (week view), e.g. to tint lunch breaks
  * @param {Date|string|false} now   the "now" line (default: the current time)
+ * @param {object} classNames / styles   class / style per part: root, toolbar, title, body, header, header-cell,
+ *        group, row, resource, slot, event, now, empty (parts carry data-slot="scheduler-<part>")
+ * Defaults for every Scheduler can come from <ConfigProvider components={{ Scheduler: {...} }}>.
  */
-export default function Scheduler({
+export default function Scheduler(props) {
+  const {
   resources = [],
   events = [],
   view: viewProp,
@@ -123,6 +131,8 @@ export default function Scheduler({
   selectable = true,
   slotDisabled,
   eventRender,
+  resourceRender,
+  slotClassName,
   now: nowProp,
   toolbar = true,
   title: titleProp,
@@ -135,8 +145,12 @@ export default function Scheduler({
   locale: localeProp,
   className,
   style,
+  classNames,
+  styles,
   'aria-label': ariaLabel,
-}) {
+  ...rest // id, data-* reach the root element
+  } = useComponentProps('Scheduler', props);
+  const part = partSlots('scheduler', { className, style, classNames, styles });
   const { ChevronLeft, ChevronRight } = useIcons(ICONS);
   const locale = useComponentLocale('Scheduler', DEFAULT_LOCALE, localeProp);
   const { lang } = useFormatLocale();
@@ -311,7 +325,7 @@ export default function Scheduler({
     titleProp ?? (view === 'week' ? `${fmt(days[0], { day: 'numeric', month: 'short' })} – ${fmt(days[days.length - 1], { day: 'numeric', month: 'short', year: 'numeric' })}` : longDay(days[0]));
   const iconBtn = 'size-8 justify-center p-0';
   const bar = toolbar && (
-    <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2 dark:border-line-dark">
+    <div {...part('toolbar', 'flex flex-wrap items-center gap-2 border-b border-line px-3 py-2 dark:border-line-dark')}>
       <div className="flex items-center gap-1">
         <Button type="text" size="small" className={iconBtn} icon={<ChevronLeft />} onClick={() => step(-1)} aria-label={view === 'week' ? locale.prevWeek : locale.prevDay} />
         <Button size="small" onClick={() => step(0)} disabled={showsToday}>
@@ -319,7 +333,7 @@ export default function Scheduler({
         </Button>
         <Button type="text" size="small" className={iconBtn} icon={<ChevronRight />} onClick={() => step(1)} aria-label={view === 'week' ? locale.nextWeek : locale.nextDay} />
       </div>
-      <h3 className="min-w-0 text-base font-semibold" aria-live="polite">
+      <h3 {...part('title', 'min-w-0 text-base font-semibold')} aria-live="polite">
         {title}
       </h3>
       {(extra || views.length > 1) && (
@@ -346,15 +360,38 @@ export default function Scheduler({
 
   // ---- shared pieces
   const headCell = 'sticky left-0 z-10 border-r border-line bg-surface dark:border-line-dark dark:bg-surface-dark';
+  // part props once per render, not per slot / event
+  const resourceProps = part('resource', cx(headCell, 'flex min-w-0 flex-col justify-center border-b px-3 py-1.5'));
+  const headerProps = part('header', 'sticky top-0 z-20 grid border-b border-line bg-surface dark:border-line-dark dark:bg-surface-dark');
+  const cornerProps = part('header-cell', cx(headCell, 'flex items-center px-3 text-xs font-medium text-ink/65 dark:text-ink-dark/65'));
+  const rowProps = part('row', 'grid');
+  const groupProps = part(
+    'group',
+    'col-span-2 border-b border-line bg-black/[0.03] px-3 py-1 text-xs font-semibold tracking-wide text-ink/65 uppercase dark:border-line-dark dark:bg-white/[0.04] dark:text-ink-dark/65'
+  );
+  const slotUser = classNames?.slot;
+  const slotStyle = styles?.slot;
+  const eventUser = classNames?.event;
+  const eventStyle = styles?.event;
+  const headerCellUser = classNames?.['header-cell'];
+  const headerCellStyle = styles?.['header-cell'];
+  /** classes of a slot / day cell: defaults, then classNames.slot, then slotClassName(slot) */
+  const slotCls = (base, info) => (slotUser || slotClassName ? tw(base, slotUser, slotClassName?.(info)) : base);
   const resourceHead = (r) => (
-    <div role="rowheader" className={cx(headCell, 'flex min-w-0 flex-col justify-center border-b px-3 py-1.5')}>
-      <span className="truncate text-sm font-medium" title={r.title}>
-        {r.title}
-      </span>
-      {r.description && (
-        <span className="truncate text-xs text-ink/65 dark:text-ink-dark/65" title={typeof r.description === 'string' ? r.description : undefined}>
-          {r.description}
-        </span>
+    <div role="rowheader" {...resourceProps}>
+      {resourceRender ? (
+        resourceRender(r)
+      ) : (
+        <>
+          <span className="truncate text-sm font-medium" title={r.title}>
+            {r.title}
+          </span>
+          {r.description && (
+            <span className="truncate text-xs text-ink/65 dark:text-ink-dark/65" title={typeof r.description === 'string' ? r.description : undefined}>
+              {r.description}
+            </span>
+          )}
+        </>
       )}
     </div>
   );
@@ -368,11 +405,7 @@ export default function Scheduler({
         height: view === 'day' ? GROUP_H : undefined,
       }}
     >
-      <div
-        role="rowheader"
-        aria-colspan={cols + 1}
-        className="col-span-2 border-b border-line bg-black/[0.03] px-3 py-1 text-xs font-semibold tracking-wide text-ink/65 uppercase dark:border-line-dark dark:bg-white/[0.04] dark:text-ink-dark/65"
-      >
+      <div role="rowheader" aria-colspan={cols + 1} {...groupProps}>
         <span className="sticky left-3">{name}</span>
       </div>
     </div>
@@ -412,7 +445,8 @@ export default function Scheduler({
           })
         }
         onPointerDown={(ev) => ev.stopPropagation()}
-        className={cx(
+        data-slot="scheduler-event"
+        className={tw(cx(
           'overflow-hidden border-l-[3px] px-1.5 py-1 text-left text-xs leading-tight outline-none',
           look.className,
           e.status === 'tentative' || e.status === 'pending' ? 'border-y border-r border-dashed' : '',
@@ -420,8 +454,8 @@ export default function Scheduler({
           onEventClick &&
             'cursor-pointer hover:brightness-95 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 dark:hover:brightness-125 dark:focus-visible:ring-offset-surface-dark',
           extraClass,
-        )}
-        style={{ ...look.style, ...styleObj }}
+        ), eventUser)}
+        style={{ ...look.style, ...styleObj, ...eventStyle }}
       >
         <span className="sr-only">{eventLabel(e)}</span>
         <span aria-hidden="true" className="block min-w-0">
@@ -469,8 +503,8 @@ export default function Scheduler({
     return (
       <div className="relative" style={{ minWidth: `calc(${COL} + ${slots.length * slotWidth}px)` }}>
         <div ref={gridRef} role="grid" aria-label={ariaLabel ?? title} aria-rowcount={resourceRows.length + 1} aria-colcount={slots.length + 1} onKeyDown={onGridKey} onBlur={() => setKeyboard(false)}>
-          <div role="row" className="sticky top-0 z-20 grid border-b border-line bg-surface dark:border-line-dark dark:bg-surface-dark" style={{ gridTemplateColumns: template, height: HEAD_DAY }}>
-            <div role="columnheader" data-col-head="" className={cx(headCell, 'flex items-center px-3 text-xs font-medium text-ink/65 dark:text-ink-dark/65')}>
+          <div role="row" {...headerProps} style={{ gridTemplateColumns: template, height: HEAD_DAY, ...headerProps.style }}>
+            <div role="columnheader" data-col-head="" {...cornerProps}>
               {locale.resource}
             </div>
             {slots.map((s) => (
@@ -478,7 +512,9 @@ export default function Scheduler({
                 key={s.index}
                 role="columnheader"
                 aria-label={s.label}
-                className={cx('relative flex items-center text-xs text-ink/65 tabular-nums dark:text-ink-dark/65', s.hourStart && s.index > 0 && 'border-l border-line dark:border-line-dark')}
+                data-slot="scheduler-header-cell"
+                className={tw(cx('relative flex items-center text-xs text-ink/65 tabular-nums dark:text-ink-dark/65', s.hourStart && s.index > 0 && 'border-l border-line dark:border-line-dark'), headerCellUser)}
+                style={headerCellStyle}
               >
                 {s.hourStart || slotMinutes >= 60 ? <span className="pl-1">{s.label}</span> : null}
               </div>
@@ -488,11 +524,12 @@ export default function Scheduler({
             if (row.type === 'group') return groupRow(row.name, `g-${row.name}`);
             const r = row.resource;
             return (
-              <div key={r.key} role="row" className="grid" style={{ gridTemplateColumns: template, height: row.h }}>
+              <div key={r.key} role="row" {...rowProps} style={{ gridTemplateColumns: template, height: row.h, ...rowProps.style }}>
                 {resourceHead(r)}
                 {slots.map((s) => {
                   const [a, b] = slotRange(day, s.index, s.index, startHour, slotMinutes);
                   const disabled = isDisabled(r.key, a, b);
+                  const info = slotClassName ? { ...slotInfo(r.key, a, b), view: 'day', disabled } : null;
                   const focused = cur[0] === row.index && cur[1] === s.index;
                   const inSel = sel && sel.row === row.index && s.index >= Math.min(sel.from, sel.to) && s.index <= Math.max(sel.from, sel.to);
                   const busyTitles = row.busy.has(s.index) ? row.parts.filter((p) => p.start < b && p.end > a).map((p) => p.event.title) : [];
@@ -529,12 +566,17 @@ export default function Scheduler({
                           onSlotClick?.(slotInfo(r.key, a, b));
                         }
                       }}
-                      className={cx(
-                        'border-b border-line outline-none focus-visible:relative focus-visible:z-[6] focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset dark:border-line-dark',
-                        s.index > 0 && (s.hourStart ? 'border-l' : 'border-l border-l-line/50 dark:border-l-line-dark/50'),
-                        disabled ? 'cursor-not-allowed bg-black/[0.035] dark:bg-white/[0.04]' : 'cursor-pointer hover:bg-primary/[0.07] dark:hover:bg-primary/15',
-                        inSel && 'bg-primary/15 dark:bg-primary/25',
+                      data-slot="scheduler-slot"
+                      className={slotCls(
+                        cx(
+                          'border-b border-line outline-none focus-visible:relative focus-visible:z-[6] focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset dark:border-line-dark',
+                          s.index > 0 && (s.hourStart ? 'border-l' : 'border-l border-l-line/50 dark:border-l-line-dark/50'),
+                          disabled ? 'cursor-not-allowed bg-black/[0.035] dark:bg-white/[0.04]' : 'cursor-pointer hover:bg-primary/[0.07] dark:hover:bg-primary/15',
+                          inSel && 'bg-primary/15 dark:bg-primary/25',
+                        ),
+                        info
                       )}
+                      style={slotStyle}
                     />
                   );
                 })}
@@ -572,7 +614,7 @@ export default function Scheduler({
               : null,
           )}
           {nowShare >= 0 && nowShare <= 1 && (
-            <div aria-hidden="true" className="absolute top-0 bottom-0 w-0.5 -translate-x-px bg-danger" style={{ left: `${nowShare * 100}%` }}>
+            <div aria-hidden="true" {...part('now', 'absolute top-0 bottom-0 w-0.5 -translate-x-px bg-danger', { left: `${nowShare * 100}%` })}>
               <span className="absolute -top-1 -left-[3px] size-2 rounded-full bg-danger" />
             </div>
           )}
@@ -587,8 +629,8 @@ export default function Scheduler({
     return (
       <div style={{ minWidth: `calc(${COL} + ${days.length * dayWidth}px)` }}>
         <div ref={gridRef} role="grid" aria-label={ariaLabel ?? title} aria-rowcount={resourceRows.length + 1} aria-colcount={days.length + 1} onKeyDown={onGridKey} onBlur={() => setKeyboard(false)}>
-          <div role="row" className="sticky top-0 z-20 grid border-b border-line bg-surface dark:border-line-dark dark:bg-surface-dark" style={{ gridTemplateColumns: template, height: HEAD_WEEK }}>
-            <div role="columnheader" data-col-head="" className={cx(headCell, 'flex items-center px-3 text-xs font-medium text-ink/65 dark:text-ink-dark/65')}>
+          <div role="row" {...headerProps} style={{ gridTemplateColumns: template, height: HEAD_WEEK, ...headerProps.style }}>
+            <div role="columnheader" data-col-head="" {...cornerProps}>
               {locale.resource}
             </div>
             {days.map((d) => {
@@ -598,7 +640,9 @@ export default function Scheduler({
                   key={dayKey(d)}
                   role="columnheader"
                   aria-label={longDay(d)}
-                  className={cx('flex flex-col justify-center border-l border-line px-2 leading-tight dark:border-line-dark', isToday ? 'text-primary-strong dark:text-primary-light' : '')}
+                  data-slot="scheduler-header-cell"
+                  className={tw(cx('flex flex-col justify-center border-l border-line px-2 leading-tight dark:border-line-dark', isToday ? 'text-primary-strong dark:text-primary-light' : ''), headerCellUser)}
+                  style={headerCellStyle}
                 >
                   <span className={cx('text-xs', !isToday && 'text-ink/65 dark:text-ink-dark/65')}>{fmt(d, { weekday: 'short' })}</span>
                   <span className="text-sm font-semibold">{fmt(d, { day: 'numeric', month: 'short' })}</span>
@@ -610,7 +654,7 @@ export default function Scheduler({
             if (row.type === 'group') return groupRow(row.name, `g-${row.name}`);
             const r = row.resource;
             return (
-              <div key={r.key} role="row" className="grid" style={{ gridTemplateColumns: template }}>
+              <div key={r.key} role="row" {...rowProps} style={{ gridTemplateColumns: template, ...rowProps.style }}>
                 {resourceHead(r)}
                 {days.map((d, col) => {
                   const [from, to] = [new Date(d.getFullYear(), d.getMonth(), d.getDate()), new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)];
@@ -641,11 +685,16 @@ export default function Scheduler({
                         setKeyboard(false);
                         if (pick) onSlotClick?.(slotInfo(r.key, pick[0], pick[1]));
                       }}
-                      className={cx(
-                        'group/cell flex min-h-20 min-w-0 flex-col gap-1 border-b border-l border-line p-1 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset dark:border-line-dark',
-                        isToday && 'bg-primary/[0.04] dark:bg-primary/[0.08]',
-                        pick ? 'cursor-pointer hover:bg-primary/[0.06] dark:hover:bg-primary/15' : 'cursor-not-allowed bg-black/[0.035] dark:bg-white/[0.04]',
+                      data-slot="scheduler-slot"
+                      className={slotCls(
+                        cx(
+                          'group/cell flex min-h-20 min-w-0 flex-col gap-1 border-b border-l border-line p-1 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset dark:border-line-dark',
+                          isToday && 'bg-primary/[0.04] dark:bg-primary/[0.08]',
+                          pick ? 'cursor-pointer hover:bg-primary/[0.06] dark:hover:bg-primary/15' : 'cursor-not-allowed bg-black/[0.035] dark:bg-white/[0.04]',
+                        ),
+                        slotClassName ? { resource: r.key, start: toLocalISO(from), end: toLocalISO(to), date: dayKey(d), view: 'week', disabled: !pick } : null
                       )}
+                      style={slotStyle}
                     >
                       {/* busy strip of the working hours */}
                       <div aria-hidden="true" className="relative h-1.5 shrink-0 overflow-hidden rounded-full bg-success/25 dark:bg-success/30">
@@ -689,14 +738,17 @@ export default function Scheduler({
 
   return (
     <div
-      className={cx('overflow-hidden rounded-lg border border-line bg-surface text-ink dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark', className)}
-      style={{ '--sch-col': `min(${resourceWidth}px, 34vw)`, ...style }}
+      {...rest}
+      {...part('root', 'overflow-hidden rounded-lg border border-line bg-surface text-ink dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark', {
+        '--sch-col': `min(${resourceWidth}px, 34vw)`,
+      })}
     >
       {bar}
-      <div ref={scrollRef} className="relative overflow-auto" style={{ maxHeight: height }}>
+      <div ref={scrollRef} {...part('body', 'relative overflow-auto', { maxHeight: height })}>
         {view === 'week' ? renderWeek() : renderDay()}
       </div>
-      {resourceRows.length === 0 && <p className="px-3 py-6 text-center text-sm text-ink/65 dark:text-ink-dark/65">{locale.noResources}</p>}
+      {resourceRows.length === 0 && <p {...part('empty', 'px-3 py-6 text-center text-sm text-ink/65 dark:text-ink-dark/65')}>{locale.noResources}</p>}
+
     </div>
   );
 }

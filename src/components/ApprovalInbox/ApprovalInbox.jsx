@@ -13,6 +13,7 @@ import Tabs from '../Tabs/Tabs.jsx';
 import Tag from '../Tag/Tag.jsx';
 import Tooltip from '../Tooltip/Tooltip.jsx';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 import { formatAmount } from '../BudgetMeter/amount.js';
 import { countTabs, filterInbox, isUrgent, selectionState, toggleAll } from './inboxUtils.js';
 
@@ -63,8 +64,16 @@ const DEFAULT_LOCALE = {
  * @param {number|string} maxHeight               scroll the list inside this height
  * @param {object} locale                       incl. sla / reasonModal: texts passed to the time-left badges
  *                                               and to the reject dialog
+ * @param {(item, actions) => ReactNode} itemRender   own content of a row; the row keeps selection and keyboard
+ *        handling. actions: { approve(), reject(), open(), toggle(), selected, urgent, busy, amount (formatted),
+ *        checkbox, buttons } (checkbox / buttons are the built-in nodes, to reuse)
+ * @param {object} classNames / styles   class / style per part: root, delegation, tabs, count, search, toolbar, list,
+ *        item, item-check, item-body, item-title, item-meta, amount, sla, actions, action, empty
+ *        (parts carry data-slot="approval-inbox-<part>")
+ * Defaults for every ApprovalInbox can come from <ConfigProvider components={{ ApprovalInbox: {...} }}>.
  */
-export default function ApprovalInbox({
+export default function ApprovalInbox(props) {
+  const {
   items = [],
   onApprove,
   onReject,
@@ -75,10 +84,15 @@ export default function ApprovalInbox({
   searchable = true,
   defaultTab = 'all',
   maxHeight,
+  itemRender,
   locale: localeProp,
   className,
   style,
-}) {
+  classNames,
+  styles,
+  ...rest
+  } = useComponentProps('ApprovalInbox', props);
+  const slot = slots('approval-inbox', { className, style, classNames, styles });
   const { Check, Search, X } = useIcons(ICONS);
   const locale = useComponentLocale('ApprovalInbox', DEFAULT_LOCALE, localeProp);
   const fmtLocale = useFormatLocale();
@@ -154,6 +168,40 @@ export default function ApprovalInbox({
   const row = (item, index) => {
     const isSel = selected.includes(item.key);
     const urgent = isUrgent(item, now);
+    const checkbox = (
+      // the whole left cell toggles the selection
+      <div {...slot('item-check', 'flex shrink-0')}>
+        <Checkbox className="h-full px-3 sm:px-4" checked={isSel} onChange={() => toggle(item.key)} aria-label={item.number} tabIndex={-1} />
+      </div>
+    );
+    const buttons = (
+      <div {...slot('actions', 'flex shrink-0 items-center gap-1 pr-3 sm:pr-4')}>
+        <Tooltip title={locale.approveOne(item.number)}>
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label={locale.approveOne(item.number)}
+            disabled={!!busy}
+            onClick={() => approve([item.key])}
+            {...slot('action', cx(iconButton, 'text-success hover:bg-success/10 dark:text-success-light'))}
+          >
+            <Check className="size-4" />
+          </button>
+        </Tooltip>
+        <Tooltip title={locale.rejectOne(item.number)}>
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label={locale.rejectOne(item.number)}
+            disabled={!!busy}
+            onClick={() => setRejecting([item.key])}
+            {...slot('action', cx(iconButton, 'text-danger hover:bg-danger/10 dark:text-danger-light'))}
+          >
+            <X className="size-4" />
+          </button>
+        </Tooltip>
+      </div>
+    );
     return (
       <li
         key={item.key}
@@ -163,68 +211,60 @@ export default function ApprovalInbox({
         aria-label={[item.type, item.number, item.title].filter(Boolean).join(' ')}
         onKeyDown={(e) => onRowKey(e, item, index)}
         onFocus={(e) => e.target === e.currentTarget && setFocusKey(item.key)}
-        className={cx(
-          'group/row flex items-stretch border-b border-line outline-none last:border-b-0 focus-visible:bg-primary/[0.06] focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-inset dark:border-line-dark',
-          isSel ? 'bg-primary/[0.06]' : 'hover:bg-black/[0.025] dark:hover:bg-white/[0.04]'
+        {...slot(
+          'item',
+          cx(
+            'group/row flex items-stretch border-b border-line outline-none last:border-b-0 focus-visible:bg-primary/[0.06] focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-inset dark:border-line-dark',
+            isSel ? 'bg-primary/[0.06]' : 'hover:bg-black/[0.025] dark:hover:bg-white/[0.04]'
+          )
         )}
       >
-        {/* the whole left cell toggles the selection */}
-        <div className="flex shrink-0">
-          <Checkbox className="h-full px-3 sm:px-4" checked={isSel} onChange={() => toggle(item.key)} aria-label={item.number} tabIndex={-1} />
-        </div>
-        <div role="button" tabIndex={-1} onClick={() => onOpen?.(item)} className="flex min-w-0 flex-1 cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 py-3 pr-2">
-          <div className="min-w-0 flex-1 basis-56">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-              {item.type && <span className="text-xs font-medium text-ink/65 uppercase dark:text-ink-dark/65">{item.type}</span>}
-              <span className="font-medium">{item.number}</span>
-              {urgent && <Tag color="error">{locale.urgent}</Tag>}
-              {item.delegatedFrom && <Tag color="processing">{locale.from(item.delegatedFrom)}</Tag>}
+        {itemRender ? (
+          itemRender(item, {
+            approve: () => approve([item.key]),
+            reject: () => setRejecting([item.key]),
+            open: () => onOpen?.(item),
+            toggle: () => toggle(item.key),
+            selected: isSel,
+            urgent,
+            busy: !!busy,
+            amount: item.amount != null ? money(item.amount, item) : undefined,
+            checkbox,
+            buttons,
+          })
+        ) : (
+          <>
+            {checkbox}
+            <div role="button" tabIndex={-1} onClick={() => onOpen?.(item)} {...slot('item-body', 'flex min-w-0 flex-1 cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 py-3 pr-2')}>
+              <div className="min-w-0 flex-1 basis-56">
+                <div {...slot('item-title', 'flex flex-wrap items-center gap-x-2 gap-y-0.5')}>
+                  {item.type && <span className="text-xs font-medium text-ink/65 uppercase dark:text-ink-dark/65">{item.type}</span>}
+                  <span className="font-medium">{item.number}</span>
+                  {urgent && <Tag color="error">{locale.urgent}</Tag>}
+                  {item.delegatedFrom && <Tag color="processing">{locale.from(item.delegatedFrom)}</Tag>}
+                </div>
+                <div {...slot('item-meta', 'truncate text-sm text-ink/70 dark:text-ink-dark/70')}>
+                  {item.title}
+                  {item.requester && <span className="text-ink/65 dark:text-ink-dark/65"> · {locale.by(item.requester)}</span>}
+                </div>
+              </div>
+              {item.amount != null && <div {...slot('amount', 'font-medium whitespace-nowrap tabular-nums')}>{money(item.amount, item)}</div>}
+              {item.deadline && (
+                <div {...slot('sla', 'w-32 shrink-0')}>
+                  <SlaBadge deadline={item.deadline} start={item.submittedAt} variant="text" locale={locale.sla} />
+                </div>
+              )}
             </div>
-            <div className="truncate text-sm text-ink/70 dark:text-ink-dark/70">
-              {item.title}
-              {item.requester && <span className="text-ink/65 dark:text-ink-dark/65"> · {locale.by(item.requester)}</span>}
-            </div>
-          </div>
-          {item.amount != null && <div className="font-medium whitespace-nowrap tabular-nums">{money(item.amount, item)}</div>}
-          {item.deadline && (
-            <div className="w-32 shrink-0">
-              <SlaBadge deadline={item.deadline} start={item.submittedAt} variant="text" locale={locale.sla} />
-            </div>
-          )}
-        </div>
-        <div className="flex shrink-0 items-center gap-1 pr-3 sm:pr-4">
-          <Tooltip title={locale.approveOne(item.number)}>
-            <button
-              type="button"
-              tabIndex={-1}
-              aria-label={locale.approveOne(item.number)}
-              disabled={!!busy}
-              onClick={() => approve([item.key])}
-              className={cx(iconButton, 'text-success hover:bg-success/10 dark:text-success-light')}
-            >
-              <Check className="size-4" />
-            </button>
-          </Tooltip>
-          <Tooltip title={locale.rejectOne(item.number)}>
-            <button
-              type="button"
-              tabIndex={-1}
-              aria-label={locale.rejectOne(item.number)}
-              disabled={!!busy}
-              onClick={() => setRejecting([item.key])}
-              className={cx(iconButton, 'text-danger hover:bg-danger/10 dark:text-danger-light')}
-            >
-              <X className="size-4" />
-            </button>
-          </Tooltip>
-        </div>
+            {buttons}
+          </>
+        )}
       </li>
     );
   };
 
   const list = (
     <div className="overflow-hidden rounded-lg border border-line bg-surface dark:border-line-dark dark:bg-surface-dark">
-      <div className="flex min-h-12 flex-wrap items-center gap-3 border-b border-line bg-page px-3 py-2 sm:px-4 dark:border-line-dark dark:bg-page-dark">
+      <div {...slot('toolbar', 'flex min-h-12 flex-wrap items-center gap-3 border-b border-line bg-page px-3 py-2 sm:px-4 dark:border-line-dark dark:bg-page-dark')}>
         <Checkbox
           checked={selState === 'all'}
           indeterminate={selState === 'some'}
@@ -252,11 +292,13 @@ export default function ApprovalInbox({
         )}
       </div>
       {visible.length ? (
-        <ul aria-label={locale.list} className="overflow-y-auto" style={maxHeight ? { maxHeight } : undefined}>
+        <ul aria-label={locale.list} {...slot('list', 'overflow-y-auto', maxHeight ? { maxHeight } : undefined)}>
           {visible.map(row)}
         </ul>
       ) : (
-        <Empty className="py-10" description={query ? locale.emptySearch : locale.empty} />
+        <div {...slot('empty', 'py-10')}>
+          <Empty description={query ? locale.emptySearch : locale.empty} />
+        </div>
       )}
     </div>
   );
@@ -266,7 +308,7 @@ export default function ApprovalInbox({
     label: (
       <span className="inline-flex items-center gap-1.5">
         {locale.tabs[key]}
-        <span className="rounded-full bg-black/[0.07] px-1.5 text-xs text-ink/75 tabular-nums dark:bg-white/12 dark:text-ink-dark/75">{counts[key]}</span>
+        <span {...slot('count', 'rounded-full bg-black/[0.07] px-1.5 text-xs text-ink/75 tabular-nums dark:bg-white/12 dark:text-ink-dark/75')}>{counts[key]}</span>
       </span>
     ),
     children: key === tab ? list : null,
@@ -275,9 +317,11 @@ export default function ApprovalInbox({
   const rejectingItems = rejecting ? items.filter((i) => rejecting.includes(i.key)) : [];
 
   return (
-    <div className={cx('grid gap-3 text-ink dark:text-ink-dark', className)} style={style}>
+    <div {...rest} {...slot('root', 'grid gap-3 text-ink dark:text-ink-dark')}>
       {delegation && (
         <Alert
+          className={slot.cls('delegation')}
+          style={slot.sty('delegation')}
           type="warning"
           message={locale.delegationTitle}
           description={locale.delegationText(delegation.to, delegation.until)}
@@ -291,6 +335,8 @@ export default function ApprovalInbox({
         />
       )}
       <Tabs
+        className={slot.cls('tabs')}
+        style={slot.sty('tabs')}
         type="line"
         items={tabItems}
         activeKey={tab}
@@ -306,7 +352,8 @@ export default function ApprovalInbox({
               aria-label={locale.search}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="w-56"
+              className={slot.cls('search', 'w-56')}
+              style={slot.sty('search')}
             />
           ) : undefined
         }

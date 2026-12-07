@@ -2,7 +2,7 @@ import { createContext, memo, useCallback, useContext, useEffect, useLayoutEffec
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown, ChevronUp, Columns3, Download, Filter, Minus, Plus, Printer, X } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { PADDING_Y, cx, unless } from '../../lib/cx.js';
+import { cx, tw } from '../../lib/cx.js';
 import ChoiceBox from '../../lib/choiceBox.jsx';
 import { getFocusable, moveFocus, trapTab } from '../../lib/focus.js';
 import { inNestedPopup, useEscapeLayer } from '../../lib/overlay.js';
@@ -17,6 +17,7 @@ import Button from '../Button/Button.jsx';
 import CheckboxField from '../Checkbox/Checkbox.jsx';
 import Popover from '../Popover/Popover.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 import { downloadBytes, writeXlsx } from '../../lib/xlsx/xlsx.js';
 import { averageHeight, buildOffsets, visibleRange } from './virtualUtils.js';
 import {
@@ -233,7 +234,7 @@ const panelClass =
   'z-[1050] overflow-hidden rounded-md border border-line bg-surface text-sm text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark';
 
 /** Filter dropdown: checkbox list + Reset / OK. */
-function FilterDropdown({ column, value, onConfirm, locale }) {
+function FilterDropdown({ column, value, onConfirm, locale, slot }) {
   const { Filter } = useIcons(ICONS);
   const [draft, setDraft] = useState(value);
   const { open, pos, close, toggle, buttonRef, panelRef } = usePopover({ onOpen: () => setDraft(value) });
@@ -249,9 +250,12 @@ function FilterDropdown({ column, value, onConfirm, locale }) {
         aria-label={locale.filterTitle}
         aria-expanded={open}
         onClick={toggle}
-        className={cx(
-          'ml-1 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded transition-colors hover:bg-black/5 dark:hover:bg-white/10',
-          active ? 'text-primary dark:text-primary-light' : 'text-ink/65 dark:text-ink-dark/65'
+        {...slot(
+          'filter',
+          cx(
+            'ml-1 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded transition-colors hover:bg-black/5 dark:hover:bg-white/10',
+            active ? 'text-primary dark:text-primary-light' : 'text-ink/65 dark:text-ink-dark/65'
+          )
         )}
       >
         <Filter className={cx('size-3.5', active && 'fill-current')} />
@@ -476,6 +480,17 @@ function Spacer({ height, colSpan }) {
   );
 }
 
+/** Part props (data-slot, className, style) with props given by onHeaderRow / onHeaderCell on top. */
+function mergeOwn(part, own) {
+  if (!own) return part;
+  return {
+    ...part,
+    ...own,
+    className: own.className ? tw(part.className, own.className) : part.className,
+    style: own.style ? { ...part.style, ...own.style } : part.style,
+  };
+}
+
 /** Square +/- button of an expandable row. */
 function ExpandIcon({ expanded, onClick, label }) {
   const { Minus, Plus } = useIcons(ICONS);
@@ -505,7 +520,8 @@ function ExpandIcon({ expanded, onClick, label }) {
  * @param {boolean|'menu'} filterRow  filter row below the header; 'menu' adds an operator menu button per cell
  * @param {(pageData) => ReactNode} title   content above the table
  * @param {(pageData) => ReactNode} footer  content below the table
- * @param {(record, index) => object} onRow props for each <tr>, e.g. { onClick }
+ * @param {(record, index) => object} onRow props for each <tr>, e.g. { onClick, onDoubleClick, className, style }
+ * @param {(columns, index) => object} onHeaderRow  props for a header <tr> (index 0 = titles, 1 = filter row)
  * @param {string|(record, index) => string} rowClassName  classes for a body row, e.g. 'bg-warning/15' to mark
  *                                    low stock. A background shows on fixed columns too and stays under the
  *                                    stripe / hover / selected tint
@@ -536,8 +552,17 @@ function ExpandIcon({ expanded, onClick, label }) {
  *                                    thousands of rows; needs scroll.y (480 when missing). Rows may differ in
  *                                    height (expanded rows, groups): each is measured once it has been shown
  * @param {boolean|{title?}} printable   toolbar button that prints the filtered, sorted rows as a plain table
+ * @param {object} classNames / styles   class / style per part: root, title, toolbar, container, scroll, table,
+ *                                    thead, header-row, header-cell, filter-row, filter-cell, sorter, filter,
+ *                                    tbody, row, cell, selection, expand, expanded-row, expanded-cell, group-row,
+ *                                    subtotal-row, empty, summary, footer, pagination, loading
+ *                                    (parts carry data-slot="table-<part>")
+ * Column extras: className (header and body cells), onCell(record, index) -> <td> props (className, style,
+ * onClick, colSpan / rowSpan; 0 hides the cell), onHeaderCell(column) -> <th> props.
+ * Defaults for every Table can come from <ConfigProvider components={{ Table: {...} }}>.
  */
-export default function Table({
+export default function Table(props) {
+  const {
   dataSource = [],
   columns = [],
   rowKey = 'key',
@@ -567,9 +592,16 @@ export default function Table({
   exportable = false,
   printable = false,
   virtual = false,
+  onHeaderRow,
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledby,
-}) {
+  className,
+  style,
+  classNames,
+  styles,
+  ...rest // id, data-* reach the root element
+  } = useComponentProps('Table', props);
+  const slot = slots('table', { className, style, classNames, styles });
   // texts: defaults < ConfigProvider locale.Table < locale prop (filterOperators merge per operator)
   const { ChevronDown, ChevronUp, Columns3, Download, Printer } = useIcons(ICONS);
   const locale = useComponentLocale('Table', DEFAULT_LOCALE, localeProp);
@@ -741,7 +773,7 @@ export default function Table({
   };
   const visibleCount = cols.length;
   const toolbar = hasToolbar && (
-    <div className="ml-auto flex flex-wrap items-center gap-2">
+    <div {...slot('toolbar', 'ml-auto flex flex-wrap items-center gap-2')}>
       {columnChooser && (
         <Popover
           trigger="click"
@@ -1109,13 +1141,59 @@ export default function Table({
     heights.current.clear();
   }, [dataSource]);
 
+  // Part classes / styles may arrive as new objects on every render (inline literals, a ConfigProvider
+  // preset merged under the props): their content, not their identity, decides when rows re-render.
+  const partsKey = classNames || styles ? JSON.stringify([classNames, styles]) : '';
+
   // Rows already on screen skip re-rendering while only the scroll position changes: this object
   // changes whenever anything a row shows could have changed (props from the parent, table state).
   const rowVersion = useMemo(
     () => ({}),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [dataSource, columns, rowSelection, onRow, rowClassName, expandable, size, bordered, striped, variant, locale, widths, ping, resized, frozen, hiddenKeys, selectedKeys, expandedKeys, collapsedGroups, groupBy, groupRender, rowKey, current, pageSize, items]
+    [dataSource, columns, rowSelection, onRow, rowClassName, expandable, size, bordered, striped, variant, locale, widths, ping, resized, frozen, hiddenKeys, selectedKeys, expandedKeys, collapsedGroups, groupBy, groupRender, rowKey, current, pageSize, items, partsKey]
   );
+
+  // --- per-part classes, worked out once per render (not per row / cell) ---
+  const cellBase = cx(cellBorder, pad);
+  /** Body cell class + style of every column: the column's place (align, fixed side) never changes per row. */
+  const bodyCells = cols.map((c, ci) => {
+    const fx = fixedCell(lead + ci, 'body');
+    const base = cx(
+      cellBase,
+      alignClass[c.align ?? 'left'],
+      // locked widths: content that cannot wrap is clipped instead of spilling over
+      c.ellipsis ? 'max-w-0 truncate' : detachedWidth && 'overflow-hidden break-words',
+      fx.className
+    );
+    const cls = slot.cls('cell', base);
+    return { className: c.className ? tw(cls, c.className) : cls, style: slot.sty('cell', fx.style) };
+  });
+  /** Selection / expand cell (header or body): the cell part, then its own part on top. */
+  const leadCell = (part, index, where, base) => {
+    const fx = fixedCell(index, where);
+    const cellPart = where === 'head' ? 'header-cell' : 'cell';
+    return {
+      'data-slot': `table-${part}`,
+      className: tw(cx(base, fx.className), classNames?.[cellPart], classNames?.[part]) || undefined,
+      style: styles?.[cellPart] || styles?.[part] ? { ...fx.style, ...styles?.[cellPart], ...styles?.[part] } : fx.style,
+    };
+  };
+  const selBody = rowSelection ? leadCell('selection', selIndex, 'body', cx(cellBase, 'text-center')) : null;
+  const expBody = showExpandColumn ? leadCell('expand', expIndex, 'body', cx(cellBase, 'text-center')) : null;
+  const rowStyle = styles?.row;
+  const rowCls = {}; // state classes (selected / stripe / clickable) -> merged with classNames.row
+  const rowClassOf = (selected, stripe, clickable) => {
+    const k = `${+selected}${+stripe}${+clickable}`;
+    return (rowCls[k] ??= slot.cls(
+      'row',
+      cx(
+        'group/row',
+        // one base value of --row-ov per row (two would compete in the stylesheet), hover on top
+        selected ? ROW_SELECTED : cx(stripe ? ROW_STRIPE : ROW_BASE, ROW_HOVER),
+        clickable && 'cursor-pointer'
+      )
+    ));
+  };
 
   /** One body row (<tr>) of any kind. n = position among all body items (for aria-rowindex). */
   const renderItem = (item, n) => {
@@ -1124,7 +1202,7 @@ export default function Table({
       const rows = groupMap.get(item.key) ?? [];
       const collapsed = collapsedGroups.includes(item.key);
       return (
-        <tr key={item.vkey} data-vkey={item.vkey} aria-rowindex={rowIndex} className="bg-page/70 dark:bg-white/[0.03]">
+        <tr key={item.vkey} data-vkey={item.vkey} aria-rowindex={rowIndex} {...slot('group-row', 'bg-page/70 dark:bg-white/[0.03]')}>
           <td colSpan={colCount} className={cx('border-b border-line dark:border-line-dark', pad)}>
             <button
               type="button"
@@ -1146,7 +1224,7 @@ export default function Table({
       const rows = groupMap.get(item.key) ?? [];
       const labelAt = cols.findIndex((c) => !c.aggregate);
       return (
-        <tr key={item.vkey} data-vkey={item.vkey} aria-rowindex={rowIndex} className="bg-page/40 font-semibold dark:bg-white/[0.02]">
+        <tr key={item.vkey} data-vkey={item.vkey} aria-rowindex={rowIndex} {...slot('subtotal-row', 'bg-page/40 font-semibold dark:bg-white/[0.02]')}>
           {lead > 0 && <td colSpan={lead} className={cx(cellBorder, pad)} />}
           {cols.map((c, ci) => (
             <td key={c._key} className={cx(cellBorder, pad, alignClass[c.align ?? 'left'], 'tabular-nums')}>
@@ -1159,8 +1237,8 @@ export default function Table({
     const { record, index: i, key } = item;
     if (item.type === 'expanded') {
       return (
-        <tr key={item.vkey} data-vkey={item.vkey} aria-rowindex={rowIndex}>
-          <td colSpan={colCount} className={cx(cellBorder, pad, 'bg-page/60 dark:bg-page-dark/60')}>
+        <tr key={item.vkey} data-vkey={item.vkey} aria-rowindex={rowIndex} {...slot('expanded-row')}>
+          <td colSpan={colCount} {...slot('expanded-cell', cx(cellBase, 'bg-page/60 dark:bg-page-dark/60'))}>
             {expandable.expandedRowRender(record, i, 0, true)}
           </td>
         </tr>
@@ -1179,6 +1257,7 @@ export default function Table({
         key={item.vkey}
         data-vkey={item.vkey}
         aria-rowindex={rowIndex}
+        data-slot="table-row"
         {...rowProps}
         onClick={
           byClick
@@ -1189,17 +1268,11 @@ export default function Table({
             : rowProps.onClick
         }
         aria-selected={rowSelection ? selected : undefined}
-        className={cx(
-          'group/row',
-          // one base value of --row-ov per row (two would compete in the stylesheet), hover on top
-          selected ? ROW_SELECTED : cx(stripe ? ROW_STRIPE : ROW_BASE, ROW_HOVER),
-          (rowProps.onClick || byClick) && 'cursor-pointer',
-          rowClass,
-          rowProps.className
-        )}
+        className={cx(rowClassOf(selected, stripe, !!(rowProps.onClick || byClick)), rowClass, rowProps.className)}
+        style={rowStyle && rowProps.style ? { ...rowStyle, ...rowProps.style } : (rowProps.style ?? rowStyle)}
       >
         {rowSelection && (
-          <td className={cx(cellBorder, pad, 'text-center', fixedCell(selIndex, 'body').className)} style={fixedCell(selIndex, 'body').style}>
+          <td {...selBody}>
             <Checkbox
               type={isRadio ? 'radio' : 'checkbox'}
               aria-label={locale.selectRow}
@@ -1211,7 +1284,7 @@ export default function Table({
           </td>
         )}
         {showExpandColumn && (
-          <td className={cx(cellBorder, pad, 'text-center', fixedCell(expIndex, 'body').className)} style={fixedCell(expIndex, 'body').style}>
+          <td {...expBody}>
             {expandableRow && (
               <ExpandIcon
                 expanded={expanded}
@@ -1225,22 +1298,20 @@ export default function Table({
           </td>
         )}
         {cols.map((c, ci) => {
-          const fx = fixedCell(lead + ci, 'body');
+          const own = c.onCell?.(record, i);
+          // colSpan / rowSpan 0: another cell spans over this one
+          if (own && (own.colSpan === 0 || own.rowSpan === 0)) return null;
+          const bc = bodyCells[ci];
           const value = getValue(record, c.dataIndex);
           const content = c.render ? c.render(value, record, i) : value;
           return (
             <td
               key={c._key}
               title={c.ellipsis && typeof content !== 'object' ? String(content ?? '') : undefined}
-              className={cx(
-                cellBorder,
-                pad,
-                alignClass[c.align ?? 'left'],
-                // locked widths: content that cannot wrap is clipped instead of spilling over
-                c.ellipsis ? 'max-w-0 truncate' : detachedWidth && 'overflow-hidden break-words',
-                fx.className
-              )}
-              style={fx.style}
+              data-slot="table-cell"
+              {...own}
+              className={own?.className ? tw(bc.className, own.className) : bc.className}
+              style={own?.style ? { ...bc.style, ...own.style } : bc.style}
             >
               {content}
             </td>
@@ -1250,42 +1321,47 @@ export default function Table({
     );
   };
 
+  const sorterSlot = slot('sorter', 'inline-flex cursor-pointer items-center gap-1.5 [text-transform:inherit] hover:text-primary dark:hover:text-primary-light');
+
   return (
     // isolate: the sticky header, fixed columns and loading overlay (z-10..20) stay below a sticky page header
-    <div className="isolate text-sm text-ink dark:text-ink-dark">
+    <div {...rest} {...slot('root', 'isolate text-sm text-ink dark:text-ink-dark')}>
       {(title || hasToolbar) && (
-        <div className={cx('flex flex-wrap items-center gap-2', bordered ? 'rounded-t-md border border-b-0 border-line px-3 py-2 dark:border-line-dark' : 'mb-2')}>
+        <div {...slot('title', cx('flex flex-wrap items-center gap-2', bordered ? 'rounded-t-md border border-b-0 border-line px-3 py-2 dark:border-line-dark' : 'mb-2'))}>
           {title?.(pageData)}
           {toolbar}
         </div>
       )}
 
       <div
-        className={cx(
-          'relative overflow-hidden bg-surface dark:bg-surface-dark',
-          bordered ? 'border border-line dark:border-line-dark' : 'rounded-md',
-          bordered && !title && !hasToolbar && 'rounded-t-md',
-          bordered && !footer && 'rounded-b-md'
+        {...slot(
+          'container',
+          cx(
+            'relative overflow-hidden bg-surface dark:bg-surface-dark',
+            bordered ? 'border border-line dark:border-line-dark' : 'rounded-md',
+            bordered && !title && !hasToolbar && 'rounded-t-md',
+            bordered && !footer && 'rounded-b-md'
+          )
         )}
       >
         <div
           ref={scrollRef}
           onScroll={hasFixed || virtualOpt ? onScroll : undefined}
-          className="overflow-auto"
-          style={scrollY ? { maxHeight: scrollY } : undefined}
+          {...slot('scroll', 'overflow-auto', scrollY ? { maxHeight: scrollY } : undefined)}
         >
           <table
             aria-label={ariaLabel}
             aria-labelledby={ariaLabelledby}
             aria-rowcount={virtualOpt ? items.length + headerRows : undefined}
-            className={cx('border-separate border-spacing-0', !detachedWidth && 'w-full')}
-            style={
+            {...slot(
+              'table',
+              cx('border-separate border-spacing-0', !detachedWidth && 'w-full'),
               detachedWidth
                 ? { width: detachedWidth, tableLayout: 'fixed' }
                 : tableMinWidth
                   ? { minWidth: tableMinWidth }
                   : undefined
-            }
+            )}
           >
             <colgroup>
               {rowSelection && <col style={{ width: 48 }} />}
@@ -1294,10 +1370,10 @@ export default function Table({
                 <col key={c._key} style={widthOf(c) ? { width: widthOf(c) } : undefined} />
               ))}
             </colgroup>
-            <thead ref={theadRef} className={cx('sticky top-0 z-10', headBg)}>
-              <tr ref={headRowRef}>
+            <thead ref={theadRef} {...slot('thead', cx('sticky top-0 z-10', headBg))}>
+              <tr ref={headRowRef} {...mergeOwn(slot('header-row'), onHeaderRow?.(cols, 0))}>
                 {rowSelection && (
-                  <th className={cx(cellBorder, pad, 'text-center', fixedCell(selIndex, 'head').className)} style={fixedCell(selIndex, 'head').style}>
+                  <th {...leadCell('selection', selIndex, 'head', cx(cellBase, 'text-center'))}>
                     {!isRadio && (
                       <Checkbox
                         aria-label={locale.selectAll}
@@ -1309,7 +1385,7 @@ export default function Table({
                   </th>
                 )}
                 {showExpandColumn && (
-                  <th className={cx(cellBorder, pad, 'text-center', fixedCell(expIndex, 'head').className)} style={fixedCell(expIndex, 'head').style}>
+                  <th {...leadCell('expand', expIndex, 'head', cx(cellBase, 'text-center'))}>
                     {expandable.columnTitle}
                   </th>
                 )}
@@ -1317,28 +1393,32 @@ export default function Table({
                   const fx = fixedCell(lead + ci, 'head');
                   const order = sorter?.columnKey === c._key ? sorter.order : null;
                   const align = alignClass[c.align ?? 'left'];
+                  const th = slot(
+                    'header-cell',
+                    cx(
+                      cellBase,
+                      align,
+                      'font-semibold whitespace-nowrap',
+                      'text-xs tracking-wide text-ink/65 uppercase shadow-[inset_0_-1px_0_rgb(0_0_0/0.12)] dark:text-ink-dark/65 dark:shadow-[inset_0_-1px_0_rgb(255_255_255/0.15)]',
+                      detachedWidth && 'overflow-hidden',
+                      // the resize handle is positioned against the cell; a fixed cell is already sticky
+                      fx.className ?? (canResize(c) && 'relative')
+                    ),
+                    fx.style
+                  );
+                  if (c.className) th.className = tw(th.className, c.className);
                   return (
                     <th
                       key={c._key}
                       aria-sort={order ? (order === 'ascend' ? 'ascending' : 'descending') : undefined}
-                      className={cx(
-                        cellBorder,
-                        pad,
-                        align,
-                        'font-semibold whitespace-nowrap',
-                        'text-xs tracking-wide text-ink/65 uppercase shadow-[inset_0_-1px_0_rgb(0_0_0/0.12)] dark:text-ink-dark/65 dark:shadow-[inset_0_-1px_0_rgb(255_255_255/0.15)]',
-                        detachedWidth && 'overflow-hidden',
-                        // the resize handle is positioned against the cell; a fixed cell is already sticky
-                        fx.className ?? (canResize(c) && 'relative')
-                      )}
-                      style={fx.style}
+                      {...mergeOwn(th, c.onHeaderCell?.(c))}
                     >
                       <div className={cx('flex items-center', c.align === 'right' ? 'justify-end' : c.align === 'center' && 'justify-center')}>
                         {c.sorter ? (
                           <button
                             type="button"
                             onClick={() => toggleSort(c)}
-                            className="inline-flex cursor-pointer items-center gap-1.5 [text-transform:inherit] hover:text-primary dark:hover:text-primary-light"
+                            {...sorterSlot}
                           >
                             {c.title}
                             <span className="flex flex-col text-ink/65 dark:text-ink-dark/65" aria-hidden="true">
@@ -1355,6 +1435,7 @@ export default function Table({
                             value={filters[c._key] ?? []}
                             onConfirm={(values) => confirmFilter(c, values)}
                             locale={locale}
+                            slot={slot}
                           />
                         )}
                       </div>
@@ -1383,14 +1464,13 @@ export default function Table({
                 })}
               </tr>
               {filterRow && (
-                <tr>
-                  {rowSelection && <th className={cx(cellBorder, 'px-2 py-1.5', fixedCell(selIndex, 'head').className)} style={fixedCell(selIndex, 'head').style} />}
-                  {showExpandColumn && <th className={cx(cellBorder, 'px-2 py-1.5', fixedCell(expIndex, 'head').className)} style={fixedCell(expIndex, 'head').style} />}
+                <tr {...mergeOwn(slot('filter-row'), onHeaderRow?.(cols, 1))}>
+                  {rowSelection && <th {...slot('filter-cell', cx(cellBorder, 'px-2 py-1.5', fixedCell(selIndex, 'head').className), fixedCell(selIndex, 'head').style)} />}
+                  {showExpandColumn && <th {...slot('filter-cell', cx(cellBorder, 'px-2 py-1.5', fixedCell(expIndex, 'head').className), fixedCell(expIndex, 'head').style)} />}
                   {cols.map((c, ci) => (
                     <th
                       key={c._key}
-                      className={cx(cellBorder, 'px-2 py-1.5 text-left font-normal', fixedCell(lead + ci, 'head').className)}
-                      style={fixedCell(lead + ci, 'head').style}
+                      {...slot('filter-cell', cx(cellBorder, 'px-2 py-1.5 text-left font-normal', fixedCell(lead + ci, 'head').className), fixedCell(lead + ci, 'head').style)}
                     >
                       {c.dataIndex !== undefined && c.filterType !== false && (
                         <FilterCell
@@ -1406,10 +1486,10 @@ export default function Table({
                 </tr>
               )}
             </thead>
-            <tbody className={cx(bordered && !summary && '[&>tr:last-child>td]:border-b-0')}>
+            <tbody {...slot('tbody', cx(bordered && !summary && '[&>tr:last-child>td]:border-b-0'))}>
               {pageData.length === 0 ? (
                 <tr>
-                  <td colSpan={colCount} className="border-b border-line px-4 py-6 dark:border-line-dark">
+                  <td colSpan={colCount} {...slot('empty', 'border-b border-line px-4 py-6 dark:border-line-dark')}>
                     <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={locale.emptyText} />
                   </td>
                 </tr>
@@ -1426,7 +1506,7 @@ export default function Table({
               )}
             </tbody>
             {summary && (
-              <tfoot>
+              <tfoot {...slot('summary')}>
                 <SummaryContext.Provider value={{ pad, cellBorder, fixed: false }}>{summary(pageData)}</SummaryContext.Provider>
               </tfoot>
             )}
@@ -1434,14 +1514,14 @@ export default function Table({
         </div>
 
         {loading && (
-          <div className="absolute inset-0 z-20 flex items-center justify-center bg-surface/60 dark:bg-surface-dark/60">
+          <div {...slot('loading', 'absolute inset-0 z-20 flex items-center justify-center bg-surface/60 dark:bg-surface-dark/60')}>
             <Spin />
           </div>
         )}
       </div>
 
       {footer && (
-        <div className={cx('bg-page px-4 py-3 dark:bg-page-dark', bordered ? 'rounded-b-md border border-t-0 border-line dark:border-line-dark' : 'mt-0')}>
+        <div {...slot('footer', cx('bg-page px-4 py-3 dark:bg-page-dark', bordered ? 'rounded-b-md border border-t-0 border-line dark:border-line-dark' : 'mt-0'))}>
           {footer(pageData)}
         </div>
       )}
@@ -1455,7 +1535,8 @@ export default function Table({
           total={total}
           onChange={changePage}
           locale={{ itemsPerPage: locale.itemsPerPage, prevPage: locale.prevPage, nextPage: locale.nextPage, ...pagination.locale }}
-          className={cx(unless(pagination.className, 'py-3', PADDING_Y), pagination.className)}
+          className={tw(slot.cls('pagination', 'py-3'), pagination.className)}
+          style={slot.sty('pagination', pagination.style)}
         />
       )}
     </div>

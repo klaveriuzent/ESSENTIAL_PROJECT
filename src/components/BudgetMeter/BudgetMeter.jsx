@@ -5,6 +5,7 @@ import { useIcons } from '../ConfigProvider/icons.js';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
 import { formatAmount, formatPercent } from './amount.js';
 import { computeBudget, sumBudgets } from './budgetUtils.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { CircleAlert };
@@ -29,6 +30,9 @@ const SEGMENTS = {
   request: { bar: 'bg-warning', swatch: 'bg-warning', striped: true },
 };
 const STRIPES = { backgroundImage: 'repeating-linear-gradient(135deg, rgba(255,255,255,0.45) 0 3px, transparent 3px 7px)' };
+const THEME = ['primary', 'secondary', 'success', 'danger', 'warning', 'info'];
+/** own segment color (theme name or CSS color) as an inline background, else nothing */
+const colorStyle = (c) => (c ? { backgroundColor: THEME.includes(c) ? `var(--color-${c})` : c } : null);
 
 /** The amount formatter: the `formatter` prop, else the ConfigProvider number / currency format. */
 function useFormatter(formatter) {
@@ -50,9 +54,14 @@ function useFormatter(formatter) {
  * @param {(value) => string} formatter   amount format (default: ConfigProvider locale, else plain number)
  * @param {'default'|'small'} size        small: a thin bar with one line of text, for table cells
  * @param {boolean} showLegend   default true (size default)
+ * @param {{ actual?, committed?, request? }} colors   own color per segment (theme name or CSS color), bar and legend
  * @param {object} locale
+ * @param {object} classNames / styles   class / style per part: root, header, title, description, total, bar, segment,
+ *        over, marker, alert, legend, legend-item, swatch, value (parts carry data-slot="budget-meter-<part>")
+ * Defaults for every BudgetMeter can come from <ConfigProvider components={{ BudgetMeter: {...} }}>.
  */
-export default function BudgetMeter({
+export default function BudgetMeter(props) {
+  const {
   budget,
   actual,
   committed,
@@ -63,10 +72,15 @@ export default function BudgetMeter({
   formatter,
   size = 'default',
   showLegend = true,
+  colors,
   locale: localeProp,
   className,
   style,
-}) {
+  classNames,
+  styles,
+  ...rest
+  } = useComponentProps('BudgetMeter', props);
+  const slot = slots('budget-meter', { className, style, classNames, styles });
   const { CircleAlert } = useIcons(ICONS);
   const locale = useComponentLocale('BudgetMeter', DEFAULT_LOCALE, localeProp);
   const { format, numberLocale } = useFormatter(formatter);
@@ -87,22 +101,27 @@ export default function BudgetMeter({
       aria-valuemax={b.budget}
       aria-valuenow={Math.min(b.used, b.budget)}
       aria-valuetext={summary}
-      className={cx('relative w-full overflow-hidden rounded-full bg-black/[0.07] dark:bg-white/12', small ? 'h-1.5' : 'h-3')}
+      {...slot('bar', cx('relative w-full overflow-hidden rounded-full bg-black/[0.07] dark:bg-white/12', small ? 'h-1.5' : 'h-3'))}
     >
       {b.segments.map((s) =>
         s.width > 0 ? (
           <span
             key={s.key}
-            className={cx('absolute inset-y-0', SEGMENTS[s.key].bar)}
-            style={{ left: `${s.start}%`, width: `${s.width}%`, ...(SEGMENTS[s.key].striped ? STRIPES : null) }}
+            data-segment={s.key}
+            {...slot('segment', cx('absolute inset-y-0', !colors?.[s.key] && SEGMENTS[s.key].bar), {
+              left: `${s.start}%`,
+              width: `${s.width}%`,
+              ...(SEGMENTS[s.key].striped ? STRIPES : null),
+              ...colorStyle(colors?.[s.key]),
+            })}
           />
         ) : null
       )}
       {b.state === 'over' && (
         <>
           {/* the part past the budget, shaded red */}
-          <span className="absolute inset-y-0 right-0 bg-danger/80" style={{ left: `${b.budgetAt}%`, ...STRIPES }} />
-          <span className="absolute -inset-y-px w-0.5 bg-ink dark:bg-ink-dark" style={{ left: `calc(${b.budgetAt}% - 1px)` }} />
+          <span {...slot('over', 'absolute inset-y-0 right-0 bg-danger/80', { left: `${b.budgetAt}%`, ...STRIPES })} />
+          <span {...slot('marker', 'absolute -inset-y-px w-0.5 bg-ink dark:bg-ink-dark', { left: `calc(${b.budgetAt}% - 1px)` })} />
         </>
       )}
     </div>
@@ -110,8 +129,8 @@ export default function BudgetMeter({
 
   if (small) {
     return (
-      <div className={cx('grid min-w-32 gap-1', className)} style={style}>
-        <div className="flex items-baseline justify-between gap-2 text-xs">
+      <div {...rest} {...slot('root', 'grid min-w-32 gap-1')}>
+        <div {...slot('header', 'flex items-baseline justify-between gap-2 text-xs')}>
           <span className={cx('tabular-nums', b.state === 'over' ? 'font-medium text-danger dark:text-danger-light' : 'text-ink/70 dark:text-ink-dark/70')}>
             {format(b.used)} / {format(b.budget)}
           </span>
@@ -131,18 +150,18 @@ export default function BudgetMeter({
   ];
 
   return (
-    <div className={cx('grid gap-3', className)} style={style}>
+    <div {...rest} {...slot('root', 'grid gap-3')}>
       {(title || description) && (
-        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
+        <div {...slot('header', 'flex flex-wrap items-start justify-between gap-x-4 gap-y-1')}>
           <div className="min-w-0">
             {title && (
-              <div id={labelId} className="font-medium">
+              <div id={labelId} {...slot('title', 'font-medium')}>
                 {title}
               </div>
             )}
-            {description && <div className="text-sm text-ink/65 dark:text-ink-dark/65">{description}</div>}
+            {description && <div {...slot('description', 'text-sm text-ink/65 dark:text-ink-dark/65')}>{description}</div>}
           </div>
-          <div className="text-right">
+          <div {...slot('total', 'text-right')}>
             <div className="text-xs text-ink/65 dark:text-ink-dark/65">{locale.budget}</div>
             <div className="font-semibold tabular-nums">{format(b.budget)}</div>
           </div>
@@ -151,30 +170,30 @@ export default function BudgetMeter({
       {bar}
       {stateText && (
         <div
-          className={cx(
-            'flex items-center gap-1.5 text-sm font-medium',
-            b.state === 'over' ? 'text-danger dark:text-danger-light' : 'text-amber-700 dark:text-warning'
-          )}
+          {...slot('alert', cx('flex items-center gap-1.5 text-sm font-medium', b.state === 'over' ? 'text-danger dark:text-danger-light' : 'text-amber-700 dark:text-warning'))}
         >
           <CircleAlert className="size-4 shrink-0" aria-hidden="true" />
           {stateText}
         </div>
       )}
       {showLegend && (
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">
+        <dl {...slot('legend', 'grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4')}>
           {legend.map(([key, value]) => (
-            <div key={key} className="min-w-0">
+            <div key={key} {...slot('legend-item', 'min-w-0')}>
               <dt className="flex items-center gap-1.5 text-xs text-ink/65 dark:text-ink-dark/65">
-                <span className={cx('size-2.5 shrink-0 rounded-sm', SEGMENTS[key].swatch)} style={SEGMENTS[key].striped ? STRIPES : undefined} aria-hidden="true" />
+                <span
+                  {...slot('swatch', cx('size-2.5 shrink-0 rounded-sm', !colors?.[key] && SEGMENTS[key].swatch), SEGMENTS[key].striped || colors?.[key] ? { ...(SEGMENTS[key].striped ? STRIPES : null), ...colorStyle(colors?.[key]) } : undefined)}
+                  aria-hidden="true"
+                />
                 {locale[key]}
               </dt>
-              <dd className="tabular-nums">
+              <dd {...slot('value', 'tabular-nums')}>
                 {format(value)}
                 {b.budget > 0 && <span className="ml-1 text-xs text-ink/65 dark:text-ink-dark/65">{formatPercent(value / b.budget, numberLocale)}</span>}
               </dd>
             </div>
           ))}
-          <div className="min-w-0">
+          <div {...slot('legend-item', 'min-w-0')}>
             <dt className="flex items-center gap-1.5 text-xs text-ink/65 dark:text-ink-dark/65">
               {b.state === 'over' ? (
                 <span className="size-2.5 shrink-0 rounded-sm bg-danger/80" style={STRIPES} aria-hidden="true" />
@@ -183,7 +202,7 @@ export default function BudgetMeter({
               )}
               {b.state === 'over' ? locale.over : locale.remaining}
             </dt>
-            <dd className={cx('font-medium tabular-nums', b.state === 'over' && 'text-danger dark:text-danger-light')}>
+            <dd {...slot('value', cx('font-medium tabular-nums', b.state === 'over' && 'text-danger dark:text-danger-light'))}>
               {b.state === 'over' ? `−${format(b.over)}` : format(b.remaining)}
             </dd>
           </div>
@@ -199,22 +218,30 @@ export default function BudgetMeter({
  * @param {{ key, title, description?, budget, actual, committed, request }[]} items
  * @param {number} columns       cards per row from medium screens up (default 2)
  * @param {boolean} showTotal    a summary meter over all items
+ * @param {{ actual?, committed?, request? }} colors   own segment colors for every meter
+ * @param {object} classNames / styles   class / style per part: root, total, grid, card
+ *        (parts carry data-slot="budget-meter-list-<part>")
+ * Defaults can come from <ConfigProvider components={{ 'BudgetMeter.List': {...} }}>.
  */
-function BudgetMeterList({ items = [], columns = 2, showTotal = false, warnAt, formatter, locale: localeProp, className, style }) {
+function BudgetMeterList(props) {
+  const { items = [], columns = 2, showTotal = false, warnAt, formatter, colors, locale: localeProp, className, style, classNames, styles, ...rest } = useComponentProps('BudgetMeter.List', props);
+  const slot = slots('budget-meter-list', { className, style, classNames, styles });
   const locale = useComponentLocale('BudgetMeter', DEFAULT_LOCALE, localeProp);
   const cols = { 1: 'md:grid-cols-1', 2: 'md:grid-cols-2', 3: 'md:grid-cols-3', 4: 'md:grid-cols-4' }[columns] ?? 'md:grid-cols-2';
   const card = 'rounded-lg border border-line bg-surface p-4 dark:border-line-dark dark:bg-surface-dark';
+  const cardCls = slot.cls('card', card);
+  const cardSty = slot.sty('card');
   return (
-    <div className={cx('grid gap-4', className)} style={style}>
+    <div {...rest} {...slot('root', 'grid gap-4')}>
       {showTotal && items.length > 1 && (
-        <div className={card}>
-          <BudgetMeter title={locale.total} {...sumBudgets(items)} warnAt={warnAt} formatter={formatter} locale={localeProp} />
+        <div {...slot('total', card)}>
+          <BudgetMeter title={locale.total} {...sumBudgets(items)} warnAt={warnAt} formatter={formatter} colors={colors} locale={localeProp} />
         </div>
       )}
-      <div className={cx('grid grid-cols-1 gap-4', cols)}>
+      <div {...slot('grid', cx('grid grid-cols-1 gap-4', cols))}>
         {items.map(({ key, ...it }) => (
-          <div key={key ?? it.title} className={card}>
-            <BudgetMeter {...it} warnAt={warnAt} formatter={formatter} locale={localeProp} />
+          <div key={key ?? it.title} data-slot="budget-meter-list-card" className={cardCls} style={cardSty}>
+            <BudgetMeter {...it} warnAt={warnAt} formatter={formatter} colors={it.colors ?? colors} locale={localeProp} />
           </div>
         ))}
       </div>

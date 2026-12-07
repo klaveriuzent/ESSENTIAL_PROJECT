@@ -7,6 +7,7 @@ import { arrowStyle, computePosition } from '../../lib/floating.js';
 import { inNestedPopup, useEscapeLayer } from '../../lib/overlay.js';
 import Button from '../Button/Button.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { ChevronDown, ChevronRight };
@@ -51,7 +52,7 @@ function onMenuKeyDown(e) {
   }
 }
 
-function MenuList({ items, menu, selectedKeys, onPick, parentKeys = [], nested = false, autoFocus = false }) {
+function MenuList({ items, menu, selectedKeys, onPick, parentKeys = [], nested = false, autoFocus = false, slot }) {
   const [openSub, setOpenSub] = useState(null);
   const listRef = useRef(null);
 
@@ -74,37 +75,40 @@ function MenuList({ items, menu, selectedKeys, onPick, parentKeys = [], nested =
     <ul
       ref={listRef}
       role="menu"
-      style={nested && fit.top ? { top: fit.top } : undefined}
       onKeyDown={onMenuKeyDown}
-      className={cx(
-        'min-w-40 rounded-md border border-line bg-surface p-1 text-sm text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark',
-        nested && cx('absolute top-0', fit.left ? 'right-full mr-1' : 'left-full ml-1')
+      {...slot(
+        'menu',
+        cx(
+          'min-w-40 rounded-md border border-line bg-surface p-1 text-sm text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark',
+          nested && cx('absolute top-0', fit.left ? 'right-full mr-1' : 'left-full ml-1')
+        ),
+        nested && fit.top ? { top: fit.top } : undefined
       )}
     >
       {items.map((item, i) => {
         if (!item) return null;
-        if (item.type === 'divider') return <li key={`d-${i}`} role="separator" className="my-1 border-t border-line dark:border-line-dark" />;
+        if (item.type === 'divider') return <li key={`d-${i}`} role="separator" {...slot('divider', 'my-1 border-t border-line dark:border-line-dark')} />;
         if (item.type === 'group') {
           return (
-            <li key={item.key ?? `g-${i}`} role="presentation">
-              <div className="px-3 pt-2 pb-1 text-xs text-ink/65 dark:text-ink-dark/65">{item.label}</div>
+            <li key={item.key ?? `g-${i}`} role="presentation" {...slot('group')}>
+              <div {...slot('group-title', 'px-3 pt-2 pb-1 text-xs text-ink/65 dark:text-ink-dark/65')}>{item.label}</div>
               <ul role="group">
                 {item.children?.map((child) => (
-                  <MenuEntry key={child.key} item={child} menu={menu} selectedKeys={selectedKeys} onPick={onPick} parentKeys={parentKeys} openSub={openSub} setOpenSub={setOpenSub} />
+                  <MenuEntry key={child.key} item={child} menu={menu} selectedKeys={selectedKeys} onPick={onPick} parentKeys={parentKeys} openSub={openSub} setOpenSub={setOpenSub} slot={slot} />
                 ))}
               </ul>
             </li>
           );
         }
         return (
-          <MenuEntry key={item.key} item={item} menu={menu} selectedKeys={selectedKeys} onPick={onPick} parentKeys={parentKeys} openSub={openSub} setOpenSub={setOpenSub} />
+          <MenuEntry key={item.key} item={item} menu={menu} selectedKeys={selectedKeys} onPick={onPick} parentKeys={parentKeys} openSub={openSub} setOpenSub={setOpenSub} slot={slot} />
         );
       })}
     </ul>
   );
 }
 
-function MenuEntry({ item, menu, selectedKeys, onPick, parentKeys, openSub, setOpenSub }) {
+function MenuEntry({ item, menu, selectedKeys, onPick, parentKeys, openSub, setOpenSub, slot }) {
   const { ChevronRight } = useIcons(ICONS);
   const hasChildren = item.children?.length > 0;
   const open = openSub === item.key;
@@ -139,11 +143,11 @@ function MenuEntry({ item, menu, selectedKeys, onPick, parentKeys, openSub, setO
             setOpenSub(item.key);
           }
         }}
-        className={itemClass(item.danger, selectedKeys?.includes(item.key), item.disabled)}
+        {...slot('item', itemClass(item.danger, selectedKeys?.includes(item.key), item.disabled))}
       >
         {item.icon}
-        <span className="flex-1">{item.label}</span>
-        {item.extra && <span className="ml-4 text-xs text-ink/65 dark:text-ink-dark/65">{item.extra}</span>}
+        <span {...slot('label', 'flex-1')}>{item.label}</span>
+        {item.extra && <span {...slot('extra', 'ml-4 text-xs text-ink/65 dark:text-ink-dark/65')}>{item.extra}</span>}
         {hasChildren && <ChevronRight className="!size-3.5 text-ink/65 dark:text-ink-dark/65" />}
       </button>
       {hasChildren && open && (
@@ -156,7 +160,7 @@ function MenuEntry({ item, menu, selectedKeys, onPick, parentKeys, openSub, setO
             }
           }}
         >
-          <MenuList items={item.children} menu={menu} selectedKeys={selectedKeys} onPick={onPick} parentKeys={[...parentKeys, item.key]} nested autoFocus={byKeyboard} />
+          <MenuList items={item.children} menu={menu} selectedKeys={selectedKeys} onPick={onPick} parentKeys={[...parentKeys, item.key]} nested autoFocus={byKeyboard} slot={slot} />
         </div>
       )}
     </li>
@@ -172,8 +176,14 @@ function MenuEntry({ item, menu, selectedKeys, onPick, parentKeys, openSub, setO
  * @param {boolean} arrow                   small arrow pointing at the trigger
  * @param {(menuNode) => React.ReactNode} popupRender  wrap / replace the menu (dropdownRender also works)
  * @param {boolean} disabled
+ * @param {string} popupClassName          class for the popup (same as classNames.popup)
+ * @param {object} classNames / styles     class / style per part: root (the trigger wrapper), popup, arrow, menu,
+ *                                         item, label, extra, divider, group, group-title
+ *                                         (parts carry data-slot="dropdown-<part>")
+ * Defaults can come from <ConfigProvider components={{ Dropdown: {...} }}>.
  */
-export default function Dropdown({
+export default function Dropdown(props) {
+  const {
   menu,
   trigger = ['hover'],
   placement = 'bottomLeft',
@@ -183,9 +193,16 @@ export default function Dropdown({
   popupRender,
   dropdownRender,
   disabled = false,
+  popupClassName,
   className,
+  style,
+  classNames: classNamesProp,
+  styles,
   children,
-}) {
+  ...rest
+  } = useComponentProps('Dropdown', props);
+  const classNames = popupClassName ? { ...classNamesProp, popup: cx(classNamesProp?.popup, popupClassName) } : classNamesProp;
+  const slot = slots('dropdown', { className, style, classNames, styles });
   const [innerOpen, setInnerOpen] = useState(false);
   const open = openProp ?? innerOpen;
   const [pos, setPos] = useState(null);
@@ -269,13 +286,14 @@ export default function Dropdown({
     hide();
   };
 
-  const menuNode = menu?.items ? <MenuList items={menu.items} menu={menu} selectedKeys={menu.selectable ? selectedKeys : undefined} onPick={pick} /> : null;
+  const menuNode = menu?.items ? <MenuList items={menu.items} menu={menu} selectedKeys={menu.selectable ? selectedKeys : undefined} onPick={pick} slot={slot} /> : null;
 
   return (
     <>
       <span
+        {...rest}
         ref={triggerRef}
-        className={cx('inline-flex', className)}
+        {...slot('root', 'inline-flex')}
         onMouseEnter={hoverOpen}
         onMouseLeave={hoverClose}
         onClick={(e) => {
@@ -309,11 +327,10 @@ export default function Dropdown({
             ref={popupRef}
             onMouseEnter={() => triggers.includes('hover') && clearTimeout(hoverTimer.current)}
             onMouseLeave={hoverClose}
-            style={{ position: 'fixed', top: pos?.top ?? -9999, left: pos?.left ?? -9999 }}
-            className="z-[1050] transition-opacity duration-100 starting:opacity-0"
+            {...slot('popup', 'z-[1050] transition-opacity duration-100 starting:opacity-0', { position: 'fixed', top: pos?.top ?? -9999, left: pos?.left ?? -9999 })}
           >
             {arrow && pos && (
-              <span aria-hidden="true" {...arrowStyle(pos, 10)} className={cx(arrowStyle(pos).className, 'border border-line bg-surface dark:border-line-dark dark:bg-surface-dark')} />
+              <span aria-hidden="true" {...slot('arrow', cx(arrowStyle(pos).className, 'border border-line bg-surface dark:border-line-dark dark:bg-surface-dark'), arrowStyle(pos, 10).style)} />
             )}
             {/* positioned, so it paints over the inner half of the arrow */}
             <div className="relative">{render ? render(menuNode) : menuNode}</div>

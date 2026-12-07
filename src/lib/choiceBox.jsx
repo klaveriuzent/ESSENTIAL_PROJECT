@@ -18,17 +18,22 @@ const SHAPE = {
 };
 const MARK = 'pointer-events-none absolute inset-0 m-auto text-white opacity-0 transition-opacity';
 
-/** The input plus its mark. Extra props go to the <input>; className to the wrapper. */
-const ChoiceBox = forwardRef(function ChoiceBox({ type = 'checkbox', className, ...props }, ref) {
+/**
+ * The input plus its mark. Extra props go to the <input>; className to the wrapper.
+ * `slot` (optional, from slots() of the component using it) marks the input as part 'control' and the
+ * mark as part 'indicator', so their classNames / styles reach them.
+ */
+const ChoiceBox = forwardRef(function ChoiceBox({ type = 'checkbox', className, slot, ...props }, ref) {
+  const part = (name, base) => (slot ? slot(name, base) : { className: base });
   return (
     <span className={cx('relative inline-flex shrink-0', className)}>
-      <input ref={ref} type={type} className={cx(BASE, SHAPE[type] ?? SHAPE.checkbox)} {...props} />
+      <input ref={ref} type={type} {...part('control', cx(BASE, SHAPE[type] ?? SHAPE.checkbox))} {...props} />
       {type === 'radio' ? (
-        <span aria-hidden="true" className={cx(MARK, 'size-1.5 rounded-full bg-white peer-checked:opacity-100')} />
+        <span aria-hidden="true" {...part('indicator', cx(MARK, 'size-1.5 rounded-full bg-white peer-checked:opacity-100'))} />
       ) : (
         <>
-          <Check aria-hidden="true" strokeWidth={3.5} className={cx(MARK, 'size-3 peer-[:checked:not(:indeterminate)]:opacity-100')} />
-          <Minus aria-hidden="true" strokeWidth={3.5} className={cx(MARK, 'size-3 peer-indeterminate:opacity-100')} />
+          <Check aria-hidden="true" strokeWidth={3.5} {...part('indicator', cx(MARK, 'size-3 peer-[:checked:not(:indeterminate)]:opacity-100'))} />
+          <Minus aria-hidden="true" strokeWidth={3.5} {...part('indicator', cx(MARK, 'size-3 peer-indeterminate:opacity-100'))} />
         </>
       )}
     </span>

@@ -1,5 +1,6 @@
 import { useId, useMemo, useState } from 'react';
-import { ChartFrame, ChartTooltip, DataTable, Legend, fieldMeta, keyboardProps, legendPosition, useHidden } from './ChartFrame.jsx';
+import { ChartFrame, ChartPart, ChartTooltip, DataTable, Legend, fieldMeta, keyboardProps, legendPosition, useHidden } from './ChartFrame.jsx';
+import { useComponentProps } from '../ConfigProvider/componentProps.js';
 import { clampTo, scaleOf, valueAxis } from './chartAxis.js';
 import { colorAt, formatNumber, groupSeries, hbarPath, stackSegments, textWidth, truncate } from './chartUtils.js';
 
@@ -25,7 +26,8 @@ const GAP = 2; // surface gap between touching bars and stacked segments
  *                                 only widen it and zero: false is ignored. Values past a set max are clipped.
  * @param {boolean} loading
  */
-export default function Bar({
+export default function Bar(props) {
+  const {
   data = [],
   xField,
   yField,
@@ -42,8 +44,11 @@ export default function Bar({
   loading = false,
   className,
   style,
+  classNames,
+  styles,
   'aria-label': ariaLabel = 'Bar chart',
-}) {
+  ...rest // id, data-* reach the root element
+  } = useComponentProps('Bar', props);
   const field = colorField ?? seriesField;
   // value on x, category on y: group by the category field
   const { categories, series } = useMemo(() => groupSeries(data, yField, xField, field), [data, xField, yField, field]);
@@ -144,7 +149,7 @@ export default function Bar({
       <>
         <svg width={width} height={height} className="block" aria-hidden="true">
           {active != null && active < n && <rect x={left} y={top + band * active} width={plotW} height={band} className="fill-ink/5 dark:fill-ink-dark/10" />}
-          <g className="text-[12px]">
+          <ChartPart as="g" part="axis" className="text-[12px]">
             {ticks.map((tk) => (
               <g key={tk}>
                 <line
@@ -166,7 +171,7 @@ export default function Bar({
                 {truncate(catLabel(c), labelMax)}
               </text>
             ))}
-          </g>
+          </ChartPart>
           <defs>
             <clipPath id={clipId}>
               <rect x={left - 6} y={0} width={plotW + 12} height={height} />
@@ -209,6 +214,9 @@ export default function Bar({
     <ChartFrame
       className={className}
       style={style}
+      classNames={classNames}
+      styles={styles}
+      rootProps={rest}
       height={height}
       loading={loading}
       empty={!categories.length}

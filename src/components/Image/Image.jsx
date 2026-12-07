@@ -2,7 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffe
 import { createPortal } from '../ConfigProvider/portal.jsx';
 import { ChevronLeft, ChevronRight, Download, Eye, Image as ImageIcon, RotateCcw, X, createIcon } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
+import { cx, tw } from '../../lib/cx.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 import { useOverlay, usePresence } from '../../lib/overlay.js';
 import { clampOffset, rotatedSize, stepIndex, stepScale, transformOf, zoomAt } from './imageUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
@@ -49,12 +50,13 @@ const DEFAULT_LOCALE = {
 };
 
 const START = { scale: 1, x: 0, y: 0, rotate: 0, flipX: false, flipY: false };
+const NO_PARTS = slots('image');
 
 /** Set by Image.PreviewGroup: its images open one shared preview. */
 const GroupContext = createContext(null);
 
 /** Full-screen viewer: zoom (buttons, wheel, double-click), pan, rotate, flip, and prev / next for groups. */
-function ImagePreview({ open, onClose, items, index, onIndexChange, loop = false, download = false, locale, zIndex = 1080 }) {
+function ImagePreview({ open, onClose, items, index, onIndexChange, loop = false, download = false, locale, zIndex = 1080, slot = NO_PARTS }) {
   const { ChevronLeft, ChevronRight, Download, FlipHorizontal, FlipVertical, RotateCcw, RotateCw, X, ZoomIn, ZoomOut } = useIcons(ICONS);
   const { mounted, visible } = usePresence(open);
   const panelRef = useRef(null);
@@ -169,8 +171,7 @@ function ImagePreview({ open, onClose, items, index, onIndexChange, loop = false
       aria-label={locale.dialog}
       tabIndex={-1}
       onKeyDown={onKeyDown}
-      style={{ zIndex }}
-      className={cx('fixed inset-0 text-white outline-none transition-opacity duration-200 motion-reduce:transition-none', visible ? 'opacity-100 starting:opacity-0' : 'opacity-0')}
+      {...slot('preview', cx('fixed inset-0 text-white outline-none transition-opacity duration-200 motion-reduce:transition-none', visible ? 'opacity-100 starting:opacity-0' : 'opacity-0'), { zIndex })}
     >
       <div aria-hidden="true" className="absolute inset-0 bg-black/85" />
 
@@ -229,7 +230,7 @@ function ImagePreview({ open, onClose, items, index, onIndexChange, loop = false
 
       {/* toolbar */}
       <div className="absolute inset-x-0 bottom-5 flex justify-center px-4">
-        <div role="toolbar" aria-label={locale.dialog} className="flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full bg-white/10 px-2 py-1 backdrop-blur-md">
+        <div role="toolbar" aria-label={locale.dialog} {...slot('toolbar', 'flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full bg-white/10 px-2 py-1 backdrop-blur-md')}>
           {tools.map((t) => (
             <button key={t.label} type="button" aria-label={t.label} title={t.label} disabled={t.disabled} onClick={t.run} className={toolButton}>
               {t.icon}
@@ -274,11 +275,38 @@ function useMaybeControlled(value, initial, onChange) {
  * @param {number|string} width / height
  * @param {string} fallback                 shown when src fails to load
  * @param {boolean|React.ReactNode} placeholder   true: grey pulse while loading (default); a node: your own
- * @param {boolean|{ src?, open?, onOpenChange?, download? }} preview   false turns the preview off; src
- *                                          shows a larger file in the preview than in the page
+ * @param {boolean|{ src?, open?, onOpenChange?, download?, mask? }} preview   false turns the preview off; src
+ *                                          shows a larger file in the preview than in the page; mask: own content
+ *                                          of the hover layer (default an eye icon and "Preview")
  * @param {object} locale
+ * @param {string} className / style        on the <img> itself (as before); rootClassName / rootStyle on the outer box
+ * @param {object} classNames / styles      class / style per part: root, img, placeholder, error, mask (the hover
+ *                                          layer), preview (the full-screen viewer), toolbar (data-slot="image-<part>")
+ * Other props (loading, decoding, data-*, ...) go to the <img>.
+ * Defaults for every Image can come from <ConfigProvider components={{ Image: {...} }}>.
  */
-export default function Image({ src, alt = '', width, height, fallback, placeholder = true, preview = true, locale: localeProp, className, style, rootClassName, rootStyle, onError, onLoad, ...imgProps }) {
+export default function Image(props) {
+  const {
+    src,
+    alt = '',
+    width,
+    height,
+    fallback,
+    placeholder = true,
+    preview = true,
+    locale: localeProp,
+    className,
+    style,
+    rootClassName,
+    rootStyle,
+    classNames,
+    styles,
+    onError,
+    onLoad,
+    ...imgProps
+  } = useComponentProps('Image', props);
+  // the outer box is the root part; className / style keep reaching the <img> as they always did
+  const slot = slots('image', { className: rootClassName, style: rootStyle, classNames, styles });
   const { Eye, Image: ImageIcon } = useIcons(ICONS);
   const locale = useComponentLocale('Image', DEFAULT_LOCALE, localeProp);
   const group = useContext(GroupContext);
@@ -327,7 +355,7 @@ export default function Image({ src, alt = '', width, height, fallback, placehol
 
   return (
     <>
-      <span className={cx('relative inline-block overflow-hidden align-middle', rootClassName)} style={{ width, height, ...rootStyle }}>
+      <span {...slot('root', 'relative inline-block overflow-hidden align-middle', width !== undefined || height !== undefined ? { width, height } : undefined)}>
         <img
           ref={imgRef}
           src={current}
@@ -339,21 +367,25 @@ export default function Image({ src, alt = '', width, height, fallback, placehol
             onLoad?.(e);
           }}
           onError={onImgError}
-          className={cx('block size-full object-cover transition-opacity duration-200', status === 'loaded' ? 'opacity-100' : 'opacity-0', className)}
-          style={style}
           {...imgProps}
+          data-slot="image-img"
+          className={tw(slot.cls('img', cx('block size-full object-cover transition-opacity duration-200', status === 'loaded' ? 'opacity-100' : 'opacity-0')), className)}
+          style={style ? { ...slot.sty('img'), ...style } : slot.sty('img')}
         />
         {status === 'loading' &&
           placeholder !== false &&
           (placeholder === true ? (
-            <span aria-hidden="true" className="absolute inset-0 flex animate-pulse items-center justify-center bg-black/[0.06] text-ink/25 motion-reduce:animate-none dark:bg-white/10 dark:text-ink-dark/65">
+            <span
+              aria-hidden="true"
+              {...slot('placeholder', 'absolute inset-0 flex animate-pulse items-center justify-center bg-black/[0.06] text-ink/25 motion-reduce:animate-none dark:bg-white/10 dark:text-ink-dark/65')}
+            >
               <ImageIcon className="size-1/4 max-h-8 max-w-8" />
             </span>
           ) : (
-            <span className="absolute inset-0">{placeholder}</span>
+            <span {...slot('placeholder', 'absolute inset-0')}>{placeholder}</span>
           ))}
         {status === 'error' && (
-          <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-page p-2 text-center text-xs text-ink/65 dark:bg-page-dark dark:text-ink-dark/65">
+          <span {...slot('error', 'absolute inset-0 flex flex-col items-center justify-center gap-1 bg-page p-2 text-center text-xs text-ink/65 dark:bg-page-dark dark:text-ink-dark/65')}>
             <ImageIcon className="size-6" />
             <span className="line-clamp-2">{locale.error}</span>
           </span>
@@ -363,15 +395,22 @@ export default function Image({ src, alt = '', width, height, fallback, placehol
             type="button"
             aria-label={alt ? `${locale.preview}: ${alt}` : locale.preview}
             onClick={() => (group ? group.open(id) : setOpen(true))}
-            className="absolute inset-0 flex cursor-zoom-in items-center justify-center gap-1.5 bg-black/45 text-sm font-medium text-white opacity-0 transition-opacity outline-none hover:opacity-100 focus-visible:opacity-100 [&_svg]:size-4"
+            {...slot(
+              'mask',
+              'absolute inset-0 flex cursor-zoom-in items-center justify-center gap-1.5 bg-black/45 text-sm font-medium text-white opacity-0 transition-opacity outline-none hover:opacity-100 focus-visible:opacity-100 [&_svg]:size-4'
+            )}
           >
-            <Eye />
-            {locale.preview}
+            {options.mask ?? (
+              <>
+                <Eye />
+                {locale.preview}
+              </>
+            )}
           </button>
         )}
       </span>
       {!group && preview !== false && (
-        <ImagePreview open={open} onClose={() => setOpen(false)} items={[{ src: previewSrc, alt }]} index={0} download={!!options.download} locale={locale} />
+        <ImagePreview open={open} onClose={() => setOpen(false)} items={[{ src: previewSrc, alt }]} index={0} download={!!options.download} locale={locale} slot={slot} />
       )}
     </>
   );
@@ -383,8 +422,11 @@ export default function Image({ src, alt = '', width, height, fallback, placehol
  * @param {{ src, alt? }[]} items   preview these instead of (or without) child Images
  * @param {{ open?, onOpenChange?, current?, onChange?, download?, loop? }} preview
  * @param {object} locale
+ * @param {object} classNames / styles   class / style for the shared viewer: preview, toolbar
  */
-function PreviewGroup({ items: itemsProp, preview = {}, locale: localeProp, children }) {
+function PreviewGroup(props) {
+  const { items: itemsProp, preview = {}, locale: localeProp, classNames, styles, children } = useComponentProps('Image.PreviewGroup', props);
+  const slot = slots('image', { classNames, styles });
   const locale = useComponentLocale('Image', DEFAULT_LOCALE, localeProp);
   const registry = useRef(new Map()); // id -> { src, alt }, in mount order
   const [, bump] = useState(0);
@@ -421,6 +463,7 @@ function PreviewGroup({ items: itemsProp, preview = {}, locale: localeProp, chil
         loop={!!preview.loop}
         download={!!preview.download}
         locale={locale}
+        slot={slot}
       />
     </GroupContext.Provider>
   );

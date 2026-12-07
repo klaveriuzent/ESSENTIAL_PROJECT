@@ -8,6 +8,7 @@ import Tag from '../Tag/Tag.jsx';
 import { useControlled } from '../Form/context.js';
 import { cardKeyAction, itemsOf, moveItem, positionOf, wipLevel } from './kanban.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { ChevronDown, ChevronLeft, ChevronRight, Clock, Plus };
@@ -77,15 +78,23 @@ const tagOf = (t) => (typeof t === 'string' ? { label: t } : t);
  * @param {boolean} collapsible          columns (and lanes) can be folded; a folded column still takes cards
  * @param {string[]} collapsedColumns / defaultCollapsedColumns / onCollapse(keys)
  * @param {(column, lane) => void} onAddItem   shows "+ Add card" at the bottom of every column / cell
- * @param {(item) => React.ReactNode} itemRender   own card content
+ * @param {(item, { column, lane }) => React.ReactNode} itemRender   own card content; the drag, keyboard and
+ *                                       click handling stay on the card around it
+ * @param {(column, count, items) => React.ReactNode} columnHeaderRender   own column title (replaces the title,
+ *                                       dot and count; columnExtra and the fold button stay)
  * @param {(item) => void} onItemClick   a click or tap (not a drag), or Enter on a focused card
  * @param {(column, items) => React.ReactNode} columnExtra   content at the right of a column title
  * @param {number|string|'auto'} columnWidth   'auto' (default): columns share the width (at least 12rem)
  * @param {number|string} height         max height of the card lists (they scroll); default none
  * @param {boolean} disabled             no dragging
  * @param {object} locale                texts, incl. screen reader announcements
+ * @param {object} classNames / styles   class / style per part: root, column, column-header, column-title, count,
+ *                                       wip, list, card, add, empty, lane, lane-header, folded
+ *                                       (parts carry data-slot="kanban-board-<part>")
+ * Defaults for every KanbanBoard can come from <ConfigProvider components={{ KanbanBoard: {...} }}>.
  */
-export default function KanbanBoard({
+export default function KanbanBoard(props) {
+  const {
   columns = [],
   items: itemsProp,
   defaultItems = [],
@@ -112,8 +121,14 @@ export default function KanbanBoard({
   defaultCollapsedColumns = [],
   onCollapse,
   locale: localeProp,
+  columnHeaderRender,
   className,
-}) {
+  style,
+  classNames,
+  styles,
+  ...rest // id, aria-*, data-* reach the root element
+  } = useComponentProps('KanbanBoard', props);
+  const slot = slots('kanban-board', { className, style, classNames, styles });
   const { ChevronDown, ChevronLeft, ChevronRight, Clock, Plus } = useIcons(ICONS);
   const locale = useComponentLocale('KanbanBoard', DEFAULT_LOCALE, localeProp);
   const small = size === 'small';
@@ -345,17 +360,20 @@ export default function KanbanBoard({
       </>
     );
   };
-  const cardBody = (item) => (itemRender ? itemRender(item) : builtInCard(item));
-  const cardClass = (item) =>
-    cx(
-      'rounded-md outline-none select-none',
-      CARD[cardVariant] ?? CARD.elevated,
-      small ? 'px-2.5 py-2 text-[13px]' : 'p-3 text-sm',
-      cardVariant !== 'accent' && item?.[colorField] && 'border-l-[3px]'
-    );
+  const cardBody = (item) =>
+    itemRender ? itemRender(item, { column: columns.find((c) => c.key === item[columnField]), lane: lf ? item[lf] : undefined }) : builtInCard(item);
+  // part classes once per render, not per card
+  const cardBase = slot.cls('card', cx('rounded-md outline-none select-none', CARD[cardVariant] ?? CARD.elevated, small ? 'px-2.5 py-2 text-[13px]' : 'p-3 text-sm'));
+  const cardUserStyle = styles?.card;
+  const cardClass = (item) => cx(cardBase, cardVariant !== 'accent' && item?.[colorField] && 'border-l-[3px]');
   const cardStyle = (item) => {
     const c = stripeColor(item);
-    return c ? { borderLeftColor: colorVar(c) } : undefined;
+    return c || cardUserStyle ? { ...(c ? { borderLeftColor: colorVar(c) } : null), ...cardUserStyle } : undefined;
+  };
+  const countBase = 'rounded-full px-1.5 text-xs font-medium tabular-nums';
+  const countClass = {
+    ok: slot.cls('count', cx(countBase, 'bg-black/5 text-ink/75 dark:bg-white/10 dark:text-ink-dark/75')),
+    over: slot.cls('count', cx(countBase, 'bg-danger/10 text-danger-strong dark:text-danger-light')),
   };
   const dropLine = <div aria-hidden="true" className="h-0.5 shrink-0 rounded-full bg-primary" />;
 
@@ -363,12 +381,7 @@ export default function KanbanBoard({
   const countBadge = (col, count) => {
     const tooMany = col.limit !== undefined && count > col.limit;
     return (
-      <span
-        className={cx(
-          'rounded-full px-1.5 text-xs font-medium tabular-nums',
-          tooMany ? 'bg-danger/10 text-danger-strong dark:text-danger-light' : 'bg-black/5 text-ink/75 dark:bg-white/10 dark:text-ink-dark/75'
-        )}
-      >
+      <span data-slot="kanban-board-count" className={tooMany ? countClass.over : countClass.ok} style={styles?.count}>
         {col.limit !== undefined ? `${count}/${col.limit}` : count}
       </span>
     );
@@ -377,7 +390,7 @@ export default function KanbanBoard({
     const w = wipLevel(count, col.limit);
     if (!w) return null;
     return (
-      <span aria-hidden="true" className="mx-1.5 mb-2 block h-1 overflow-hidden rounded-full bg-black/5 dark:bg-white/10">
+      <span aria-hidden="true" {...slot('wip', 'mx-1.5 mb-2 block h-1 overflow-hidden rounded-full bg-black/5 dark:bg-white/10')}>
         <span
           className={cx('block h-full rounded-full transition-[width]', w.tone === 'over' ? 'bg-danger' : w.tone === 'near' ? 'bg-warning' : 'bg-success')}
           style={{ width: `${Math.min(1, w.ratio) * 100}%` }}
@@ -390,15 +403,28 @@ export default function KanbanBoard({
   const iconButton =
     'flex size-6 shrink-0 cursor-pointer items-center justify-center rounded text-ink/65 hover:bg-black/5 hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark [&_svg]:size-4';
 
+  // part props once per render
+  const headerClass = cx('flex items-center gap-2 px-1.5', small ? 'pt-0.5' : 'pt-1', variant === 'minimal' ? 'mb-2 border-b-2 pb-2' : small ? 'pb-2' : 'pb-2.5');
+  const titleProps = slot('column-title', cx('min-w-0 truncate font-semibold', small ? 'text-[13px]' : 'text-sm'));
+  const listClass = cx('flex min-h-16 flex-col overflow-y-auto px-0.5 pb-0.5 [scrollbar-width:thin]', small ? 'gap-1.5' : 'gap-2');
+  const listStyle = slot.sty('list', height ? { maxHeight: height } : undefined);
+  const addProps = slot(
+    'add',
+    'flex w-full cursor-pointer items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-sm text-ink/65 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark [&_svg]:size-4'
+  );
+  const emptyProps = slot('empty', 'py-4 text-center text-xs text-ink/65 dark:text-ink-dark/65');
   const columnHeader = (col, count, colItems, { withFold = true } = {}) => (
     <>
-      <header
-        className={cx('flex items-center gap-2 px-1.5', small ? 'pt-0.5' : 'pt-1', variant === 'minimal' ? 'mb-2 border-b-2 pb-2' : small ? 'pb-2' : 'pb-2.5')}
-        style={variant === 'minimal' ? { borderBottomColor: tintOf(col) } : undefined}
-      >
-        {col.color && variant !== 'colored' && variant !== 'minimal' && <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ background: colorVar(col.color) }} />}
-        <span className={cx('min-w-0 truncate font-semibold', small ? 'text-[13px]' : 'text-sm')}>{col.title}</span>
-        {countBadge(col, count)}
+      <header {...slot('column-header', headerClass, variant === 'minimal' ? { borderBottomColor: tintOf(col) } : undefined)}>
+        {columnHeaderRender ? (
+          columnHeaderRender(col, count, colItems)
+        ) : (
+          <>
+            {col.color && variant !== 'colored' && variant !== 'minimal' && <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ background: colorVar(col.color) }} />}
+            <span {...titleProps}>{col.title}</span>
+            {countBadge(col, count)}
+          </>
+        )}
         {columnExtra && <span className="ml-auto shrink-0 text-xs text-ink/65 dark:text-ink-dark/65">{columnExtra(col, colItems)}</span>}
         {collapsible && withFold && (
           <button
@@ -426,8 +452,9 @@ export default function KanbanBoard({
         data-kanban-cell=""
         data-kanban-column={String(col.key)}
         data-kanban-lane={lane === undefined ? '' : String(lane)}
-        className={cx('flex min-h-16 flex-col overflow-y-auto px-0.5 pb-0.5 [scrollbar-width:thin]', small ? 'gap-1.5' : 'gap-2', over && 'rounded-md bg-primary/5', extraClass)}
-        style={height ? { maxHeight: height } : undefined}
+        data-slot="kanban-board-list"
+        className={slot.cls('list', cx(listClass, over && 'rounded-md bg-primary/5', extraClass))}
+        style={listStyle}
       >
         {its.map((item) => {
           const key = item[rowKey];
@@ -440,6 +467,7 @@ export default function KanbanBoard({
             <div
               key={String(key)}
               data-kanban-card={String(key)}
+              data-slot="kanban-board-card"
               tabIndex={0}
               role="button"
               aria-roledescription="draggable card"
@@ -460,12 +488,12 @@ export default function KanbanBoard({
           ];
         })}
         {over && drag.over.index >= shown && dropLine}
-        {its.length === 0 && !over && !onAddItem && <div className="py-4 text-center text-xs text-ink/65 dark:text-ink-dark/65">{locale.empty}</div>}
+        {its.length === 0 && !over && !onAddItem && <div {...emptyProps}>{locale.empty}</div>}
         {onAddItem && (
           <button
             type="button"
             onClick={() => onAddItem(col.key, lane)}
-            className="flex w-full cursor-pointer items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-sm text-ink/65 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark [&_svg]:size-4"
+            {...addProps}
           >
             <Plus />
             {locale.addCard}
@@ -478,7 +506,7 @@ export default function KanbanBoard({
   /** A folded column: a slim bar (board) or a header-only group (list); it still takes dropped cards. */
   const foldedColumn = (col, count) =>
     layout === 'list' ? (
-      <section key={col.key} data-kanban-cell="" data-kanban-folded="1" data-kanban-column={String(col.key)} data-kanban-lane="" className={cx('p-2', COLUMN_BOX[variant])} style={boxStyle(col)}>
+      <section key={col.key} data-kanban-cell="" data-kanban-folded="1" data-kanban-column={String(col.key)} data-kanban-lane="" {...slot('folded', cx('p-2', COLUMN_BOX[variant]), boxStyle(col))}>
         <header className="flex items-center gap-2 px-1.5">
           <span className="min-w-0 truncate text-sm font-semibold">{col.title}</span>
           {countBadge(col, count)}
@@ -495,8 +523,7 @@ export default function KanbanBoard({
         data-kanban-column={String(col.key)}
         data-kanban-lane=""
         aria-label={typeof col.title === 'string' ? col.title : undefined}
-        className={cx('flex w-11 shrink-0 flex-col items-center gap-2 py-2', COLUMN_BOX[variant], drag?.over?.column === col.key && 'ring-2 ring-primary/30')}
-        style={boxStyle(col)}
+        {...slot('folded', cx('flex w-11 shrink-0 flex-col items-center gap-2 py-2', COLUMN_BOX[variant], drag?.over?.column === col.key && 'ring-2 ring-primary/30'), boxStyle(col))}
       >
         <button type="button" onClick={() => toggleColumn(col.key)} aria-label={`${locale.expandColumn} ${typeof col.title === 'string' ? col.title : ''}`.trim()} aria-expanded="false" className={iconButton}>
           <ChevronRight />
@@ -513,11 +540,13 @@ export default function KanbanBoard({
   if (laned && layout === 'board') {
     // swimlanes: column titles once, then one row of cells per lane
     const template = `repeat(${columns.length}, minmax(12rem, 1fr))`;
+    const laneProps = slot('lane');
+    const laneHeaderProps = slot('lane-header', 'mb-2 flex items-center gap-2 border-b border-line pb-1.5 dark:border-line-dark');
     body = (
       <div className="min-w-fit space-y-3">
         <div className={cx('grid', small ? 'gap-3' : 'gap-4')} style={{ gridTemplateColumns: template }}>
           {columns.map((col) => (
-            <div key={col.key} className={cx(columnPad, variant === 'minimal' ? '' : COLUMN_BOX[variant], 'pb-0')} style={boxStyle(col)}>
+            <div key={col.key} {...slot('column', cx(columnPad, variant === 'minimal' ? '' : COLUMN_BOX[variant], 'pb-0'), boxStyle(col))}>
               {columnHeader(col, itemsOf(list, col.key, columnField).length, itemsOf(list, col.key, columnField), { withFold: false })}
             </div>
           ))}
@@ -526,8 +555,8 @@ export default function KanbanBoard({
           const laneItems = list.filter((it) => it[laneField] === lane.key);
           const isFolded = foldedLanes.includes(lane.key);
           return (
-            <section key={lane.key} aria-label={typeof lane.title === 'string' ? lane.title : undefined}>
-              <header className="mb-2 flex items-center gap-2 border-b border-line pb-1.5 dark:border-line-dark">
+            <section key={lane.key} aria-label={typeof lane.title === 'string' ? lane.title : undefined} {...laneProps}>
+              <header {...laneHeaderProps}>
                 <button
                   type="button"
                   onClick={() => toggleLane(lane.key)}
@@ -544,7 +573,7 @@ export default function KanbanBoard({
               {!isFolded && (
                 <div className={cx('grid', small ? 'gap-3' : 'gap-4')} style={{ gridTemplateColumns: template }}>
                   {columns.map((col) => (
-                    <div key={col.key} className={cx(columnPad, COLUMN_BOX[variant])} style={variant === 'colored' ? { background: `color-mix(in srgb, ${tintOf(col)} 6%, transparent)` } : undefined}>
+                    <div key={col.key} {...slot('column', cx(columnPad, COLUMN_BOX[variant]), variant === 'colored' ? { background: `color-mix(in srgb, ${tintOf(col)} 6%, transparent)` } : undefined)}>
                       {cell(col, lane.key)}
                     </div>
                   ))}
@@ -563,7 +592,7 @@ export default function KanbanBoard({
           const colItems = itemsOf(list, col.key, columnField);
           if (folded.includes(col.key)) return foldedColumn(col, colItems.length);
           return (
-            <section key={col.key} aria-label={typeof col.title === 'string' ? col.title : undefined} className={cx(columnPad, COLUMN_BOX[variant])} style={boxStyle(col)}>
+            <section key={col.key} aria-label={typeof col.title === 'string' ? col.title : undefined} {...slot('column', cx(columnPad, COLUMN_BOX[variant]), boxStyle(col))}>
               {columnHeader(col, colItems.length, colItems)}
               {cell(col, undefined)}
             </section>
@@ -581,8 +610,7 @@ export default function KanbanBoard({
             <section
               key={col.key}
               aria-label={typeof col.title === 'string' ? col.title : undefined}
-              className={cx('flex flex-col', columnPad, COLUMN_BOX[variant], columnWidth === 'auto' ? 'min-w-48 flex-1 basis-0' : 'shrink-0')}
-              style={{ ...(columnWidth === 'auto' ? {} : { width: columnWidth }), ...boxStyle(col) }}
+              {...slot('column', cx('flex flex-col', columnPad, COLUMN_BOX[variant], columnWidth === 'auto' ? 'min-w-48 flex-1 basis-0' : 'shrink-0'), { ...(columnWidth === 'auto' ? {} : { width: columnWidth }), ...boxStyle(col) })}
             >
               {columnHeader(col, colItems.length, colItems)}
               {cell(col, undefined, 'flex-1')}
@@ -594,7 +622,8 @@ export default function KanbanBoard({
   }
 
   return (
-    <div ref={boardRef} className={cx('overflow-x-auto pb-2 [scrollbar-width:thin]', className)}>
+    <div ref={boardRef} {...rest} {...slot('root', 'overflow-x-auto pb-2 [scrollbar-width:thin]')}>
+
       {body}
       {dragged &&
         createPortal(

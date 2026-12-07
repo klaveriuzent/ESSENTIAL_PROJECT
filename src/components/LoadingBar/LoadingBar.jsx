@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { cx } from '../../lib/cx.js';
 import { START, trickle } from './loadingBar.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 const DONE_MS = 450; // fill to 100%, then fade out, before the bar unmounts
 
@@ -16,8 +17,25 @@ const DONE_MS = 450; // fill to 100%, then fade out, before the bar unmounts
  * @param {string} color        default the primary color
  * @param {number} delay        ms to wait before showing, so very quick loads don't flash the bar
  * @param {string} aria-label   default 'Loading'
+ * @param {object} classNames / styles   class / style per part: root, bar, glow
+ *                                       (parts carry data-slot="loading-bar-<part>")
+ * Defaults for every LoadingBar can come from <ConfigProvider components={{ LoadingBar: {...} }}>.
  */
-export default function LoadingBar({ loading = false, fixed = true, height = 3, color = 'var(--color-primary)', delay = 0, className, 'aria-label': ariaLabel = 'Loading' }) {
+export default function LoadingBar(props) {
+  const {
+    loading = false,
+    fixed = true,
+    height = 3,
+    color = 'var(--color-primary)',
+    delay = 0,
+    className,
+    style,
+    classNames,
+    styles,
+    'aria-label': ariaLabel = 'Loading',
+    ...rest // id, data-* reach the root element
+  } = useComponentProps('LoadingBar', props);
+  const slot = slots('loading-bar', { className, style, classNames, styles });
   const [phase, setPhase] = useState('idle'); // idle | running | done
   const [percent, setPercent] = useState(0);
 
@@ -57,21 +75,20 @@ export default function LoadingBar({ loading = false, fixed = true, height = 3, 
       role="progressbar"
       aria-label={ariaLabel}
       aria-busy={!done}
-      className={cx('pointer-events-none inset-x-0 top-0 z-[1100]', fixed ? 'fixed' : 'absolute', className)}
-      style={{ height }}
+      {...rest}
+      {...slot('root', cx('pointer-events-none inset-x-0 top-0 z-[1100]', fixed ? 'fixed' : 'absolute'), { height })}
     >
       <div
-        className="relative h-full"
-        style={{
+        {...slot('bar', 'relative h-full', {
           width: `${percent}%`,
           background: color,
           opacity: done ? 0 : 1,
           // fill quickly; when done, fade only after the bar has reached the end
           transition: done ? 'width 200ms ease-out, opacity 250ms ease 200ms' : 'width 300ms ease-out',
-        }}
+        })}
       >
         {/* soft glow at the leading edge */}
-        <span className="absolute inset-y-0 right-0 w-24" style={{ boxShadow: `0 0 10px ${color}, 0 0 5px ${color}` }} />
+        <span {...slot('glow', 'absolute inset-y-0 right-0 w-24', { boxShadow: `0 0 10px ${color}, 0 0 5px ${color}` })} />
       </div>
     </div>
   );
