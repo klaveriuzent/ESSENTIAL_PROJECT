@@ -92,16 +92,17 @@ jobs:
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
         with:
           dotnet-version: 10.0.x
-      # the core package first: the other packages depend on that exact version
+      # the core package first: the other packages depend on that exact version.
+      # Tarball paths start with ./ : npm would read "out/name.tgz" as a GitHub "owner/repo" shortcut.
       - name: Publish npm packages
         run: |
-          npm publish out/klaveriuzent-essential-ui-core-*.tgz
-          npm publish out/klaveriuzent-essential-ui-wc-*.tgz
-          npm publish out/klaveriuzent-essential-ui-[0-9]*.tgz
+          npm publish ./out/klaveriuzent-essential-ui-core-*.tgz
+          npm publish ./out/klaveriuzent-essential-ui-wc-*.tgz
+          npm publish ./out/klaveriuzent-essential-ui-[0-9]*.tgz
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish the Blazor package (NuGet)
-        run: dotnet nuget push "out/*.nupkg" --source "https://nuget.pkg.github.com/$GITHUB_REPOSITORY_OWNER/index.json" --api-key "$NUGET_TOKEN" --skip-duplicate
+        run: dotnet nuget push "./out/*.nupkg" --source "https://nuget.pkg.github.com/$GITHUB_REPOSITORY_OWNER/index.json" --api-key "$NUGET_TOKEN" --skip-duplicate
         env:
           NUGET_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: GitHub Release
