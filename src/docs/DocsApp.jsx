@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import { MoonIcon, SparklesIcon, SunIcon } from '@/components';
 import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import Demo from './Demo.jsx';
+import FrameworkUsage from './FrameworkUsage.jsx';
 import { guides } from './guides/index.js';
 import Search from './Search.jsx';
 import { demoIdsFor, loadDemosFor } from './demos.js';
 import { LANGS, useLang } from './i18n.jsx';
 import { componentsOf, findPage, groups, pages } from './pages.js';
 import { readTheme, saveTheme } from './theme.js';
+import pkg from '../../package.json';
 
 const UI = {
   examples: { id: 'Contoh', en: 'Examples' },
@@ -210,7 +212,7 @@ export default function DocsApp() {
         <a href="#/" className="shrink-0 font-semibold whitespace-nowrap text-gray-900 dark:text-gray-100">
           ESSENTIAL UI
         </a>
-        <span className="hidden rounded bg-gray-100 dark:bg-white/10 px-1.5 text-xs text-gray-500 dark:text-gray-400 sm:inline">v0.1</span>
+        <span className="hidden rounded bg-gray-100 dark:bg-white/10 px-1.5 text-xs text-gray-500 dark:text-gray-400 sm:inline">v{pkg.version}</span>
         {/* search; with an empty query it lists the whole menu, so it is also the menu on phones.
             From md up it is placed over the content column (sidebar width + the same padding and max
             width as <main>), so it lines up with the page title. Only the search box takes clicks. */}
@@ -302,6 +304,7 @@ export default function DocsApp() {
                     ) : (
                       <DemoPlaceholders count={demoIdsFor(sec.id).length} />
                     )}
+                    <FrameworkUsage id={sec.id} />
                     {sec.api?.length > 0 && (
                       <>
                         <h3 className={cx('mt-10 mb-4 font-semibold text-gray-900 dark:text-gray-100', combined ? 'text-xl' : 'text-2xl')}>API</h3>

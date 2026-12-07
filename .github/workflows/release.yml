@@ -1,50 +1,110 @@
 name: Release
 
-# Publishes both packages to GitHub Packages and creates the GitHub Release page when a version tag
-# (v1.2.3) is pushed. The Release page text is the version's section of CHANGELOG.md.
-# Before the first release, see RELEASING.md: package.json needs a scoped name, no "private": true,
-# a license and publishConfig, otherwise `npm publish` stops with an error.
+# Publishes the packages (npm: core, Web Components, React; NuGet: Blazor) to GitHub Packages and
+# creates the GitHub Release page when a version tag (v1.2.3) is pushed. The Release page text is the
+# version's section of CHANGELOG.md.
+#
+# Two jobs, so third-party build tools never hold a token that can write:
+#   build    read-only token; installs dependencies, checks, builds and packs everything, and keeps
+#            the packed files as an artifact
+#   publish  no dependency install and no project code: only publishes the packed files. It runs in
+#            the `release` environment: add required reviewers there (repo Settings > Environments)
+#            to approve every release by hand.
+# Actions are pinned to commit SHAs (the comment gives the version); update them deliberately.
+# Before the first release, see RELEASING.md.
 on:
   push:
     tags: ['v*']
 
 permissions:
-  contents: write # create the GitHub Release
-  packages: write
+  contents: read
 
 jobs:
-  publish:
+  build:
+    name: Check, build and pack
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
-          registry-url: https://npm.pkg.github.com
-          scope: '@${{ github.repository_owner }}'
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
       - run: npm ci
       - run: npm run lint
       - run: npm test
       - run: npm run build:lib
-      - name: Tag matches both package versions
+      - run: npm run build:wc
+      - run: npm run test:blazor
+      - name: Tag matches every package version
         run: |
           version="$(node -p "require('./package.json').version")"
           core="$(node -p "require('./packages/core/package.json').version")"
-          if [ "v$version" != "$GITHUB_REF_NAME" ] || [ "v$core" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match package.json ($version) and packages/core ($core)"
-            exit 1
-          fi
-      - name: Release notes from CHANGELOG.md
-        run: node scripts/release-notes.mjs "$GITHUB_REF_NAME" > release-notes.md
-      # the core package first: the React package depends on this exact version
-      - run: npm publish --workspace packages/core
+          wc="$(node -p "require('./packages/wc/package.json').version")"
+          blazor="$(node -p "require('fs').readFileSync('packages/blazor/src/EssentialUI.Blazor.csproj', 'utf8').match(/<Version>([^<]+)</)[1]")"
+          for v in "$version" "$core" "$wc" "$blazor"; do
+            if [ "v$v" != "$GITHUB_REF_NAME" ]; then
+              echo "::error::Tag $GITHUB_REF_NAME does not match every package version: npm $version, core $core, wc $wc, blazor $blazor"
+              exit 1
+            fi
+          done
+      - name: Pack
+        run: |
+          mkdir -p out
+          npm pack --workspace packages/core --pack-destination out
+          npm pack --workspace packages/wc --pack-destination out
+          npm pack --pack-destination out
+          dotnet pack packages/blazor/src -c Release -m:1 -o out
+          node scripts/release-notes.mjs "$GITHUB_REF_NAME" > out/release-notes.md
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release
+          path: out/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish
+    needs: build
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write # the GitHub Release page
+      packages: write # GitHub Packages (npm and NuGet)
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release
+          path: out
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          registry-url: https://npm.pkg.github.com
+          scope: '@${{ github.repository_owner }}'
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+        with:
+          dotnet-version: 10.0.x
+      # the core package first: the other packages depend on that exact version
+      - name: Publish npm packages
+        run: |
+          npm publish out/klaveriuzent-essential-ui-core-*.tgz
+          npm publish out/klaveriuzent-essential-ui-wc-*.tgz
+          npm publish out/klaveriuzent-essential-ui-[0-9]*.tgz
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - run: npm publish
+      - name: Publish the Blazor package (NuGet)
+        run: dotnet nuget push "out/*.nupkg" --source "https://nuget.pkg.github.com/$GITHUB_REPOSITORY_OWNER/index.json" --api-key "$NUGET_TOKEN" --skip-duplicate
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NUGET_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: GitHub Release
-        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file release-notes.md --verify-tag
+        run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes-file out/release-notes.md --verify-tag
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

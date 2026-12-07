@@ -4,6 +4,30 @@
  * every column / lane cell.
  */
 
+/**
+ * A CSS url() of a URL that cannot end early: quotes, backslashes, parentheses and line breaks are
+ * percent-encoded, so the value cannot close the url() and add another one (or another property).
+ * @param {unknown} url
+ * @returns {string}
+ */
+export const cssUrl = (url) => `url("${String(url).replace(/["'\\()\t\n\f\r ]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')}`)}")`;
+
+/**
+ * CSS background of a card cover: an image URL (http(s), a path, or data:) as a safe url(), or a color.
+ * A color that holds url(), image(), a backslash, ';' or braces is refused (undefined), so a cover cannot
+ * load another image or add properties.
+ * @param {unknown} cover
+ * @param {(color: string) => string} [mapColor] e.g. theme names to CSS variables.
+ * @returns {string | undefined}
+ */
+export function coverBackground(cover, mapColor = (c) => c) {
+  if (cover === null || cover === undefined || cover === '') return undefined;
+  const s = String(cover);
+  if (/^(https?:|\/|data:)/.test(s)) return `center / cover ${cssUrl(s)}`;
+  if (/[\\;{}<>]|url\s*\(|image(-set)?\s*\(|element\s*\(/i.test(s)) return undefined;
+  return mapColor(s);
+}
+
 const inCell = (it, column, field, laneField, lane) => it[field] === column && (!laneField || it[laneField] === lane);
 
 /**

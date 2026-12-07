@@ -1,19 +1,14 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CircleX, Eye, EyeOff, Loader2, Search as SearchIcon } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
-import { FIELD_SIZES, addonClass, fakeEvent, fieldBox, innerInput, useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
+import { fakeEvent, innerInput, useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
+import { INPUT_PARTS, autoSizeHeight, inputAddon, inputBox, inputGroup, searchButton, textareaLook } from '@klaveriuzent/essential-ui-core/recipes/input.js';
 import InputOTP from '../InputOTP/InputOTP.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { CircleX, Eye, EyeOff, Loader2, Search: SearchIcon };
-
-const iconSlot = 'flex shrink-0 items-center text-ink/65 dark:text-ink-dark/65 [&_svg]:size-4';
-
-const radiusFor = (before, after) =>
-  before && after ? 'rounded-none' : before ? 'rounded-r-md' : after ? 'rounded-l-md' : 'rounded-md';
 
 const DEFAULT_LOCALE = { clear: 'Clear', search: 'Search', showPassword: 'Show password', hidePassword: 'Hide password' };
 
@@ -62,7 +57,6 @@ export default function Input(props) {
   const { size, disabled, status, id, variant } = useFieldProps({ size: props.size, disabled: props.disabled, status: statusProp, id: idProp, variant: props.variant, preset });
   const [value, setValue] = useControlled(valueProp, defaultValue);
   const text = value ?? '';
-  const s = FIELD_SIZES[size];
   const slot = slots('input', { className, style, classNames, styles });
   const hasAddon = !!(addonBefore || addonAfter);
 
@@ -75,19 +69,13 @@ export default function Input(props) {
     onChange?.(fakeEvent('', rest.name));
   };
 
-  const boxBase = cx(
-    'flex w-full items-center gap-2',
-    s.h,
-    s.px,
-    s.text,
-    fieldBox({ status, disabled, variant, rounded: hasAddon ? radiusFor(addonBefore, addonAfter) : 'rounded-md' })
-  );
+  const boxBase = inputBox({ size, status, disabled, variant, addonBefore: !!addonBefore, addonAfter: !!addonAfter });
   // without addons the box is the outer element, so it takes className / style and classNames.root too
   const boxProps = hasAddon ? slot('box', boxBase) : slot('root', slot.cls('box', boxBase), slot.sty('box'));
 
   const box = (
     <span {...boxProps}>
-      {prefix && <span {...slot('prefix', iconSlot)}>{prefix}</span>}
+      {prefix && <span {...slot('prefix', INPUT_PARTS.icon)}>{prefix}</span>}
       <input
         id={id}
         type={type}
@@ -104,26 +92,26 @@ export default function Input(props) {
         {...rest}
       />
       {allowClear && text !== '' && !disabled && (
-        <button type="button" aria-label={locale.clear} onClick={clear} {...slot('clear', cx(iconSlot, 'cursor-pointer hover:text-ink/70 dark:hover:text-ink-dark/70'))}>
+        <button type="button" aria-label={locale.clear} onClick={clear} {...slot('clear', INPUT_PARTS.clear)}>
           {(typeof allowClear === 'object' && allowClear.clearIcon) || <CircleX />}
         </button>
       )}
       {showCount && (
-        <span {...slot('count', 'shrink-0 text-xs text-ink/65 dark:text-ink-dark/65')}>
+        <span {...slot('count', INPUT_PARTS.count)}>
           {String(text).length}
           {maxLength ? ` / ${maxLength}` : ''}
         </span>
       )}
-      {suffix && <span {...slot('suffix', iconSlot)}>{suffix}</span>}
+      {suffix && <span {...slot('suffix', INPUT_PARTS.icon)}>{suffix}</span>}
     </span>
   );
 
   if (!hasAddon) return box;
   return (
-    <div {...slot('root', cx('flex w-full', s.text))}>
-      {addonBefore && <span {...slot('addon-before', cx(addonClass, s.h, 'rounded-l-md border-r-0'))}>{addonBefore}</span>}
+    <div {...slot('root', inputGroup(size))}>
+      {addonBefore && <span {...slot('addon-before', inputAddon('before', size))}>{addonBefore}</span>}
       {box}
-      {addonAfter && <span {...slot('addon-after', cx(addonClass, s.h, 'rounded-r-md border-l-0'))}>{addonAfter}</span>}
+      {addonAfter && <span {...slot('addon-after', inputAddon('after', size))}>{addonAfter}</span>}
     </div>
   );
 }
@@ -156,13 +144,13 @@ function Password(props) {
       suffix={
         visibilityToggle ? (
           // the toggle comes after the app's own suffix instead of replacing it
-          <span className="flex items-center gap-1.5">
+          <span className={INPUT_PARTS.toggleGroup}>
             {inputProps.suffix}
             <button
               type="button"
               aria-label={visible ? locale.hidePassword : locale.showPassword}
               onClick={() => setVisible((v) => !v)}
-              {...slot('toggle', 'flex cursor-pointer hover:text-ink/70 dark:hover:text-ink-dark/70')}
+              {...slot('toggle', INPUT_PARTS.toggle)}
             >
               {iconRender ? iconRender(visible) : visible ? <EyeOff /> : <Eye />}
             </button>
@@ -215,17 +203,10 @@ function TextArea(props) {
   const resize = useCallback(() => {
     const el = ref.current;
     if (!autoSize || !el) return;
-    const cs = getComputedStyle(el);
-    const border = parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
     el.style.height = 'auto';
-    const content = el.scrollHeight + border;
-    let height = content;
-    if (maxRows) {
-      const line = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.5;
-      height = Math.min(content, maxRows * line + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + border);
-    }
+    const { height, overflowY } = autoSizeHeight(el, maxRows);
     el.style.height = `${height}px`;
-    el.style.overflowY = content > height ? 'auto' : 'hidden';
+    el.style.overflowY = overflowY;
   }, [autoSize, maxRows]);
 
   useLayoutEffect(resize, [text, resize]);
@@ -246,7 +227,7 @@ function TextArea(props) {
   }, [autoSize, resize]);
 
   return (
-    <div {...slot('root', 'relative w-full')}>
+    <div {...slot('root', INPUT_PARTS.textareaRoot)}>
       <textarea
         ref={ref}
         id={id}
@@ -259,21 +240,11 @@ function TextArea(props) {
           setValue(e.target.value);
           onChange?.(e);
         }}
-        {...slot(
-          'textarea',
-          cx(
-            'block w-full py-1.5 outline-none placeholder:text-ink/65 dark:placeholder:text-ink-dark/65',
-            FIELD_SIZES[size].px,
-            FIELD_SIZES[size].text,
-            fieldBox({ status, disabled, variant }),
-            autoSize ? 'resize-none' : 'resize-y',
-            '[scrollbar-width:thin]' // its own border is the rounded box, so a thin bar keeps the corner neat
-          )
-        )}
+        {...slot('textarea', textareaLook({ size, status, disabled, variant, autoSize: !!autoSize }))}
         {...rest}
       />
       {showCount && (
-        <div {...slot('count', 'mt-1 text-right text-xs text-ink/65 dark:text-ink-dark/65')}>
+        <div {...slot('count', INPUT_PARTS.textareaCount)}>
           {String(text).length}
           {maxLength ? ` / ${maxLength}` : ''}
         </div>
@@ -295,8 +266,7 @@ function Search(props) {
   const { size, disabled, variant } = useFieldProps({ size: props.size, disabled: props.disabled, variant: props.variant, preset });
   const [value, setValue] = useControlled(inputProps.value, inputProps.defaultValue ?? '');
   const search = (e) => onSearch?.(value ?? '', e);
-  const icon = loading ? <Loader2 className="animate-spin" /> : <SearchIcon />;
-  const h = FIELD_SIZES[size].h;
+  const icon = loading ? <Loader2 className={INPUT_PARTS.spinner} /> : <SearchIcon />;
   const slot = slots('input', { classNames, styles });
 
   return (
@@ -316,7 +286,7 @@ function Search(props) {
       onPressEnter={search}
       suffix={
         !enterButton && (
-          <button type="button" aria-label={locale.search} disabled={disabled} onClick={search} {...slot('search', 'flex cursor-pointer hover:text-primary dark:hover:text-primary-light')}>
+          <button type="button" aria-label={locale.search} disabled={disabled} onClick={search} {...slot('search', INPUT_PARTS.searchIcon)}>
             {icon}
           </button>
         )
@@ -327,14 +297,7 @@ function Search(props) {
             type="button"
             disabled={disabled}
             onClick={search}
-            {...slot(
-              'search',
-              cx(
-                '-mx-3 flex items-center gap-1.5 rounded-r-md bg-primary px-4 text-white [&_svg]:size-4',
-                disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:bg-primary/85',
-                h
-              )
-            )}
+            {...slot('search', searchButton({ disabled, size }))}
           >
             {enterButton === true ? icon : <>{loading && icon}{enterButton}</>}
           </button>

@@ -3,6 +3,7 @@ import { createPortal } from '../ConfigProvider/portal.jsx';
 import { createRoot } from 'react-dom/client';
 import { CircleAlert, CircleCheck, CircleX, Info, X } from '../../lib/icons.jsx';
 import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
+import { CONFIRM_ICONS, CONFIRM_WIDTH, MODAL_CLOSE_ICON, MODAL_Z_INDEX, confirmLook, modalLook } from '@klaveriuzent/essential-ui-core/recipes/modal.js';
 import { useOverlay, usePresence } from '../../lib/overlay.js';
 import Button from '../Button/Button.jsx';
 import { ConfigContext, useComponentLocale } from '../ConfigProvider/context.js';
@@ -90,7 +91,7 @@ export default function Modal(props) {
   cancelButtonProps,
   afterClose,
   modalRender,
-  zIndex = 1000,
+  zIndex = MODAL_Z_INDEX,
   variant = 'sectioned',
   className,
   style,
@@ -104,7 +105,6 @@ export default function Modal(props) {
   const { X } = useIcons(ICONS);
   const okText = okTextProp ?? locale.okText;
   const cancelText = cancelTextProp ?? locale.cancelText;
-  const classic = variant === 'classic';
   const { mounted, visible } = usePresence(open);
   const panelRef = useRef(null);
   const titleId = useId();
@@ -133,6 +133,7 @@ export default function Modal(props) {
   );
   const footerNode = typeof footer === 'function' ? footer(defaultFooter, { OkBtn, CancelBtn }) : footer === undefined ? defaultFooter : footer;
   const noFooter = footerNode === null || footerNode === false;
+  const look = modalLook({ visible, centered, variant, hasTitle: !!title, showClose, noFooter, width });
 
   const panel = (
     <div
@@ -142,64 +143,30 @@ export default function Modal(props) {
       aria-labelledby={title ? titleId : undefined}
       tabIndex={-1}
       {...rest}
-      {...slot(
-        'root',
-        cx(
-          'relative mx-auto rounded-lg bg-surface',
-          centered && 'my-auto',
-          'text-ink shadow-xl outline-none transition-[opacity,transform] duration-200 dark:bg-surface-dark dark:text-ink-dark',
-          visible ? 'scale-100 opacity-100 starting:scale-95 starting:opacity-0' : 'scale-95 opacity-0'
-        ),
-        { width, maxWidth: '100%' }
-      )}
+      {...slot('root', look.root, look.rootStyle)}
     >
       {showClose && (
         <button
           type="button"
           aria-label={locale.close}
           onClick={onCancel}
-          {...slot(
-            'close',
-            cx(
-              'absolute flex cursor-pointer items-center justify-center text-ink/65 transition-colors hover:bg-black/5 hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark',
-              classic ? 'top-3.5 right-3.5 size-7 rounded' : 'top-3 right-3 size-8 rounded-md'
-            )
-          )}
+          {...slot('close', look.close)}
         >
-          {closeIcon === undefined || closeIcon === true ? <X className="size-4" /> : closeIcon}
+          {closeIcon === undefined || closeIcon === true ? <X className={MODAL_CLOSE_ICON} /> : closeIcon}
         </button>
       )}
       {title && (
-        <div
-          {...slot(
-            'header',
-            classic ? cx('pt-5 pb-2 pl-6', showClose ? 'pr-12' : 'pr-6') : cx('border-b border-line py-4 pl-6 dark:border-line-dark', showClose ? 'pr-14' : 'pr-6')
-          )}
-        >
-          <div id={titleId} {...slot('title', 'text-base font-semibold')}>
+        <div {...slot('header', look.header)}>
+          <div id={titleId} {...slot('title', look.title)}>
             {title}
           </div>
         </div>
       )}
-      <div
-        {...slot(
-          'body',
-          cx(
-            'text-sm leading-relaxed',
-            !title && showClose ? (classic ? 'pr-12 pl-6' : 'pr-14 pl-6') : 'px-6',
-            classic ? cx(title ? 'pt-3' : 'pt-6', noFooter ? 'pb-6' : 'pb-3') : cx(title ? 'pt-5' : 'pt-6', noFooter ? 'pb-6' : 'pb-5')
-          )
-        )}
-      >
+      <div {...slot('body', look.body)}>
         {children}
       </div>
       {!noFooter && (
-        <div
-          {...slot(
-            'footer',
-            cx('flex justify-end gap-2', classic ? 'px-6 pt-2 pb-5' : 'rounded-b-lg border-t border-line bg-page px-6 py-3 dark:border-line-dark dark:bg-page-dark')
-          )}
-        >
+        <div {...slot('footer', look.footer)}>
           <FooterContext.Provider value={footerValue}>{footerNode}</FooterContext.Provider>
         </div>
       )}
@@ -210,12 +177,10 @@ export default function Modal(props) {
     <div className={cx(!mounted && 'hidden')} style={{ position: 'fixed', inset: 0, zIndex }}>
       <div
         aria-hidden="true"
-        {...slot('mask', cx('absolute inset-0 bg-black/45 transition-opacity duration-200', visible ? 'opacity-100 starting:opacity-0' : 'opacity-0'))}
+        {...slot('mask', look.mask)}
       />
       <div
-        // centered uses my-auto on the panel, not items-center: a tall panel then scrolls from its top
-        // instead of overflowing above the scroll box where it cannot be reached
-        {...slot('wrapper', cx('absolute inset-0 overflow-y-auto px-4', centered ? 'flex py-8' : 'pt-[100px] pb-8'))}
+        {...slot('wrapper', look.wrapper)}
         onMouseDown={(e) => {
           // a press on the wrapper's own scrollbar is not a click on the mask
           const onScrollbar = e.nativeEvent.offsetX >= e.currentTarget.clientWidth;
@@ -231,24 +196,13 @@ export default function Modal(props) {
 
 // ---- Modal.confirm / info / success / warning / error -----------------------------------------
 
-const TYPE_ICONS = { confirm: 'CircleAlert', warning: 'CircleAlert', info: 'Info', success: 'CircleCheck', error: 'CircleX' };
-/** Tinted square behind the icon per type (classic: the icon alone, colored). */
-const TYPE_TONES = {
-  confirm: 'bg-warning/15 text-warning',
-  warning: 'bg-warning/15 text-warning',
-  info: 'bg-primary/10 text-primary-strong dark:text-primary-light',
-  success: 'bg-success/10 text-success-strong dark:text-success-light',
-  error: 'bg-danger/10 text-danger-strong dark:text-danger-light',
-};
-const TYPE_TEXT = { confirm: 'text-warning', warning: 'text-warning', info: 'text-primary dark:text-primary-light', success: 'text-success dark:text-success-light', error: 'text-danger dark:text-danger-light' };
-
 function ConfirmDialog({ config, open, close }) {
   const [loading, setLoading] = useState(false);
   const icons = useIcons(ICONS);
-  const { type, title, content, icon, okText = 'OK', cancelText = 'Cancel', okType, okButtonProps, onOk, onCancel, width = 416, variant } = config;
-  const classic = variant === 'classic';
+  const { type, title, content, icon, okText = 'OK', cancelText = 'Cancel', okType, okButtonProps, onOk, onCancel, width = CONFIRM_WIDTH, variant } = config;
+  const look = confirmLook({ type, variant, hasContent: !!content });
   const withCancel = type === 'confirm' || config.okCancel;
-  const TypeIcon = icons[TYPE_ICONS[type]];
+  const TypeIcon = icons[CONFIRM_ICONS[type]];
   const typeIcon = icon ?? (TypeIcon && <TypeIcon />);
 
   const ok = async () => {
@@ -293,17 +247,13 @@ function ConfirmDialog({ config, open, close }) {
       styles={config.styles}
       destroyOnHidden
     >
-      <div className={cx('flex', classic ? 'gap-3 pt-3' : 'gap-4')}>
-        {classic ? (
-          <span className={cx('mt-0.5 shrink-0 [&_svg]:size-[22px]', TYPE_TEXT[type])}>{typeIcon}</span>
-        ) : (
-          <span aria-hidden="true" className={cx('flex size-10 shrink-0 items-center justify-center rounded-lg [&_svg]:size-5', TYPE_TONES[type] ?? TYPE_TONES.info)}>
-            {typeIcon}
-          </span>
-        )}
-        <div className={cx('min-w-0', !classic && 'self-center')}>
-          {title && <div className={cx('text-base font-semibold', content && (classic ? 'mb-2' : 'mb-1'))}>{title}</div>}
-          <div className="text-ink/80 dark:text-ink-dark/80">{content}</div>
+      <div className={look.row}>
+        <span aria-hidden={look.iconHidden ? 'true' : undefined} className={look.icon}>
+          {typeIcon}
+        </span>
+        <div className={look.text}>
+          {title && <div className={look.title}>{title}</div>}
+          <div className={look.content}>{content}</div>
         </div>
       </div>
     </Modal>

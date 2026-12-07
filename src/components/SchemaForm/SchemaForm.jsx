@@ -33,6 +33,7 @@ import {
   isVisible,
   normalizeSchema,
   optionsOf,
+  safeFieldProps,
   schemaDefaults,
   spanClass,
   validateSchema,
@@ -112,6 +113,10 @@ function WidgetHost({ component: Component, ...props }) {
  * @param {boolean} readOnly   show the values as text (approval detail pages); no inputs, no buttons
  * @param {object} widgets     custom field types: { type: Component | { component, valuePropName?, trigger?, options?, props?, renderReadOnly?(value, field) } }
  * @param {object} options     option lists by key, for fields with optionsKey (master data from a server)
+ * @param {boolean} allowFieldProps   pass every key of field.props to the inputs (default false: action, headers,
+ *        withCredentials, customRequest, data and on... handlers are dropped, so a schema cannot choose where an
+ *        upload sends files). A schema is code: its regex rules run as written, so load schemas only from a trusted
+ *        author, and set this to true only for schemas written in your own code.
  * @param {boolean} preserveHidden   keep the values of hidden fields in onFinish
  * @param {boolean|ReactNode} actions   submit + reset buttons (true), none (false), or your own content
  * @param layout / columns     override the schema's
@@ -135,6 +140,7 @@ function SchemaForm(props) {
   widgets,
   options: optionsMap,
   preserveHidden = false,
+  allowFieldProps = false,
   actions = true,
   layout: layoutProp,
   columns: columnsProp,
@@ -191,11 +197,12 @@ function SchemaForm(props) {
   }, [defaults, store]);
 
   const widgetOf = (type) => asWidget(widgets?.[type]) ?? BUILTIN[type];
+  const propsOf = (field) => (allowFieldProps ? field.props : safeFieldProps(field.props));
   const layout = layoutProp ?? norm.layout;
 
   const renderControl = (field, widget, fieldDisabled) => {
     const opts = widget.options ? (field.type === 'treeselect' || field.type === 'cascader' ? (field.options ?? optionsMap?.[field.optionsKey]) : optionsOf(field, optionsMap)) : undefined;
-    const props = { ...widget.props, ...field.props };
+    const props = { ...widget.props, ...propsOf(field) };
     if (field.placeholder !== undefined) props.placeholder = field.placeholder;
     if (widget.options) props[widget.options === true ? 'options' : widget.options] = opts ?? [];
     if (fieldDisabled) props.disabled = true;
@@ -216,8 +223,8 @@ function SchemaForm(props) {
 
   const renderReadOnlyValue = (field, widget, value) => {
     if (widget?.renderReadOnly) return widget.renderReadOnly(value, field);
-    if (field.type === 'lineitems') return <LineItems {...field.props} value={value ?? []} readOnly />;
-    if (field.type === 'rate' && typeof value === 'number') return <Rate {...field.props} value={value} readOnly aria-label={`${field.label}: ${value}`} />;
+    if (field.type === 'lineitems') return <LineItems {...propsOf(field)} value={value ?? []} readOnly />;
+    if (field.type === 'rate' && typeof value === 'number') return <Rate {...propsOf(field)} value={value} readOnly aria-label={`${field.label}: ${value}`} />;
     if (field.type === 'signature' && value) return <img src={value} alt={`${locale.signature}: ${field.label}`} className="h-20 max-w-full rounded border border-line bg-white object-contain dark:border-line-dark" />;
     const opts = field.type === 'treeselect' || field.type === 'cascader' ? (field.options ?? optionsMap?.[field.optionsKey]) : optionsOf(field, optionsMap);
     const text = displayText(field, value, { options: opts, numberLocale: fmt.numberLocale, lang: fmt.lang === 'en' ? 'en-US' : fmt.numberLocale, yes: locale.yes, no: locale.no });

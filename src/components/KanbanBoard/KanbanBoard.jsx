@@ -6,7 +6,7 @@ import { useIcons } from '../ConfigProvider/icons.js';
 import Avatar from '../Avatar/Avatar.jsx';
 import Tag from '../Tag/Tag.jsx';
 import { useControlled } from '../Form/context.js';
-import { cardKeyAction, itemsOf, moveItem, positionOf, wipLevel } from '@klaveriuzent/essential-ui-core/KanbanBoard/kanban.js';
+import { cardKeyAction, coverBackground, itemsOf, moveItem, positionOf, wipLevel } from '@klaveriuzent/essential-ui-core/KanbanBoard/kanban.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
@@ -305,7 +305,7 @@ export default function KanbanBoard(props) {
           <div
             aria-hidden="true"
             className={cx('rounded bg-cover bg-center', small ? 'mb-1.5 h-12' : 'mb-2.5 h-20')}
-            style={{ background: /^(https?:|\/|data:)/.test(item.cover) ? `center / cover url("${item.cover}")` : colorVar(item.cover) }}
+            style={{ background: coverBackground(item.cover, colorVar) }}
           />
         )}
         {tags.length > 0 && (

@@ -36,3 +36,9 @@ tests/visual/
 
 # Core package type declarations (npm run build:core-types)
 /packages/core/types/
+/packages/wc/types/
+/packages/wc/dist/
+/packages/blazor/src/wwwroot/essential-ui-wc.js
+/packages/blazor/src/wwwroot/style.css
+/packages/blazor/**/bin/
+/packages/blazor/**/obj/

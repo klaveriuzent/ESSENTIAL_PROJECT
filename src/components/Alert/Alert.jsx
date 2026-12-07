@@ -1,20 +1,21 @@
 import { createElement, useEffect, useRef, useState } from 'react';
 import { CircleAlert, CircleCheck, CircleX, Info, X } from '../../lib/icons.jsx';
-import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
+import {
+  ALERT_PARTS,
+  alertBoxLook,
+  alertCloseLook,
+  alertDescriptionLook,
+  alertIconLook,
+  alertMessageLook,
+  alertRootLook,
+  alertSetup,
+} from '@klaveriuzent/essential-ui-core/recipes/alert.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { useIcons } from '../ConfigProvider/icons.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { CircleAlert, CircleCheck, CircleX, Info, X };
-
-// icon: built-in icon name; box: default look; solid: full-color look (text color included); strip: accent stripe color
-const TYPES = {
-  success: { box: 'border-success/30 bg-success/10', solid: 'bg-success text-white', strip: 'var(--color-success)', icon: 'CircleCheck', color: 'text-success dark:text-success-light' },
-  info: { box: 'border-primary/30 bg-primary/10', solid: 'bg-primary text-white', strip: 'var(--color-primary)', icon: 'Info', color: 'text-primary dark:text-primary-light' },
-  warning: { box: 'border-warning/50 bg-warning/15', solid: 'bg-warning text-ink', strip: 'var(--color-warning)', icon: 'CircleAlert', color: 'text-amber-600 dark:text-warning' },
-  error: { box: 'border-danger/30 bg-danger/10', solid: 'bg-danger text-white', strip: 'var(--color-danger)', icon: 'CircleX', color: 'text-danger dark:text-danger-light' },
-};
 
 /**
  * Message box for important information.
@@ -42,11 +43,11 @@ const DEFAULT_LOCALE = { close: 'Close' };
 export default function Alert(props) {
   const {
   locale: localeProp,
-  type: typeProp,
+  type,
   message,
   title,
   description,
-  showIcon: showIconProp,
+  showIcon,
   icon,
   closable = false,
   closeIcon,
@@ -54,7 +55,7 @@ export default function Alert(props) {
   afterClose,
   action,
   banner = false,
-  variant: variantProp,
+  variant,
   className,
   style,
   classNames,
@@ -64,19 +65,13 @@ export default function Alert(props) {
   const slot = slots('alert', { className, style, classNames, styles });
   const locale = useComponentLocale('Alert', DEFAULT_LOCALE, localeProp);
   const icons = useIcons(ICONS);
-  const variant = variantProp ?? (banner ? 'soft' : 'accent');
   const [closing, setClosing] = useState(false);
   const [closed, setClosed] = useState(false);
   const timer = useRef(null);
   // unmounted during the close animation: afterClose must not fire later
   useEffect(() => () => clearTimeout(timer.current), []);
-  const type = typeProp ?? (banner ? 'warning' : 'info');
-  const showIcon = showIconProp ?? banner;
-  const t = TYPES[type] ?? TYPES.info;
+  const s = alertSetup({ type, variant, banner, showIcon, description: !!description });
   const text = message ?? title;
-  const big = !!description;
-  const solid = variant === 'solid';
-  const accent = variant === 'accent';
 
   if (closed) return null;
 
@@ -89,60 +84,20 @@ export default function Alert(props) {
       afterClose?.();
     }, 200);
   };
+  const box = alertBoxLook(s);
 
   return (
-    <div
-      role="alert"
-      {...rest}
-      {...slot(
-        'root',
-        cx(
-          // grid-rows 1fr -> 0fr lets the box shrink smoothly when closed
-          'grid transition-[grid-template-rows,opacity] duration-200',
-          closing ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100'
-        )
-      )}
-    >
-      <div className="overflow-hidden">
-        <div
-          {...slot(
-            'box',
-            cx(
-              'flex gap-3 text-sm',
-              solid ? t.solid : 'text-ink dark:text-ink-dark',
-              solid
-                ? 'border-transparent'
-                : accent
-                  ? 'border-line bg-surface shadow-sm dark:border-line-dark dark:bg-surface-dark'
-                  : t.box,
-              banner ? 'border-0 px-4 py-2' : cx('rounded-lg border', big ? 'px-5 py-4' : 'px-4 py-2'),
-              accent && 'border-l-4',
-              big ? 'items-start' : 'items-center'
-            ),
-            accent ? { borderLeftColor: t.strip } : undefined
-          )}
-        >
-          {showIcon && (
-            <span {...slot('icon', cx('flex shrink-0', !solid && t.color, big ? 'mt-0.5 [&_svg]:size-6' : '[&_svg]:size-4'))}>{icon ?? createElement(icons[t.icon])}</span>
-          )}
-          <div {...slot('content', 'min-w-0 flex-1')}>
-            {text && <div {...slot('message', cx(big && 'mb-1 text-base font-medium'))}>{text}</div>}
-            {description && <div {...slot('description', solid ? 'opacity-85' : 'text-ink/75 dark:text-ink-dark/75')}>{description}</div>}
+    <div role="alert" {...rest} {...slot('root', alertRootLook(closing))}>
+      <div className={ALERT_PARTS.clip}>
+        <div {...slot('box', box.className, box.style)}>
+          {s.showIcon && <span {...slot('icon', alertIconLook(s))}>{icon ?? createElement(icons[s.t.icon])}</span>}
+          <div {...slot('content', ALERT_PARTS.content)}>
+            {text && <div {...slot('message', alertMessageLook(s))}>{text}</div>}
+            {description && <div {...slot('description', alertDescriptionLook(s))}>{description}</div>}
           </div>
-          {action && <div {...slot('action', 'shrink-0')}>{action}</div>}
+          {action && <div {...slot('action', ALERT_PARTS.action)}>{action}</div>}
           {closeIcon !== false && (closable || closeIcon) && (
-            <button
-              type="button"
-              aria-label={locale.close}
-              onClick={close}
-              {...slot(
-                'close',
-                cx(
-                  'flex shrink-0 cursor-pointer items-center rounded transition-colors [&_svg]:size-4',
-                  solid ? 'opacity-70 hover:opacity-100' : 'text-ink/65 hover:text-ink dark:text-ink-dark/65 dark:hover:text-ink-dark'
-                )
-              )}
-            >
+            <button type="button" aria-label={locale.close} onClick={close} {...slot('close', alertCloseLook(s))}>
               {closeIcon ?? <icons.X />}
             </button>
           )}

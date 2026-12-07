@@ -2,13 +2,18 @@
  * Diff math for DiffViewer, kept free of React so tests/diff.test.js can run it.
  */
 
+/** Largest LCS table (cells, after trimming the shared start and end) diffSeq builds by default. */
+export const MAX_DIFF_CELLS = 4000000;
+
 /**
  * Edit script between two arrays (longest common subsequence, after trimming the shared start and
  * end so long, mostly-equal documents stay cheap).
  * Returns [{ type: 'equal' | 'remove' | 'add', a?: indexInA, b?: indexInB }] in reading order;
  * within a change, removals come before additions.
+ * When the changed middle is too large to compare ((n + 1) * (m + 1) > maxCells), no table is built:
+ * every old item there is removed and every new item added, and the returned array has `tooLarge: true`.
  */
-export function diffSeq(a, b, eq = (x, y) => x === y) {
+export function diffSeq(a, b, eq = (x, y) => x === y, { maxCells = MAX_DIFF_CELLS } = {}) {
   let start = 0;
   while (start < a.length && start < b.length && eq(a[start], b[start])) start++;
   let endA = a.length;
@@ -20,6 +25,14 @@ export function diffSeq(a, b, eq = (x, y) => x === y) {
 
   const n = endA - start;
   const m = endB - start;
+  if ((n + 1) * (m + 1) > maxCells) {
+    const ops = [];
+    for (let k = 0; k < start; k++) ops.push({ type: 'equal', a: k, b: k });
+    for (let k = start; k < endA; k++) ops.push({ type: 'remove', a: k });
+    for (let k = start; k < endB; k++) ops.push({ type: 'add', b: k });
+    for (let k = 0; k < a.length - endA; k++) ops.push({ type: 'equal', a: endA + k, b: endB + k });
+    return Object.assign(ops, { tooLarge: true });
+  }
   // lcs[i][j] = length of the LCS of a[start+i..endA) and b[start+j..endB)
   const lcs = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1));
   for (let i = n - 1; i >= 0; i--) {
@@ -101,28 +114,44 @@ export function wordDiff(oldLine, newLine) {
   return out;
 }
 
-/** How alike two lines are, 0..1: shared words (in order) against all words. */
-export function similarity(x, y) {
-  const a = tokenize(x).filter((t) => !/^\s+$/.test(t));
-  const b = tokenize(y).filter((t) => !/^\s+$/.test(t));
+const wordsOf = (line) => tokenize(line).filter((t) => !/^\s+$/.test(t));
+
+/** similarity of two token lists */
+const alike = (a, b) => {
   if (!a.length && !b.length) return 1;
   const shared = diffSeq(a, b).filter((o) => o.type === 'equal').length;
   return (2 * shared) / (a.length + b.length);
+};
+
+/** How alike two lines are, 0..1: shared words (in order) against all words. */
+export function similarity(x, y) {
+  return alike(wordsOf(x), wordsOf(y));
 }
+
+/** Most line pairs (removed x added) pairLines compares; larger change blocks are not paired. */
+export const MAX_PAIR_CHECKS = 10000;
 
 /**
  * Pairs the removed and added lines of one change block: each removed line goes with the most
  * alike added line after the previous pair (in order), when they share at least `min` of their words.
  * Returns [[removeIndex, addIndex], ...] as positions in the two lists.
+ * Large blocks are left unpaired (oldLines.length * newLines.length > maxChecks), and pairing stops
+ * once the word comparisons together pass maxCells, so huge changes stay quick.
  */
-export function pairLines(oldLines, newLines, min = 0.4) {
+export function pairLines(oldLines, newLines, min = 0.4, { maxChecks = MAX_PAIR_CHECKS, maxCells = MAX_DIFF_CELLS } = {}) {
   const pairs = [];
+  if (oldLines.length * newLines.length > maxChecks) return pairs;
+  const next = newLines.map(wordsOf);
+  let budget = maxCells;
   let from = 0;
-  oldLines.forEach((line, i) => {
+  for (let i = 0; i < oldLines.length; i++) {
+    const a = wordsOf(oldLines[i]);
     let best = -1;
     let score = min;
-    for (let k = from; k < newLines.length; k++) {
-      const s = similarity(line, newLines[k]);
+    for (let k = from; k < next.length; k++) {
+      budget -= (a.length + 1) * (next[k].length + 1);
+      if (budget < 0) return pairs;
+      const s = alike(a, next[k]);
       if (s >= score && (best === -1 || s > score)) {
         best = k;
         score = s;
@@ -132,7 +161,7 @@ export function pairLines(oldLines, newLines, min = 0.4) {
       pairs.push([i, best]);
       from = best + 1;
     }
-  });
+  }
   return pairs;
 }
 
@@ -142,12 +171,14 @@ export function pairLines(oldLines, newLines, min = 0.4) {
  * In a change block, alike removed and added lines are paired as 'change' rows with the changed
  * words marked (parts); lines with no partner are shown side by side without word marks, and the
  * leftovers are plain 'remove' / 'add' rows.
+ * When the texts are too large to compare line by line (see diffSeq), the returned array has
+ * `tooLarge: true`: every old line is shown removed and every new line added.
  */
-export function diffRows(oldText, newText, { ignoreWhitespace = false, words = true } = {}) {
+export function diffRows(oldText, newText, { ignoreWhitespace = false, words = true, maxCells = MAX_DIFF_CELLS } = {}) {
   const a = splitLines(oldText);
   const b = splitLines(newText);
   const norm = ignoreWhitespace ? (s) => s.replace(/\s+/g, ' ').trim() : (s) => s;
-  const ops = diffSeq(a, b, (x, y) => norm(x) === norm(y));
+  const ops = diffSeq(a, b, (x, y) => norm(x) === norm(y), { maxCells });
 
   const rows = [];
   let removes = [];
@@ -188,6 +219,7 @@ export function diffRows(oldText, newText, { ignoreWhitespace = false, words = t
     else adds.push(op.b);
   }
   flush();
+  if (ops.tooLarge) return Object.assign(rows, { tooLarge: true });
   return rows;
 }
 

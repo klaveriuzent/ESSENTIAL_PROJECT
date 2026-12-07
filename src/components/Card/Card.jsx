@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { SHADOW, cx, unless } from '@klaveriuzent/essential-ui-core/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
+import { CARD_PARTS, cardActionsClass, cardBodyClass, cardHeaderClass, cardRootLook, cardTitleClass, cardToolsClass, cardVariant } from '@klaveriuzent/essential-ui-core/recipes/card.js';
 import { ChevronDown, ChevronUp, Maximize, Minimize, RotateCcw, X } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
 import { lockScroll, unlockScroll, useEscapeLayer } from '../../lib/overlay.js';
@@ -10,9 +11,6 @@ import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 const ICONS = { ChevronDown, ChevronUp, Maximize, Minimize, RotateCcw, X };
 
 const TOOL_LABELS = { collapse: 'Collapse', expand: 'Expand', maximize: 'Maximize', restore: 'Restore', reload: 'Reload', close: 'Close' };
-
-const THEME = ['primary', 'secondary', 'success', 'danger', 'warning', 'info'];
-const colorVar = (c) => (THEME.includes(c) ? `var(--color-${c})` : c);
 
 /**
  * Content card.
@@ -110,7 +108,7 @@ export default function Card(props) {
       aria-label={label}
       title={label}
       onClick={onClick}
-      className="flex size-7 cursor-pointer items-center justify-center rounded-md text-ink/65 transition-colors hover:bg-black/5 hover:text-ink focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark [&_svg]:size-4"
+      className={CARD_PARTS.toolButton}
     >
       {icon}
     </button>
@@ -118,65 +116,42 @@ export default function Card(props) {
   const toolNodes = tools?.map((t, i) => {
     if (t === 'collapse') return toolButton(t, collapsed ? labels.expand : labels.collapse, collapsed ? <ChevronDown /> : <ChevronUp />, toggleCollapse);
     if (t === 'maximize') return toolButton(t, maximized ? labels.restore : labels.maximize, maximized ? <Minimize /> : <Maximize />, () => setMaximized(!maximized));
-    if (t === 'reload') return toolButton(t, labels.reload, <RotateCcw className={reloading ? 'animate-spin [animation-direction:reverse]' : undefined} />, reload);
+    if (t === 'reload') return toolButton(t, labels.reload, <RotateCcw className={reloading ? CARD_PARTS.reloading : undefined} />, reload);
     if (t === 'close') return toolButton(t, labels.close, <X />, close);
     return <span key={i}>{t}</span>;
   });
   const busy = loading || reloading;
   const open = !collapsed || maximized;
-  const variant = variantProp ?? (bordered === undefined ? 'elevated' : bordered ? 'outlined' : 'borderless');
+  const variant = cardVariant(variantProp, bordered);
   const filled = variant === 'filled';
-  // header / action bar dividers: a hairline that suits the card's background
-  const divider = filled ? 'border-black/5 dark:border-white/10' : 'border-line dark:border-line-dark';
+  const look = cardRootLook({ variant, color, hoverable, maximized, rootUser });
   return (
     <>
-    {maximized && <div aria-hidden="true" onClick={() => setMaximized(false)} className="fixed inset-0 z-[999] bg-black/45" />}
+    {maximized && <div aria-hidden="true" onClick={() => setMaximized(false)} className={CARD_PARTS.backdrop} />}
     <div
       role={maximized ? 'dialog' : undefined}
       aria-modal={maximized || undefined}
       {...rest}
-      {...slot(
-        'root',
-        cx(
-          maximized ? 'fixed inset-4 z-[1000] flex flex-col overflow-auto sm:inset-8' : 'overflow-hidden',
-          filled ? 'bg-page dark:bg-white/5' : 'bg-surface dark:bg-surface-dark',
-          'rounded-md',
-          (variant === 'outlined' || variant === 'accent') && 'border border-line dark:border-line-dark',
-          variant === 'accent' && 'border-l-4',
-          variant === 'borderless' && unless(rootUser, 'shadow-sm', SHADOW),
-          variant === 'elevated' && unless(rootUser, 'shadow-md shadow-black/5 ring-1 ring-black/5 dark:ring-white/10', SHADOW),
-          hoverable && (variant === 'elevated' ? 'transition-shadow hover:shadow-lg' : 'transition-shadow hover:shadow-md')
-        ),
-        variant === 'accent' ? { borderLeftColor: colorVar(color) } : undefined
-      )}
+      {...slot('root', look.className, look.style)}
     >
       {(title || extra || toolNodes?.length > 0) && (
-        <div
-          {...slot(
-            'header',
-            cx(
-              'flex flex-wrap items-center justify-between gap-x-2 gap-y-1',
-              open && cx('border-b', divider),
-              small ? 'min-h-10 px-3 py-1.5' : 'min-h-14 px-4 py-2'
-            )
-          )}
-        >
-          <div {...slot('title', cx('min-w-0 truncate font-semibold', small ? 'text-sm' : 'text-base'))}>{title}</div>
+        <div {...slot('header', cardHeaderClass({ open, filled, small }))}>
+          <div {...slot('title', cardTitleClass(small))}>{title}</div>
           {(extra || toolNodes?.length > 0) && (
-            <div {...slot('extra', 'ml-auto flex shrink-0 flex-wrap items-center gap-1')}>
+            <div {...slot('extra', CARD_PARTS.extra)}>
               {extra}
-              {toolNodes?.length > 0 && <span {...slot('tools', cx('flex items-center gap-0.5', extra && 'ml-1'))}>{toolNodes}</span>}
+              {toolNodes?.length > 0 && <span {...slot('tools', cardToolsClass(!!extra))}>{toolNodes}</span>}
             </div>
           )}
         </div>
       )}
       {open && (
-      <div {...slot('body', cx(small ? 'p-3' : 'p-4', maximized && 'flex-1'))}>
+      <div {...slot('body', cardBodyClass({ small, maximized }))}>
         {busy ? (
-          <div className="animate-pulse space-y-3" aria-busy="true">
-            <div className="h-3 w-3/4 rounded bg-black/10 dark:bg-white/10" />
-            <div className="h-3 rounded bg-black/10 dark:bg-white/10" />
-            <div className="h-3 w-5/6 rounded bg-black/10 dark:bg-white/10" />
+          <div className={CARD_PARTS.skeleton} aria-busy="true">
+            {CARD_PARTS.skeletonLines.map((line) => (
+              <div key={line} className={line} />
+            ))}
           </div>
         ) : (
           children
@@ -184,20 +159,12 @@ export default function Card(props) {
       </div>
       )}
       {open && actions?.length > 0 && (
-        <ul
-          {...slot(
-            'actions',
-            cx(
-              'flex divide-x border-t',
-              filled ? 'divide-black/5 border-black/5 dark:divide-white/10 dark:border-white/10' : 'divide-line border-line bg-page/60 dark:divide-line-dark dark:border-line-dark dark:bg-page-dark/60'
-            )
-          )}
-        >
+        <ul {...slot('actions', cardActionsClass(filled))}>
           {actions.map((a, i) => (
             // each action fills its whole cell, so the hover tint covers the cell and not just the text
             <li
               key={i}
-              {...slot('action', 'flex min-h-11 flex-1 items-stretch text-ink/65 dark:text-ink-dark/65 [&>*]:flex [&>*]:h-auto [&>*]:w-full [&>*]:items-center [&>*]:justify-center [&>*]:rounded-none')}
+              {...slot('action', CARD_PARTS.action)}
             >
               {typeof a === 'string' || typeof a === 'number' ? <span>{a}</span> : a}
             </li>

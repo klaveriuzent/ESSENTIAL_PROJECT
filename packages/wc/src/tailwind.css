@@ -1,0 +1,9 @@
+/*
+ * ESSENTIAL UI Web Components for Tailwind v4 apps. In the app's main CSS:
+ *   @import "tailwindcss";
+ *   @import "@klaveriuzent/essential-ui-wc/tailwind.css";
+ * Your Tailwind then also generates the classes used inside the elements.
+ */
+@import "@klaveriuzent/essential-ui-core/tailwind.css";
+@import "./host.css";
+@source "./";

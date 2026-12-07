@@ -2,6 +2,12 @@
  * Pure logic of SchemaForm: schema normalization, JSON conditions (visibleWhen / disabledWhen /
  * requiredWhen), defaults, rules from JSON, and the text shown in read-only mode.
  * No React, so node tests can run it.
+ *
+ * Trust: a schema is code, not data. Its `rules[].pattern` strings become regular expressions that run on
+ * every keystroke (a badly written one can freeze the page), and `props` reach the input components
+ * (for an upload field that includes where files are sent). Only load schemas written by a trusted
+ * author (your own app or an admin screen), never from end users or other outside input; when a
+ * schema could come from elsewhere, set SchemaForm's allowFieldProps to false (see safeFieldProps).
  */
 
 /** @typedef {Record<string, any>} FormValues */
@@ -90,17 +96,29 @@ const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 /** @type {(v: unknown) => boolean} */
 export const isEmptyValue = (v) => v === undefined || v === null || v === '' || (Array.isArray(v) && v.length === 0);
 
+/** Path parts that would reach an object's prototype instead of its own data. */
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+/** @type {(obj: unknown, key: string) => boolean} */
+const ownKey = (obj, key) => obj !== null && typeof obj === 'object' && !UNSAFE_KEYS.has(key) && Object.hasOwn(obj, key);
+
 /**
  * A field's value; "a.b" reads a nested value when there is no flat "a.b" key.
+ * Only own keys are read: '__proto__', 'constructor' and 'prototype' never are.
  * @param {FormValues | null | undefined} values
  * @param {string | null | undefined} name
  * @returns {any}
  */
 export function valueAt(values, name) {
   if (!values || name === undefined || name === null) return undefined;
-  if (name in values) return values[name];
+  const key = String(name);
+  if (ownKey(values, key)) return values[key];
   if (typeof name !== 'string' || !name.includes('.')) return undefined;
-  return name.split('.').reduce((v, k) => (v === null || v === undefined ? undefined : v[k]), values);
+  let v = values;
+  for (const k of name.split('.')) {
+    if (!ownKey(v, k)) return undefined;
+    v = v[k];
+  }
+  return v;
 }
 
 /** Numbers and numeric strings compare as numbers; two strings (e.g. ISO dates) compare as text. */
@@ -223,12 +241,14 @@ export function schemaFields(schema) {
  * @returns {FormValues}
  */
 export function schemaDefaults(schema) {
+  /** @type {FormValues} */
   const out = {};
-  for (const f of schemaFields(schema)) if (f.name !== undefined && f.defaultValue !== undefined) out[f.name] = f.defaultValue;
+  for (const f of schemaFields(schema)) if (f.name !== undefined && f.defaultValue !== undefined && !UNSAFE_KEYS.has(String(f.name))) out[f.name] = f.defaultValue;
   return out;
 }
 
 /** A JSON regex: "^PR-\\d+$" or "/^pr-\\d+$/i". Invalid patterns are dropped (never throw while typing a schema).
+ * The pattern runs as written, so it must come from a trusted schema author (see the note at the top).
  * @param {unknown} pattern
  * @returns {RegExp | undefined}
  */
@@ -241,6 +261,27 @@ export function toRegExp(pattern) {
   } catch {
     return undefined;
   }
+}
+
+/** field.props keys dropped by safeFieldProps: where an upload sends files, and with what credentials. */
+export const RISKY_FIELD_PROPS = ['action', 'headers', 'withCredentials', 'customRequest', 'data', 'dangerouslySetInnerHTML'];
+
+/**
+ * A field's `props` without the keys that could send data elsewhere or run code: action, headers,
+ * withCredentials, customRequest, data, dangerouslySetInnerHTML and every event handler (on...).
+ * Used by SchemaForm when allowFieldProps is false.
+ * @param {Record<string, any> | null | undefined} props
+ * @returns {Record<string, any>}
+ */
+export function safeFieldProps(props) {
+  /** @type {Record<string, any>} */
+  const out = {};
+  if (!isObj(props)) return out;
+  for (const [k, v] of Object.entries(/** @type {Record<string, any>} */ (props))) {
+    if (RISKY_FIELD_PROPS.includes(k) || /^on[A-Z]/.test(k) || UNSAFE_KEYS.has(k)) continue;
+    out[k] = v;
+  }
+  return out;
 }
 
 /**
@@ -319,7 +360,7 @@ export function visibleValues(schema, values) {
  * @returns {Array<{ label?: any, value?: any, [extra: string]: any }> | undefined}
  */
 export function optionsOf(field, optionsMap) {
-  const raw = field.options ?? (field.optionsKey !== undefined ? optionsMap?.[field.optionsKey] : undefined);
+  const raw = field.options ?? (field.optionsKey !== undefined && optionsMap && ownKey(optionsMap, String(field.optionsKey)) ? optionsMap[field.optionsKey] : undefined);
   if (!Array.isArray(raw)) return undefined;
   return raw.map((o) => (isObj(o) ? o : { label: String(o), value: o }));
 }

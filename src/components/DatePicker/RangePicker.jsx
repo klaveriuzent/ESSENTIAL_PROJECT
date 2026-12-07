@@ -5,7 +5,8 @@ import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { computePosition } from '@klaveriuzent/essential-ui-core/floating.js';
 import { useEscapeLayer } from '../../lib/overlay.js';
-import { FIELD_SIZES, fieldBox, innerInput, useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
+import { useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
+import { RANGE_PICKER_PARTS, pickerNav as navButtonClass, pickerRoot, pickerSuffix, popupPlacement, rangeBand, rangeCell, rangePanel, rangePreset } from '@klaveriuzent/essential-ui-core/recipes/date-picker.js';
 import { DEFAULT_PRESETS, addDays, addMonths, isPreset, monthGrid, orderRange, parseISO, presetRange, startOfToday, toISO } from '@klaveriuzent/essential-ui-core/DatePicker/dates.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
@@ -105,7 +106,6 @@ export default function RangePicker(props) {
   const preset = useFieldPreset('DatePicker.RangePicker');
   const field = useFieldProps({ size: props.size, disabled: props.disabled, status: statusProp, id: idProp, variant: props.variant, preset });
   const { size, status, disabled, variant, id } = field;
-  const s = FIELD_SIZES[size];
   const [value, setValue] = useControlled(valueProp, defaultValue);
   const [open, setOpen] = useState(false);
   useEscapeLayer(open);
@@ -279,30 +279,27 @@ export default function RangePicker(props) {
       type="button"
       aria-label={label}
       onClick={() => setView((v) => addMonths(v, delta))}
-      className={cx(
-        'flex size-7 cursor-pointer items-center justify-center rounded text-ink/65 hover:bg-black/5 hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark',
-        extra
-      )}
+      className={navButtonClass(extra)}
     >
-      <Icon className="size-4" />
+      <Icon className={RANGE_PICKER_PARTS.navIcon} />
     </button>
   );
 
   const month = (first, second) => (
-    <div {...slot('panel', cx('w-[17.5rem] p-2', second && 'hidden sm:block'))}>
-      <div {...slot('header', 'mb-1 flex h-8 items-center gap-0.5')}>
+    <div {...slot('panel', rangePanel(second))}>
+      <div {...slot('header', RANGE_PICKER_PARTS.header)}>
         {!second && navButton(locale.prevYear, ChevronsLeft, -12)}
         {!second && navButton(locale.prevMonth, ChevronLeft, -1)}
-        <span className="flex-1 text-center font-semibold" aria-live="polite">
+        <span className={RANGE_PICKER_PARTS.title} aria-live="polite">
           {locale.months[first.getMonth()]} {first.getFullYear()}
         </span>
         {/* on a narrow screen only one month shows, so it carries the forward buttons too */}
         {navButton(locale.nextMonth, ChevronRight, 1, !second && 'sm:hidden')}
         {navButton(locale.nextYear, ChevronsRight, 12, !second && 'sm:hidden')}
       </div>
-      <div role="grid" aria-label={`${locale.months[first.getMonth()]} ${first.getFullYear()}`} {...slot('body', 'grid grid-cols-7 gap-y-1')}>
+      <div role="grid" aria-label={`${locale.months[first.getMonth()]} ${first.getFullYear()}`} {...slot('body', RANGE_PICKER_PARTS.body)}>
         {locale.weekdays.map((w) => (
-          <span key={w} role="columnheader" {...slot('weekday', 'flex h-7 items-center justify-center text-xs text-ink/65 dark:text-ink-dark/65')}>
+          <span key={w} role="columnheader" {...slot('weekday', RANGE_PICKER_PARTS.weekday)}>
             {w}
           </span>
         ))}
@@ -316,10 +313,10 @@ export default function RangePicker(props) {
           const isEnd = iso === b;
           const within = a && b && iso > a && iso < b;
           return (
-            <div key={iso} className="relative flex h-8 items-center justify-center">
+            <div key={iso} className={RANGE_PICKER_PARTS.day}>
               {/* the band between the two ends; half a cell at each end so the band meets the circles */}
               {a && b && a !== b && (within || isStart || isEnd) && (
-                <span aria-hidden="true" className={cx('absolute inset-y-0 bg-primary/10 dark:bg-primary/20', isStart ? 'right-0 left-1/2' : isEnd ? 'right-1/2 left-0' : 'inset-x-0')} />
+                <span aria-hidden="true" className={rangeBand(isStart, isEnd)} />
               )}
               <button
                 type="button"
@@ -330,20 +327,7 @@ export default function RangePicker(props) {
                 aria-current={iso === todayISO ? 'date' : undefined}
                 onClick={() => pick(d)}
                 onMouseEnter={() => ok && (draft || !Array.isArray(hover)) && setHover(iso)}
-                {...slot('cell', cx(
-                  'relative flex size-8 items-center justify-center rounded-full',
-                  !ok
-                    ? 'cursor-not-allowed text-ink/25 dark:text-ink-dark/25'
-                    : isStart || isEnd
-                      ? 'cursor-pointer bg-primary font-medium text-white'
-                      : cx(
-                          'cursor-pointer hover:bg-black/5 dark:hover:bg-white/10',
-                          iso === todayISO && 'font-semibold text-primary dark:text-primary-light',
-                          iso === cursorISO && 'ring-1 ring-primary/60 ring-inset'
-                        ),
-                  iso === todayISO && 'after:absolute after:bottom-1 after:size-1 after:rounded-full',
-                  iso === todayISO && (isStart || isEnd ? 'after:bg-white' : 'after:bg-primary')
-                ))}
+                {...slot('cell', rangeCell({ allowed: ok, end: isStart || isEnd, today: iso === todayISO, cursor: iso === cursorISO }))}
               >
                 {cellRender
                   ? cellRender(iso, { date: d, type: 'date', today: iso === todayISO, selected: isStart || isEnd, disabled: !ok, inRange: Boolean(within), start: isStart, end: isEnd })
@@ -357,7 +341,7 @@ export default function RangePicker(props) {
   );
 
   const input = (which) => (
-    <span className="relative flex min-w-0 flex-1 self-stretch">
+    <span className={RANGE_PICKER_PARTS.inputBox}>
       <input
         ref={inputs[which]}
         id={which === 0 ? id : undefined}
@@ -373,11 +357,11 @@ export default function RangePicker(props) {
         onChange={onText(which)}
         onKeyDown={onKeyDown(which)}
         onBlur={() => !open && applyTexts()}
-        {...slot('input', cx(innerInput, 'text-center'))}
+        {...slot('input', RANGE_PICKER_PARTS.input)}
         {...(which === 0 ? rest : {})}
       />
       {/* a bar under the input being filled */}
-      {open && active === which && <span aria-hidden="true" className="absolute inset-x-1 -bottom-px h-0.5 rounded-full bg-primary" />}
+      {open && active === which && <span aria-hidden="true" className={RANGE_PICKER_PARTS.activeBar} />}
     </span>
   );
 
@@ -394,14 +378,14 @@ export default function RangePicker(props) {
           }
         }}
         onClick={(e) => e.target.tagName === 'INPUT' && openPanel(e.target === inputs[1].current ? 1 : 0)}
-        {...slot('root', cx('group/field flex w-full cursor-text items-center gap-2', s.h, s.px, s.text, fieldBox({ status, disabled, variant, active: open, rounded: 'rounded-md' })))}
+        {...slot('root', pickerRoot({ size, status, disabled, variant, active: open }))}
       >
         {input(0)}
-        <span aria-hidden="true" {...slot('separator', 'shrink-0 text-ink/65 dark:text-ink-dark/65')}>
+        <span aria-hidden="true" {...slot('separator', RANGE_PICKER_PARTS.separator)}>
           →
         </span>
         {input(1)}
-        <Calendar {...slot('suffix', cx('size-4 shrink-0 text-ink/65 dark:text-ink-dark/65', clearable && 'group-hover/field:hidden'))} />
+        <Calendar {...slot('suffix', pickerSuffix(clearable))} />
         {clearable && (
           <button
             type="button"
@@ -413,7 +397,7 @@ export default function RangePicker(props) {
               setTexts(['', '']);
               close();
             }}
-            {...slot('clear', 'hidden shrink-0 cursor-pointer text-ink/65 group-hover/field:flex hover:text-ink/70 dark:text-ink-dark/65 dark:hover:text-ink-dark/70 [&_svg]:size-4')}
+            {...slot('clear', RANGE_PICKER_PARTS.clear)}
           >
             <CircleX />
           </button>
@@ -427,14 +411,10 @@ export default function RangePicker(props) {
             ref={panelRef}
             role="dialog"
             onMouseDown={(e) => e.preventDefault()} // keep focus in the input
-            {...slot(
-              'popup',
-              'z-[1050] flex max-w-[calc(100vw-1rem)] rounded-md border border-line bg-surface text-sm text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark',
-              { position: 'fixed', top: pos?.top ?? 0, left: pos?.left ?? 0, visibility: pos ? 'visible' : 'hidden' }
-            )}
+            {...slot('popup', RANGE_PICKER_PARTS.popup, popupPlacement(pos))}
           >
             {presetList.length > 0 && (
-              <ul {...slot('presets', 'flex w-36 shrink-0 flex-col gap-0.5 border-r border-line p-2 dark:border-line-dark')}>
+              <ul {...slot('presets', RANGE_PICKER_PARTS.presets)}>
                 {presetList.map((p) => {
                   const range = presetRange(p);
                   const on = isPreset(value, p);
@@ -446,13 +426,7 @@ export default function RangePicker(props) {
                         onMouseEnter={() => !draft && range && setHover(range)}
                         onMouseLeave={() => !draft && setHover(null)}
                         onClick={() => range && commit(range)}
-                        {...slot(
-                          'preset',
-                          cx(
-                            'w-full cursor-pointer rounded px-2 py-1.5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-40',
-                            on ? 'bg-primary/10 font-medium text-primary-strong dark:bg-primary/20 dark:text-primary-light' : 'hover:bg-black/5 dark:hover:bg-white/10'
-                          )
-                        )}
+                        {...slot('preset', rangePreset(on))}
                       >
                         {presetLabel(p)}
                       </button>
@@ -461,24 +435,24 @@ export default function RangePicker(props) {
                 })}
               </ul>
             )}
-            <div className="min-w-0">
-              <div className="flex" onMouseLeave={() => !Array.isArray(hover) && setHover(null)}>
+            <div className={RANGE_PICKER_PARTS.main}>
+              <div className={RANGE_PICKER_PARTS.months} onMouseLeave={() => !Array.isArray(hover) && setHover(null)}>
                 {month(view, false)}
                 {month(addMonths(view, 1), true)}
               </div>
-              {renderExtraFooter && <div {...slot('extra', 'border-t border-line px-3 py-2 dark:border-line-dark')}>{renderExtraFooter()}</div>}
+              {renderExtraFooter && <div {...slot('extra', RANGE_PICKER_PARTS.extra)}>{renderExtraFooter()}</div>}
               <div
-                {...slot('footer', 'flex min-h-9 items-center justify-between gap-3 border-t border-line px-3 py-2 text-xs text-ink/65 dark:border-line-dark dark:text-ink-dark/65')}
+                {...slot('footer', RANGE_PICKER_PARTS.footer)}
                 aria-live="polite"
               >
                 {draft ? (
                   <span>{locale.pickEnd}</span>
                 ) : preview ? (
                   <>
-                    <span className="tabular-nums">
+                    <span className={RANGE_PICKER_PARTS.footerRange}>
                       {preview[0]} → {preview[1]}
                     </span>
-                    <span className="font-medium text-ink/75 dark:text-ink-dark/75">{locale.days(daysBetween(preview[0], preview[1]))}</span>
+                    <span className={RANGE_PICKER_PARTS.footerDays}>{locale.days(daysBetween(preview[0], preview[1]))}</span>
                   </>
                 ) : (
                   <span>&nbsp;</span>

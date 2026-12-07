@@ -12,7 +12,7 @@ export default defineConfig({
   },
   test: {
     environment: 'happy-dom',
-    include: ['tests/render/**/*.test.jsx'],
+    include: ['tests/render/**/*.test.jsx', 'tests/wc/**/*.test.js'],
     setupFiles: ['tests/render/setup.js'],
     restoreMocks: true,
   },

@@ -1,0 +1,10 @@
+/*
+ * Prebuilt CSS of the Web Components (dist/style.css), for pages without Tailwind:
+ *   <link rel="stylesheet" href=".../@klaveriuzent/essential-ui-wc/dist/style.css">
+ * Tailwind's reset plus only the utilities the elements and the core recipes use.
+ */
+@import "tailwindcss" source(none);
+@source "./";
+@source "../../core/src";
+@import "../../core/src/theme.css";
+@import "./host.css";

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { cardKeyAction, itemsOf, moveItem, positionOf, wipLevel } from '@klaveriuzent/essential-ui-core/KanbanBoard/kanban.js';
+import { cardKeyAction, coverBackground, cssUrl, itemsOf, moveItem, positionOf, wipLevel } from '@klaveriuzent/essential-ui-core/KanbanBoard/kanban.js';
 
 const items = [
   { key: 'a', column: 'todo' },
@@ -97,5 +97,33 @@ describe('cardKeyAction', () => {
   it('ignores other keys', () => {
     assert.equal(cardKeyAction('Escape'), null);
     assert.equal(cardKeyAction('a', { held: true }), null);
+  });
+});
+
+describe('card cover', () => {
+  it('cssUrl percent-encodes what could end the url()', () => {
+    assert.equal(cssUrl('https://cdn.example/a.png'), 'url("https://cdn.example/a.png")');
+    assert.equal(cssUrl('/a") , url("https://evil.example/x'), 'url("/a%22%29%20,%20url%28%22https://evil.example/x")');
+    assert.equal(cssUrl('/a\\b\nc\'d'), 'url("/a%5Cb%0Ac%27d")');
+  });
+
+  it('coverBackground keeps image URLs inside one url() and maps colors', () => {
+    const map = (c) => (c === 'primary' ? 'var(--color-primary)' : c);
+    assert.equal(coverBackground('/img/cover.jpg'), 'center / cover url("/img/cover.jpg")');
+    const evil = coverBackground('https://x.example/a.png"), url("https://tracker.example/p');
+    assert.equal((evil.match(/url\(/g) ?? []).length, 1);
+    assert.ok(!evil.includes('")'.repeat(2)));
+    assert.equal(coverBackground('primary', map), 'var(--color-primary)');
+    assert.equal(coverBackground('#ffcc00'), '#ffcc00');
+    assert.equal(coverBackground('linear-gradient(90deg, red, blue)'), 'linear-gradient(90deg, red, blue)');
+  });
+
+  it('coverBackground refuses colors that could load an image or add properties', () => {
+    assert.equal(coverBackground('red url(https://tracker.example/p)'), undefined);
+    assert.equal(coverBackground('image-set("x.png" 1x)'), undefined);
+    assert.equal(coverBackground('red; position: fixed'), undefined);
+    assert.equal(coverBackground('\\75rl(x)'), undefined);
+    assert.equal(coverBackground(''), undefined);
+    assert.equal(coverBackground(null), undefined);
   });
 });

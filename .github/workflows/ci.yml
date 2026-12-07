@@ -6,6 +6,7 @@ on:
   pull_request:
     branches: [main]
 
+# Actions are pinned to commit SHAs (the comment gives the version); update them deliberately.
 permissions:
   contents: read
 
@@ -18,8 +19,10 @@ jobs:
     name: Lint, test, build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
@@ -28,6 +31,28 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run build:lib
+      - run: npm run build:wc
+
+  blazor:
+    name: Blazor components (.NET 8 and 10)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - run: npm ci
+      # builds the Web Components, copies them into the library, builds it for both frameworks
+      # (warnings are errors, trimming / AOT analyzers on) and runs the render tests
+      - run: npm run test:blazor
 
   a11y:
     name: Accessibility (demos)
@@ -36,8 +61,10 @@ jobs:
     # yet. Remove continue-on-error once it passes reliably on main.
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
@@ -45,7 +72,7 @@ jobs:
       # Google Chrome is preinstalled on ubuntu-latest (/usr/bin/google-chrome), found by scripts/browser.mjs.
       - run: node scripts/a11y.mjs --json a11y-report.json
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: a11y-report
           path: a11y-report.json

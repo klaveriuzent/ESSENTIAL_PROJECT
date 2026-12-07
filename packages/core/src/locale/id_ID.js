@@ -234,6 +234,7 @@ export const idID = {
     added: 'ditambah',
     removed: 'dihapus',
     changed: 'berubah',
+    tooLarge: 'Terlalu besar untuk dibandingkan per baris: semua baris lama ditampilkan sebagai dihapus dan semua baris baru sebagai ditambah.',
   },
   DocumentHeader: { back: 'Kembali', more: 'Lainnya', actions: 'Aksi' },
   Drawer: { close: 'Tutup' },

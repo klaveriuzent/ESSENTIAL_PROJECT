@@ -1,5 +1,6 @@
 import PackageTable from './PackageTable.jsx';
 import { A, C, CodeBlock, H2, H3, Note, OL, P, Table, UL } from './ui.jsx';
+import pkg from '../../../package.json';
 
 export default function Memulai() {
   return (
@@ -188,17 +189,24 @@ export default function Dashboard() {
         Ikon yang dibutuhkan komponen sudah ada di dalam kit; aplikasi tetap boleh memasang paket ikon apa pun untuk
         ikonnya sendiri.
       </P>
+      <Note title="Aplikasi bukan React?">
+        Selain paket React, ada paket Web Components (<C>@klaveriuzent/essential-ui-wc</C>) untuk HTML biasa, ASP.NET
+        Razor Pages / MVC, Angular, Vue, Svelte, Laravel, dan Django, serta paket Blazor (
+        <C>Klaveriuzent.EssentialUI.Blazor</C>). Cara memasang dan contohnya ada di{' '}
+        <A href="#/frameworks">Framework &amp; Paket</A>. Paket React juga bisa dipasang dari GitHub Packages; caranya
+        ada di halaman itu.
+      </Note>
       <OL>
         <li>Di folder ESSENTIAL UI, buat file paketnya:</li>
       </OL>
-      <CodeBlock>npm run pack:lib   # menghasilkan klaveriuzent-essential-ui-0.1.0.tgz</CodeBlock>
+      <CodeBlock>{`npm run pack:lib   # menghasilkan klaveriuzent-essential-ui-${pkg.version}.tgz`}</CodeBlock>
       <OL>
         <li value={2}>
           Di folder aplikasi, pasang file tersebut. File <C>.tgz</C> disalin dan versinya tercatat di{' '}
           <C>package.json</C>, jadi tidak bergantung pada registry npm publik:
         </li>
       </OL>
-      <CodeBlock>npm install ../ESSENTIAL_PROJECT/klaveriuzent-essential-ui-0.1.0.tgz</CodeBlock>
+      <CodeBlock>{`npm install ../ESSENTIAL_PROJECT/klaveriuzent-essential-ui-${pkg.version}.tgz`}</CodeBlock>
       <OL>
         <li value={3}>Pilih cara memuat CSS sesuai aplikasinya:</li>
       </OL>

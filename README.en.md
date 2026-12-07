@@ -6,19 +6,37 @@ A set of React components (Tailwind CSS v4) for internal web apps: dashboards, m
 approvals, and reports. The admin page shell, tables, forms, charts, and workflow components such as ApprovalFlow,
 KanbanBoard, and FlowDiagram are ready to use. A new app does not have to build them from scratch.
 
-- **61 components** in one package: Layout, Navigation, Data Entry, Data Display, and Feedback.
+- **Over 90 React components**: Layout, Navigation, Data Entry, Data Display, Business, and Feedback.
+- **Not only React.** A Web Components package (`<eui-*>`) for plain HTML, ASP.NET, Angular, Vue, Svelte,
+  Laravel and Django, and a Blazor package. See [Packages](#packages).
 - **No large UI library.** Built directly on React and Tailwind CSS. Charts are drawn with its own SVG and the
   icons the components need are built in, so there are few packages to watch.
 - **Dark mode** and theme colors that can be changed from one file.
 - **Bilingual documentation** (Indonesian / English) with live examples whose code can simply be copied.
 - **MCP server** so the AI assistant in your editor can read the documentation while it writes code.
 
+## Packages
+
+ESSENTIAL UI comes in several packages with the same look, component names, props and part names. Pick the one for
+your app's framework; details, examples per framework and the support of each component are on the
+[Frameworks & Packages](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/frameworks) page.
+
+| Package | For | Registry | Version | Status |
+|---|---|---|---|---|
+| `@klaveriuzent/essential-ui` | React (and Preact through `preact/compat`): every component | npm (GitHub Packages) | 0.3.0 | Stable |
+| `@klaveriuzent/essential-ui-core` | Framework-free core: theme, icons, locale texts, business logic | npm (GitHub Packages) | 0.3.0 | Stable |
+| [`@klaveriuzent/essential-ui-wc`](packages/wc/README.md) | Web Components `<eui-*>`: plain HTML, ASP.NET Razor Pages / MVC, Angular, Vue, Svelte, Laravel, Django, HTMX | npm (GitHub Packages) | 0.3.0 | New |
+| [`Klaveriuzent.EssentialUI.Blazor`](packages/blazor/README.md) | Blazor: typed Razor components (`EuiButton`, `EuiTable`, ...) | NuGet (GitHub Packages) | 0.3.0 | New |
+| Vue 3, Angular, Svelte | Dedicated packages, in that order | npm | - | Planned |
+
+Until a dedicated package ships, Angular, Vue and Svelte use the Web Components. Native mobile apps are out of
+scope. The versions in this table are checked by a test against the package files (`tests/frameworks.test.js`).
+
 ## Where it is heading
 
 Its scope will widen, staying focused on web apps:
 
-- **Across frameworks:** modules that are not tied to React, so they work with other JavaScript frameworks and
-  build tools such as Vite.
+- **Dedicated Vue 3, Angular and Svelte packages**, in that order (until then: use the Web Components).
 - **Calling APIs:** built-in functions for calling endpoints, including the login token, error and timeout
   handling, and cancelling requests, with no separate HTTP package needed.
 
@@ -86,8 +104,10 @@ hooks will throw errors.
 The [`mcp/`](mcp/) folder holds a local MCP server that gives AI assistants the component list, props tables,
 example code, and guide pages. It reads the documentation directly, so it always matches.
 
-- **Claude Code:** open it in this folder and approve the `essential-ui` server (set up in [`.mcp.json`](.mcp.json)).
-- **VS Code:** set up in [`.vscode/mcp.json`](.vscode/mcp.json).
+`.mcp.json` and `.vscode/mcp.json` are committed empty on purpose, so add the server yourself:
+
+- **Claude Code:** in this folder run `claude mcp add essential-ui -- node mcp/server.js`, then check it with `/mcp`.
+- **VS Code:** fill `.vscode/mcp.json` with an `essential-ui` server (`"command": "node"`, `"args": ["mcp/server.js"]`) or use the **MCP: Add Server** command.
 - **ChatGPT (Codex):** `codex mcp add essential-ui -- node <repo-path>/mcp/server.js`
 
 How to set it up for other editors and from other projects is on the **Using with AI (MCP)** page of the
@@ -106,6 +126,8 @@ src/
 └─ library.js    library build entry
 packages/core/   framework-free core package (@klaveriuzent/essential-ui-core)
 └─ src/          theme (theme.css), tw / cx, icon shapes, locales, business logic
+packages/wc/     Web Components <eui-*> (@klaveriuzent/essential-ui-wc)
+packages/blazor/ Blazor components (Klaveriuzent.EssentialUI.Blazor)
 mcp/             MCP server for AI assistants
 tests/           tests for logic without JSX (*.test.js)
 ```

@@ -144,3 +144,27 @@ describe('helpers', () => {
     assert.equal(ratioLabel(Math.PI), null);
   });
 });
+
+describe('computeTax input safety', () => {
+  it('a negative discount is ignored instead of raising the total', () => {
+    const plain = computeTax(1000000);
+    const neg = computeTax(1000000, { discount: -200000 });
+    assert.deepEqual(pick(neg), pick(plain));
+    assert.equal(neg.rows.some((r) => r.type === 'discount'), false);
+    assert.equal(computeTax(1000000, { discount: -0.1, discountType: 'percent' }).discount, 0);
+  });
+
+  it('numeric text counts as a number', () => {
+    assert.deepEqual(pick(computeTax('1000000', { discount: '100000' })), pick(computeTax(1000000, { discount: 100000 })));
+    assert.equal(computeTax([{ amount: '500000' }, { qty: '2', price: '250000' }]).subtotal, 1000000);
+    assert.equal(computeTax([{ qty: '12.5', price: 2 }], { ppnRate: 0 }).total, 25);
+  });
+
+  it('NaN, Infinity and non-numeric text count as 0', () => {
+    assert.equal(computeTax(NaN).total, 0);
+    assert.equal(computeTax(Infinity).total, 0);
+    assert.equal(computeTax('abc').total, 0);
+    assert.equal(computeTax(1000, { discount: Infinity }).discount, 0);
+    assert.equal(computeTax([{ amount: 'x', qty: 2, price: 5 }], { ppnRate: 0 }).total, 10);
+  });
+});

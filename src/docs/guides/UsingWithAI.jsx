@@ -33,14 +33,32 @@ export default function UsingWithAI() {
             </>,
           ],
           [<C>search_docs</C>, <>Finds components by keyword in Indonesian or English, e.g. <C>signature</C>, <C>approval</C>, <C>upload</C>.</>],
-          [<C>get_guide</C>, <>A guide page: <C>getting-started</C>, <C>introduction</C>, or <C>ai-mcp</C> (this page).</>],
-          [<C>scaffold_page</C>, <>Writes a complete page (<C>list</C>, <C>detail</C>, <C>form</C>, <C>dashboard</C>, <C>approval</C>) from the entity name and its fields, e.g. &quot;Make a Purchase Order approval page with vendor, total and status fields&quot;.</>],
+          [<C>get_guide</C>, <>A guide page: <C>getting-started</C>, <C>frameworks</C>, <C>introduction</C>, <C>theme-builder</C>, or <C>ai-mcp</C> (this page).</>],
+          [
+            <C>get_framework_guide</C>,
+            <>
+              Install, setup, an example and the binding rules for one stack: <C>react</C>, <C>html</C>,{' '}
+              <C>web-components</C>, <C>aspnet</C>, <C>blazor</C>, <C>angular</C>, <C>vue</C>, <C>svelte</C>,{' '}
+              <C>laravel</C>, <C>django</C>. Without an argument: which package for which framework.
+            </>,
+          ],
+          [<C>scaffold_page</C>, <>Writes a complete React page (<C>list</C>, <C>detail</C>, <C>form</C>, <C>dashboard</C>, <C>approval</C>) from the entity name and its fields, e.g. &quot;Make a Purchase Order approval page with vendor, total and status fields&quot;.</>],
           [<><C>list_patterns</C> / <C>get_pattern</C></>, <>Recipes for common screens, including AI summary, plain-words search and filling fields from a document.</>],
         ]}
       />
       <P>
-        Every tool takes <C>lang</C>: <C>id</C> (the default) or <C>en</C>.
+        Every tool takes <C>lang</C>: <C>id</C> (the default) or <C>en</C>. <C>list_components</C>,{' '}
+        <C>get_component</C> and <C>scaffold_page</C> also take <C>framework</C> (<C>react</C>,{' '}
+        <C>web-components</C>, <C>html</C>, <C>angular</C>, <C>vue</C>, <C>svelte</C>, <C>blazor</C>):{' '}
+        <C>get_component</C> then returns the usage in that framework (<C>{'<eui-*>'}</C> elements or Blazor
+        components), or says plainly that the component is not there yet, with the nearest option.{' '}
+        <C>scaffold_page</C> writes React code only for now.
       </P>
+      <Note title="The AI picks the package for the app">
+        The server tells the AI to detect the app stack first (the dependencies in <C>package.json</C>, or a{' '}
+        <C>*.csproj</C> for Blazor and ASP.NET), then use the matching package and syntax, and never mix React components
+        into a non-React app. See <A href="#/frameworks">Frameworks &amp; Packages</A>.
+      </Note>
 
       <H2>Connecting your editor</H2>
       <P>
@@ -49,17 +67,27 @@ export default function UsingWithAI() {
       </P>
 
       <H3>Claude Code</H3>
+      <Note type="warning" title="The config files in the repository are empty on purpose">
+        <C>.mcp.json</C> and <C>.vscode/mcp.json</C> are committed empty on purpose, so no server starts just because
+        the repository was opened. Add the server yourself in one of the ways below, and preferably do not commit changes
+        to those files.
+      </Note>
       <P>
-        This repository already has a <C>.mcp.json</C>. Open Claude Code in this folder, approve the{' '}
-        <C>essential-ui</C> server when asked, then check it with <C>/mcp</C>. For other projects (for example an app
-        that uses the package), register it once for all projects with the full path to this repository:
+        In this repository folder, register the server for yourself (stored in Claude Code&apos;s local settings, not in
+        the repository), then check it with <C>/mcp</C>:
+      </P>
+      <CodeBlock>{`claude mcp add essential-ui -- node mcp/server.js`}</CodeBlock>
+      <P>
+        For other projects (for example an app that uses the package), register it once for all projects with the full
+        path to this repository:
       </P>
       <CodeBlock>{`claude mcp add --scope user essential-ui -- node D:/path/to/ESSENTIAL_PROJECT/mcp/server.js`}</CodeBlock>
 
       <H3>VS Code (GitHub Copilot, Agent mode)</H3>
       <P>
-        This repository already has a <C>.vscode/mcp.json</C>; open it and click <b>Start</b> above the server name. For
-        another project, create <C>.vscode/mcp.json</C> in that project:
+        Fill <C>.vscode/mcp.json</C> as below (in this repository the file exists but is empty; for another project,
+        create it there), then click <b>Start</b> above the server name. The <b>MCP: Add Server</b> command can store it
+        in your user settings instead of the repository:
       </P>
       <CodeBlock>{`{
   "servers": {
@@ -111,7 +139,7 @@ args = ["D:/path/to/ESSENTIAL_PROJECT/mcp/server.js"]`}</CodeBlock>
       <H2>Checking the server</H2>
       <P>Run it from the repository folder. When this line appears the server is ready; press Ctrl+C to stop it:</P>
       <CodeBlock>{`npm run mcp
-# essential-ui MCP server 0.1.0 ready (stdio)`}</CodeBlock>
+# essential-ui MCP server 0.2.0 ready (stdio)   (the version follows package.json)`}</CodeBlock>
 
       <H2>Example requests</H2>
       <UL>
@@ -119,6 +147,7 @@ args = ["D:/path/to/ESSENTIAL_PROJECT/mcp/server.js"]`}</CodeBlock>
         <li>“A leave request form: start–end date, reason, attachment, and signature. Use ESSENTIAL UI components.”</li>
         <li>“Which component shows an approval chain? Show me its props.”</li>
         <li>“How do I install ESSENTIAL UI in another React app and load its CSS?”</li>
+        <li>“My app is Angular: show a purchase order list with the ESSENTIAL UI table.” (The AI uses the <C>{'<eui-table>'}</C> element, not the React component.)</li>
       </UL>
       <P>Naming “ESSENTIAL UI” in a request helps the AI reach for these tools instead of guessing props.</P>
 

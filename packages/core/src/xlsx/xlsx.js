@@ -4,8 +4,9 @@
  * Write: writeXlsx([{ name, rows, columns?, header?, freezeHeader? }]) -> Promise<Uint8Array>
  *   rows: arrays of cell values (string, number, boolean, Date, null); with `header` the first row is bold.
  *   columns: [{ width?, numFmt? }] per column, e.g. { width: 18, numFmt: '#,##0' }.
- * Read: readXlsx(bytes, { sheet? }) -> Promise<{ sheetNames, sheet, rows }>
+ * Read: readXlsx(bytes, { sheet?, maxRows?, maxCols?, ... }) -> Promise<{ sheetNames, sheet, rows }>
  *   rows: arrays of values; numbers stay numbers, cells formatted as dates become Date objects.
+ *   Files past the size limits throw a readable Error instead of filling the memory.
  */
 import { unzip, utf8, zip } from './zip.js';
 
@@ -46,16 +47,22 @@ export function colName(i) {
   return s;
 }
 
+/** Rows and columns a spreadsheet can hold (the last column is XFD). */
+export const MAX_SHEET_ROWS = 1048576;
+export const MAX_SHEET_COLS = 16384;
+
 /**
  * 0-based column index of a cell reference ("C7" -> 2).
+ * Returns -1 for a reference past the last column (XFD) or with more than 3 letters.
  * @param {string} ref
  * @returns {number}
  */
 export function colIndex(ref) {
   const letters = /^[A-Z]+/.exec(ref)?.[0] ?? 'A';
+  if (letters.length > 3) return -1;
   let n = 0;
   for (const ch of letters) n = n * 26 + (ch.charCodeAt(0) - 64);
-  return n - 1;
+  return n > MAX_SHEET_COLS ? -1 : n - 1;
 }
 
 const EPOCH = Date.UTC(1899, 11, 30);
@@ -220,63 +227,183 @@ const unescapeXml = (s) =>
       const named = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" }[e.toLowerCase()];
       if (named) return named;
       const code = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
-      return String.fromCodePoint(code);
+      return code <= 0x10ffff ? String.fromCodePoint(code) : '�';
     })
     // _xHHHH_ escapes for characters XML cannot hold (e.g. carriage returns)
     .replace(/_x([0-9A-F]{4})_/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
 
+/*
+ * Forward-only XML scanning with indexOf: every search starts where the last one ended, and an element
+ * whose end is missing stops the scan (nothing after it could be closed either), so broken or hostile
+ * input takes linear time instead of the quadratic time of lazy "open ... close" regular expressions.
+ */
+
+/** Whether the character after `<tag` ends the tag name ('>', '/', or white space). */
+const endsName = (code) => code === 62 || code === 47 || code === 32 || code === 9 || code === 10 || code === 13;
+
+/**
+ * Elements `<tag ...>body</tag>` (or `<tag .../>`, body '') in xml, in order; nested elements of the
+ * same name are not supported (SpreadsheetML has none where this is used).
+ * @param {string} xml
+ * @param {string} tag
+ * @param {boolean} [startOnly] Only the start tags (body is always '').
+ * @returns {Generator<{ attrs: string, body: string }>}
+ */
+function* elements(xml, tag, startOnly = false) {
+  const open = `<${tag}`;
+  const close = `</${tag}>`;
+  let i = 0;
+  for (;;) {
+    i = xml.indexOf(open, i);
+    if (i < 0) return;
+    const nameEnd = i + open.length;
+    if (!endsName(xml.charCodeAt(nameEnd))) {
+      i = nameEnd;
+      continue;
+    }
+    const gt = xml.indexOf('>', nameEnd);
+    if (gt < 0) return; // unterminated start tag
+    const selfClosing = xml.charCodeAt(gt - 1) === 47;
+    const attrs = xml.slice(nameEnd, selfClosing ? gt - 1 : gt);
+    if (selfClosing || startOnly) {
+      yield { attrs, body: '' };
+      i = gt + 1;
+      continue;
+    }
+    const end = xml.indexOf(close, gt + 1);
+    if (end < 0) return; // unterminated element: best effort, keep what came before
+    yield { attrs, body: xml.slice(gt + 1, end) };
+    i = end + close.length;
+  }
+}
+
+/** Body of the first `<tag>` element, or undefined. */
+const firstBody = (xml, tag) => {
+  for (const el of elements(xml, tag)) return el.body;
+  return undefined;
+};
+
+/** Attributes of a start tag's attribute text, namespace prefixes dropped. */
 const attrs = (s) => {
-  const out = {};
-  for (const [, k, v] of s.matchAll(/([\w:]+)="([^"]*)"/g)) out[k.replace(/^.*:/, '')] = unescapeXml(v);
+  /** @type {Record<string, string>} */
+  const out = Object.create(null);
+  let i = 0;
+  for (;;) {
+    const eq = s.indexOf('="', i);
+    if (eq < 0) break;
+    let k = eq;
+    while (k > i && /[\w:]/.test(s[k - 1])) k--;
+    const end = s.indexOf('"', eq + 2);
+    if (end < 0) break;
+    if (k < eq) out[s.slice(k, eq).replace(/^.*:/, '')] = unescapeXml(s.slice(eq + 2, end));
+    i = end + 1;
+  }
   return out;
 };
 
+/** xml without its `<tag>...</tag>` elements (an unterminated one cuts off the rest). */
+const without = (xml, tag) => {
+  const open = `<${tag}`;
+  const close = `</${tag}>`;
+  let out = '';
+  let i = 0;
+  for (;;) {
+    let at = xml.indexOf(open, i);
+    while (at >= 0 && !endsName(xml.charCodeAt(at + open.length))) at = xml.indexOf(open, at + open.length);
+    if (at < 0) return out + xml.slice(i);
+    out += xml.slice(i, at);
+    const gt = xml.indexOf('>', at);
+    if (gt < 0) return out;
+    if (xml.charCodeAt(gt - 1) === 47) {
+      i = gt + 1;
+      continue;
+    }
+    const end = xml.indexOf(close, gt + 1);
+    if (end < 0) return out;
+    i = end + close.length;
+  }
+};
+
 /** Text of every <t> in an element (rich-text runs joined), phonetic hints left out. */
-const textOf = (xml) => [...xml.replace(/<rPh\b[\s\S]*?<\/rPh>/g, '').matchAll(/<t\b[^>]*?(?:\/>|>([\s\S]*?)<\/t>)/g)].map((m) => unescapeXml(m[1] ?? '')).join('');
+const textOf = (xml) => {
+  let s = '';
+  for (const t of elements(without(xml, 'rPh'), 't')) s += unescapeXml(t.body);
+  return s;
+};
 
 /**
- * Rows of one sheet of an .xlsx file.
+ * Options for readXlsx.
+ * @typedef {object} ReadXlsxOptions
+ * @property {string | number} [sheet] Sheet name or 0-based index (default the first).
+ * @property {number} [maxRows] Most rows to read (default 100,000; never more than 1,048,576). A sheet past it throws "Too many rows".
+ * @property {number} [maxCols] Most columns to read (default 1,000; never more than 16,384). A sheet past it throws "Too many columns".
+ * @property {number} [maxCells] Most cells in the result, empty ones between filled cells included (default 10,000,000).
+ * @property {number} [maxEntryBytes] Largest unpacked size of one file inside the .xlsx (default 50 MB).
+ * @property {number} [maxTotalBytes] Largest unpacked size of the files read together (default 200 MB).
+ */
+
+/**
+ * Rows of one sheet of an .xlsx file. Throws a readable Error for files that are broken or too large
+ * (see the limits in the options); only the workbook, its relationships, shared strings, styles and the
+ * chosen sheet are unpacked.
  * @param {ArrayBuffer|Uint8Array} input
- * @param {{ sheet?: string|number }} [options]  sheet name or 0-based index (default the first)
+ * @param {ReadXlsxOptions} [options]
  * @returns {Promise<{ sheetNames: string[], sheet: string, rows: Array<Array<string | number | boolean | Date | null>> }>}
  */
-export async function readXlsx(input, { sheet } = {}) {
-  const files = await unzip(input);
-  const text = (name) => (files.has(name) ? utf8(files.get(name)) : '');
+export async function readXlsx(input, { sheet, maxRows = 100000, maxCols = 1000, maxCells = 10000000, maxEntryBytes, maxTotalBytes } = {}) {
+  const rowLimit = Math.min(maxRows, MAX_SHEET_ROWS);
+  const colLimit = Math.min(maxCols, MAX_SHEET_COLS);
+  const limits = { maxEntryBytes, maxTotalBytes };
+  const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
+  const BOOK = 'xl/workbook.xml';
+  const RELS = 'xl/_rels/workbook.xml.rels';
+  const book = await unzip(bytes, { ...limits, only: (n) => n === BOOK || n === RELS });
+  const bookText = (name) => (book.has(name) ? utf8(/** @type {Uint8Array} */ (book.get(name))) : '');
 
-  const workbook = text('xl/workbook.xml');
-  const sheets = [...workbook.matchAll(/<sheet\b([^>]*?)\/?>/g)].map((m) => attrs(m[1]));
-  const rels = Object.fromEntries([...text('xl/_rels/workbook.xml.rels').matchAll(/<Relationship\b([^>]*?)\/?>/g)].map((m) => attrs(m[1])).map((r) => [r.Id, r.Target]));
+  const workbook = bookText(BOOK);
+  const sheets = [...elements(workbook, 'sheet', true)].map((el) => attrs(el.attrs));
+  const rels = Object.fromEntries([...elements(bookText(RELS), 'Relationship', true)].map((el) => attrs(el.attrs)).map((r) => [r.Id, r.Target]));
   if (!sheets.length) throw new Error('No sheets in this workbook');
 
   const pick = typeof sheet === 'number' ? sheets[sheet] : sheet !== undefined ? sheets.find((s) => s.name === sheet) : sheets[0];
   if (!pick) throw new Error(`Sheet "${sheet}" not found`);
-  let target = rels[pick.id] ?? 'worksheets/sheet1.xml';
+  let target = (Object.hasOwn(rels, pick.id) ? rels[pick.id] : undefined) ?? 'worksheets/sheet1.xml';
   target = target.startsWith('/') ? target.slice(1) : `xl/${target.replace(/^\.\//, '')}`;
 
-  const shared = [...text('xl/sharedStrings.xml').matchAll(/<si\b[^>]*>([\s\S]*?)<\/si>/g)].map((m) => textOf(m[1]));
+  const parts = new Set(['xl/sharedStrings.xml', 'xl/styles.xml', target]);
+  const files = await unzip(bytes, { ...limits, only: (n) => parts.has(n) });
+  const text = (name) => (files.has(name) ? utf8(/** @type {Uint8Array} */ (files.get(name))) : '');
+
+  const shared = [...elements(text('xl/sharedStrings.xml'), 'si')].map((el) => textOf(el.body));
 
   // styles whose number format shows a date
   const stylesXml = text('xl/styles.xml');
-  const custom = Object.fromEntries([...stylesXml.matchAll(/<numFmt\b([^>]*?)\/?>/g)].map((m) => attrs(m[1])).map((a) => [Number(a.numFmtId), a.formatCode]));
-  const cellXfs = /<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/.exec(stylesXml)?.[1] ?? '';
-  const dateStyles = [...cellXfs.matchAll(/<xf\b([^>]*?)(?:\/>|>)/g)].map((m) => {
-    const id = Number(attrs(m[1]).numFmtId ?? 0);
+  const custom = Object.fromEntries([...elements(stylesXml, 'numFmt', true)].map((el) => attrs(el.attrs)).map((a) => [Number(a.numFmtId), a.formatCode]));
+  const cellXfs = firstBody(stylesXml, 'cellXfs') ?? '';
+  const dateStyles = [...elements(cellXfs, 'xf', true)].map((el) => {
+    const id = Number(attrs(el.attrs).numFmtId ?? 0);
     return BUILTIN_DATE_FORMATS.has(id) || (custom[id] !== undefined && isDateFormat(custom[id]));
   });
 
+  const tooManyRows = (n) => new Error(`Too many rows: row ${n} is past the limit of ${rowLimit} rows`);
+  const tooManyCols = (ref) => new Error(`Too many columns: cell ${ref} is past the limit of ${colLimit} columns`);
   const rows = [];
+  let cells = 0;
   const sheetXml = text(target);
-  for (const rm of sheetXml.matchAll(/<row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g)) {
-    const r = Number(attrs(rm[1]).r ?? rows.length + 1) - 1;
+  for (const rm of elements(sheetXml, 'row')) {
+    const ra = attrs(rm.attrs);
+    const declared = ra.r === undefined ? NaN : Number(ra.r);
+    const r = Number.isInteger(declared) && declared >= 1 ? declared - 1 : rows.length;
+    if (r >= rowLimit) throw tooManyRows(r + 1);
     const row = [];
     let next = 0;
-    for (const cm of (rm[2] ?? '').matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
-      const a = attrs(cm[1]);
+    for (const cm of elements(rm.body, 'c')) {
+      const a = attrs(cm.attrs);
       const ci = a.r ? colIndex(a.r) : next;
+      if (ci < 0 || ci >= colLimit) throw tooManyCols(a.r ?? `${colName(next)}${r + 1}`);
       next = ci + 1;
-      const body = cm[2] ?? '';
-      const raw = /<v>([\s\S]*?)<\/v>/.exec(body)?.[1];
+      const body = cm.body;
+      const raw = firstBody(body, 'v');
       let value = null;
       if (a.t === 's') value = shared[Number(raw)] ?? '';
       else if (a.t === 'inlineStr') value = textOf(body);
@@ -287,12 +414,16 @@ export async function readXlsx(input, { sheet } = {}) {
         const n = Number(raw);
         value = dateStyles[Number(a.s ?? 0)] ? fromSerial(n) : n;
       }
-      row[ci] = value;
+      if (ci >= row.length) {
+        cells += ci + 1 - row.length;
+        if (cells > maxCells) throw new Error(`Too many cells: the sheet is past the limit of ${maxCells} cells`);
+        while (row.length < ci) row.push(null);
+        row.push(value);
+      } else row[ci] = value;
     }
-    for (let i = 0; i < row.length; i++) if (row[i] === undefined) row[i] = null;
+    while (rows.length < r) rows.push([]);
     rows[r] = row;
   }
-  for (let i = 0; i < rows.length; i++) if (!rows[i]) rows[i] = [];
   return { sheetNames: sheets.map((s) => s.name), sheet: pick.name, rows };
 }
 

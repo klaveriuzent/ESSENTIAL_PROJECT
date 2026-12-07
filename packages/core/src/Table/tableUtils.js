@@ -151,14 +151,31 @@ export function toXlsxSheet(columns, rows, name = 'Sheet1') {
   };
 }
 
+const FORMULA_START = /^[=+\-@\t\r]/;
+const PLAIN_NUMBER = /^[+-]?(\d+([.,]\d+)*|\d*[.,]\d+)$/;
+
 /**
- * CSV text (RFC 4180 quoting) of rows: a header line of titles, then one line per row.
+ * A cell value that a spreadsheet will not run as a formula: text starting with = + - @ tab or CR
+ * gets a leading apostrophe (a vendor named '=HYPERLINK(...)' stays text when the CSV is opened in
+ * Excel). Numbers, and text that is just a number such as '-12,5', are kept as they are.
+ * @param {unknown} value
+ * @returns {string}
+ */
+export function csvSafe(value) {
+  if (typeof value === 'number' || typeof value === 'bigint') return String(value);
+  const t = String(value ?? '');
+  return FORMULA_START.test(t) && !PLAIN_NUMBER.test(t) ? `'${t}` : t;
+}
+
+/**
+ * CSV text (RFC 4180 quoting) of rows: a header line of titles, then one line per row. Cells that
+ * would run as a formula in a spreadsheet are neutralised (see csvSafe).
  * @param {string} separator  ',' by default; Excel set to Indonesian regional settings expects ';'
  */
 export function toCsv(columns, rows, separator = ',') {
   const cols = exportColumns(columns);
   const quote = (v) => {
-    const t = String(v);
+    const t = csvSafe(v);
     return /[",\n\r;]/.test(t) || t !== t.trim() ? `"${t.replace(/"/g, '""')}"` : t;
   };
   const lines = [cols.map((c) => quote(c.exportTitle ?? titleText(c))).join(separator)];

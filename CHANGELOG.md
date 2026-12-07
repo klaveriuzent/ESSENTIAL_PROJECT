@@ -6,6 +6,65 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-07
+
+### Added
+- `@klaveriuzent/essential-ui-wc`: ESSENTIAL UI as Web Components (`<eui-*>`), plain custom elements with
+  no framework and no dependency besides the core. Light DOM, so Tailwind classes, `classNames` and
+  `data-slot` CSS reach every part; content written inside an element is slotted into the right part
+  and keeps working when Angular, Vue, Svelte or Blazor update it. Fields post with native forms
+  (Razor Pages, Laravel, Django). Strict-CSP safe (no innerHTML, no style attributes), safe to import
+  during server rendering, typed for strict TypeScript (`HTMLElementTagNameMap`). First elements:
+  button, tag, checkable tag, badge, alert, card, tabs, input (password, search), textarea, select,
+  date picker, range picker, table, modal (+ confirm / info / success / warning / error), drawer, plus
+  `configure()` and `<eui-config-provider>`. One-file bundle and prebuilt CSS for pages without a bundler.
+- `Klaveriuzent.EssentialUI.Blazor` (NuGet): typed Razor components over the Web Components for .NET 8
+  and 10: enums for choices, `EventCallback<T>` events, `@bind-Value` / `@bind-Open` / `@bind-ActiveKey`
+  and more, generic `EuiTable<TItem>` / `EuiSelect<TOption>` with source-generated JSON (trimming / AOT
+  safe), every render mode including static SSR. Built with warnings as errors and the trimming / AOT
+  analyzers on; render tests without test packages.
+- Class recipes in the core for Button, Tag, Badge, Alert, Card, Tabs, Input, Select, DatePicker,
+  Table, Pagination, Modal, Drawer and the checkbox / radio box: the React components and the Web
+  Components draw the same classes.
+- Docs: a "Frameworks & Packages" guide (which package for which stack, setup and an example for React,
+  plain HTML, ASP.NET Razor Pages / MVC, Blazor, Angular, Vue, Svelte, Laravel and Django, the element
+  conventions, a support matrix and the package status), and a "Use in other frameworks" block on every
+  component page that has a Web Component / Blazor version.
+- MCP server: detects the app's stack first; `get_component` takes a `framework`, new
+  `get_framework_guide`, `list_components` shows and filters support per framework, `scaffold_page`
+  says plainly that it writes React only.
+- `readXlsx` / `unzip` options for limits (`maxRows`, `maxCols`, `maxCells`, `maxEntryBytes`,
+  `maxTotalBytes`, `maxEntries`); SchemaForm `allowFieldProps`.
+
+### Security
+- Link URLs from data can no longer run script: `javascript:` / `vbscript:` (and `data:` for links)
+  are blocked in the Web Components and Blazor (`setAttrs`, core `safeUrl`) and `data:` in the React
+  Button; `target="_blank"` links get `rel="noopener noreferrer"`.
+- Table CSV export neutralises spreadsheet formulas (`=`, `+`, `-`, `@`, tab, CR) in text cells.
+- A crafted .xlsx can no longer freeze or crash the tab: row / column / cell and decompression limits,
+  only the needed zip entries are inflated, and a linear scanner replaces regexes that were quadratic
+  on unclosed tags.
+- CommentThread mentions: a long comment full of `@` no longer freezes every reader (40k characters:
+  16 s before, under 0.1 s now). DiffViewer no longer allocates gigabytes for two large, very
+  different texts (it shows a short "too large to compare" note).
+- SchemaForm: path lookups ignore `__proto__` / `constructor` / `prototype`; `field.props` that could
+  send files elsewhere or add handlers (`action`, `headers`, `withCredentials`, `customRequest`,
+  `on*`) are dropped unless `allowFieldProps` is set; a schema is documented as trusted code.
+- LineItems / TaxSummary: a negative discount can no longer raise the total unnoticed; numeric strings
+  count as numbers instead of 0. KanbanBoard cover URLs are escaped for CSS. The Upload demo previews
+  images in the page instead of opening uploaded SVGs in a new tab.
+- Blazor Table / Select events return the server's own rows / options, looked up by key, never the
+  copies the browser sends.
+- MCP `scaffold_page`: text from the request is always written as string literals (no code injection,
+  apostrophes and line breaks keep the code valid); the server no longer stops on non-object messages.
+- GitHub Actions: the release runs in two jobs (build with a read-only token, publish without running
+  project code, in the `release` environment), Pages permissions are per job, every checkout drops the
+  token, actions are pinned to commit SHAs with Dependabot updates.
+
+### Changed
+- `npm test` runs `tests/*.test.js` (the Web Components tests run with the render tests).
+- The docs header and the Getting Started file names show the package version from package.json.
+
 ## [0.2.0] - 2026-12-07
 
 ### Added
@@ -143,6 +202,7 @@ assistants.
 ### Fixed
 - Priority 1–3 UI bugs from the component audit; keyboard and screen reader improvements.
 
-[Unreleased]: https://github.com/klaveriuzent/ESSENTIAL_PROJECT/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/klaveriuzent/ESSENTIAL_PROJECT/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/klaveriuzent/ESSENTIAL_PROJECT/releases/tag/v0.3.0
 [0.2.0]: https://github.com/klaveriuzent/ESSENTIAL_PROJECT/releases/tag/v0.2.0
 [0.1.0]: https://github.com/klaveriuzent/ESSENTIAL_PROJECT/releases/tag/v0.1.0

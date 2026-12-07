@@ -1,0 +1,9 @@
+/*
+ * Every <eui-*> host takes no room of its own: its root part (inside it) is the box you see, and the
+ * host's class and style are copied onto that part. !important keeps a layout class on the host
+ * (flex, hidden, ...) from turning the host itself into a box; the class still reaches the root part.
+ * The `hidden` attribute keeps working.
+ */
+[data-eui-host]:not([hidden]) {
+  display: contents !important;
+}

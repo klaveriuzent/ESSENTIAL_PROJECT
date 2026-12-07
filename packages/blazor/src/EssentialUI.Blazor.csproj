@@ -1,0 +1,54 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <!--
+    ESSENTIAL UI for Blazor: typed Razor components over the <eui-*> Web Components.
+    Build from the repository root with `npm run build:blazor` (it builds the Web Components first and
+    copies their bundle and CSS into wwwroot/).
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <RootNamespace>EssentialUI.Blazor</RootNamespace>
+    <AssemblyName>Klaveriuzent.EssentialUI.Blazor</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsTrimmable>true</IsTrimmable>
+    <IsAotCompatible>true</IsAotCompatible>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+
+    <PackageId>Klaveriuzent.EssentialUI.Blazor</PackageId>
+    <Version>0.3.0</Version>
+    <Authors>klaveriuzent</Authors>
+    <Description>ESSENTIAL UI for Blazor: typed Razor components (EuiButton, EuiConfigProvider, ...) over the ESSENTIAL UI Web Components, for business apps such as purchasing and approvals. Works with static SSR, Server, WebAssembly and Auto render modes.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://klaveriuzent.github.io/ESSENTIAL_PROJECT/</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/klaveriuzent/ESSENTIAL_PROJECT</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>blazor;components;web-components;ui;business</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="8.0.34" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.15" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+    <InternalsVisibleTo Include="Klaveriuzent.EssentialUI.Blazor.Tests" />
+  </ItemGroup>
+
+  <!-- The Web Components bundle must be built first (npm run build:blazor does it). -->
+  <Target Name="CheckWebComponents" BeforeTargets="Build">
+    <Error Condition="!Exists('wwwroot/essential-ui-wc.js')" Text="wwwroot/essential-ui-wc.js is missing: run `npm run build:blazor` from the repository root." />
+  </Target>
+
+</Project>

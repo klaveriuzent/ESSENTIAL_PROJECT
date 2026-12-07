@@ -1,5 +1,4 @@
-import { NAMED_SOLID_COLORS, SOLID_COLORS, textOn } from '@klaveriuzent/essential-ui-core/colors.js';
-import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
+import { BADGE_PARTS, badgeCountText, badgeHidden, badgeIndicatorLook } from '@klaveriuzent/essential-ui-core/recipes/badge.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 /**
@@ -33,44 +32,30 @@ export default function Badge(props) {
     ...rest // id, aria-*, data-* reach the root element
   } = useComponentProps('Badge', props);
   const slot = slots('badge', { className, style, classNames, styles });
-  const empty = count === undefined || count === null || count === '' || (count === 0 && !showZero);
-  const hidden = dot ? count === 0 && !showZero : empty;
-  const colors = SOLID_COLORS[color] ?? NAMED_SOLID_COLORS[color];
-  // any other value is a CSS color, e.g. '#52c41a'
-  const custom = colors ? undefined : { background: color, color: textOn(color) };
+  const hidden = badgeHidden({ count, dot, showZero });
   const wraps = children !== undefined && children !== null && children !== false;
+  const look = badgeIndicatorLook({ color, dot, wraps });
 
   const indicator = hidden ? null : dot ? (
-    <span title={title} {...slot('dot', cx('block size-2 rounded-full', colors, wraps && 'ring-2 ring-surface dark:ring-surface-dark'), custom)} />
+    <span title={title} {...slot('dot', look.className, look.style)} />
   ) : (
-    <span
-      title={title ?? (typeof count === 'object' ? undefined : String(count))}
-      {...slot(
-        'count',
-        cx(
-          'inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1.5 text-[11px] leading-none font-semibold whitespace-nowrap',
-          colors,
-          wraps && 'ring-2 ring-surface dark:ring-surface-dark'
-        ),
-        custom
-      )}
-    >
-      {typeof count === 'number' && count > overflowCount ? `${overflowCount}+` : count}
+    <span title={title ?? (typeof count === 'object' ? undefined : String(count))} {...slot('count', look.className, look.style)}>
+      {badgeCountText(count, overflowCount)}
     </span>
   );
 
   if (!wraps)
     return (
       indicator && (
-        <span {...rest} {...slot('root', 'inline-flex')}>
+        <span {...rest} {...slot('root', BADGE_PARTS.root)}>
           {indicator}
         </span>
       )
     );
   return (
-    <span {...rest} {...slot('root', 'relative isolate inline-flex')}>
+    <span {...rest} {...slot('root', BADGE_PARTS.rootWrapping)}>
       {children}
-      {indicator && <span {...slot('indicator', 'absolute top-0 right-0 z-10 translate-x-1/2 -translate-y-1/2')}>{indicator}</span>}
+      {indicator && <span {...slot('indicator', BADGE_PARTS.indicator)}>{indicator}</span>}
     </span>
   );
 }

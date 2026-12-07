@@ -29,14 +29,16 @@ export function matchNames(names, query, limit = 6) {
 
 /** Splits text into [{ text } | { mention: name }] using the known names. */
 export function parseMentions(text, names = []) {
-  const sorted = [...new Set(names)].sort((a, b) => b.length - a.length);
+  // names lowercased once; each @ compares only name-length slices, so a long comment full of "@"
+  // stays fast (it used to lowercase the whole rest of the text per name per @)
+  const sorted = [...new Set(names)].sort((a, b) => b.length - a.length).map((n) => [n, n.toLowerCase()]);
   const out = [];
   let plain = '';
   let i = 0;
   while (i < text.length) {
     if (text[i] === '@' && (i === 0 || /\s/.test(text[i - 1]))) {
-      const rest = text.slice(i + 1);
-      const name = sorted.find((n) => rest.toLowerCase().startsWith(n.toLowerCase()) && !/[\p{L}\p{N}]/u.test(rest[n.length] ?? ''));
+      const found = sorted.find(([n, lower]) => text.substr(i + 1, n.length).toLowerCase() === lower && !/[\p{L}\p{N}]/u.test(text[i + 1 + n.length] ?? ''));
+      const name = found?.[0];
       if (name) {
         if (plain) out.push({ text: plain });
         plain = '';

@@ -1,25 +1,29 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Plus, X } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx, tw } from '@klaveriuzent/essential-ui-core/cx.js';
+import { tw } from '@klaveriuzent/essential-ui-core/cx.js';
+import {
+  TABS_PARTS,
+  tabsAddClass,
+  tabsExtraClass,
+  tabsIndicatorClass,
+  tabsInkStyle,
+  tabsItemClass,
+  tabsKeyTarget,
+  tabsListClass,
+  tabsMode,
+  tabsNavClass,
+  tabsNeighbour,
+  tabsPanelsClass,
+  tabsRootClass,
+  tabsTabClass,
+} from '@klaveriuzent/essential-ui-core/recipes/tabs.js';
 import { useControlled } from '../Form/context.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { Plus, X };
-
-const SIZES = {
-  small: 'px-3 py-1.5 text-sm',
-  middle: 'px-4 py-2.5 text-sm',
-  large: 'px-4 py-3 text-base',
-};
-// pills / segmented: tighter, since the background (not a line) marks the active tab
-const BOX_SIZES = {
-  small: 'px-2.5 py-1 text-sm',
-  middle: 'px-3 py-1.5 text-sm',
-  large: 'px-4 py-2 text-base',
-};
 
 /**
  * Tabs.
@@ -92,12 +96,7 @@ export default function Tabs(props) {
   const tabId = (key) => `${uid}-tab-${key}`;
   const panelId = (key) => `${uid}-panel-${key}`;
 
-  const vertical = tabPosition === 'left' || tabPosition === 'right';
-  const card = type === 'card' || type === 'editable-card';
-  const pills = type === 'pills';
-  const segmented = type === 'segmented';
-  // only the line type has an ink bar; card / pills / segmented mark the active tab themselves
-  const noInk = card || pills || segmented;
+  const { vertical, noInk } = tabsMode(type, tabPosition);
   const destroy = destroyOnHidden ?? destroyInactiveTabPane;
 
   if (!visited.has(activeKey)) setVisited(new Set([...visited, activeKey]));
@@ -156,22 +155,14 @@ export default function Tabs(props) {
   /** Closing the active tab moves to its neighbour (next, else previous) and reports it. */
   const remove = (key) => {
     if (key === activeKey) {
-      const enabled = items.filter((i) => !i.disabled || i.key === key);
-      const idx = enabled.findIndex((i) => i.key === key);
-      const neighbour = enabled[idx + 1] ?? enabled[idx - 1];
+      const neighbour = tabsNeighbour(items, key);
       if (neighbour) select(neighbour.key);
     }
     onEdit?.(key, 'remove');
   };
 
   const onKeyDown = (e) => {
-    const enabled = items.filter((i) => !i.disabled);
-    const idx = enabled.findIndex((i) => i.key === activeKey);
-    const next = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-    let target;
-    if (next) target = enabled[(idx + next + enabled.length) % enabled.length];
-    else if (e.key === 'Home') target = enabled[0];
-    else if (e.key === 'End') target = enabled.at(-1);
+    const target = tabsKeyTarget(items, activeKey, e.key);
     if (!target) return;
     e.preventDefault();
     select(target.key);
@@ -183,47 +174,17 @@ export default function Tabs(props) {
     : { right: tabBarExtraContent };
 
   // indicator { size, align }: a shorter ink bar, placed at the start / center / end of the tab
-  let inkStyle = ink;
-  if (ink && indicator && indicator.size != null) {
-    const dim = vertical ? 'height' : 'width';
-    const pos = vertical ? 'top' : 'left';
-    const full = ink[dim];
-    const len = Math.min(full, typeof indicator.size === 'function' ? indicator.size(full) : indicator.size);
-    const off = indicator.align === 'start' ? 0 : indicator.align === 'end' ? full - len : (full - len) / 2;
-    inkStyle = { [pos]: ink[pos] + off, [dim]: len };
-  }
-
-  // The bar's line is an inset shadow: it is painted under the tabs, so the active card tab simply covers it.
-  const barLine = {
-    top: 'shadow-[inset_0_-1px_0_var(--color-line)] dark:shadow-[inset_0_-1px_0_var(--color-line-dark)]',
-    bottom: 'shadow-[inset_0_1px_0_var(--color-line)] dark:shadow-[inset_0_1px_0_var(--color-line-dark)]',
-    left: 'shadow-[inset_-1px_0_0_var(--color-line)] dark:shadow-[inset_-1px_0_0_var(--color-line-dark)]',
-    right: 'shadow-[inset_1px_0_0_var(--color-line)] dark:shadow-[inset_1px_0_0_var(--color-line-dark)]',
-  }[tabPosition];
-  // Card tabs draw every side except the one facing the panel.
-  const cardSides = { top: 'border-t border-x', bottom: 'border-b border-x', left: 'border-l border-y', right: 'border-r border-y' }[tabPosition];
+  const inkStyle = tabsInkStyle(ink, indicator, vertical);
 
   const tabBar = (
-    <div {...slot('nav', cx('flex shrink-0', vertical ? 'flex-col' : 'items-center', !pills && !segmented && barLine))}>
-      {extra.left && <div {...slot('extra', cx('shrink-0', vertical ? 'pb-2' : 'pr-3'))}>{extra.left}</div>}
+    <div {...slot('nav', tabsNavClass({ type, tabPosition }))}>
+      {extra.left && <div {...slot('extra', tabsExtraClass('left', vertical))}>{extra.left}</div>}
       <div
         ref={listRef}
         role="tablist"
         aria-orientation={vertical ? 'vertical' : 'horizontal'}
         onKeyDown={onKeyDown}
-        {...slot(
-          'list',
-          cx(
-            'relative isolate flex min-w-0',
-            vertical ? 'flex-col overflow-y-auto' : cx(segmented ? 'max-w-full' : 'flex-1 self-stretch', 'overflow-x-auto [scrollbar-width:none]'),
-            pills && 'gap-1',
-            segmented && 'gap-0.5 rounded-lg bg-page p-1 dark:bg-white/5',
-            // "safe" centering: when the tabs overflow they start at the left edge and stay scrollable
-            centered && !vertical && 'justify-center-safe',
-            card && !vertical && 'gap-0.5',
-            card && vertical && 'gap-0.5'
-          )
-        )}
+        {...slot('list', tabsListClass({ type, tabPosition, centered }))}
       >
         {items.map((item) => {
           const active = item.key === activeKey;
@@ -232,22 +193,7 @@ export default function Tabs(props) {
             <div
               key={item.key}
               data-active={active || undefined}
-              {...slot(
-                'item',
-                cx(
-                  'relative flex shrink-0 items-center',
-                  card &&
-                    cx(
-                      'rounded-t-md border-line dark:border-line-dark',
-                      // inactive tabs draw all four sides; the active one leaves its panel side open
-                      active ? cardSides : 'border',
-                      tabPosition === 'bottom' && 'rounded-t-none rounded-b-md',
-                      tabPosition === 'left' && 'rounded-t-none rounded-l-md',
-                      tabPosition === 'right' && 'rounded-t-none rounded-r-md',
-                      active ? 'z-10 bg-surface dark:bg-surface-dark' : 'bg-page dark:bg-page-dark'
-                    )
-                )
-              )}
+              {...slot('item', tabsItemClass({ type, tabPosition, active }))}
             >
               <button
                 ref={(el) => (tabRefs.current[item.key] = el)}
@@ -261,29 +207,7 @@ export default function Tabs(props) {
                 disabled={item.disabled}
                 onClick={() => select(item.key)}
                 data-slot="tabs-tab"
-                className={tw(
-                  slot.cls(
-                    'tab',
-                    cx(
-                      'flex cursor-pointer items-center gap-2 whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-4',
-                      pills || segmented ? cx(BOX_SIZES[size] ?? BOX_SIZES.middle, 'rounded-md') : (SIZES[size] ?? SIZES.middle),
-                      closable && 'pr-1',
-                      pills
-                        ? active
-                          ? 'bg-primary/10 font-medium text-primary-strong dark:text-primary-light dark:bg-primary/20'
-                          : 'text-ink/70 hover:bg-black/5 hover:text-ink dark:text-ink-dark/70 dark:hover:bg-white/10 dark:hover:text-ink-dark'
-                        : segmented
-                          ? active
-                            ? 'bg-surface font-medium text-ink shadow-sm ring-1 ring-black/5 dark:bg-surface-dark dark:text-ink-dark dark:ring-white/10'
-                            : 'text-ink/65 hover:text-ink dark:text-ink-dark/65 dark:hover:text-ink-dark'
-                          : active
-                            ? 'text-primary dark:text-primary-light'
-                            : 'text-ink/80 hover:text-primary dark:hover:text-primary-light dark:text-ink-dark/80'
-                    )
-                  ),
-                  item.classNames?.tab,
-                  item.className
-                )}
+                className={tw(slot.cls('tab', tabsTabClass({ type, size, active, closable })), item.classNames?.tab, item.className)}
                 style={tabStyle(slot.sty('tab'), item.styles?.tab, item.style)}
               >
                 {tabRender ? (
@@ -300,12 +224,9 @@ export default function Tabs(props) {
                   type="button"
                   aria-label={locale.close(typeof item.label === 'string' ? item.label : locale.tab)}
                   onClick={() => remove(item.key)}
-                  {...slot(
-                    'remove',
-                    'mr-2 flex size-5 cursor-pointer items-center justify-center rounded text-ink/65 dark:text-ink-dark/65 hover:bg-black/5 hover:text-ink dark:hover:text-ink-dark dark:hover:bg-white/10'
-                  )}
+                  {...slot('remove', TABS_PARTS.remove)}
                 >
-                  <X className="size-3" />
+                  <X className={TABS_PARTS.removeIcon} />
                 </button>
               )}
             </div>
@@ -314,14 +235,7 @@ export default function Tabs(props) {
         {!noInk && indicator !== false && inkStyle && (
           <span
             aria-hidden="true"
-            {...slot(
-              'indicator',
-              cx(
-                'pointer-events-none absolute bg-primary transition-all duration-300',
-                vertical ? cx('w-0.5', tabPosition === 'left' ? 'right-0' : 'left-0') : cx('h-0.5', tabPosition === 'bottom' ? 'top-0' : 'bottom-0')
-              ),
-              inkStyle
-            )}
+            {...slot('indicator', tabsIndicatorClass(tabPosition), inkStyle)}
           />
         )}
       </div>
@@ -330,23 +244,17 @@ export default function Tabs(props) {
           type="button"
           aria-label={locale.add}
           onClick={() => onEdit?.(undefined, 'add')}
-          {...slot(
-            'add',
-            cx(
-              'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md border border-line bg-page text-ink/65 dark:text-ink-dark/65 hover:text-primary dark:hover:text-primary-light dark:border-line-dark dark:bg-page-dark',
-              vertical ? 'mt-1' : 'ml-1'
-            )
-          )}
+          {...slot('add', tabsAddClass(vertical))}
         >
-          <Plus className="size-4" />
+          <Plus className={TABS_PARTS.addIcon} />
         </button>
       )}
-      {extra.right && <div {...slot('extra', cx('shrink-0', vertical ? 'pt-2' : 'ml-auto pl-3'))}>{extra.right}</div>}
+      {extra.right && <div {...slot('extra', tabsExtraClass('right', vertical))}>{extra.right}</div>}
     </div>
   );
 
   const panels = (
-    <div {...slot('panels', cx('min-w-0 flex-1', vertical ? (tabPosition === 'left' ? 'pl-6' : 'pr-6') : tabPosition === 'bottom' ? 'pb-4' : 'pt-4'))}>
+    <div {...slot('panels', tabsPanelsClass(tabPosition))}>
       {items.map((item) => {
         const active = item.key === activeKey;
         if (!active && (destroy || !visited.has(item.key))) return null;
@@ -359,7 +267,7 @@ export default function Tabs(props) {
             hidden={!active}
             tabIndex={0}
             data-slot="tabs-panel"
-            className={tw(slot.cls('panel', 'outline-none'), item.classNames?.panel)}
+            className={tw(slot.cls('panel', TABS_PARTS.panel), item.classNames?.panel)}
             style={tabStyle(slot.sty('panel'), item.styles?.panel)}
           >
             {item.children}
@@ -370,7 +278,7 @@ export default function Tabs(props) {
   );
 
   return (
-    <div {...rest} {...slot('root', cx('flex', vertical ? 'flex-row' : 'flex-col'))}>
+    <div {...rest} {...slot('root', tabsRootClass(vertical))}>
       {tabPosition === 'bottom' || tabPosition === 'right' ? (
         <>
           {panels}

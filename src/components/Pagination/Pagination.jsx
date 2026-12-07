@@ -6,6 +6,7 @@ import { useControlled } from '../Form/context.js';
 import Input from '../Input/Input.jsx';
 import Select from '../Select/Select.jsx';
 import { pageItems } from '@klaveriuzent/essential-ui-core/Pagination/pageItems.js';
+import { PAGINATION_PARTS, paginationLook, paginationRootClass } from '@klaveriuzent/essential-ui-core/recipes/pagination.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
@@ -33,8 +34,8 @@ function JumpButton({ dir, onClick, label, className, disabled, ...slotProps }) 
   return (
     <button type="button" title={label} aria-label={label} disabled={disabled} onClick={onClick} {...slotProps} className={cx('group/jump', className)}>
       {/* the arrow also shows on keyboard focus, not only on hover */}
-      <span className="tracking-widest text-ink/65 group-hover/jump:hidden group-focus-visible/jump:hidden dark:text-ink-dark/65">•••</span>
-      <Icon className="hidden size-4 text-primary dark:text-primary-light group-hover/jump:block group-focus-visible/jump:block" />
+      <span className={PAGINATION_PARTS.jumpDots}>•••</span>
+      <Icon className={PAGINATION_PARTS.jumpIcon} />
     </button>
   );
 }
@@ -128,25 +129,12 @@ export default function Pagination(props) {
 
   const from = total === 0 ? 0 : (current - 1) * pageSize + 1;
   const to = Math.min(current * pageSize, total);
-  const box = small ? 'h-6 min-w-6 text-sm' : 'h-8 min-w-8 text-sm';
-  const pills = variant === 'pills';
-  const minimal = variant === 'minimal' && !simple;
-  const buttonBase = cx(
-    'flex cursor-pointer items-center justify-center transition-colors disabled:cursor-not-allowed disabled:opacity-30',
-    // minimal buttons set their own (uneven) padding around the label + arrow
-    !minimal && 'px-1.5',
-    pills ? 'rounded-full' : 'rounded-md',
-    box
-  );
-  // the current page has no hover tint at all (a dark: hover class used to win over hover:bg-transparent)
-  const button = cx(
-    buttonBase,
-    'hover:bg-black/5 disabled:hover:bg-transparent dark:hover:bg-white/10'
-  );
+  const look = paginationLook({ size, variant, simple });
+  const { minimal, button } = look;
   const sizes = [...new Set([...pageSizeOptions, pageSize])].sort((a, b) => a - b);
   // part props computed once per render, not per page button
   const itemProps = slot('item', button);
-  const activeProps = slot('item', cx(buttonBase, pills ? 'bg-primary font-medium text-white' : 'border border-primary font-medium text-primary dark:text-primary-light'));
+  const activeProps = slot('item', look.active);
   if (classNames?.['item-active']) activeProps.className = tw(activeProps.className, classNames['item-active']);
   if (styles?.['item-active']) activeProps.style = { ...activeProps.style, ...styles['item-active'] };
   const jumpProps = slot('jump', button);
@@ -157,14 +145,14 @@ export default function Pagination(props) {
       aria-label={locale.prevPage}
       disabled={disabled || current <= 1}
       onClick={() => go(current - 1)}
-      {...slot('prev', cx(buttonBase, 'gap-1 border border-line pr-3 pl-2 hover:border-primary hover:text-primary dark:hover:text-primary-light disabled:hover:border-line disabled:hover:text-inherit dark:border-line-dark'))}
+      {...slot('prev', look.prev)}
     >
-      <ChevronLeft className="size-4" />
+      <ChevronLeft className={PAGINATION_PARTS.arrow} />
       {locale.prevText}
     </button>
   ) : (
     <button type="button" aria-label={locale.prevPage} disabled={disabled || current <= 1} onClick={() => go(current - 1)} {...slot('prev', button)}>
-      <ChevronLeft className="size-4" />
+      <ChevronLeft className={PAGINATION_PARTS.arrow} />
     </button>
   );
   const nextButton = minimal ? (
@@ -173,14 +161,14 @@ export default function Pagination(props) {
       aria-label={locale.nextPage}
       disabled={disabled || current >= count}
       onClick={() => go(current + 1)}
-      {...slot('next', cx(buttonBase, 'gap-1 border border-line pr-2 pl-3 hover:border-primary hover:text-primary dark:hover:text-primary-light disabled:hover:border-line disabled:hover:text-inherit dark:border-line-dark'))}
+      {...slot('next', look.next)}
     >
       {locale.nextText}
-      <ChevronRight className="size-4" />
+      <ChevronRight className={PAGINATION_PARTS.arrow} />
     </button>
   ) : (
     <button type="button" aria-label={locale.nextPage} disabled={disabled || current >= count} onClick={() => go(current + 1)} {...slot('next', button)}>
-      <ChevronRight className="size-4" />
+      <ChevronRight className={PAGINATION_PARTS.arrow} />
     </button>
   );
 
@@ -188,21 +176,14 @@ export default function Pagination(props) {
     <nav
       aria-label="Pagination"
       {...rest}
-      {...slot(
-        'root',
-        cx(
-          'flex flex-wrap items-center gap-x-1.5 gap-y-2 text-ink dark:text-ink-dark',
-          { start: 'justify-start', center: 'justify-center', end: 'justify-end' }[align],
-          disabled && 'pointer-events-none opacity-50'
-        )
-      )}
+      {...slot('root', paginationRootClass({ align, disabled }))}
     >
-      {showTotal && <span {...slot('total', 'mr-2 text-sm text-ink/70 dark:text-ink-dark/70')}>{showTotal(total, [from, to])}</span>}
+      {showTotal && <span {...slot('total', PAGINATION_PARTS.total)}>{showTotal(total, [from, to])}</span>}
 
       {minimal ? (
         <>
           {render(current - 1, 'prev', prevButton)}
-          <span {...slot('page-of', 'px-2 text-sm text-ink/70 tabular-nums dark:text-ink-dark/70')} aria-live="polite">
+          <span {...slot('page-of', PAGINATION_PARTS.pageOf)} aria-live="polite">
             {locale.pageOf(current, count)}
           </span>
           {render(current + 1, 'next', nextButton)}
@@ -212,7 +193,7 @@ export default function Pagination(props) {
       )}
 
       {minimal ? null : simple ? (
-        <span {...slot('simple', 'flex items-center gap-1.5 text-sm')}>
+        <span {...slot('simple', PAGINATION_PARTS.simple)}>
           <Input
             size={small ? 'small' : 'middle'}
             value={jump ?? String(current)}
@@ -268,13 +249,13 @@ export default function Pagination(props) {
           onChange={changeSize}
           aria-label={locale.pageSize}
           options={sizes.map((s) => ({ label: `${s} ${locale.itemsPerPage}`, value: s }))}
-          className={slot.cls('size-changer', 'ml-1 w-32')}
+          className={slot.cls('size-changer', PAGINATION_PARTS.sizeChanger)}
           style={slot.sty('size-changer')}
         />
       )}
 
       {!simple && showQuickJumper && (
-        <span {...slot('quick-jumper', 'ml-1 flex items-center gap-1.5 text-sm text-ink/70 dark:text-ink-dark/70')}>
+        <span {...slot('quick-jumper', PAGINATION_PARTS.quickJumper)}>
           {locale.jumpTo}
           <Input
             size={small ? 'small' : 'middle'}

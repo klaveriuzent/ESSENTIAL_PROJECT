@@ -223,6 +223,7 @@ export const enUS = {
     added: 'added',
     removed: 'removed',
     changed: 'changed',
+    tooLarge: 'Too large to compare line by line: every old line is shown as removed and every new line as added.',
   },
   DocumentHeader: {
     back: 'Back',

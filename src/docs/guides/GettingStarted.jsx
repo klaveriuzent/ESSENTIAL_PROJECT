@@ -1,5 +1,6 @@
 import PackageTable from './PackageTable.jsx';
 import { A, C, CodeBlock, H2, H3, Note, OL, P, Table, UL } from './ui.jsx';
+import pkg from '../../../package.json';
 
 export default function GettingStarted() {
   return (
@@ -186,17 +187,24 @@ export default function Dashboard() {
         ESSENTIAL UI can be installed into other React apps (purchasing, approval, monitoring, and so on) as a
         package. React, React DOM and the font are not bundled, so the app keeps a single copy of React. The icons the components need are built in; apps may still add any icon package for their own icons.
       </P>
+      <Note title="Not a React app?">
+        Besides the React package there is a Web Components package (<C>@klaveriuzent/essential-ui-wc</C>) for plain
+        HTML, ASP.NET Razor Pages / MVC, Angular, Vue, Svelte, Laravel and Django, and a Blazor package (
+        <C>Klaveriuzent.EssentialUI.Blazor</C>). Install steps and examples are on{' '}
+        <A href="#/frameworks">Frameworks &amp; Packages</A>. The React package can also be installed from GitHub
+        Packages; that page shows how.
+      </Note>
       <OL>
         <li>In the ESSENTIAL UI folder, build the package file:</li>
       </OL>
-      <CodeBlock>npm run pack:lib   # creates klaveriuzent-essential-ui-0.1.0.tgz</CodeBlock>
+      <CodeBlock>{`npm run pack:lib   # creates klaveriuzent-essential-ui-${pkg.version}.tgz`}</CodeBlock>
       <OL>
         <li value={2}>
           In the app folder, install that file. The <C>.tgz</C> is copied and its version is recorded in{' '}
           <C>package.json</C>, so it does not depend on the public npm registry:
         </li>
       </OL>
-      <CodeBlock>npm install ../ESSENTIAL_PROJECT/klaveriuzent-essential-ui-0.1.0.tgz</CodeBlock>
+      <CodeBlock>{`npm install ../ESSENTIAL_PROJECT/klaveriuzent-essential-ui-${pkg.version}.tgz`}</CodeBlock>
       <OL>
         <li value={3}>Load the CSS in the way that fits the app:</li>
       </OL>

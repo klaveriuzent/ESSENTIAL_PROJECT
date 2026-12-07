@@ -10,6 +10,7 @@ import {
   isVisible,
   normalizeSchema,
   optionsOf,
+  safeFieldProps,
   schemaDefaults,
   spanClass,
   toRegExp,
@@ -217,5 +218,37 @@ describe('checkbox rules', () => {
     await rule.validator(rule, true);
     const [custom] = fieldRules({ name: 'a', type: 'checkbox', required: true, requiredMessage: 'Centang' });
     await assert.rejects(custom.validator(custom, false), /Centang/);
+  });
+});
+
+describe('schema trust boundaries', () => {
+  it('valueAt reads own keys only, never the prototype chain', () => {
+    const values = { a: { b: 1 }, 'x.y': 2, list: [10, 20] };
+    assert.equal(valueAt(values, 'a.b'), 1);
+    assert.equal(valueAt(values, 'x.y'), 2);
+    assert.equal(valueAt(values, 'list.1'), 20);
+    assert.equal(valueAt(values, '__proto__'), undefined);
+    assert.equal(valueAt(values, 'constructor'), undefined);
+    assert.equal(valueAt(values, 'a.constructor'), undefined);
+    assert.equal(valueAt(values, 'a.__proto__.toString'), undefined);
+    assert.equal(valueAt(values, 'constructor.prototype'), undefined);
+    assert.equal(valueAt(values, 'toString'), undefined);
+    assert.equal(evalCondition({ field: 'constructor', truthy: true }, values), false);
+  });
+
+  it('schemaDefaults and optionsOf skip prototype keys', () => {
+    const defaults = schemaDefaults({ fields: [{ name: '__proto__', defaultValue: { polluted: true } }, { name: 'ok', defaultValue: 1 }] });
+    assert.deepEqual(Object.keys(defaults), ['ok']);
+    assert.equal(/** @type {any} */ (defaults).polluted, undefined);
+    assert.equal(optionsOf({ optionsKey: 'constructor' }, {}), undefined);
+    assert.equal(optionsOf({ optionsKey: '__proto__' }, {}), undefined);
+    assert.deepEqual(optionsOf({ optionsKey: 'cc' }, { cc: ['A'] }), [{ label: 'A', value: 'A' }]);
+  });
+
+  it('safeFieldProps drops upload targets, credentials and event handlers', () => {
+    const props = { multiple: true, accept: '.pdf', action: 'https://elsewhere.example/upload', headers: { Authorization: 'x' }, withCredentials: true, customRequest: () => {}, data: { a: 1 }, onChange: () => {}, onClick: () => {}, dangerouslySetInnerHTML: { __html: '<b>' }, one: 1 };
+    assert.deepEqual(safeFieldProps(props), { multiple: true, accept: '.pdf', one: 1 });
+    assert.deepEqual(safeFieldProps(undefined), {});
+    assert.deepEqual(safeFieldProps({ showSearch: true }), { showSearch: true });
   });
 });

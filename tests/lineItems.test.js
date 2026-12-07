@@ -33,4 +33,23 @@ describe('LineItems totals', () => {
   it('new keys are unique', () => {
     assert.notEqual(newLineKey(), newLineKey());
   });
+
+  it('a negative discount never raises the total', () => {
+    assert.deepEqual(totals(rows, { taxRate: 0.11, discount: -1000000 }), totals(rows, { taxRate: 0.11 }));
+    assert.equal(totals(rows, { discount: -0.5, discountType: 'percent' }).discount, 0);
+    assert.equal(totals(rows, { discount: '-500' }).total, 4350000);
+  });
+
+  it('numeric text counts as a number; NaN, Infinity and other text count as 0', () => {
+    assert.equal(amountOf({ qty: '5', price: '12.5' }, 1), 62.5);
+    assert.equal(amountOf({ qty: ' 2 ', price: 1000 }), 2000);
+    assert.equal(totals([{ qty: '2', price: '1000' }], { discount: '500', taxRate: 0.11 }).total, 1665);
+    assert.equal(amountOf({ qty: NaN, price: 10 }), 0);
+    assert.equal(amountOf({ qty: Infinity, price: 10 }), 0);
+    assert.equal(amountOf({ qty: 'abc', price: 10 }), 0);
+    assert.equal(amountOf({ qty: '', price: 10 }), 0);
+    assert.equal(amountOf({ qty: '0x10', price: 1 }), 0);
+    assert.equal(amountOf({ qty: '1e3', price: 1 }), 0);
+    assert.equal(totals(rows, { discount: NaN }).discount, 0);
+  });
 });

@@ -14,6 +14,7 @@ const DEFAULT_LOCALE = {
   added: 'added',
   removed: 'removed',
   changed: 'changed',
+  tooLarge: 'Too large to compare line by line: every old line is shown as removed and every new line as added.',
 };
 
 const isRecord = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -244,6 +245,7 @@ function TextDiff({ oldValue, newValue, splitView, context, ignoreWhitespace, sh
           )}
         </div>
       )}
+      {rows.tooLarge && <p className="border-b border-line px-3 py-1.5 font-sans text-xs text-ink/65 dark:border-line-dark dark:text-ink-dark/65">{locale.tooLarge}</p>}
       <div className="overflow-x-auto">
         <table {...slot('table', 'w-full table-fixed border-collapse font-mono text-[13px] leading-5')} aria-label={ariaLabel}>
           {splitView && (

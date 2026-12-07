@@ -1,0 +1,8 @@
+# Keeps the commit SHAs the workflows pin GitHub Actions to up to date, through reviewable pull
+# requests. npm and NuGet packages are updated by hand on purpose (see RELEASING.md).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

@@ -10,11 +10,19 @@ publishes it to GitHub Packages.
 |---|---|---|
 | [CI](.github/workflows/ci.yml) | push and pull request to `main` | `npm ci`, lint, unit tests, docs build, library build. A second job runs `npm run a11y` in headless Chrome; it is report-only (`continue-on-error`) until it has proven stable on CI, then make it required. |
 | [Docs site](.github/workflows/pages.yml) | push to `main`, or by hand | builds the docs with `DOCS_BASE=/ESSENTIAL_PROJECT/` and deploys to GitHub Pages: https://klaveriuzent.github.io/ESSENTIAL_PROJECT/ |
-| [Release](.github/workflows/release.yml) | a pushed tag `v*` | lint, tests, library build, checks the tag equals both package versions, publishes `@klaveriuzent/essential-ui-core` then `@klaveriuzent/essential-ui` to GitHub Packages, creates the GitHub Release page from `CHANGELOG.md` |
+| [Release](.github/workflows/release.yml) | a pushed tag `v*` | lint, tests, library build, checks the tag equals both package versions, publishes `@klaveriuzent/essential-ui-core`, `@klaveriuzent/essential-ui-wc` and `@klaveriuzent/essential-ui` to GitHub Packages, creates the GitHub Release page from `CHANGELOG.md` |
 
 The screenshot check (`npm run visual`) does not run on CI: its baselines in `tests/visual/` are
 not in the repository, and screenshots from a Linux runner would differ from local ones in fonts
 and anti-aliasing anyway. Run it locally before a release.
+
+**Security of the workflows:** every workflow checks out without keeping the token in `.git/config`
+(`persist-credentials: false`), and actions are pinned to commit SHAs; Dependabot (`.github/dependabot.yml`)
+proposes SHA updates as pull requests. The Release workflow has two jobs: `build` (read-only token, runs
+all dependencies and tests, packs the files) and `publish` (no dependency install, only publishes the
+packed files with a write token). `publish` runs in the `release` environment: **one-time setup** in repo
+Settings > Environments > `release`: add required reviewers, so every release waits for a maintainer's
+approval, and protect `v*` tags (Settings > Rules) so only maintainers can push them.
 
 **One-time setup for the docs site:** repo Settings > Pages > Source: **GitHub Actions**. Until
 then the deploy job fails.
@@ -77,9 +85,10 @@ the docs and the changelog under **Deprecated**, then remove it in the next majo
    `## [x.y.z] - YYYY-MM-DD` section (Added / Changed / Deprecated / Removed / Fixed), and update the
    compare links at the bottom.
 4. **Version:** `npm version <major|minor|patch> --no-git-tag-version`, then commit
-   `package.json`, `packages/core/package.json`, `package-lock.json` and `CHANGELOG.md` together:
-   `chore: release vX.Y.Z`. Both packages always share one version, and the React package depends on
-   that exact core version (`tests/releaseNotes.test.js` checks it).
+   `package.json`, `packages/core/package.json`, `packages/wc/package.json`, `package-lock.json` and
+   `CHANGELOG.md` together: `chore: release vX.Y.Z`. All three packages always share one version, and
+   the React and Web Components packages depend on that exact core version (`tests/releaseNotes.test.js`
+   checks it).
 5. **Package check:**
    ```bash
    npm run pack:lib     # builds lib/ and creates klaveriuzent-essential-ui-X.Y.Z.tgz
@@ -92,8 +101,8 @@ the docs and the changelog under **Deprecated**, then remove it in the next majo
    Try it in a scratch app: `npm install ../path/to/klaveriuzent-essential-ui-X.Y.Z.tgz`, import a few
    components and the CSS, and run it.
 6. **Tag:** `git tag vX.Y.Z && git push origin main --tags`.
-7. **Publish:** pushing the tag starts the Release workflow, which publishes the core package and then
-   the React package to GitHub Packages, and creates the GitHub Release page.
+7. **Publish:** pushing the tag starts the Release workflow, which publishes the core package, then the
+   Web Components and React packages to GitHub Packages, and creates the GitHub Release page.
    Watch it under the repo's Actions tab. If the tag does not match the `package.json` version,
    the workflow stops before publishing. (Pre-releases: see below; add `--tag next` to the
    `npm publish` step, or publish them by hand.)

@@ -13,7 +13,8 @@ const TEXT = {
 /** The npm packages of this project, read from package.json, with what each one is for. */
 export default function PackageTable({ lang }) {
   const rows = packageRows({ dependencies, devDependencies, peerDependencies }).map((r) => [
-    <A href={`https://www.npmjs.com/package/${r.name}`}>{r.name}</A>,
+    // the project's own packages live on GitHub Packages, not on npmjs.com
+    <A href={r.name.startsWith('@klaveriuzent/') ? `https://github.com/klaveriuzent/ESSENTIAL_PROJECT/pkgs/npm/${r.name.slice('@klaveriuzent/'.length)}` : `https://www.npmjs.com/package/${r.name}`}>{r.name}</A>,
     <C>{r.version}</C>,
     r.runtime ? (r.peer ? TEXT.peer[lang] : TEXT.runtime[lang]) : TEXT.dev[lang],
     PACKAGE_INFO[r.name]?.[lang] ?? '-',

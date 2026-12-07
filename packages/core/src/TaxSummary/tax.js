@@ -1,9 +1,10 @@
 // Indonesian invoice tax breakdown: discount, DPP, PPN (VAT) and PPh withholding (plain .js so node:test can check it).
 // Rates are options, not policy: the app is responsible for the rules that apply to its documents.
 
-import { amountOf } from '../LineItems/lineItems.js';
+import { amountOf, isAmount, toAmount } from '../LineItems/lineItems.js';
 
-const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
+// numbers and numeric text ("12.5") count; NaN, Infinity and other values are 0
+const num = toAmount;
 
 /** @typedef {'round' | 'floor' | 'ceil'} RoundingMode */
 
@@ -159,9 +160,10 @@ export function computeTax(input, options = {}) {
   const rate = num(ppnRate);
 
   const subtotal = Array.isArray(input)
-    ? R(input.reduce((s, row) => s + (typeof row?.amount === 'number' ? num(row.amount) : amountOf(row, precision)), 0))
+    ? R(input.reduce((s, row) => s + (isAmount(row?.amount) ? num(row.amount) : amountOf(row, precision)), 0))
     : R(num(input));
-  const discount = R(Math.min(subtotal, discountType === 'percent' ? subtotal * num(discountValue) : num(discountValue)));
+  // never below 0 (a negative discount must not raise the total) nor above the subtotal
+  const discount = R(Math.max(0, Math.min(subtotal, discountType === 'percent' ? subtotal * num(discountValue) : num(discountValue))));
   const afterDiscount = subtotal - discount;
 
   let net;

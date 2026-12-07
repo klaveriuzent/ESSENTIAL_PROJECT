@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Render tests of the Blazor components: each component is rendered to HTML with the framework's own
+    HtmlRenderer (no test packages needed) and the markup is checked. Run: npm run test:blazor
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Klaveriuzent.EssentialUI.Blazor.Tests</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IsPackable>false</IsPackable>
+    <!-- BL0006: CaptureRenderer reads render tree frames on purpose, to fire element events in tests -->
+    <NoWarn>$(NoWarn);BL0006</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../src/EssentialUI.Blazor.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- checked against EuiEvents.cs: both must list the same element events -->
+    <None Include="../src/wwwroot/Klaveriuzent.EssentialUI.Blazor.lib.module.js" Link="lib.module.js" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

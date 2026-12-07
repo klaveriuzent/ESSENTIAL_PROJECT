@@ -30,11 +30,16 @@ describe('release notes', () => {
     assert.equal(sectionOf(SAMPLE, '9.9.9'), null);
   });
 
-  it('the current package version has its section in CHANGELOG.md, and both packages share the version', () => {
+  it('the current package version has its section in CHANGELOG.md, and all packages share the version', () => {
     const root = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
     const core = JSON.parse(readFileSync(new URL('../packages/core/package.json', import.meta.url), 'utf8'));
+    const wc = JSON.parse(readFileSync(new URL('../packages/wc/package.json', import.meta.url), 'utf8'));
     assert.equal(core.version, root.version);
+    assert.equal(wc.version, root.version);
+    assert.equal(wc.dependencies['@klaveriuzent/essential-ui-core'], root.version);
     assert.equal(root.dependencies['@klaveriuzent/essential-ui-core'], root.version);
+    const csproj = readFileSync(new URL('../packages/blazor/src/EssentialUI.Blazor.csproj', import.meta.url), 'utf8');
+    assert.equal(csproj.match(/<Version>([^<]+)<\/Version>/)?.[1], root.version, 'Blazor package version');
     const changelog = readFileSync(new URL('../CHANGELOG.md', import.meta.url), 'utf8');
     assert.ok(sectionOf(changelog, root.version), `CHANGELOG.md has no section for ${root.version}`);
   });

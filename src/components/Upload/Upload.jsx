@@ -14,6 +14,7 @@ const LIST_IGNORE = Symbol('LIST_IGNORE');
 
 let uidCounter = 0;
 const newUid = () => `essential-upload-${Date.now()}-${++uidCounter}`;
+const isSvg = (file) => /svg/i.test(file.type ?? '') || /\.svg$/i.test(file.name ?? '');
 const isImage = (file) => /^image\//.test(file.type ?? '') || /\.(png|jpe?g|gif|webp|svg)$/i.test(file.name ?? file.url ?? '');
 
 /** Default request: multipart POST with progress's built-in uploader. */
@@ -58,11 +59,14 @@ function ListItem({ file, listType, onRemove, onPreview, disabled, locale, slot,
   const uploading = file.status === 'uploading';
   const thumb = file.thumbUrl ?? file.url;
   const canRemove = !disabled && showRemove;
-  const name = file.url ? (
+  // a local (blob:) SVG opened as a page would run its scripts in the app's origin: download it instead
+  const localSvg = /^blob:/i.test(file.url ?? '') && isSvg(file);
+  const name = file.url && !/^\s*javascript:/i.test(file.url) ? (
     <a
       href={file.url}
       target="_blank"
       rel="noreferrer"
+      download={localSvg ? file.name || true : undefined}
       onClick={(e) => onPreview && (e.preventDefault(), onPreview(file))}
       {...slot('item-name', 'truncate hover:text-primary dark:hover:text-primary-light')}
     >

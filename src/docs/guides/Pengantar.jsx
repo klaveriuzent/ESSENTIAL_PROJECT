@@ -45,13 +45,35 @@ export default function Pengantar() {
 
       <H2>Arah pengembangan</H2>
       <P>
-        Saat ini ESSENTIAL UI berisi komponen React. Ke depan cakupannya akan saya perluas, dengan fokus tetap pada
+        ESSENTIAL UI berawal dari komponen React, dan sekarang sudah tidak terikat pada React saja. Isinya dibagi
+        menjadi beberapa paket:
+      </P>
+      <UL>
+        <li>
+          <b>React</b> (<C>@klaveriuzent/essential-ui</C>): semua komponen.
+        </li>
+        <li>
+          <b>Core</b> (<C>@klaveriuzent/essential-ui-core</C>): inti tanpa framework (tema, ikon, teks bahasa, logika
+          bisnis) yang dipakai paket lain.
+        </li>
+        <li>
+          <b>Web Components</b> (<C>@klaveriuzent/essential-ui-wc</C>): elemen <C>{'<eui-*>'}</C> untuk HTML biasa,
+          halaman dari server (ASP.NET, Laravel, Django), Angular, Vue, dan Svelte. Baru, ikut rilis berikutnya.
+        </li>
+        <li>
+          <b>Blazor</b> (<C>Klaveriuzent.EssentialUI.Blazor</C>): komponen Razor bertipe di atas Web Components. Baru,
+          ikut rilis berikutnya.
+        </li>
+      </UL>
+      <P>
+        Paket mana untuk framework apa, cara memasang, dan komponen apa saja yang sudah tersedia ada di halaman{' '}
+        <A href="#/frameworks">Framework &amp; Paket</A>. Ke depan cakupannya akan saya perluas, dengan fokus tetap pada
         aplikasi web (bukan aplikasi mobile atau desktop):
       </P>
       <UL>
         <li>
-          <b>Lintas framework.</b> Modul yang tidak terikat pada React, sehingga bisa dipakai di project web dengan
-          framework JavaScript lain dan alat build seperti Vite.
+          <b>Paket khusus Vue 3, Angular, dan Svelte</b>, dengan urutan itu. Sampai rilis, framework tersebut memakai
+          Web Components.
         </li>
         <li>
           <b>Pemanggilan API.</b> Fungsi bawaan untuk memanggil endpoint: mengirim permintaan GET, POST, dan lainnya,
@@ -131,7 +153,8 @@ export default function Pengantar() {
 
       <Note title="Lanjut ke mana?">
         Baca <A href="#/getting-started">Memulai</A> untuk prasyarat dan cara menjalankan project, lalu lihat contoh
-        lengkapnya di <A href="#/adminlayout">AdminLayout</A>.
+        lengkapnya di <A href="#/adminlayout">AdminLayout</A>. Aplikasi Anda bukan React? Mulai dari{' '}
+        <A href="#/frameworks">Framework &amp; Paket</A>.
       </Note>
     </>
   );

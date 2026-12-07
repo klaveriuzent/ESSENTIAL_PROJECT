@@ -145,6 +145,16 @@ const entries = [
     guide: { id: 'Memulai', en: 'GettingStarted' },
   },
   {
+    id: 'frameworks',
+    group: 'guides',
+    title: { id: 'Framework & Paket', en: 'Frameworks & Packages' },
+    description: {
+      id: 'Paket mana untuk framework apa (React, Web Components, Blazor, Angular, Vue, Svelte, ASP.NET, Laravel, Django), cara memasang, contoh, dan status dukungan tiap komponen.',
+      en: 'Which package for which framework (React, Web Components, Blazor, Angular, Vue, Svelte, ASP.NET, Laravel, Django), how to install it, examples, and the support status of each component.',
+    },
+    guide: { id: 'FrameworkPaket', en: 'FrameworksPackages' },
+  },
+  {
     id: 'ai-mcp',
     group: 'guides',
     title: { id: 'Pakai dengan AI (MCP)', en: 'Using with AI (MCP)' },
@@ -1174,7 +1184,7 @@ const entries = [
           ['wordDiff', { id: 'Sorot kata yang berubah di dalam baris / field', en: 'Mark the changed words inside a line / field' }, 'boolean', 'true'],
           ['showLineNumbers', { id: 'Nomor baris', en: 'Line numbers' }, 'boolean', 'true'],
           ['oldTitle / newTitle', { id: 'Judul kolom lama / baru', en: 'Old / new column heading' }, 'ReactNode', "'Before' / 'After'"],
-          ['locale', { id: 'Teks: before, after, field, noChanges, unchanged(n), unchangedFields(n), added, removed, changed', en: 'Texts: before, after, field, noChanges, unchanged(n), unchangedFields(n), added, removed, changed' }, 'object', '-'],
+          ['locale', { id: 'Teks: before, after, field, noChanges, unchanged(n), unchangedFields(n), added, removed, changed, tooLarge (catatan bila teks terlalu besar untuk dibandingkan per baris)', en: 'Texts: before, after, field, noChanges, unchanged(n), unchangedFields(n), added, removed, changed, tooLarge (note shown when the texts are too large to compare line by line)' }, 'object', '-'],
           ['aria-label', { id: 'Nama tabel untuk pembaca layar', en: 'Table name for screen readers' }, 'string', '-'],
           ...custom('diff-viewer', ['header', 'table', 'line', 'line-number', 'sign', 'content', 'added', 'removed', 'fold', 'empty', 'label', 'footer']),
           [
@@ -4397,7 +4407,15 @@ const entries = [
       {
         name: 'readXlsx / writeXlsx / readCsv / downloadBytes',
         props: [
-          ['readXlsx(bytes, { sheet })', { id: 'Baris satu sheet: angka tetap angka, sel bertanggal menjadi Date', en: 'Rows of one sheet: numbers stay numbers, date cells become Date' }, 'Promise<{ sheetNames, sheet, rows }>', '-'],
+          [
+            'readXlsx(bytes, { sheet, maxRows, maxCols, maxCells, maxEntryBytes, maxTotalBytes })',
+            {
+              id: 'Baris satu sheet: angka tetap angka, sel bertanggal menjadi Date. File yang terlalu besar ditolak dengan pesan error yang jelas ("Too many rows ..."), tidak membuat memori penuh. Batas bawaan: 100.000 baris, 1.000 kolom, 10 juta sel, 50 MB per file di dalam .xlsx, 200 MB total',
+              en: 'Rows of one sheet: numbers stay numbers, date cells become Date. Files that are too large are refused with a readable error ("Too many rows ...") instead of filling the memory. Default limits: 100,000 rows, 1,000 columns, 10 million cells, 50 MB per file inside the .xlsx, 200 MB in total',
+            },
+            'Promise<{ sheetNames, sheet, rows }>',
+            '-',
+          ],
           ['writeXlsx(sheets)', { id: 'File .xlsx dari [{ name, rows, columns: [{ width, numFmt }], header }]', en: 'An .xlsx file from [{ name, rows, columns: [{ width, numFmt }], header }]' }, 'Promise<Uint8Array>', '-'],
           ['readCsv(text, { separator })', { id: 'Baris CSV; pemisah ditebak (koma, titik koma, tab)', en: 'CSV rows; the separator is guessed (comma, semicolon, tab)' }, 'string[][]', '-'],
           ['downloadBytes(bytes, filename, type)', { id: 'Simpan sebagai file unduhan di browser', en: 'Save as a file download in the browser' }, 'void', '-'],
@@ -4946,6 +4964,15 @@ const entries = [
             '-',
           ],
           ['preserveHidden', { id: 'Tetap kirim nilai field yang tersembunyi ke onFinish', en: 'Keep the values of hidden fields in onFinish' }, 'boolean', 'false'],
+          [
+            'allowFieldProps',
+            {
+              id: 'Teruskan semua isi props field ke komponen. Bila false (bawaan), action, headers, withCredentials, customRequest, data, dan semua handler on... dibuang, jadi schema tidak bisa menentukan ke mana file upload dikirim. Schema sama dengan kode: pattern di rules dijalankan apa adanya. Pakai schema hanya dari pembuat yang dipercaya (aplikasi Anda sendiri atau layar admin), jangan dari isian pengguna; set true hanya untuk schema yang ditulis di kode Anda sendiri.',
+              en: 'Pass every key of the field props to the component. When false (the default), action, headers, withCredentials, customRequest, data and every on... handler are dropped, so a schema cannot choose where an upload sends files. A schema is code: its rule patterns run as written. Only use schemas from a trusted author (your own app or an admin screen), never from user input; set true only for schemas written in your own code.',
+            },
+            'boolean',
+            'false',
+          ],
           ['actions', { id: 'Tombol kirim + atur ulang (true), tanpa tombol (false), atau isi sendiri', en: 'Submit + reset buttons (true), none (false), or your own content' }, 'boolean | ReactNode', 'true'],
           ['layout / columns', { id: 'Ganti layout dan jumlah kolom dari schema', en: "Override the schema's layout and column count" }, "'vertical' | 'horizontal' | 'inline' / 1-4", '-'],
           ['labelCol / wrapperCol / size / disabled / variant / requiredMark / colon / name', { id: 'Diteruskan ke Form', en: 'Passed to Form' }, '-', '-'],
@@ -4986,9 +5013,10 @@ const entries = [
           ],
           ['required / requiredMessage', { id: 'Wajib diisi, dan pesannya (checkbox: wajib dicentang)', en: 'Must be filled, and its message (checkbox: must be checked)' }, 'boolean / string', '-'],
           ['rules', { id: 'Rules Form dalam JSON; pattern berupa teks ("^PR-\\\\d+$" atau "/.../i")', en: 'Form rules as JSON; pattern as text ("^PR-\\\\d+$" or "/.../i")' }, 'Rule[]', '-'],
+          ['rules[].pattern', { id: 'Pattern dijalankan apa adanya pada setiap ketikan; pattern yang buruk bisa membuat halaman macet. Karena itu schema harus dari pembuat yang dipercaya', en: 'The pattern runs as written on every keystroke; a bad pattern can freeze the page. That is why a schema must come from a trusted author' }, 'string', '-'],
           ['placeholder / help', { id: 'Teks contoh, dan petunjuk di bawah field', en: 'Placeholder, and a hint below the field' }, 'string', '-'],
           ['options / optionsKey', { id: 'Pilihan langsung (teks atau { label, value }; pohon untuk treeselect / cascader), atau kunci di prop options', en: 'Choices inline (text or { label, value }; a tree for treeselect / cascader), or a key of the options prop' }, 'Option[] / string', '-'],
-          ['props', { id: 'Prop tambahan untuk komponen field, mis. { showSearch: true }', en: 'Extra props for the field component, e.g. { showSearch: true }' }, 'object', '-'],
+          ['props', { id: 'Prop tambahan untuk komponen field, mis. { showSearch: true }. Tanpa allowFieldProps, action, headers, withCredentials, customRequest, data, dan handler on... dibuang', en: 'Extra props for the field component, e.g. { showSearch: true }. Without allowFieldProps, action, headers, withCredentials, customRequest, data and on... handlers are dropped' }, 'object', '-'],
           ['text', { id: 'Teks di samping checkbox / tombol upload', en: 'Text next to a checkbox / on the upload button' }, 'string', '-'],
           ['span', { id: 'Lebar dalam kolom grid', en: 'Width in grid columns' }, "number | 'full'", '1'],
           ['defaultValue', { id: 'Nilai awal field', en: 'Initial value of the field' }, 'any', '-'],
@@ -5567,6 +5595,7 @@ const page = (id, group, title, description, ids, aliases = []) => ({ id, group,
 export const pages = [
   byId.introduction,
   byId['getting-started'],
+  byId.frameworks,
   byId['theme-builder'],
   byId['ai-mcp'],
 

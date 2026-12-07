@@ -35,7 +35,9 @@ const camel = (s) => {
   const p = pascal(s);
   return p.charAt(0).toLowerCase() + p.slice(1);
 };
-const q = (s) => `'${String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+// A JS string literal for any text: JSON escapes quotes, backslashes and line breaks, so text from
+// the request (entity, labels, options) can never end the string and become code.
+const q = (s) => JSON.stringify(String(s));
 
 /** Fields cleaned up: { name, label, type, options: [{ label, value }], required }. */
 export function normalizeFields(fields) {
@@ -113,7 +115,7 @@ function fieldControl(f, t) {
     case 'date':
       return '<DatePicker />';
     case 'select':
-      return `<Select options={${f.name.toUpperCase()}_OPTIONS} placeholder=${q(`${t.choose} ${f.label.toLowerCase()}`)} />`;
+      return `<Select options={${f.name.toUpperCase()}_OPTIONS} placeholder={${q(`${t.choose} ${f.label.toLowerCase()}`)}} />`;
     case 'boolean':
       return '<Switch />';
     default:
@@ -154,7 +156,7 @@ function listPage(entity, fields, t) {
   return (
     <div className="space-y-3 p-4">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold">${entity}</h1>
+        <h1 className="text-xl font-semibold">{${q(entity)}}</h1>
         <Button type="primary" icon={<PlusIcon />}>
           ${t.add}
         </Button>
@@ -177,7 +179,7 @@ function formPage(entity, fields, t) {
       const rules = [];
       if (f.required) rules.push(`{ required: true, message: ${q(`${f.label} ${t.required}`)} }`);
       if (f.type === 'email') rules.push("{ type: 'email' }");
-      const attrs = [`name=${q(f.name)}`, `label=${q(f.label)}`];
+      const attrs = [`name={${q(f.name)}}`, `label={${q(f.label)}}`];
       if (rules.length) attrs.push(`rules={[${rules.join(', ')}]}`);
       if (f.type === 'boolean') attrs.push('valuePropName="checked"');
       return `        <Form.Item ${attrs.join(' ')}>\n          ${fieldControl(f, t)}\n        </Form.Item>`;
@@ -195,7 +197,7 @@ function formPage(entity, fields, t) {
 
   return (
     <div className="mx-auto max-w-2xl p-4">
-      <h1 className="mb-4 text-xl font-semibold">${entity}</h1>
+      <h1 className="mb-4 text-xl font-semibold">{${q(entity)}}</h1>
       <Form form={form} layout="vertical" onFinish={save}>
 ${items}
         <div className="flex justify-end gap-2">
@@ -287,7 +289,7 @@ ${detailItems(fields, t)}
           ]}
         />
       </Card>
-      <Card title=${q(t.approvalFlow)}>
+      <Card title={${q(t.approvalFlow)}}>
         <ApprovalFlow items={steps} />
       </Card>
       <ReasonModal
@@ -313,15 +315,15 @@ function dashboardPage(entity, fields, t) {
   if (group) used.push('Column');
   if (status) used.push('Tag');
   const consts = [...fields.filter((f) => f.type === 'select').map(optionsConst), status ? statusColors(status) : null, ...formatters(fields)].filter(Boolean).join('\n');
-  const tiles = [`        <Col xs={24} md={8}>\n          <Card>\n            <Statistic title=${q(`${t.count} ${entity}`)} value={rows.length} />\n          </Card>\n        </Col>`];
+  const tiles = [`        <Col xs={24} md={8}>\n          <Card>\n            <Statistic title={${q(`${t.count} ${entity}`)}} value={rows.length} />\n          </Card>\n        </Col>`];
   if (money) {
     tiles.push(
-      `        <Col xs={24} md={8}>\n          <Card>\n            <Statistic title=${q(`${t.total} ${money.label}`)} value={rows.reduce((s, r) => s + (r.${money.name} ?? 0), 0)}${money.type === 'money' ? ' prefix="Rp" groupSeparator="."' : ''} />\n          </Card>\n        </Col>`
+      `        <Col xs={24} md={8}>\n          <Card>\n            <Statistic title={${q(`${t.total} ${money.label}`)}} value={rows.reduce((s, r) => s + (r.${money.name} ?? 0), 0)}${money.type === 'money' ? ' prefix="Rp" groupSeparator="."' : ''} />\n          </Card>\n        </Col>`
     );
   }
   if (status) {
     const first = status.options.find((o) => /pend|tunggu|review|wait/i.test(o.value)) ?? status.options[0];
-    tiles.push(`        <Col xs={24} md={8}>\n          <Card>\n            <Statistic title=${q(first.label)} value={rows.filter((r) => r.${status.name} === ${q(first.value)}).length} />\n          </Card>\n        </Col>`);
+    tiles.push(`        <Col xs={24} md={8}>\n          <Card>\n            <Statistic title={${q(first.label)}} value={rows.filter((r) => r.${status.name} === ${q(first.value)}).length} />\n          </Card>\n        </Col>`);
   }
   const cols = fields
     .filter((f) => f.type !== 'textarea')
@@ -335,18 +337,18 @@ function dashboardPage(entity, fields, t) {
     ? `\nconst byGroup = ${group.name.toUpperCase()}_OPTIONS.map((o) => ({ ${group.name}: o.label, count: rows.filter((r) => r.${group.name} === o.value).length }));\n`
     : '';
   const chartCard = group
-    ? `        <Col xs={24} lg={12}>\n          <Card title=${q(`${t.count} ${t.byField} ${group.label.toLowerCase()}`)}>\n            <Column data={byGroup} xField=${q(group.name)} yField="count" height={260} />\n          </Card>\n        </Col>\n`
+    ? `        <Col xs={24} lg={12}>\n          <Card title={${q(`${t.count} ${t.byField} ${group.label.toLowerCase()}`)}}>\n            <Column data={byGroup} xField={${q(group.name)}} yField="count" height={260} />\n          </Card>\n        </Col>\n`
     : '';
   const body = `export default function ${name}() {
   return (
     <div className="space-y-4 p-4">
-      <h1 className="text-xl font-semibold">${entity}</h1>
+      <h1 className="text-xl font-semibold">{${q(entity)}}</h1>
       <Row gutter={[16, 16]}>
 ${tiles.join('\n')}
       </Row>
       <Row gutter={[16, 16]}>
 ${chartCard}        <Col xs={24} lg={${group ? 12 : 24}}>
-          <Card title=${q(t.recent)}>
+          <Card title={${q(t.recent)}}>
             <Table dataSource={rows} columns={columns} size="small" pagination={false} scroll={{ x: 'max-content' }} />
           </Card>
         </Col>

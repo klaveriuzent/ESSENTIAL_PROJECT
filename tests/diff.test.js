@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { countChanges, diffFields, diffRows, diffSeq, foldRows, splitLines, tokenize, wordDiff } from '@klaveriuzent/essential-ui-core/DiffViewer/diffUtils.js';
+import { countChanges, diffFields, diffRows, diffSeq, foldRows, pairLines, splitLines, tokenize, wordDiff } from '@klaveriuzent/essential-ui-core/DiffViewer/diffUtils.js';
 
 const types = (ops) => ops.map((o) => o.type[0]).join('');
 
@@ -65,5 +65,44 @@ describe('diff', () => {
     const d = diffFields({ qty: 10, price: 5, items: [1] }, { qty: 12, price: 5, items: [1] }, [{ key: 'qty', label: 'Qty' }, { key: 'price' }, { key: 'items' }]);
     assert.deepEqual(d.map((f) => [f.label, f.changed]), [['Qty', true], ['price', false], ['items', false]]);
     assert.deepEqual(diffFields({ a: 1 }, { b: 2 }).map((f) => f.key), ['a', 'b']);
+  });
+});
+
+describe('diff size limits', () => {
+  it('falls back to remove-all / add-all without a table when the middle is too large', () => {
+    const a = ['same', 'x1', 'x2', 'x3', 'end'];
+    const b = ['same', 'y1', 'x2', 'end'];
+    const ops = diffSeq(a, b, undefined, { maxCells: 10 }); // middle 3 x 2 -> 12 cells
+    assert.equal(ops.tooLarge, true);
+    assert.equal(types(ops), 'errraae');
+    assert.equal(diffSeq(a, b).tooLarge, undefined);
+  });
+
+  it('a 3,000 x 3,000 line diff with nothing in common finishes fast and is flagged', () => {
+    const oldText = Array.from({ length: 3000 }, (_, i) => `old line ${i} alpha`).join('\n');
+    const newText = Array.from({ length: 3000 }, (_, i) => `new row ${i} beta`).join('\n');
+    const t = performance.now();
+    const rows = diffRows(oldText, newText);
+    assert.ok(performance.now() - t < 1000, 'took too long');
+    assert.equal(rows.tooLarge, true);
+    assert.deepEqual(countChanges(rows), { added: 3000, removed: 3000 });
+  });
+
+  it('keeps the shared start and end equal in the fallback', () => {
+    const rows = diffRows('a\nb\nc\nz', 'a\nB\nC\nz', { maxCells: 4 });
+    assert.equal(rows.tooLarge, true);
+    assert.equal(rows[0].type, 'equal');
+    assert.equal(rows[rows.length - 1].type, 'equal');
+    assert.equal(diffRows('a\nb', 'a\nc').tooLarge, undefined);
+  });
+
+  it('pairLines skips word pairing for large blocks', () => {
+    const lines = Array.from({ length: 200 }, (_, i) => `item ${i} qty 5`);
+    const changed = lines.map((l) => `${l} pcs`);
+    assert.deepEqual(pairLines(lines, changed), []);
+    assert.deepEqual(pairLines(lines.slice(0, 2), changed.slice(0, 2)), [
+      [0, 0],
+      [1, 1],
+    ]);
   });
 });

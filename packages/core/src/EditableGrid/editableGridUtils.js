@@ -191,7 +191,11 @@ export const normalizeRange = (a, b) => ({
   right: Math.max(a.c, b.c),
 });
 
-/** Tab-separated text of a range (what spreadsheets put on the clipboard); quotes cells with tabs / line breaks. */
+/**
+ * Tab-separated text of a range (what spreadsheets put on the clipboard); quotes cells with tabs / line breaks.
+ * Cells starting with = + - @ are copied as they are (no apostrophe, so copy and paste inside the app keeps the
+ * exact values); a spreadsheet the text is pasted into may treat them as formulas, unlike toCsv which neutralises them.
+ */
 export function rangeToTsv(rows, columns, range, display) {
   const out = [];
   for (let r = range.top; r <= range.bottom; r++) {

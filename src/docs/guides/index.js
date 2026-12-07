@@ -1,4 +1,6 @@
 // Guide page components by file name, as named in the `guide` field of src/docs/pages.js.
+import FrameworkPaket from './FrameworkPaket.jsx';
+import FrameworksPackages from './FrameworksPackages.jsx';
 import GettingStarted from './GettingStarted.jsx';
 import Introduction from './Introduction.jsx';
 import Memulai from './Memulai.jsx';
@@ -8,4 +10,4 @@ import Pengantar from './Pengantar.jsx';
 import ThemeBuilder from './ThemeBuilder.jsx';
 import UsingWithAI from './UsingWithAI.jsx';
 
-export const guides = { GettingStarted, Introduction, Memulai, PakaiDenganAI, PembuatTema, Pengantar, ThemeBuilder, UsingWithAI };
+export const guides = { FrameworkPaket, FrameworksPackages, GettingStarted, Introduction, Memulai, PakaiDenganAI, PembuatTema, Pengantar, ThemeBuilder, UsingWithAI };

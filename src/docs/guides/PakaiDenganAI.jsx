@@ -33,14 +33,32 @@ export default function PakaiDenganAI() {
             </>,
           ],
           [<C>search_docs</C>, <>Cari komponen dengan kata kunci bahasa Indonesia atau Inggris, mis. <C>tanda tangan</C>, <C>approval</C>, <C>upload</C>.</>],
-          [<C>get_guide</C>, <>Halaman panduan: <C>getting-started</C>, <C>introduction</C>, atau <C>ai-mcp</C> (halaman ini).</>],
-          [<C>scaffold_page</C>, <>Menulis halaman lengkap (<C>list</C>, <C>detail</C>, <C>form</C>, <C>dashboard</C>, <C>approval</C>) dari nama entitas dan field-nya, mis. &quot;Buatkan halaman approval Purchase Order dengan field vendor, total, status&quot;.</>],
+          [<C>get_guide</C>, <>Halaman panduan: <C>getting-started</C>, <C>frameworks</C>, <C>introduction</C>, <C>theme-builder</C>, atau <C>ai-mcp</C> (halaman ini).</>],
+          [
+            <C>get_framework_guide</C>,
+            <>
+              Cara memasang, setup, contoh, dan aturan binding untuk satu stack: <C>react</C>, <C>html</C>,{' '}
+              <C>web-components</C>, <C>aspnet</C>, <C>blazor</C>, <C>angular</C>, <C>vue</C>, <C>svelte</C>,{' '}
+              <C>laravel</C>, <C>django</C>. Tanpa argumen: tabel paket mana untuk framework apa.
+            </>,
+          ],
+          [<C>scaffold_page</C>, <>Menulis halaman React lengkap (<C>list</C>, <C>detail</C>, <C>form</C>, <C>dashboard</C>, <C>approval</C>) dari nama entitas dan field-nya, mis. &quot;Buatkan halaman approval Purchase Order dengan field vendor, total, status&quot;.</>],
           [<><C>list_patterns</C> / <C>get_pattern</C></>, <>Resep layar umum, termasuk ringkasan AI, pencarian dengan kalimat, dan isi field dari dokumen.</>],
         ]}
       />
       <P>
-        Semua tool menerima <C>lang</C>: <C>id</C> (bawaan) atau <C>en</C>.
+        Semua tool menerima <C>lang</C>: <C>id</C> (bawaan) atau <C>en</C>. <C>list_components</C>,{' '}
+        <C>get_component</C>, dan <C>scaffold_page</C> juga menerima <C>framework</C> (<C>react</C>,{' '}
+        <C>web-components</C>, <C>html</C>, <C>angular</C>, <C>vue</C>, <C>svelte</C>, <C>blazor</C>):{' '}
+        <C>get_component</C> lalu memberi cara pakai di framework itu (elemen <C>{'<eui-*>'}</C> atau komponen Blazor),
+        atau menyebut terus terang bahwa komponennya belum ada beserta pilihan terdekat. <C>scaffold_page</C> untuk
+        sementara hanya menulis kode React.
       </P>
+      <Note title="AI memilih paket sesuai aplikasi">
+        Server memberi tahu AI untuk mengenali stack aplikasi lebih dulu (dependensi di <C>package.json</C>, atau file{' '}
+        <C>*.csproj</C> untuk Blazor dan ASP.NET), lalu memakai paket dan sintaks yang cocok, dan tidak pernah mencampur
+        komponen React ke aplikasi non-React. Lihat <A href="#/frameworks">Framework &amp; Paket</A>.
+      </Note>
 
       <H2>Menghubungkan ke editor</H2>
       <P>
@@ -49,17 +67,27 @@ export default function PakaiDenganAI() {
       </P>
 
       <H3>Claude Code</H3>
+      <Note type="warning" title="File konfigurasi di repo sengaja kosong">
+        <C>.mcp.json</C> dan <C>.vscode/mcp.json</C> di repo ini sengaja disimpan kosong, jadi tidak ada server yang
+        langsung jalan hanya karena repo dibuka. Tambahkan servernya sendiri dengan salah satu cara di bawah, dan
+        sebaiknya jangan commit perubahan file itu.
+      </Note>
       <P>
-        Di folder repo ini sudah ada <C>.mcp.json</C>. Buka Claude Code di folder ini, setujui server{' '}
-        <C>essential-ui</C> saat ditanya, lalu cek dengan <C>/mcp</C>. Untuk project lain (mis. aplikasi yang memakai
-        paketnya), daftarkan sekali untuk semua project dengan path lengkap ke repo ini:
+        Di folder repo ini, daftarkan servernya untuk Anda sendiri (tersimpan di pengaturan lokal Claude Code, bukan di
+        repo), lalu cek dengan <C>/mcp</C>:
+      </P>
+      <CodeBlock>{`claude mcp add essential-ui -- node mcp/server.js`}</CodeBlock>
+      <P>
+        Untuk project lain (mis. aplikasi yang memakai paketnya), daftarkan sekali untuk semua project dengan path
+        lengkap ke repo ini:
       </P>
       <CodeBlock>{`claude mcp add --scope user essential-ui -- node D:/path/ke/ESSENTIAL_PROJECT/mcp/server.js`}</CodeBlock>
 
       <H3>VS Code (GitHub Copilot, mode Agent)</H3>
       <P>
-        Di repo ini sudah ada <C>.vscode/mcp.json</C>; buka file itu lalu klik <b>Start</b> di atas nama server. Untuk
-        project lain, buat <C>.vscode/mcp.json</C> di project tersebut:
+        Isi <C>.vscode/mcp.json</C> seperti di bawah (di repo ini file itu ada tetapi kosong; untuk project lain, buat
+        file itu di project tersebut), lalu klik <b>Start</b> di atas nama server. Bisa juga lewat perintah{' '}
+        <b>MCP: Add Server</b> agar tersimpan di pengaturan pengguna, bukan di repo:
       </P>
       <CodeBlock>{`{
   "servers": {
@@ -112,7 +140,7 @@ args = ["D:/path/ke/ESSENTIAL_PROJECT/mcp/server.js"]`}</CodeBlock>
       <H2>Mengecek servernya</H2>
       <P>Jalankan dari folder repo. Kalau muncul tulisan berikut, server siap; tekan Ctrl+C untuk berhenti:</P>
       <CodeBlock>{`npm run mcp
-# essential-ui MCP server 0.1.0 ready (stdio)`}</CodeBlock>
+# essential-ui MCP server 0.2.0 ready (stdio)   (versinya mengikuti package.json)`}</CodeBlock>
 
       <H2>Contoh permintaan ke AI</H2>
       <UL>
@@ -120,6 +148,7 @@ args = ["D:/path/ke/ESSENTIAL_PROJECT/mcp/server.js"]`}</CodeBlock>
         <li>“Form pengajuan cuti: tanggal mulai–selesai, alasan, lampiran, dan tanda tangan. Pakai komponen ESSENTIAL UI.”</li>
         <li>“Komponen apa yang cocok untuk menampilkan rantai approval? Tunjukkan props-nya.”</li>
         <li>“Bagaimana memasang ESSENTIAL UI di aplikasi React lain dan memuat CSS-nya?”</li>
+        <li>“Aplikasi saya Angular: tampilkan daftar PO dengan tabel ESSENTIAL UI.” (AI memakai elemen <C>{'<eui-table>'}</C>, bukan komponen React.)</li>
       </UL>
       <P>
         Menyebut “ESSENTIAL UI” di permintaan membantu AI memakai tool ini lebih dulu daripada menebak props.

@@ -124,13 +124,69 @@ export async function zip(files, { compress = true, date = new Date() } = {}) {
   return out;
 }
 
+const MB = 1024 * 1024;
+const mb = (n) => `${Math.round((n / MB) * 10) / 10} MB`;
+
+/**
+ * Bytes of a raw deflate stream, read chunk by chunk: stops as soon as the output passes `limit`
+ * (so a small "zip bomb" entry cannot fill the memory before it is rejected).
+ * @param {Uint8Array} body
+ * @param {number} limit
+ * @param {() => Error} tooLarge
+ * @returns {Promise<Uint8Array>}
+ */
+async function inflateLimited(body, limit, tooLarge) {
+  const reader = new Blob([body]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+  const chunks = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.length;
+    if (total > limit) {
+      await reader.cancel().catch(() => {});
+      throw tooLarge();
+    }
+    chunks.push(value);
+  }
+  if (chunks.length === 1) return chunks[0];
+  const out = new Uint8Array(total);
+  let at = 0;
+  for (const c of chunks) {
+    out.set(c, at);
+    at += c.length;
+  }
+  return out;
+}
+
+/**
+ * Limits for reading a ZIP archive.
+ * @typedef {object} UnzipOptions
+ * @property {(name: string) => boolean} [only] Unpack only the entries whose name passes (the others are skipped, not decompressed).
+ * @property {number} [maxEntryBytes] Largest uncompressed size of one entry (default 50 MB).
+ * @property {number} [maxTotalBytes] Largest uncompressed size of all unpacked entries together (default 200 MB).
+ * @property {number} [maxEntries] Most entries the archive may list (default 10,000).
+ */
+
 /**
  * Files of a ZIP archive, read from its central directory.
+ * Throws a readable Error for broken or oversized archives: an entry larger than `maxEntryBytes`,
+ * all entries together larger than `maxTotalBytes`, more than `maxEntries` entries, or entries that overlap.
+ * @param {ArrayBuffer | Uint8Array} input
+ * @param {UnzipOptions} [options]
  * @returns {Promise<Map<string, Uint8Array>>} name -> uncompressed bytes
  */
-export async function unzip(input) {
+export async function unzip(input, { only, maxEntryBytes = 50 * MB, maxTotalBytes = 200 * MB, maxEntries = 10000 } = {}) {
   const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const u16 = (at) => {
+    if (at < 0 || at + 2 > bytes.length) throw new Error('Broken ZIP file');
+    return view.getUint16(at, true);
+  };
+  const u32 = (at) => {
+    if (at < 0 || at + 4 > bytes.length) throw new Error('Broken ZIP file');
+    return view.getUint32(at, true);
+  };
   // end of central directory: search backwards (a comment of up to 64 KB may follow it)
   let eocd = -1;
   for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 22 - 65535); i--) {
@@ -140,27 +196,58 @@ export async function unzip(input) {
     }
   }
   if (eocd < 0) throw new Error('Not a ZIP file');
-  const count = view.getUint16(eocd + 10, true);
-  let p = view.getUint32(eocd + 16, true);
-  const files = new Map();
+  const count = u16(eocd + 10);
+  if (count > maxEntries) throw new Error(`Too many entries in this ZIP file (${count}, the limit is ${maxEntries})`);
+  let p = u32(eocd + 16);
+
+  // read the whole directory first: entries must not overlap (a trick of some "zip bombs")
+  const entries = [];
   for (let n = 0; n < count; n++) {
-    if (view.getUint32(p, true) !== 0x02014b50) throw new Error('Broken ZIP directory');
-    const method = view.getUint16(p + 10, true);
-    const size = view.getUint32(p + 20, true);
-    const nameLen = view.getUint16(p + 28, true);
-    const extraLen = view.getUint16(p + 30, true);
-    const commentLen = view.getUint16(p + 32, true);
-    const localAt = view.getUint32(p + 42, true);
+    if (u32(p) !== 0x02014b50) throw new Error('Broken ZIP directory');
+    const method = u16(p + 10);
+    const size = u32(p + 20);
+    const rawSize = u32(p + 24);
+    const nameLen = u16(p + 28);
+    const extraLen = u16(p + 30);
+    const commentLen = u16(p + 32);
+    const localAt = u32(p + 42);
+    if (p + 46 + nameLen > bytes.length) throw new Error('Broken ZIP directory');
     const name = dec.decode(bytes.subarray(p + 46, p + 46 + nameLen));
     p += 46 + nameLen + extraLen + commentLen;
 
-    const dataAt = localAt + 30 + view.getUint16(localAt + 26, true) + view.getUint16(localAt + 28, true);
+    if (u32(localAt) !== 0x04034b50) throw new Error(`Broken ZIP entry "${name}"`);
+    const dataAt = localAt + 30 + u16(localAt + 26) + u16(localAt + 28);
+    if (dataAt + size > bytes.length) throw new Error(`Broken ZIP entry "${name}"`);
+    entries.push({ name, method, size, rawSize, localAt, dataAt });
+  }
+  const byOffset = [...entries].sort((a, b) => a.localAt - b.localAt);
+  for (let i = 1; i < byOffset.length; i++) {
+    const prev = byOffset[i - 1];
+    if (byOffset[i].localAt < prev.dataAt + prev.size) throw new Error('Broken ZIP file: entries overlap');
+  }
+
+  const files = new Map();
+  let total = 0;
+  for (const { name, method, size, rawSize, dataAt } of entries) {
+    if (only && !only(name)) continue;
+    const tooLarge = () => new Error(`ZIP entry "${name}" is too large (the limit is ${mb(maxEntryBytes)})`);
+    const tooMuch = () => new Error(`ZIP file is too large when unpacked (the limit is ${mb(maxTotalBytes)})`);
     const body = bytes.subarray(dataAt, dataAt + size);
-    if (method === 0) files.set(name, body);
-    else if (method === 8) {
+    let data;
+    if (method === 0) {
+      if (body.length > maxEntryBytes) throw tooLarge();
+      data = body;
+    } else if (method === 8) {
       if (!canStream('DecompressionStream')) throw new Error('This browser cannot read compressed files');
-      files.set(name, await pipe(body, DecompressionStream));
+      // the declared size may lie, so the inflate itself is counted as well
+      if (rawSize > maxEntryBytes) throw tooLarge();
+      if (total + rawSize > maxTotalBytes) throw tooMuch();
+      const limit = Math.min(maxEntryBytes, maxTotalBytes - total);
+      data = await inflateLimited(body, limit, limit < maxEntryBytes ? tooMuch : tooLarge);
     } else throw new Error(`Unsupported ZIP method ${method}`);
+    total += data.length;
+    if (total > maxTotalBytes) throw tooMuch();
+    files.set(name, data);
   }
   return files;
 }

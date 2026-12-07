@@ -1,0 +1,1078 @@
+/*
+ * Which ESSENTIAL UI package to use with which framework, and what each package offers.
+ *
+ * Plain data, no JSX: the docs site (the "Frameworks & Packages" guide and the "Use in other frameworks"
+ * block on component pages) and the MCP server (mcp/frameworks.js) both read this file.
+ *
+ * Kept accurate by tests/frameworks.test.js:
+ * - WC_ELEMENTS lists exactly the elements defined in packages/wc/src (`X.define('eui-...')`), each with
+ *   the file that defines it;
+ * - BLAZOR_COMPONENTS lists exactly the public components in packages/blazor/src/Components;
+ * - PACKAGES carries the same versions as the package.json files and the Blazor .csproj;
+ * - every component id used here exists in src/docs/pages.js.
+ *
+ * Text shown to people is { id, en }; `code` spans inside it are written with backticks (Markdown style)
+ * and turned into <code> on the docs site. Code samples use fictional companies and generic items.
+ */
+
+/** Release status of a package. */
+export const STATUS = {
+  stable: { id: 'Stabil', en: 'Stable' },
+  new: { id: 'Baru', en: 'New' },
+  planned: { id: 'Direncanakan', en: 'Planned' },
+};
+
+/**
+ * The packages. `file` is where the real version lives (checked by the test); planned packages have none.
+ * Released / new packages are listed first, then the roadmap in its agreed order.
+ */
+export const PACKAGES = [
+  {
+    id: 'react',
+    name: '@klaveriuzent/essential-ui',
+    label: 'React',
+    registry: 'npm (GitHub Packages)',
+    version: '0.3.0',
+    status: 'stable',
+    file: 'package.json',
+    what: { id: 'Semua komponen sebagai komponen React.', en: 'Every component as a React component.' },
+  },
+  {
+    id: 'core',
+    name: '@klaveriuzent/essential-ui-core',
+    label: 'Core',
+    registry: 'npm (GitHub Packages)',
+    version: '0.3.0',
+    status: 'stable',
+    file: 'packages/core/package.json',
+    what: {
+      id: 'Inti tanpa framework: tema CSS, class, ikon, teks bahasa, dan logika bisnis. Dipakai paket lain; bisa juga dipakai sendiri.',
+      en: 'Framework-free core: theme CSS, classes, icons, locale texts and business logic. Used by the other packages; usable on its own too.',
+    },
+  },
+  {
+    id: 'wc',
+    name: '@klaveriuzent/essential-ui-wc',
+    label: 'Web Components',
+    registry: 'npm (GitHub Packages)',
+    version: '0.3.0',
+    status: 'new',
+    file: 'packages/wc/package.json',
+    what: {
+      id: 'Elemen HTML <eui-*> tanpa framework, untuk HTML biasa, halaman dari server, Angular, Vue, Svelte, dan lainnya.',
+      en: 'Framework-free <eui-*> HTML elements, for plain HTML, server-rendered pages, Angular, Vue, Svelte and more.',
+    },
+  },
+  {
+    id: 'blazor',
+    name: 'Klaveriuzent.EssentialUI.Blazor',
+    label: 'Blazor',
+    registry: 'NuGet (GitHub Packages)',
+    version: '0.3.0',
+    status: 'new',
+    file: 'packages/blazor/src/EssentialUI.Blazor.csproj',
+    what: {
+      id: 'Komponen Razor bertipe (EuiButton, EuiTable, ...) di atas Web Components.',
+      en: 'Typed Razor components (EuiButton, EuiTable, ...) over the Web Components.',
+    },
+  },
+  { id: 'vue', name: '-', label: 'Vue 3', registry: 'npm', version: '-', status: 'planned', what: { id: 'Paket khusus Vue 3. Sampai rilis: pakai Web Components.', en: 'A dedicated Vue 3 package. Until then: use the Web Components.' } },
+  { id: 'angular', name: '-', label: 'Angular', registry: 'npm', version: '-', status: 'planned', what: { id: 'Paket khusus Angular. Sampai rilis: pakai Web Components.', en: 'A dedicated Angular package. Until then: use the Web Components.' } },
+  { id: 'svelte', name: '-', label: 'Svelte', registry: 'npm', version: '-', status: 'planned', what: { id: 'Paket khusus Svelte. Sampai rilis: pakai Web Components.', en: 'A dedicated Svelte package. Until then: use the Web Components.' } },
+];
+
+/** Agreed order of the next dedicated packages. */
+export const ROADMAP = ['vue', 'angular', 'svelte'];
+
+/** Which package to use for which stack (the decision table). `guide` = id in GUIDES. */
+export const STACKS = [
+  { stack: 'React (Vite, Next.js, React Router)', pkg: 'react', guide: 'react', note: { id: 'Semua komponen tersedia.', en: 'Every component is available.' } },
+  { stack: 'Preact', pkg: 'react', guide: 'react', note: { id: 'Lewat `preact/compat` (alias react → preact/compat).', en: 'Through `preact/compat` (alias react → preact/compat).' } },
+  { stack: 'Blazor (Web App, Server, WebAssembly)', pkg: 'blazor', guide: 'blazor', note: { id: 'Komponen Razor bertipe, semua render mode.', en: 'Typed Razor components, every render mode.' } },
+  { stack: 'ASP.NET Razor Pages / MVC', pkg: 'wc', guide: 'aspnet', note: { id: 'Elemen <eui-*> di file .cshtml; form dikirim biasa (post).', en: '<eui-*> elements in .cshtml files; forms post the usual way.' } },
+  { stack: 'Angular', pkg: 'wc', guide: 'angular', note: { id: 'Web Components sampai paket Angular rilis.', en: 'Web Components until the Angular package ships.' } },
+  { stack: 'Vue 3 / Nuxt', pkg: 'wc', guide: 'vue', note: { id: 'Web Components sampai paket Vue rilis.', en: 'Web Components until the Vue package ships.' } },
+  { stack: 'Svelte / SvelteKit', pkg: 'wc', guide: 'svelte', note: { id: 'Web Components sampai paket Svelte rilis.', en: 'Web Components until the Svelte package ships.' } },
+  { stack: 'Solid, Qwik, Lit', pkg: 'wc', guide: 'web-components', note: { id: 'Web Components lewat bundler.', en: 'Web Components through a bundler.' } },
+  { stack: 'HTMX, Alpine.js', pkg: 'wc', guide: 'html', note: { id: 'Web Components; elemen tetap jalan saat HTML diganti dari server.', en: 'Web Components; the elements keep working when the server swaps HTML in.' } },
+  { stack: 'Laravel Blade', pkg: 'wc', guide: 'laravel', note: { id: 'Sama seperti HTML biasa; data JSON lewat `@json`.', en: 'Same as plain HTML; JSON data through `@json`.' } },
+  { stack: 'Django', pkg: 'wc', guide: 'django', note: { id: 'Sama seperti HTML biasa; data JSON lewat atribut atau `json_script`.', en: 'Same as plain HTML; JSON data through an attribute or `json_script`.' } },
+  { stack: 'HTML biasa / plain HTML, PHP', pkg: 'wc', guide: 'html', note: { id: 'Satu tag <script type="module"> dan satu file CSS, tanpa bundler.', en: 'One <script type="module"> tag and one CSS file, no bundler.' } },
+  { stack: 'Aplikasi mobile native / native mobile', pkg: null, guide: null, note: { id: 'Tidak termasuk cakupan ESSENTIAL UI (khusus aplikasi web).', en: 'Out of scope (ESSENTIAL UI is for web apps).' } },
+];
+
+/** Every <eui-*> element, the file that defines it, and the docs component it belongs to. */
+export const WC_ELEMENTS = [
+  { tag: 'eui-button', file: 'button.js', component: 'button' },
+  { tag: 'eui-tag', file: 'tag.js', component: 'tag' },
+  { tag: 'eui-checkable-tag', file: 'tag.js', component: 'tag' },
+  { tag: 'eui-badge', file: 'badge.js', component: 'badge' },
+  { tag: 'eui-alert', file: 'alert.js', component: 'alert' },
+  { tag: 'eui-card', file: 'card.js', component: 'card' },
+  { tag: 'eui-tabs', file: 'tabs.js', component: 'tabs' },
+  { tag: 'eui-input', file: 'input.js', component: 'input' },
+  { tag: 'eui-input-password', file: 'input.js', component: 'input' },
+  { tag: 'eui-input-search', file: 'input.js', component: 'input' },
+  { tag: 'eui-textarea', file: 'textarea.js', component: 'input' },
+  { tag: 'eui-select', file: 'select.js', component: 'select' },
+  { tag: 'eui-date-picker', file: 'date-picker.js', component: 'datepicker' },
+  { tag: 'eui-range-picker', file: 'range-picker.js', component: 'datepicker' },
+  { tag: 'eui-table', file: 'table.js', component: 'table' },
+  { tag: 'eui-modal', file: 'modal.js', component: 'modal' },
+  { tag: 'eui-drawer', file: 'drawer.js', component: 'drawer' },
+  { tag: 'eui-config-provider', file: 'config-provider.js', component: 'configprovider' },
+];
+
+/** Every public Blazor component, its file in packages/blazor/src/Components, and its docs component. */
+export const BLAZOR_COMPONENTS = [
+  { name: 'EuiButton', file: 'EuiButton.cs', component: 'button' },
+  { name: 'EuiTag', file: 'EuiTag.cs', component: 'tag' },
+  { name: 'EuiCheckableTag', file: 'EuiTag.cs', component: 'tag' },
+  { name: 'EuiBadge', file: 'EuiBadge.cs', component: 'badge' },
+  { name: 'EuiAlert', file: 'EuiAlert.cs', component: 'alert' },
+  { name: 'EuiCard', file: 'EuiCard.cs', component: 'card' },
+  { name: 'EuiTabs', file: 'EuiTabs.cs', component: 'tabs' },
+  { name: 'EuiTabPane', file: 'EuiTabs.cs', component: 'tabs' },
+  { name: 'EuiInput', file: 'EuiInput.cs', component: 'input' },
+  { name: 'EuiInputPassword', file: 'EuiInput.cs', component: 'input' },
+  { name: 'EuiInputSearch', file: 'EuiInput.cs', component: 'input' },
+  { name: 'EuiTextarea', file: 'EuiInput.cs', component: 'input' },
+  { name: 'EuiSelect', file: 'EuiSelect.cs', component: 'select', generic: 'TOption' },
+  { name: 'EuiDatePicker', file: 'EuiDatePicker.cs', component: 'datepicker' },
+  { name: 'EuiRangePicker', file: 'EuiDatePicker.cs', component: 'datepicker' },
+  { name: 'EuiTable', file: 'EuiTable.cs', component: 'table', generic: 'TItem' },
+  { name: 'EuiModal', file: 'EuiModal.cs', component: 'modal' },
+  { name: 'EuiDrawer', file: 'EuiDrawer.cs', component: 'drawer' },
+  { name: 'EuiConfigProvider', file: 'EuiConfigProvider.cs', component: 'configprovider' },
+];
+
+/** The elements / Blazor components of a docs component id. */
+export const elementsOf = (componentId) => WC_ELEMENTS.filter((e) => e.component === componentId).map((e) => e.tag);
+export const blazorOf = (componentId) => BLAZOR_COMPONENTS.filter((c) => c.component === componentId).map((c) => c.name + (c.generic ? `<${c.generic}>` : ''));
+
+/**
+ * Short, real usage per component for the "Use in other frameworks" block and the MCP server:
+ * html = markup with the elements, js = optional script for events / methods, blazor = Razor.
+ */
+export const SNIPPETS = {
+  button: {
+    html: `<eui-button type="primary" icon="plus">New request</eui-button>
+<eui-button html-type="submit" loading>Save</eui-button>
+<eui-button href="/orders">Orders</eui-button>`,
+    js: `document.querySelector('eui-button').addEventListener('click', () => {
+  // a normal DOM click, like any button
+});`,
+    blazor: `<EuiButton Type="ButtonType.Primary" Icon="plus" OnClick="Create">New request</EuiButton>
+<EuiButton HtmlType="ButtonHtmlType.Submit" Loading="saving">Save</EuiButton>
+<EuiButton Variant="ButtonVariant.Filled" Color="success" Class="w-full">Approve</EuiButton>
+
+@code {
+    bool saving;
+    void Create() { /* ... */ }
+}`,
+  },
+  tag: {
+    html: `<eui-tag color="success">Approved</eui-tag>
+<eui-tag closable>Office chairs</eui-tag>
+<eui-checkable-tag checked>Printer toner</eui-checkable-tag>`,
+    js: `// close is cancelable: preventDefault() keeps the tag
+document.querySelector('eui-tag[closable]').addEventListener('close', (e) => e.preventDefault());
+document.querySelector('eui-checkable-tag').addEventListener('change', (e) => console.log(e.detail.checked));`,
+    blazor: `<EuiTag Color="success">Approved</EuiTag>
+@foreach (var item in items)
+{
+    <EuiTag @key="item" Closable OnClose="() => items.Remove(item)">@item</EuiTag>
+}
+<EuiCheckableTag @bind-Checked="onlyOpen">Open orders only</EuiCheckableTag>
+
+@code {
+    bool onlyOpen;
+    List<string> items = ["Office chairs", "Printer toner"];
+}`,
+  },
+  badge: {
+    html: `<eui-badge count="5">
+  <eui-button icon="bell" aria-label="Notifications"></eui-button>
+</eui-badge>
+<eui-badge count="120" overflow-count="99"></eui-badge>
+<eui-badge dot color="success"><span>Approvals</span></eui-badge>`,
+    blazor: `<EuiBadge Count="5"><EuiButton Icon="bell" AriaLabel="Notifications" /></EuiBadge>
+<EuiBadge Count="120" OverflowCount="99" />
+<EuiBadge CountText="New" Color="success" />`,
+  },
+  alert: {
+    html: `<eui-alert type="success" message="Purchase order sent to PT Alfa Jaya" show-icon></eui-alert>
+<eui-alert type="warning" closable>
+  <span slot="message">Budget almost used up</span>
+  <span slot="description">Office chairs: 92% of the yearly budget.</span>
+  <eui-button slot="action" size="small">Details</eui-button>
+</eui-alert>`,
+    blazor: `@if (showBudget)
+{
+    <EuiAlert Type="AlertType.Warning" Message="Budget almost used up" Closable OnClose="() => showBudget = false">
+        <DescriptionContent>Office chairs: 92% of the yearly budget.</DescriptionContent>
+        <Action><EuiButton Size="EuiSize.Small">Details</EuiButton></Action>
+    </EuiAlert>
+}
+
+@code {
+    bool showBudget = true;
+}`,
+  },
+  card: {
+    html: `<eui-card title="Purchase request PR-0012" variant="outlined" tools='["collapse","reload"]'>
+  <a slot="extra" href="/pr/12">Open</a>
+  Office chairs, 12 pcs, for CV Beta Mandiri.
+  <eui-button slot="actions" type="text">Approve</eui-button>
+  <eui-button slot="actions" type="text" danger>Reject</eui-button>
+</eui-card>`,
+    js: `// the card shows its loading look until the promise settles
+document.querySelector('eui-card').addEventListener('reload', (e) => e.detail.waitUntil(fetchRows()));`,
+    blazor: `<EuiCard Title="Purchase request PR-0012" Variant="CardVariant.Outlined"
+         Tools="[CardTool.Collapse, CardTool.Reload]" @bind-Collapsed="folded"
+         OnReload="Reload" Loading="loading">
+    <Extra><a href="/pr/12">Open</a></Extra>
+    <ChildContent>Office chairs, 12 pcs, for CV Beta Mandiri.</ChildContent>
+    <Actions>
+        <EuiButton slot="actions" Type="ButtonType.Text">Approve</EuiButton>
+        <EuiButton slot="actions" Type="ButtonType.Text" Danger>Reject</EuiButton>
+    </Actions>
+</EuiCard>
+
+@code {
+    bool folded, loading;
+    async Task Reload() { loading = true; await Task.Delay(500); loading = false; }
+}`,
+  },
+  tabs: {
+    html: `<eui-tabs items='[{"key":"general","label":"General"},{"key":"items","label":"Items","icon":"list"}]'>
+  <div slot="general">Requester, cost center, ...</div>
+  <div slot="items">Office chairs, printer toner, ...</div>
+  <eui-button slot="extra" size="small">Export</eui-button>
+</eui-tabs>`,
+    js: `document.querySelector('eui-tabs').addEventListener('change', (e) => console.log(e.detail.activeKey));`,
+    blazor: `<EuiTabs Items="tabs" @bind-ActiveKey="active">
+    <EuiTabPane Key="general">Requester, cost center, ...</EuiTabPane>
+    <EuiTabPane Key="items">Office chairs, printer toner, ...</EuiTabPane>
+</EuiTabs>
+
+@code {
+    string active = "general";
+    TabItem[] tabs = [new("general", "General"), new("items", "Items") { Icon = "list" }];
+}`,
+  },
+  input: {
+    html: `<eui-input name="vendor" placeholder="Vendor name" allow-clear></eui-input>
+<eui-input-password name="password" required></eui-input-password>
+<eui-input-search enter-button="Search" placeholder="Order number"></eui-input-search>
+<eui-textarea name="note" rows="3" show-count maxlength="200"></eui-textarea>`,
+    js: `const vendor = document.querySelector('eui-input[name="vendor"]');
+vendor.addEventListener('input', (e) => console.log(e.detail.value)); // every keystroke
+vendor.addEventListener('change', (e) => console.log(e.detail.value)); // on blur
+document.querySelector('eui-input-search').addEventListener('search', (e) => find(e.detail.value));`,
+    blazor: `<EuiInput @bind-Value="vendor" Name="vendor" Placeholder="Vendor name" AllowClear />
+<EuiInputPassword @bind-Value="password" Name="password" Required />
+<EuiInputSearch EnterButtonText="Search" OnSearch="Find" Loading="searching" />
+<EuiTextarea @bind-Value="note" AutoSize MinRows="2" MaxRows="6" />
+
+@code {
+    string? vendor, password, note;
+    bool searching;
+    async Task Find(string text) { searching = true; /* ... */ searching = false; }
+}`,
+  },
+  select: {
+    html: `<eui-select name="vendor" placeholder="Choose a vendor" allow-clear
+  options='[{"value":"alfa","label":"PT Alfa Jaya"},{"value":"beta","label":"CV Beta Mandiri"}]'></eui-select>
+
+<eui-select name="items" mode="multiple" required>
+  <option value="chair">Office chairs</option>
+  <optgroup label="Supplies"><option value="toner" selected>Printer toner</option></optgroup>
+</eui-select>`,
+    js: `document.querySelector('eui-select[name="vendor"]')
+  .addEventListener('change', (e) => console.log(e.detail.value, e.detail.option));`,
+    blazor: `<EuiSelect Options="vendors" @bind-Value="vendorId" Name="vendorId" AllowClear />
+<EuiSelect Options="units" Multiple @bind-Values="chosenUnits" />
+
+@code {
+    string? vendorId;
+    IReadOnlyList<string> chosenUnits = [];
+    SelectOption[] vendors = [new("alfa", "PT Alfa Jaya"), new("beta", "CV Beta Mandiri")];
+    SelectOption[] units = [new("pcs", "Pieces"), SelectOption.Group("Packs", [new("box", "Box")])];
+}`,
+  },
+  datepicker: {
+    html: `<eui-date-picker name="deliveryDate" default-value="2026-03-15" min="2026-01-01"></eui-date-picker>
+<eui-date-picker picker="month" name="period"></eui-date-picker>
+<!-- posts period=START&period=END -->
+<eui-range-picker name="range" presets></eui-range-picker>`,
+    js: `document.querySelector('eui-date-picker').addEventListener('change', (e) => console.log(e.detail.value)); // 'YYYY-MM-DD' or null
+document.querySelector('eui-range-picker').addEventListener('change', (e) => console.log(e.detail.value)); // [start, end] or null`,
+    blazor: `<EuiDatePicker @bind-Value="deliveryDate" Name="deliveryDate" Min="2026-01-01" />
+<EuiRangePicker @bind-Value="period" Name="period" ShowPresets />
+
+@code {
+    string? deliveryDate = "2026-03-15";
+    DateRange? period; // period.Start, period.End: 'YYYY-MM-DD'
+}`,
+  },
+  table: {
+    html: `<eui-table row-key="no" columns='[
+    {"title":"Number","dataIndex":"no","sorter":true},
+    {"title":"Vendor","dataIndex":"vendor","filters":[{"text":"PT Alfa Jaya","value":"PT Alfa Jaya"}]},
+    {"title":"Amount","dataIndex":"amount","align":"right"}]'
+  data-source='[{"no":"PO-001","vendor":"PT Alfa Jaya","amount":3000},
+    {"no":"PO-002","vendor":"CV Beta Mandiri","amount":1250}]'></eui-table>`,
+    js: `const table = document.querySelector('eui-table');
+// functions can only be properties: set the columns from JavaScript to use render
+table.columns = [
+  { title: 'Number', dataIndex: 'no', sorter: true },
+  { title: 'Amount', dataIndex: 'amount', align: 'right', render: (value) => value.toLocaleString('id-ID') },
+];
+table.rowSelection = { type: 'checkbox' };
+table.addEventListener('selection-change', (e) => console.log(e.detail.selectedRowKeys));
+table.addEventListener('row-click', (e) => open(e.detail.record.no));`,
+    blazor: `<EuiTable DataSource="rows" ItemTypeInfo="AppJson.Default.OrderRow" Columns="columns" RowKey="no"
+          SelectionType="TableSelectionType.Checkbox" @bind-SelectedRowKeys="selected"
+          OnRowClick="e => Open(e.Record)" />
+
+@code {
+    // a view model with only the shown fields: every property is written into the page
+    public record OrderRow(string No, string Vendor, decimal Amount);
+
+    IReadOnlyList<OrderRow> rows = [new("PO-001", "PT Alfa Jaya", 3000m), new("PO-002", "CV Beta Mandiri", 1250m)];
+    IReadOnlyList<string> selected = [];
+    TableColumn[] columns =
+    [
+        new("Number", "no") { Sorter = true },
+        new("Vendor", "vendor"),
+        new("Amount", "amount") { Align = ColumnAlign.Right },
+    ];
+    void Open(OrderRow row) { /* ... */ }
+}
+
+// AppJson.cs: source-generated JSON (no reflection; safe with trimming and AOT)
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
+[JsonSerializable(typeof(OrderRow))]
+public partial class AppJson : JsonSerializerContext { }`,
+  },
+  modal: {
+    html: `<eui-button id="approve-btn" type="primary">Approve</eui-button>
+<eui-modal id="approve" title="Approve request" ok-text="Approve">
+  Approve purchase request PR-0012 for office chairs?
+</eui-modal>`,
+    js: `import { modal } from '@klaveriuzent/essential-ui-wc';
+
+const dialog = document.getElementById('approve');
+document.getElementById('approve-btn').addEventListener('click', () => dialog.show());
+// OK spins until the promise settles, then closes (stays open when it rejects)
+dialog.addEventListener('ok', (e) => e.detail.waitUntil(fetch('/api/pr/12/approve', { method: 'POST' })));
+
+// without markup, like Modal.confirm in React
+modal.confirm({ title: 'Delete draft?', content: 'PR-0012 will be removed.', onOk: () => removeDraft() });`,
+    blazor: `<EuiButton OnClick="() => open = true">Approve</EuiButton>
+<EuiModal @bind-Open="open" Title="Approve request" OkText="Approve" OnOk="Approve" ConfirmLoading="saving">
+    Approve purchase request PR-0012 for office chairs?
+</EuiModal>
+
+@code {
+    bool open, saving;
+    async Task Approve()
+    {
+        saving = true;
+        await Task.Delay(500); // save
+        saving = false;
+        open = false;
+    }
+}`,
+  },
+  drawer: {
+    html: `<eui-drawer id="vendor" title="Vendor details" size="large">
+  <eui-button slot="extra" type="primary">Edit</eui-button>
+  CV Beta Mandiri, office chairs and printer toner.
+</eui-drawer>`,
+    js: `const drawer = document.getElementById('vendor');
+drawer.show(); // or set drawer.open = true; close() / Esc / mask closes it
+drawer.addEventListener('close', (e) => console.log(e.detail.trigger)); // 'close' | 'mask' | 'escape'`,
+    blazor: `<EuiButton OnClick="() => details = true">Vendor details</EuiButton>
+<EuiDrawer @bind-Open="details" Title="Vendor details" Size="DrawerSize.Large">
+    <ExtraContent><EuiButton Type="ButtonType.Primary">Edit</EuiButton></ExtraContent>
+    <ChildContent>CV Beta Mandiri, office chairs and printer toner.</ChildContent>
+</EuiDrawer>
+
+@code {
+    bool details;
+}`,
+  },
+  configprovider: {
+    html: `<eui-config-provider theme='{"primary":"#7c3aed","borderRadius":8}' components='{"Button":{"shape":"round"}}'>
+  <eui-button type="primary">Uses the purple theme</eui-button>
+</eui-config-provider>`,
+    js: `import { configure } from '@klaveriuzent/essential-ui-wc';
+import { idID } from '@klaveriuzent/essential-ui-core';
+
+// app-wide; a provider sits on top of it, and attributes on an element still win
+configure({ theme: { primary: '#7c3aed' }, locale: idID, componentSize: 'small' });`,
+    blazor: `<EuiConfigProvider Theme="theme" ComponentSize="EuiSize.Small">
+    <EuiButton Type="ButtonType.Primary">Uses the purple theme</EuiButton>
+</EuiConfigProvider>
+
+@code {
+    EuiTheme theme = new() { Primary = "#7c3aed", BorderRadius = 8 };
+}`,
+  },
+};
+
+/** For components without a Web Component / Blazor version yet: what to use instead (MCP answers). */
+export const NEAREST = {
+  inputnumber: { to: 'input', how: { id: '`<eui-input type="number">` / `<EuiInput Type="number">`', en: '`<eui-input type="number">` / `<EuiInput Type="number">`' } },
+  currencyinput: { to: 'input', how: { id: '`<eui-input inputmode="decimal" prefix="Rp">` / `<EuiInput InputMode="decimal" Prefix="Rp">`', en: '`<eui-input inputmode="decimal" prefix="Rp">` / `<EuiInput InputMode="decimal" Prefix="Rp">`' } },
+  timepicker: { to: 'datepicker', how: { id: '`<eui-date-picker picker="time">` / `<EuiDatePicker Picker="DatePickerMode.Time">`', en: '`<eui-date-picker picker="time">` / `<EuiDatePicker Picker="DatePickerMode.Time">`' } },
+  autocomplete: { to: 'select', how: { id: '`<eui-select show-search>` / `<EuiSelect ShowSearch>`', en: '`<eui-select show-search>` / `<EuiSelect ShowSearch>`' } },
+  radio: { to: 'select', how: { id: '`<eui-select>` dengan opsi, atau `<input type="radio">` biasa', en: '`<eui-select>` with options, or a plain `<input type="radio">`' } },
+  checkbox: { to: 'tag', how: { id: '`<eui-checkable-tag>` / `<EuiCheckableTag>`, atau `<input type="checkbox">` biasa', en: '`<eui-checkable-tag>` / `<EuiCheckableTag>`, or a plain `<input type="checkbox">`' } },
+  taginput: { to: 'select', how: { id: '`<eui-select mode="multiple">` / `<EuiSelect Multiple>`', en: '`<eui-select mode="multiple">` / `<EuiSelect Multiple>`' } },
+  reasonmodal: { to: 'modal', how: { id: '`<eui-modal>` berisi `<eui-textarea>` / `<EuiModal>` berisi `<EuiTextarea>`', en: '`<eui-modal>` holding an `<eui-textarea>` / `<EuiModal>` holding an `<EuiTextarea>`' } },
+  popconfirm: { to: 'modal', how: { id: '`modal.confirm()` dari paket Web Components, atau `<EuiModal>`', en: '`modal.confirm()` from the Web Components package, or an `<EuiModal>`' } },
+};
+
+/** Conventions shared by every <eui-*> element (and, through them, the Blazor components). */
+export const CONVENTIONS = [
+  {
+    title: { id: 'Atribut kebab-case, properti camelCase', en: 'Kebab-case attributes, camelCase properties' },
+    text: {
+      id: 'Setiap prop bisa ditulis sebagai atribut (`allow-clear`, `html-type`, `ok-text`) atau diisi sebagai properti dari JavaScript (`allowClear`, `htmlType`, `okText`). Nama dan nilainya sama dengan versi React. Properti dari JavaScript menang atas atribut.',
+      en: 'Every prop is an attribute (`allow-clear`, `html-type`, `ok-text`) and a JavaScript property (`allowClear`, `htmlType`, `okText`), with the same names and values as the React version. A property set from JavaScript wins over the attribute.',
+    },
+  },
+  {
+    title: { id: 'Data sebagai atribut JSON', en: 'Data as JSON attributes' },
+    text: {
+      id: 'Prop berisi data (`options`, `columns`, `data-source`, `items`, `tools`, `theme`, `class-names`) menerima teks JSON di atribut, jadi bisa langsung ditulis dari server (Razor, Blade, Django). Dari JavaScript, isi propertinya dengan objek biasa.',
+      en: 'Data props (`options`, `columns`, `data-source`, `items`, `tools`, `theme`, `class-names`) take a JSON string attribute, so the server can write them (Razor, Blade, Django). From JavaScript, set the property to a plain object.',
+    },
+  },
+  {
+    title: { id: 'Fungsi hanya lewat properti', en: 'Functions only as properties' },
+    text: {
+      id: 'Fungsi (mis. `render` kolom tabel, `onRow`, `optionRender`, `cellRender`) tidak bisa ditulis di atribut. Isi lewat properti dari JavaScript. Dari atribut JSON, kolom tabel menampilkan nilai apa adanya.',
+      en: 'Functions (a table column `render`, `onRow`, `optionRender`, `cellRender`) cannot be attributes. Set them as JavaScript properties. From a JSON attribute a table column shows its plain value.',
+    },
+  },
+  {
+    title: { id: 'Event berupa CustomEvent dengan detail', en: 'Events are CustomEvents with a detail' },
+    text: {
+      id: 'Nama event kebab-case (`change`, `open-change`, `row-click`, `press-enter`) dan datanya ada di `event.detail` (mis. `e.detail.value`). Event `input` / `change` asli dari field di dalam elemen tidak keluar, jadi yang Anda terima selalu milik elemen itu. Event seperti `close`, `ok`, `cancel` bisa dibatalkan dengan `preventDefault()`.',
+      en: 'Event names are kebab-case (`change`, `open-change`, `row-click`, `press-enter`) and the data is in `event.detail` (e.g. `e.detail.value`). The native `input` / `change` events of the inner field do not leave the element, so what you get is always the element\'s own. Events such as `close`, `ok`, `cancel` can be cancelled with `preventDefault()`.',
+    },
+  },
+  {
+    title: { id: 'Isi bernama lewat slot="..."', en: 'Named content through slot="..."' },
+    text: {
+      id: 'Anak elemen menjadi isi utama; anak dengan `slot="title"`, `slot="extra"`, `slot="footer"`, `slot="actions"` dan seterusnya masuk ke bagiannya. Isinya boleh dari framework apa pun (komponen Angular, Vue, Svelte, Blazor): elemen tidak memakai shadow DOM, dan perubahan dari framework tetap diikuti.',
+      en: 'Children become the main content; children with `slot="title"`, `slot="extra"`, `slot="footer"`, `slot="actions"` and so on go to that part. The content can come from any framework (Angular, Vue, Svelte, Blazor components): the elements use no shadow DOM and follow the framework\'s later changes.',
+    },
+  },
+  {
+    title: { id: 'class dan style menuju bagian root', en: 'class and style go to the root part' },
+    text: {
+      id: 'Elemen <eui-*> sendiri tidak memakan tempat (`display: contents`). `class` dan `style` yang Anda tulis di elemen disalin ke bagian root-nya, jadi `<eui-button class="w-full">` bekerja seperti `className` di React, juga saat framework mengubah class belakangan.',
+      en: 'The <eui-*> host takes no room itself (`display: contents`). The `class` and `style` you write on it are copied to its root part, so `<eui-button class="w-full">` works like `className` in React, also when a framework changes the class later.',
+    },
+  },
+  {
+    title: { id: 'classNames, styles, dan data-slot', en: 'classNames, styles and data-slot' },
+    text: {
+      id: 'Bagian dalam diatur dengan `class-names` / `styles` (JSON per bagian, nama bagian sama dengan React), dan setiap bagian punya `data-slot` (mis. `data-slot="button-icon"`) untuk CSS sendiri.',
+      en: 'Inner parts are styled with `class-names` / `styles` (JSON per part, the same part names as React), and every part carries `data-slot` (e.g. `data-slot="button-icon"`) for your own CSS.',
+    },
+  },
+  {
+    title: { id: 'configure() dan <eui-config-provider>', en: 'configure() and <eui-config-provider>' },
+    text: {
+      id: '`configure({ theme, components, locale, componentSize })` mengatur seluruh aplikasi; `<eui-config-provider theme=\'...\' components=\'...\'>` mengatur satu bagian halaman (popup di dalamnya ikut). Urutan menang: atribut di elemen, lalu provider terdekat, lalu `configure()`.',
+      en: '`configure({ theme, components, locale, componentSize })` sets the whole app; `<eui-config-provider theme=\'...\' components=\'...\'>` sets one part of the page (its popups too). What wins: the element\'s own attributes, then the nearest provider, then `configure()`.',
+    },
+  },
+  {
+    title: { id: 'Aman untuk CSP ketat dan SSR', en: 'Strict CSP and SSR safe' },
+    text: {
+      id: 'Elemen tidak membuat HTML dari teks, tidak memakai `eval`, dan tidak menulis atribut `style`, jadi jalan dengan Content Security Policy ketat. Mengimpor paketnya di server (SSR: Nuxt, SvelteKit, Angular SSR, Next.js) aman: elemen baru didaftarkan saat ada browser.',
+      en: 'The elements never build HTML from strings, use no `eval` and write no `style` attributes, so they run under a strict Content Security Policy. Importing the package on the server (SSR: Nuxt, SvelteKit, Angular SSR, Next.js) is safe: the elements register only when there is a browser.',
+    },
+  },
+  {
+    title: { id: 'Tema dan mode gelap', en: 'Theme and dark mode' },
+    text: {
+      id: 'Warna, sudut, dan jarak memakai tema yang sama dengan React (variabel CSS dari paket core). Mode gelap aktif dengan class `dark` di `<html>`. Untuk mengganti warna pakai `configure({ theme })`, `<eui-config-provider theme>`, atau CSS dari halaman Pembuat Tema.',
+      en: 'Colors, radius and spacing use the same theme as React (CSS variables from the core package). Dark mode turns on with the `dark` class on `<html>`. Change colors with `configure({ theme })`, `<eui-config-provider theme>` or the CSS from the Theme Builder page.',
+    },
+  },
+];
+
+/** Security notes for apps that use the elements / Blazor components. */
+export const SECURITY = [
+  {
+    id: 'Atribut berisi URL (mis. `href` tombol) disaring: alamat `javascript:` dan sejenisnya diblokir, jadi data dari pengguna tidak bisa menjalankan skrip lewat link.',
+    en: 'URL attributes (e.g. a button `href`) are filtered: `javascript:` and similar addresses are blocked, so user data cannot run script through a link.',
+  },
+  {
+    id: 'Ekspor CSV menetralkan rumus: teks yang diawali `=`, `+`, `-`, `@` tidak dijalankan sebagai rumus saat dibuka di aplikasi spreadsheet.',
+    en: 'CSV export neutralises formulas: text starting with `=`, `+`, `-`, `@` does not run as a formula when opened in a spreadsheet app.',
+  },
+  {
+    id: 'Semua data yang dikirim ke elemen (baris tabel, opsi select) tertulis di halaman dan bisa dilihat siapa pun yang membukanya. Kirim view model berisi kolom yang ditampilkan saja; harga pokok, catatan internal, dan data rahasia lain jangan ikut.',
+    en: 'All data given to the elements (table rows, select options) is written into the page and visible to anyone who opens it. Pass a view model with only the shown fields; cost prices, internal notes and other confidential fields must stay out.',
+  },
+  {
+    id: 'Blazor: `EuiTable` dan `EuiSelect` mencari baris / opsi berdasarkan key di server, jadi `OnRowClick`, `OnSelectionChange`, dan `OnChange` memberi objek milik server, bukan salinan dari browser (yang bisa dipalsukan). Key yang tidak dikenal dibuang.',
+    en: 'Blazor: `EuiTable` and `EuiSelect` look rows / options up by key on the server, so `OnRowClick`, `OnSelectionChange` and `OnChange` give your server-side objects, not the browser\'s copies (which can be forged). Unknown keys are dropped.',
+  },
+  {
+    id: 'Isi atribut JSON dari server dengan encoder bawaan framework (`@Json.Serialize`, `@json`, autoescape Django), jangan dirangkai sendiri dari teks.',
+    en: 'Write JSON attributes from the server with the framework\'s own encoder (`@Json.Serialize`, `@json`, Django autoescape), never by joining strings yourself.',
+  },
+];
+
+const NPMRC = `# .npmrc in the app folder
+@klaveriuzent:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=\${GITHUB_TOKEN}`;
+
+export const NPMRC_NOTE = {
+  id: 'Paket ada di GitHub Packages. `GITHUB_TOKEN` adalah token GitHub dengan izin `read:packages` (wajib walaupun repo publik).',
+  en: 'The packages live on GitHub Packages. `GITHUB_TOKEN` is a GitHub token with the `read:packages` scope (required even though the repository is public).',
+};
+
+const WC_INSTALL = `${NPMRC}
+
+npm install @klaveriuzent/essential-ui-wc`;
+
+const WC_IMPORT = `// main.ts / main.js: registers every <eui-*> element
+import '@klaveriuzent/essential-ui-wc';
+import '@klaveriuzent/essential-ui-wc/style.css';
+// Tailwind v4 app instead of style.css, in the main CSS:
+//   @import "tailwindcss";
+//   @import "@klaveriuzent/essential-ui-wc/tailwind.css";`;
+
+/**
+ * Setup and a minimal working example per stack. `pkg` = id in PACKAGES. `cheat` = the binding rules in
+ * one line each (also used by the MCP server next to a component's element markup).
+ * Each step: { text: { id, en }, code?, lang? }.
+ */
+export const GUIDES = {
+  react: {
+    title: 'React',
+    pkg: 'react',
+    install: `${NPMRC}
+
+npm install @klaveriuzent/essential-ui`,
+    steps: [
+      {
+        text: { id: 'Muat CSS sekali di `main.jsx` (aplikasi tanpa Tailwind):', en: 'Load the CSS once in `main.jsx` (app without Tailwind):' },
+        code: `import '@klaveriuzent/essential-ui/style.css';`,
+        lang: 'js',
+      },
+      {
+        text: { id: 'Atau, aplikasi dengan Tailwind v4, di CSS utama:', en: 'Or, in a Tailwind v4 app, in the main CSS:' },
+        code: `@import "tailwindcss";
+@import "@klaveriuzent/essential-ui/tailwind.css";`,
+        lang: 'css',
+      },
+      {
+        text: { id: 'Pakai komponennya:', en: 'Use the components:' },
+        code: `import { Button, Card, Table } from '@klaveriuzent/essential-ui';
+
+const rows = [{ no: 'PO-001', vendor: 'PT Alfa Jaya' }, { no: 'PO-002', vendor: 'CV Beta Mandiri' }];
+
+export default function Orders() {
+  return (
+    <Card title="Purchase orders" extra={<Button type="primary">New</Button>}>
+      <Table rowKey="no" dataSource={rows} columns={[{ title: 'Number', dataIndex: 'no' }, { title: 'Vendor', dataIndex: 'vendor' }]} />
+    </Card>
+  );
+}`,
+        lang: 'jsx',
+      },
+      {
+        text: { id: 'Preact: pakai paket React lewat `preact/compat`, mis. di `vite.config.js`:', en: 'Preact: use the React package through `preact/compat`, e.g. in `vite.config.js`:' },
+        code: `resolve: { alias: { react: 'preact/compat', 'react-dom': 'preact/compat', 'react/jsx-runtime': 'preact/jsx-runtime' } }`,
+        lang: 'js',
+      },
+    ],
+    notes: [
+      { id: 'React dan React DOM 19 tidak ikut dibundel: aplikasi memasangnya sendiri, jadi hanya ada satu salinan React.', en: 'React and React DOM 19 are not bundled: the app installs them itself, so there is only one copy of React.' },
+      { id: 'Semua komponen, tabel props, dan contohnya ada di halaman komponen di situs ini.', en: 'Every component, its props table and examples are on the component pages of this site.' },
+    ],
+  },
+
+  html: {
+    title: { id: 'HTML biasa (tanpa bundler)', en: 'Plain HTML (no bundler)' },
+    pkg: 'wc',
+    install: `${WC_INSTALL}
+
+# then copy the two prebuilt files to your static folder, e.g. public/vendor/essential-ui-wc/
+#   node_modules/@klaveriuzent/essential-ui-wc/dist/essential-ui-wc.js
+#   node_modules/@klaveriuzent/essential-ui-wc/dist/style.css`,
+    steps: [
+      {
+        text: {
+          id: 'Satu file JavaScript (semua elemen beserta intinya) dan satu file CSS. Tidak perlu bundler:',
+          en: 'One JavaScript file (every element plus the core) and one CSS file. No bundler needed:',
+        },
+        code: `<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="/vendor/essential-ui-wc/style.css">
+  <script type="module" src="/vendor/essential-ui-wc/essential-ui-wc.js"></script>
+</head>
+<body>
+  <form method="post" action="/requests">
+    <eui-input name="vendor" placeholder="Vendor name" required></eui-input>
+    <eui-select name="unit" options='[{"value":"pcs","label":"Pieces"},{"value":"box","label":"Box"}]'></eui-select>
+    <eui-date-picker name="neededBy"></eui-date-picker>
+    <eui-button html-type="submit" type="primary">Save</eui-button>
+  </form>
+  <script type="module" src="/js/requests.js"></script>
+</body>
+</html>`,
+        lang: 'html',
+      },
+      {
+        text: { id: 'Event dan pengaturan dari file JavaScript sendiri (`/js/requests.js`):', en: 'Events and settings from your own JavaScript file (`/js/requests.js`):' },
+        code: `import { configure } from '/vendor/essential-ui-wc/essential-ui-wc.js';
+
+configure({ theme: { primary: '#7c3aed' } });
+document.querySelector('eui-select[name="unit"]').addEventListener('change', (e) => {
+  console.log('unit', e.detail.value);
+});`,
+        lang: 'js',
+      },
+    ],
+    notes: [
+      { id: 'HTMX dan Alpine.js: elemen yang disisipkan dari server langsung hidup; dengarkan event-nya seperti biasa (`@change="unit = $event.detail.value"` di Alpine).', en: 'HTMX and Alpine.js: elements swapped in from the server come alive at once; listen to their events as usual (`@change="unit = $event.detail.value"` in Alpine).' },
+      { id: 'PHP biasa: tulis data JSON dengan `htmlspecialchars(json_encode($data), ENT_QUOTES)` di atribut.', en: 'Plain PHP: write JSON data with `htmlspecialchars(json_encode($data), ENT_QUOTES)` in the attribute.' },
+    ],
+    cheat: [
+      'Attributes: kebab-case (`allow-clear`, `html-type`); JSON for data (`options=\'[...]\'`).',
+      'Properties from JS: camelCase objects / functions (`el.options = [...]`, `el.columns[0].render = fn`).',
+      'Events: `el.addEventListener(\'change\', (e) => e.detail.value)`.',
+      'Forms: fields with `name` post natively; a range picker posts the name twice.',
+    ],
+  },
+
+  'web-components': {
+    title: { id: 'Web Components lewat bundler (Vite dan lainnya)', en: 'Web Components with a bundler (Vite and others)' },
+    pkg: 'wc',
+    install: WC_INSTALL,
+    steps: [
+      {
+        text: { id: 'Impor sekali di titik masuk aplikasi. Bisa juga satu elemen saja, mis. `@klaveriuzent/essential-ui-wc/button.js`:', en: 'Import once in the app entry. One element alone works too, e.g. `@klaveriuzent/essential-ui-wc/button.js`:' },
+        code: WC_IMPORT,
+        lang: 'js',
+      },
+      {
+        text: { id: 'Pakai elemennya di HTML / template, dan atur dari JavaScript:', en: 'Use the elements in HTML / templates, and drive them from JavaScript:' },
+        code: `import { configure } from '@klaveriuzent/essential-ui-wc';
+
+configure({ theme: { primary: '#7c3aed' }, componentSize: 'small' });
+
+const select = document.createElement('eui-select');
+select.options = [{ value: 'alfa', label: 'PT Alfa Jaya' }, { value: 'beta', label: 'CV Beta Mandiri' }];
+select.addEventListener('change', (e) => console.log(e.detail.value));
+document.querySelector('#vendor-field').append(select);`,
+        lang: 'js',
+      },
+    ],
+    notes: [
+      { id: 'TypeScript: tipe ada di paketnya (`EuiButton`, `EuiSelect`, ...), dan `document.querySelector(\'eui-select\')` langsung bertipe.', en: 'TypeScript: types ship with the package (`EuiButton`, `EuiSelect`, ...), and `document.querySelector(\'eui-select\')` is typed.' },
+      { id: 'Solid, Qwik, Lit: tulis elemennya di JSX / template seperti tag HTML biasa; isi data lewat properti (Solid: `prop:options={...}`), event lewat `on:change` / `addEventListener`.', en: 'Solid, Qwik, Lit: write the elements in JSX / templates like plain HTML tags; set data through properties (Solid: `prop:options={...}`), events through `on:change` / `addEventListener`.' },
+    ],
+    cheat: [
+      'Attributes: kebab-case; properties: camelCase (objects and functions only as properties).',
+      'Events: CustomEvent, data in `e.detail`.',
+      'Content: children, plus `slot="title"`, `slot="extra"`, `slot="footer"`, ...',
+    ],
+  },
+
+  aspnet: {
+    title: 'ASP.NET Razor Pages / MVC',
+    pkg: 'wc',
+    install: `${WC_INSTALL}
+
+# copy the prebuilt files to wwwroot (or with your own copy step):
+#   node_modules/@klaveriuzent/essential-ui-wc/dist/essential-ui-wc.js -> wwwroot/lib/essential-ui-wc/
+#   node_modules/@klaveriuzent/essential-ui-wc/dist/style.css         -> wwwroot/lib/essential-ui-wc/`,
+    steps: [
+      {
+        text: { id: 'Di `Pages/Shared/_Layout.cshtml` (atau `Views/Shared/_Layout.cshtml` untuk MVC), di dalam `<head>`:', en: 'In `Pages/Shared/_Layout.cshtml` (or `Views/Shared/_Layout.cshtml` for MVC), inside `<head>`:' },
+        code: `<link rel="stylesheet" href="~/lib/essential-ui-wc/style.css" asp-append-version="true" />
+<script type="module" src="~/lib/essential-ui-wc/essential-ui-wc.js" asp-append-version="true"></script>`,
+        lang: 'html',
+      },
+      {
+        text: {
+          id: 'Form biasa: `<eui-input name>` dan `<eui-select name>` menyimpan nilainya di field form asli, jadi post biasa dan model binding langsung jalan. Range picker mengirim nama yang sama dua kali (awal lalu akhir) → `string[]`:',
+          en: 'A plain form: `<eui-input name>` and `<eui-select name>` keep their value in real form fields, so a normal post and model binding just work. The range picker posts its name twice (start, then end) → `string[]`:',
+        },
+        code: `@page
+@model NewRequestModel
+
+<form method="post">
+    <eui-input name="Vendor" placeholder="Vendor name" required></eui-input>
+    <eui-select name="Unit" options='@Json.Serialize(Model.Units)'></eui-select>
+    <eui-range-picker name="Period" presets></eui-range-picker>
+    <eui-button html-type="submit" type="primary">Save</eui-button>
+</form>`,
+        lang: 'razor',
+      },
+      {
+        text: { id: 'PageModel-nya:', en: 'Its PageModel:' },
+        code: `public class NewRequestModel : PageModel
+{
+    [BindProperty] public string? Vendor { get; set; }
+    [BindProperty] public string? Unit { get; set; }
+    [BindProperty] public string[] Period { get; set; } = [];   // ["2026-01-01", "2026-01-31"]
+
+    public object[] Units { get; } =
+    [
+        new { value = "pcs", label = "Pieces" },
+        new { value = "box", label = "Box" },
+    ];
+
+    public IActionResult OnPost()
+    {
+        if (!ModelState.IsValid) return Page();
+        // Period[0] = start, Period[1] = end ('YYYY-MM-DD'), both empty when no range was picked
+        return RedirectToPage("Index");
+    }
+}`,
+        lang: 'csharp',
+      },
+    ],
+    notes: [
+      { id: '`@Json.Serialize` memakai camelCase dan meng-escape tanda kutip, jadi aman di atribut ber-kutip tunggal.', en: '`@Json.Serialize` uses camelCase and escapes quotes, so it is safe in a single-quoted attribute.' },
+      { id: 'Token antiforgery tetap ditambahkan otomatis oleh tag helper `<form method="post">`.', en: 'The antiforgery token is still added automatically by the `<form method="post">` tag helper.' },
+      { id: 'Modal dan drawer pindah ke `<body>` saat dibuka: taruh `<form>` di dalam modal, atau beri field atribut `form="id-form"`.', en: 'Modals and drawers move to `<body>` when open: put the `<form>` inside the modal, or give fields a `form="form-id"` attribute.' },
+      { id: 'Butuh komponen bertipe C#? Pakai Blazor (`Klaveriuzent.EssentialUI.Blazor`).', en: 'Want typed C# components? Use Blazor (`Klaveriuzent.EssentialUI.Blazor`).' },
+    ],
+    cheat: [
+      'Write elements in .cshtml; JSON data with `options=\'@Json.Serialize(Model.Items)\'`.',
+      'Fields with `name` post with the form; a range picker posts `name` twice → `string[]`.',
+    ],
+  },
+
+  blazor: {
+    title: 'Blazor',
+    pkg: 'blazor',
+    install: `dotnet nuget add source "https://nuget.pkg.github.com/klaveriuzent/index.json" --name klaveriuzent --username <github-user> --password <token-with-read:packages>
+dotnet add package Klaveriuzent.EssentialUI.Blazor`,
+    steps: [
+      {
+        text: {
+          id: '`Program.cs`: tidak ada service yang perlu didaftarkan. Cukup setup Blazor biasa dengan render mode yang Anda pakai:',
+          en: '`Program.cs`: no services to register. The usual Blazor setup with the render modes you use is enough:',
+        },
+        code: `builder.Services.AddRazorComponents()
+    .AddInteractiveServerComponents()        // InteractiveServer / Auto
+    .AddInteractiveWebAssemblyComponents();  // InteractiveWebAssembly / Auto`,
+        lang: 'csharp',
+      },
+      { text: { id: '`_Imports.razor`:', en: '`_Imports.razor`:' }, code: `@using EssentialUI.Blazor`, lang: 'razor' },
+      {
+        text: { id: '`App.razor` (atau halaman host), di dalam `<head>`:', en: '`App.razor` (or the host page), inside `<head>`:' },
+        code: `<link rel="stylesheet" href="_content/Klaveriuzent.EssentialUI.Blazor/style.css" />
+<!-- only needed for pages rendered statically (no interactivity); interactive pages load it by themselves -->
+<script type="module" src="_content/Klaveriuzent.EssentialUI.Blazor/essential-ui-wc.js"></script>`,
+        lang: 'html',
+      },
+      {
+        text: { id: 'Halaman interaktif dengan `@bind`:', en: 'An interactive page with `@bind`:' },
+        code: `@page "/requests/new"
+@rendermode InteractiveServer
+
+<EuiInput @bind-Value="vendor" Placeholder="Vendor name" AllowClear />
+<EuiSelect Options="units" @bind-Value="unit" />
+<EuiDatePicker @bind-Value="neededBy" />
+<EuiRangePicker @bind-Value="period" ShowPresets />
+<EuiButton Type="ButtonType.Primary" OnClick="Save">Save</EuiButton>
+
+@code {
+    string? vendor, unit, neededBy;
+    DateRange? period;
+    SelectOption[] units = [new("pcs", "Pieces"), new("box", "Box")];
+    void Save() { /* vendor, unit, neededBy, period.Start, period.End */ }
+}`,
+        lang: 'razor',
+      },
+    ],
+    notes: [
+      {
+        id: 'Render mode: static SSR (tanpa interaktivitas; field dengan `Name` ikut terkirim saat form di-post), InteractiveServer, InteractiveWebAssembly, dan Auto. `@bind-*` dan event (`OnClick`, `OnChange`) hanya jalan di mode interaktif.',
+        en: 'Render modes: static SSR (no interactivity; fields with `Name` post with the form), InteractiveServer, InteractiveWebAssembly and Auto. `@bind-*` and events (`OnClick`, `OnChange`) only run in interactive modes.',
+      },
+      { id: 'Pilihan berupa enum (`ButtonType.Primary`, `TabsType.EditableCard`); isi bernama berupa `RenderFragment` (`Extra`, `Footer`, `Action`, ...).', en: 'Choices are enums (`ButtonType.Primary`, `TabsType.EditableCard`); named content is a `RenderFragment` (`Extra`, `Footer`, `Action`, ...).' },
+      { id: 'Two-way binding: `@bind-Value`, `@bind-Values`, `@bind-Checked`, `@bind-ActiveKey`, `@bind-Collapsed`, `@bind-Open`, `@bind-SelectedRowKeys`.', en: 'Two-way binding: `@bind-Value`, `@bind-Values`, `@bind-Checked`, `@bind-ActiveKey`, `@bind-Collapsed`, `@bind-Open`, `@bind-SelectedRowKeys`.' },
+      { id: '`EuiTable` / `EuiSelect` dengan tipe sendiri butuh JSON source-generated (`ItemTypeInfo="AppJson.Default.OrderRow"`), jadi aman untuk trimming dan AOT. Kirim view model, bukan entity database.', en: '`EuiTable` / `EuiSelect` with your own types need source-generated JSON (`ItemTypeInfo="AppJson.Default.OrderRow"`), so they are safe with trimming and AOT. Pass view models, not database entities.' },
+      { id: 'Target: .NET 8 (LTS) dan .NET 10. Detail lengkap ada di README paket Blazor.', en: 'Targets: .NET 8 (LTS) and .NET 10. Full details are in the Blazor package README.' },
+    ],
+    cheat: [
+      'Razor components `Eui*` with typed parameters; enums for choices.',
+      'Two-way: `@bind-Value`, `@bind-Open`, `@bind-ActiveKey`, ...; events are `EventCallback<T>`.',
+      'Named content: `RenderFragment` parameters (`Extra`, `Footer`, `Action`, `TitleContent`, ...).',
+    ],
+  },
+
+  angular: {
+    title: 'Angular',
+    pkg: 'wc',
+    install: WC_INSTALL,
+    steps: [
+      {
+        text: { id: 'Impor elemennya di `main.ts`, dan CSS-nya di `angular.json` (`styles`) atau `styles.css`:', en: 'Import the elements in `main.ts`, and the CSS in `angular.json` (`styles`) or `styles.css`:' },
+        code: `// main.ts
+import '@klaveriuzent/essential-ui-wc';
+
+// angular.json -> "styles": ["node_modules/@klaveriuzent/essential-ui-wc/dist/style.css", "src/styles.css"]`,
+        lang: 'ts',
+      },
+      {
+        text: {
+          id: 'Tambahkan `CUSTOM_ELEMENTS_SCHEMA` di komponen yang memakai elemen <eui-*>. `[prop]` mengisi properti (cocok untuk objek dan array), `[attr.nama]` mengisi atribut. Event dibaca lewat `$any($event).detail`:',
+          en: 'Add `CUSTOM_ELEMENTS_SCHEMA` to the components that use <eui-*> elements. `[prop]` sets a property (good for objects and arrays), `[attr.name]` sets an attribute. Read events through `$any($event).detail`:',
+        },
+        code: `import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+
+@Component({
+  selector: 'app-new-request',
+  standalone: true,
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: \`
+    <eui-input [value]="vendor" placeholder="Vendor name" allow-clear
+               (input)="vendor = $any($event).detail.value"></eui-input>
+    <eui-select [options]="units" [value]="unit" [attr.placeholder]="unitLabel"
+                (change)="unit = $any($event).detail.value"></eui-select>
+    <eui-modal [open]="confirmOpen" title="Save request?" (open-change)="confirmOpen = $any($event).detail.open"
+               (ok)="save()">Save the request for {{ vendor }}?</eui-modal>
+    <eui-button type="primary" (click)="confirmOpen = true">Save</eui-button>
+  \`,
+})
+export class NewRequestComponent {
+  vendor = '';
+  unit: string | null = null;
+  unitLabel = 'Unit';
+  confirmOpen = false;
+  units = [{ value: 'pcs', label: 'Pieces' }, { value: 'box', label: 'Box' }];
+  save() { /* ... */ }
+}`,
+        lang: 'ts',
+      },
+    ],
+    notes: [
+      { id: '`ngModel` dan `formControlName` tidak didukung pada elemen <eui-*>: ikat `[value]` lalu perbarui dari `(input)` (setiap ketikan) atau `(change)` (saat selesai). Untuk Reactive Forms, panggil `control.setValue($any($event).detail.value)` di handler event.', en: '`ngModel` and `formControlName` are not supported on <eui-*> elements: bind `[value]` and update it from `(input)` (every keystroke) or `(change)` (when committed). With Reactive Forms, call `control.setValue($any($event).detail.value)` in the event handler.' },
+      { id: 'Nama event ber-tanda hubung ditulis apa adanya: `(open-change)`, `(row-click)`, `(press-enter)`.', en: 'Dashed event names are written as they are: `(open-change)`, `(row-click)`, `(press-enter)`.' },
+      { id: 'Konten Angular (komponen, `@if`, `@for`) boleh ditaruh di dalam elemen, termasuk dengan `slot="..."`.', en: 'Angular content (components, `@if`, `@for`) can go inside the elements, also with `slot="..."`.' },
+      { id: 'Angular SSR: impor paketnya aman di server; elemen hidup setelah sampai di browser.', en: 'Angular SSR: importing the package is safe on the server; the elements come alive in the browser.' },
+    ],
+    cheat: [
+      'Add `schemas: [CUSTOM_ELEMENTS_SCHEMA]` to the component.',
+      '`[options]="units"` sets the property (objects / arrays); `[attr.placeholder]="x"` sets an attribute; plain `allow-clear` works too.',
+      'Events: `(change)="v = $any($event).detail.value"`; dashed names as is: `(open-change)`, `(row-click)`.',
+      'No `ngModel` / `formControlName`: bind `[value]` + `(input)` or `(change)`.',
+    ],
+  },
+
+  svelte: {
+    title: 'Svelte / SvelteKit',
+    pkg: 'wc',
+    install: WC_INSTALL,
+    steps: [
+      {
+        text: { id: 'Impor sekali, mis. di `src/routes/+layout.svelte` (SvelteKit) atau `main.js`:', en: 'Import once, e.g. in `src/routes/+layout.svelte` (SvelteKit) or `main.js`:' },
+        code: `<script>
+  import '@klaveriuzent/essential-ui-wc';
+  import '@klaveriuzent/essential-ui-wc/style.css';
+</script>
+
+<slot />`,
+        lang: 'svelte',
+      },
+      {
+        text: {
+          id: 'Svelte mengisi properti bila elemen punya properti dengan nama itu (jadi objek dan array langsung bisa), selain itu atribut. Svelte 5 memakai `onchange`, Svelte 4 `on:change`:',
+          en: 'Svelte sets a property when the element has one with that name (so objects and arrays just work), otherwise an attribute. Svelte 5 uses `onchange`, Svelte 4 `on:change`:',
+        },
+        code: `<script>
+  let vendor = $state('');
+  let unit = $state(null);
+  const units = [{ value: 'pcs', label: 'Pieces' }, { value: 'box', label: 'Box' }];
+</script>
+
+<!-- Svelte 5 -->
+<eui-input value={vendor} placeholder="Vendor name" allow-clear
+  oninput={(e) => (vendor = e.detail.value)}></eui-input>
+<eui-select options={units} value={unit} onchange={(e) => (unit = e.detail.value)}></eui-select>
+
+<!-- Svelte 4: on:input={(e) => (vendor = e.detail.value)}  on:change={(e) => (unit = e.detail.value)} -->
+<p>{vendor} / {unit}</p>`,
+        lang: 'svelte',
+      },
+    ],
+    notes: [
+      { id: '`bind:value` tidak bekerja pada elemen <eui-*>: ikat `value={...}` dan perbarui dari event `input` / `change`.', en: '`bind:value` does not work on <eui-*> elements: pass `value={...}` and update it from the `input` / `change` events.' },
+      { id: 'Event ber-tanda hubung di Svelte 5: `onopen-change={...}`; di Svelte 4: `on:open-change={...}`.', en: 'Dashed events in Svelte 5: `onopen-change={...}`; in Svelte 4: `on:open-change={...}`.' },
+      { id: 'SvelteKit SSR: impor paketnya aman di server.', en: 'SvelteKit SSR: importing the package is safe on the server.' },
+    ],
+    cheat: [
+      'Svelte sets a property when the element has it (`options={units}` works), otherwise an attribute.',
+      'Events: Svelte 5 `onchange={(e) => (v = e.detail.value)}`; Svelte 4 `on:change={...}`.',
+      'No `bind:value`: pass `value={v}` and update from `input` / `change`.',
+    ],
+  },
+
+  vue: {
+    title: 'Vue 3 / Nuxt',
+    pkg: 'wc',
+    install: WC_INSTALL,
+    steps: [
+      {
+        text: { id: 'Beri tahu Vue bahwa tag `eui-*` adalah elemen biasa, di `vite.config.js`:', en: 'Tell Vue that `eui-*` tags are custom elements, in `vite.config.js`:' },
+        code: `import vue from '@vitejs/plugin-vue';
+
+export default {
+  plugins: [vue({ template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('eui-') } } })],
+};
+// Nuxt: nuxt.config.ts -> vue: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('eui-') } }`,
+        lang: 'js',
+      },
+      { text: { id: 'Impor sekali di `main.js`:', en: 'Import once in `main.js`:' }, code: WC_IMPORT, lang: 'js' },
+      {
+        text: {
+          id: 'Vue mengisi properti bila elemen punya properti itu; `.prop` memaksanya. Event dibaca dari `$event.detail`:',
+          en: 'Vue sets a property when the element has it; `.prop` forces it. Read events from `$event.detail`:',
+        },
+        code: `<script setup>
+import { ref } from 'vue';
+const vendor = ref('');
+const unit = ref(null);
+const units = [{ value: 'pcs', label: 'Pieces' }, { value: 'box', label: 'Box' }];
+</script>
+
+<template>
+  <eui-input :value="vendor" placeholder="Vendor name" allow-clear
+    @input="vendor = $event.detail.value"></eui-input>
+  <eui-select :options.prop="units" :value="unit" @change="unit = $event.detail.value"></eui-select>
+  <p>{{ vendor }} / {{ unit }}</p>
+</template>`,
+        lang: 'vue',
+      },
+    ],
+    notes: [
+      { id: '`v-model` tidak didukung pada elemen <eui-*>: pakai `:value` + `@input` (setiap ketikan) atau `@change` (saat selesai). Bisa dibungkus sekali dalam komponen Vue kecil yang punya `v-model` sendiri.', en: '`v-model` is not supported on <eui-*> elements: use `:value` + `@input` (every keystroke) or `@change` (when committed). You can wrap that once in a small Vue component with its own `v-model`.' },
+      { id: 'Event ber-tanda hubung: `@open-change`, `@row-click`, `@press-enter`.', en: 'Dashed events: `@open-change`, `@row-click`, `@press-enter`.' },
+      { id: 'Nuxt SSR: impor paketnya aman di server, mis. dari plugin `plugins/essential-ui.client.ts`.', en: 'Nuxt SSR: importing the package is safe on the server, e.g. from a `plugins/essential-ui.client.ts` plugin.' },
+    ],
+    cheat: [
+      'Set `compilerOptions.isCustomElement: (tag) => tag.startsWith(\'eui-\')`.',
+      '`:options="units"` sets the property when it exists; `:options.prop` forces it.',
+      'Events: `@change="v = $event.detail.value"`; dashed names as is: `@open-change`.',
+      'No `v-model`: use `:value` + `@input` / `@change`.',
+    ],
+  },
+
+  laravel: {
+    title: 'Laravel Blade',
+    pkg: 'wc',
+    install: `${WC_INSTALL}
+
+# with Vite (resources/js/app.js): import '@klaveriuzent/essential-ui-wc'; import '@klaveriuzent/essential-ui-wc/style.css';
+# without a bundler: copy dist/essential-ui-wc.js and dist/style.css to public/vendor/essential-ui-wc/`,
+    steps: [
+      {
+        text: {
+          id: 'Sama seperti HTML biasa. Data JSON ditulis dengan `@json` (meng-escape kutip, jadi aman di atribut ber-kutip tunggal). Range picker memakai `name="period[]"` supaya PHP menerimanya sebagai array:',
+          en: 'Same as plain HTML. Write JSON data with `@json` (it escapes quotes, so it is safe in a single-quoted attribute). Give the range picker `name="period[]"` so PHP reads it as an array:',
+        },
+        code: `<form method="post" action="{{ route('requests.store') }}">
+    @csrf
+    <eui-input name="vendor" value="{{ old('vendor') }}" placeholder="Vendor name" required></eui-input>
+    <eui-select name="unit" options='@json($units)'></eui-select>
+    <eui-range-picker name="period[]" presets></eui-range-picker>
+    <eui-button html-type="submit" type="primary">Save</eui-button>
+</form>
+
+{{-- controller: $units = [['value' => 'pcs', 'label' => 'Pieces'], ['value' => 'box', 'label' => 'Box']];
+     $request->input('period') === ['2026-01-01', '2026-01-31'] --}}`,
+        lang: 'blade',
+      },
+    ],
+    notes: [{ id: 'Livewire: elemen tetap hidup setelah Livewire memperbarui HTML; kirim nilainya lewat event, mis. `x-on:change="$wire.set(\'unit\', $event.detail.value)"`.', en: 'Livewire: the elements stay alive after Livewire updates the HTML; send values through events, e.g. `x-on:change="$wire.set(\'unit\', $event.detail.value)"`.' }],
+    cheat: ['JSON data with `options=\'@json($items)\'`; range picker `name="period[]"`.'],
+  },
+
+  django: {
+    title: 'Django',
+    pkg: 'wc',
+    install: `${WC_INSTALL}
+
+# copy dist/essential-ui-wc.js and dist/style.css to a static folder, e.g. static/vendor/essential-ui-wc/`,
+    steps: [
+      {
+        text: {
+          id: 'Sama seperti HTML biasa. Data JSON: buat teks JSON di view lalu tulis di atribut (autoescape Django meng-escape kutipnya), atau pakai `json_script` dan isi propertinya dari file JavaScript. Range picker: baca dengan `request.POST.getlist("period")`:',
+          en: 'Same as plain HTML. JSON data: build the JSON text in the view and write it in the attribute (Django autoescape escapes its quotes), or use `json_script` and set the property from a JavaScript file. Range picker: read it with `request.POST.getlist("period")`:',
+        },
+        code: `{% load static %}
+<link rel="stylesheet" href="{% static 'vendor/essential-ui-wc/style.css' %}">
+<script type="module" src="{% static 'vendor/essential-ui-wc/essential-ui-wc.js' %}"></script>
+
+<form method="post">
+  {% csrf_token %}
+  <eui-input name="vendor" placeholder="Vendor name" required></eui-input>
+  <eui-select name="unit" options="{{ units_json }}"></eui-select>
+  <eui-range-picker name="period" presets></eui-range-picker>
+  <eui-button html-type="submit" type="primary">Save</eui-button>
+</form>
+
+{{ vendors|json_script:"vendors-data" }}
+<eui-select id="vendor-select" name="vendor_id"></eui-select>
+<script type="module" src="{% static 'js/request-form.js' %}"></script>`,
+        lang: 'django',
+      },
+      {
+        text: { id: 'View dan file JavaScript-nya:', en: 'The view and the JavaScript file:' },
+        code: `# views.py
+units_json = json.dumps([{"value": "pcs", "label": "Pieces"}, {"value": "box", "label": "Box"}])
+vendors = [{"value": "alfa", "label": "PT Alfa Jaya"}, {"value": "beta", "label": "CV Beta Mandiri"}]
+# POST: request.POST.getlist("period") == ["2026-01-01", "2026-01-31"]
+
+// static/js/request-form.js
+document.getElementById('vendor-select').options = JSON.parse(document.getElementById('vendors-data').textContent);`,
+        lang: 'python',
+      },
+    ],
+    notes: [{ id: 'Jangan pakai `|safe` untuk JSON di atribut: biarkan autoescape bekerja.', en: 'Do not use `|safe` for JSON in an attribute: let autoescape do its job.' }],
+    cheat: ['JSON data: `options="{{ items_json }}"` (autoescaped) or `json_script` + `el.options = JSON.parse(...)`; range picker → `request.POST.getlist(name)`.'],
+  },
+};
+
+/** Order of the per-stack sections on the guide page (and in the MCP overview). */
+export const GUIDE_ORDER = ['react', 'html', 'web-components', 'aspnet', 'blazor', 'angular', 'vue', 'svelte', 'laravel', 'django'];
+
+/** Ids accepted by the MCP `framework` argument and what each one maps to. */
+export const FRAMEWORK_TARGETS = {
+  react: 'react',
+  'web-components': 'wc',
+  html: 'wc',
+  angular: 'wc',
+  vue: 'wc',
+  svelte: 'wc',
+  blazor: 'blazor',
+};
+export const FRAMEWORKS = Object.keys(FRAMEWORK_TARGETS);
+
+/** Plain text of a { id, en } value. */
+export const tr = (value, lang) => (value && typeof value === 'object' && !Array.isArray(value) && 'en' in value ? value[lang] : value);
+
+/** Support of one docs component: { react: true, wc: [tags], blazor: [names] }. */
+export const supportOf = (componentId) => ({ react: true, wc: elementsOf(componentId), blazor: blazorOf(componentId) });

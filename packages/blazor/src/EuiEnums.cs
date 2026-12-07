@@ -1,0 +1,473 @@
+namespace EssentialUI.Blazor;
+
+/// <summary>Size of buttons, fields, tabs and tables.</summary>
+public enum EuiSize
+{
+    /// <summary>24 px high.</summary>
+    Small,
+    /// <summary>32 px high (the default for buttons and fields).</summary>
+    Middle,
+    /// <summary>40 px high.</summary>
+    Large,
+}
+
+/// <summary>Kind of button (the older API; <see cref="ButtonVariant"/> + color is the newer one).</summary>
+public enum ButtonType
+{
+    /// <summary>Plain outlined button.</summary>
+    Default,
+    /// <summary>Solid primary button, the main action.</summary>
+    Primary,
+    /// <summary>Dashed border.</summary>
+    Dashed,
+    /// <summary>No border or background.</summary>
+    Text,
+    /// <summary>Looks like a link.</summary>
+    Link,
+}
+
+/// <summary>Look of a button; wins over <see cref="ButtonType"/> when given.</summary>
+public enum ButtonVariant
+{
+    /// <summary>Filled with the color.</summary>
+    Solid,
+    /// <summary>Border in the color.</summary>
+    Outlined,
+    /// <summary>Dashed border in the color.</summary>
+    Dashed,
+    /// <summary>Soft tinted background without a border.</summary>
+    Filled,
+    /// <summary>Text only.</summary>
+    Text,
+    /// <summary>Link look.</summary>
+    Link,
+}
+
+/// <summary>Shape of a button.</summary>
+public enum ButtonShape
+{
+    /// <summary>Rounded corners.</summary>
+    Default,
+    /// <summary>Circle (for icon-only buttons).</summary>
+    Circle,
+    /// <summary>Pill shape.</summary>
+    Round,
+}
+
+/// <summary>Native type of the inner button.</summary>
+public enum ButtonHtmlType
+{
+    /// <summary>Does nothing by itself.</summary>
+    Button,
+    /// <summary>Submits its form.</summary>
+    Submit,
+    /// <summary>Resets its form.</summary>
+    Reset,
+}
+
+/// <summary>Look of a tag.</summary>
+public enum TagVariant
+{
+    /// <summary>Soft tinted background.</summary>
+    Filled,
+    /// <summary>Border in the color.</summary>
+    Outlined,
+    /// <summary>Filled with the color.</summary>
+    Solid,
+    /// <summary>A colored dot before the text.</summary>
+    Dot,
+}
+
+/// <summary>Shape of a tag.</summary>
+public enum TagShape
+{
+    /// <summary>Rounded corners.</summary>
+    Default,
+    /// <summary>Pill shape.</summary>
+    Round,
+}
+
+/// <summary>Kind of alert.</summary>
+public enum AlertType
+{
+    /// <summary>Green, something went well.</summary>
+    Success,
+    /// <summary>Blue, for information.</summary>
+    Info,
+    /// <summary>Yellow, needs attention.</summary>
+    Warning,
+    /// <summary>Red, something went wrong.</summary>
+    Error,
+}
+
+/// <summary>Look of an alert.</summary>
+public enum AlertVariant
+{
+    /// <summary>Colored bar on the start side.</summary>
+    Accent,
+    /// <summary>Soft tinted background.</summary>
+    Soft,
+    /// <summary>Filled with the color.</summary>
+    Solid,
+}
+
+/// <summary>Look of a card.</summary>
+public enum CardVariant
+{
+    /// <summary>Shadow, no border.</summary>
+    Elevated,
+    /// <summary>Border, no shadow.</summary>
+    Outlined,
+    /// <summary>Neither border nor shadow.</summary>
+    Borderless,
+    /// <summary>Tinted header.</summary>
+    Filled,
+    /// <summary>Colored top line.</summary>
+    Accent,
+}
+
+/// <summary>Size of a card.</summary>
+public enum CardSize
+{
+    /// <summary>Normal paddings.</summary>
+    Default,
+    /// <summary>Smaller paddings.</summary>
+    Small,
+}
+
+/// <summary>A tool button in the card header.</summary>
+public enum CardTool
+{
+    /// <summary>Folds and unfolds the body.</summary>
+    Collapse,
+    /// <summary>Fills the window like a dialog.</summary>
+    Maximize,
+    /// <summary>Fires the reload event.</summary>
+    Reload,
+    /// <summary>Removes the card.</summary>
+    Close,
+}
+
+/// <summary>Look of the tab bar.</summary>
+public enum TabsType
+{
+    /// <summary>Pills (the default).</summary>
+    Pills,
+    /// <summary>Underlined tabs.</summary>
+    Line,
+    /// <summary>Card tabs.</summary>
+    Card,
+    /// <summary>Card tabs with add (+) and close (×) buttons.</summary>
+    EditableCard,
+    /// <summary>Segmented control.</summary>
+    Segmented,
+}
+
+/// <summary>Side of the tab bar.</summary>
+public enum TabPosition
+{
+    /// <summary>Above the panels (the default).</summary>
+    Top,
+    /// <summary>Left of the panels.</summary>
+    Left,
+    /// <summary>Right of the panels.</summary>
+    Right,
+    /// <summary>Below the panels.</summary>
+    Bottom,
+}
+
+/// <summary>Where the active-tab indicator sits along the tab.</summary>
+public enum TabsIndicatorAlign
+{
+    /// <summary>At the start.</summary>
+    Start,
+    /// <summary>Centered.</summary>
+    Center,
+    /// <summary>At the end.</summary>
+    End,
+}
+
+/// <summary>What the date picker picks.</summary>
+public enum DatePickerMode
+{
+    /// <summary>A day, 'YYYY-MM-DD' (the default).</summary>
+    Date,
+    /// <summary>A week, 'YYYY-Www'.</summary>
+    Week,
+    /// <summary>A month, 'YYYY-MM'.</summary>
+    Month,
+    /// <summary>A time, 'HH:mm'.</summary>
+    Time,
+}
+
+/// <summary>Validation status of a field.</summary>
+public enum FieldStatus
+{
+    /// <summary>Red border.</summary>
+    Error,
+    /// <summary>Yellow border.</summary>
+    Warning,
+}
+
+/// <summary>Look of a field.</summary>
+public enum FieldVariant
+{
+    /// <summary>Border (the default).</summary>
+    Outlined,
+    /// <summary>Tinted background.</summary>
+    Filled,
+    /// <summary>No border.</summary>
+    Borderless,
+    /// <summary>Bottom line only.</summary>
+    Underlined,
+}
+
+/// <summary>Built-in quick ranges of the range picker.</summary>
+public enum RangePresetName
+{
+    /// <summary>Today.</summary>
+    Today,
+    /// <summary>Yesterday.</summary>
+    Yesterday,
+    /// <summary>The last 7 days.</summary>
+    Last7Days,
+    /// <summary>The last 30 days.</summary>
+    Last30Days,
+    /// <summary>This week.</summary>
+    ThisWeek,
+    /// <summary>Last week.</summary>
+    LastWeek,
+    /// <summary>This month.</summary>
+    ThisMonth,
+    /// <summary>Last month.</summary>
+    LastMonth,
+    /// <summary>This quarter.</summary>
+    ThisQuarter,
+    /// <summary>Last quarter.</summary>
+    LastQuarter,
+    /// <summary>This year.</summary>
+    ThisYear,
+    /// <summary>Last year.</summary>
+    LastYear,
+}
+
+/// <summary>Look of a table.</summary>
+public enum TableVariant
+{
+    /// <summary>Tinted header (the default).</summary>
+    Filled,
+    /// <summary>Plain header.</summary>
+    Clean,
+}
+
+/// <summary>Text alignment of a column.</summary>
+public enum ColumnAlign
+{
+    /// <summary>Left.</summary>
+    Left,
+    /// <summary>Center.</summary>
+    Center,
+    /// <summary>Right (amounts).</summary>
+    Right,
+}
+
+/// <summary>Side a column sticks to while scrolling sideways.</summary>
+public enum ColumnFixed
+{
+    /// <summary>Sticks to the left.</summary>
+    Left,
+    /// <summary>Sticks to the right.</summary>
+    Right,
+}
+
+/// <summary>Sort direction.</summary>
+public enum SortOrder
+{
+    /// <summary>Smallest first.</summary>
+    Ascend,
+    /// <summary>Largest first.</summary>
+    Descend,
+}
+
+/// <summary>Kind of row selection.</summary>
+public enum TableSelectionType
+{
+    /// <summary>Several rows, with checkboxes.</summary>
+    Checkbox,
+    /// <summary>One row, with radio buttons.</summary>
+    Radio,
+}
+
+/// <summary>Look of the pager.</summary>
+public enum PaginationVariant
+{
+    /// <summary>Bordered page buttons.</summary>
+    Outlined,
+    /// <summary>Pill page buttons.</summary>
+    Pills,
+    /// <summary>Previous / next with "page of" text.</summary>
+    Minimal,
+}
+
+/// <summary>Size of the pager.</summary>
+public enum PaginationSize
+{
+    /// <summary>Normal.</summary>
+    Default,
+    /// <summary>Smaller.</summary>
+    Small,
+}
+
+/// <summary>Horizontal place of the pager.</summary>
+public enum PaginationAlign
+{
+    /// <summary>At the start.</summary>
+    Start,
+    /// <summary>Centered.</summary>
+    Center,
+    /// <summary>At the end (the default).</summary>
+    End,
+}
+
+/// <summary>Layout of a modal.</summary>
+public enum ModalVariant
+{
+    /// <summary>Header, body and footer separated by lines (the default).</summary>
+    Sectioned,
+    /// <summary>One plain panel.</summary>
+    Classic,
+}
+
+/// <summary>What asked the modal to close.</summary>
+public enum ModalCancelTrigger
+{
+    /// <summary>The Cancel button.</summary>
+    Cancel,
+    /// <summary>The × button.</summary>
+    Close,
+    /// <summary>A click on the mask.</summary>
+    Mask,
+    /// <summary>The Esc key.</summary>
+    Escape,
+}
+
+/// <summary>Side a drawer slides in from.</summary>
+public enum DrawerPlacement
+{
+    /// <summary>Right (the default).</summary>
+    Right,
+    /// <summary>Left.</summary>
+    Left,
+    /// <summary>Top.</summary>
+    Top,
+    /// <summary>Bottom.</summary>
+    Bottom,
+}
+
+/// <summary>Size of a drawer.</summary>
+public enum DrawerSize
+{
+    /// <summary>378 px.</summary>
+    Default,
+    /// <summary>736 px.</summary>
+    Large,
+}
+
+/// <summary>What asked the drawer to close.</summary>
+public enum DrawerCloseTrigger
+{
+    /// <summary>The × button.</summary>
+    Close,
+    /// <summary>A click on the mask.</summary>
+    Mask,
+    /// <summary>The Esc key.</summary>
+    Escape,
+}
+
+/// <summary>What the + or × of an editable tab bar asked for.</summary>
+public enum TabsEditAction
+{
+    /// <summary>The + button: add a tab.</summary>
+    Add,
+    /// <summary>The × of a tab: remove it.</summary>
+    Remove,
+}
+
+/// <summary>When a text field updates its bound <c>Value</c>.</summary>
+public enum FieldBindEvent
+{
+    /// <summary>On every keystroke (the element's <c>input</c> event), like Blazor's <c>@bind:event="oninput"</c>. The default.</summary>
+    Input,
+    /// <summary>When the value is committed (blur after editing, or clear: the element's <c>change</c> event).</summary>
+    Change,
+}
+
+/// <summary>Attribute values of the enums (no reflection, so it is safe with trimming and AOT).</summary>
+public static class EuiEnum
+{
+    /// <summary>The attribute value the Web Components expect for <paramref name="value"/>.</summary>
+    public static string ToAttribute<TEnum>(TEnum value) where TEnum : struct, Enum => value switch
+    {
+        EuiSize s => s switch { EuiSize.Small => "small", EuiSize.Large => "large", _ => "middle" },
+        ButtonType t => t switch { ButtonType.Primary => "primary", ButtonType.Dashed => "dashed", ButtonType.Text => "text", ButtonType.Link => "link", _ => "default" },
+        ButtonVariant v => v switch { ButtonVariant.Solid => "solid", ButtonVariant.Dashed => "dashed", ButtonVariant.Filled => "filled", ButtonVariant.Text => "text", ButtonVariant.Link => "link", _ => "outlined" },
+        ButtonShape s => s switch { ButtonShape.Circle => "circle", ButtonShape.Round => "round", _ => "default" },
+        ButtonHtmlType h => h switch { ButtonHtmlType.Submit => "submit", ButtonHtmlType.Reset => "reset", _ => "button" },
+        TagVariant v => v switch { TagVariant.Outlined => "outlined", TagVariant.Solid => "solid", TagVariant.Dot => "dot", _ => "filled" },
+        TagShape s => s switch { TagShape.Round => "round", _ => "default" },
+        AlertType t => t switch { AlertType.Success => "success", AlertType.Warning => "warning", AlertType.Error => "error", _ => "info" },
+        AlertVariant v => v switch { AlertVariant.Soft => "soft", AlertVariant.Solid => "solid", _ => "accent" },
+        CardVariant v => v switch { CardVariant.Outlined => "outlined", CardVariant.Borderless => "borderless", CardVariant.Filled => "filled", CardVariant.Accent => "accent", _ => "elevated" },
+        CardSize s => s switch { CardSize.Small => "small", _ => "default" },
+        CardTool t => t switch { CardTool.Maximize => "maximize", CardTool.Reload => "reload", CardTool.Close => "close", _ => "collapse" },
+        TabsType t => t switch { TabsType.Line => "line", TabsType.Card => "card", TabsType.EditableCard => "editable-card", TabsType.Segmented => "segmented", _ => "pills" },
+        TabPosition p => p switch { TabPosition.Left => "left", TabPosition.Right => "right", TabPosition.Bottom => "bottom", _ => "top" },
+        TabsIndicatorAlign a => a switch { TabsIndicatorAlign.Start => "start", TabsIndicatorAlign.End => "end", _ => "center" },
+        DatePickerMode m => m switch { DatePickerMode.Week => "week", DatePickerMode.Month => "month", DatePickerMode.Time => "time", _ => "date" },
+        FieldStatus s => s switch { FieldStatus.Warning => "warning", _ => "error" },
+        FieldVariant v => v switch { FieldVariant.Filled => "filled", FieldVariant.Borderless => "borderless", FieldVariant.Underlined => "underlined", _ => "outlined" },
+        RangePresetName n => n switch
+        {
+            RangePresetName.Yesterday => "yesterday",
+            RangePresetName.Last7Days => "last7Days",
+            RangePresetName.Last30Days => "last30Days",
+            RangePresetName.ThisWeek => "thisWeek",
+            RangePresetName.LastWeek => "lastWeek",
+            RangePresetName.ThisMonth => "thisMonth",
+            RangePresetName.LastMonth => "lastMonth",
+            RangePresetName.ThisQuarter => "thisQuarter",
+            RangePresetName.LastQuarter => "lastQuarter",
+            RangePresetName.ThisYear => "thisYear",
+            RangePresetName.LastYear => "lastYear",
+            _ => "today",
+        },
+        TableVariant v => v switch { TableVariant.Clean => "clean", _ => "filled" },
+        ColumnAlign a => a switch { ColumnAlign.Center => "center", ColumnAlign.Right => "right", _ => "left" },
+        ColumnFixed f => f switch { ColumnFixed.Right => "right", _ => "left" },
+        SortOrder o => o switch { SortOrder.Descend => "descend", _ => "ascend" },
+        TableSelectionType t => t switch { TableSelectionType.Radio => "radio", _ => "checkbox" },
+        PaginationVariant v => v switch { PaginationVariant.Pills => "pills", PaginationVariant.Minimal => "minimal", _ => "outlined" },
+        PaginationSize s => s switch { PaginationSize.Small => "small", _ => "default" },
+        PaginationAlign a => a switch { PaginationAlign.Start => "start", PaginationAlign.Center => "center", _ => "end" },
+        ModalVariant v => v switch { ModalVariant.Classic => "classic", _ => "sectioned" },
+        ModalCancelTrigger t => t switch { ModalCancelTrigger.Close => "close", ModalCancelTrigger.Mask => "mask", ModalCancelTrigger.Escape => "escape", _ => "cancel" },
+        DrawerPlacement p => p switch { DrawerPlacement.Left => "left", DrawerPlacement.Top => "top", DrawerPlacement.Bottom => "bottom", _ => "right" },
+        DrawerSize s => s switch { DrawerSize.Large => "large", _ => "default" },
+        DrawerCloseTrigger t => t switch { DrawerCloseTrigger.Mask => "mask", DrawerCloseTrigger.Escape => "escape", _ => "close" },
+        TabsEditAction a => a switch { TabsEditAction.Remove => "remove", _ => "add" },
+        FieldBindEvent e => e switch { FieldBindEvent.Change => "change", _ => "input" },
+        _ => throw new ArgumentOutOfRangeException(nameof(value), value, "Unknown ESSENTIAL UI enum"),
+    };
+
+    /// <summary>
+    /// The enum value whose attribute value is <paramref name="attribute"/> (used to read event details,
+    /// e.g. a modal's cancel trigger); null when none matches.
+    /// </summary>
+    public static TEnum? FromAttribute<TEnum>(string? attribute) where TEnum : struct, Enum
+    {
+        if (attribute is null) return null;
+        foreach (var v in Enum.GetValues<TEnum>())
+            if (string.Equals(ToAttribute(v), attribute, StringComparison.Ordinal)) return v;
+        return null;
+    }
+}

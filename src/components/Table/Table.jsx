@@ -36,6 +36,27 @@ import {
   toXlsxSheet,
   VALUELESS,
 } from '@klaveriuzent/essential-ui-core/Table/tableUtils.js';
+import {
+  TABLE_ALIGN,
+  TABLE_PARTS,
+  TABLE_SIZES,
+  tableBodyCellClass,
+  tableContainerClass,
+  tableFilterButtonClass,
+  tableFilterIconClass,
+  tableFixedCellLook,
+  tableFooterClass,
+  tableHeaderCellClass,
+  tableHeaderContentClass,
+  tableLeadCellClass,
+  tableRowClass,
+  tableSortIconClass,
+  tableClass,
+  tableLook,
+  tableBodyClass,
+  tableHeadClass,
+  tableTitleClass,
+} from '@klaveriuzent/essential-ui-core/recipes/table.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { Check, ChevronDown, ChevronUp, Columns3, Download, Filter, Minus, Plus, Printer, X };
@@ -95,11 +116,7 @@ const MIN_COLUMN_WIDTH = 48;
 /** First guess of a row's height per size, before rows are measured (virtual scrolling). */
 const ROW_ESTIMATE = { large: 47, middle: 39, small: 31 };
 
-const SIZES = {
-  large: 'px-4 py-3',
-  middle: 'px-3 py-2',
-  small: 'px-2 py-1',
-};
+const SIZES = TABLE_SIZES;
 
 const OPERATOR_OPTIONS = Object.entries({ eq: '=', neq: '≠', gt: '>', gte: '≥', lt: '<', lte: '≤' }).map(([value, label]) => ({
   value,
@@ -230,8 +247,7 @@ function usePopover({ onOpen } = {}) {
   return { open, pos, close, toggle, buttonRef, panelRef };
 }
 
-const panelClass =
-  'z-[1050] overflow-hidden rounded-md border border-line bg-surface text-sm text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark';
+const panelClass = TABLE_PARTS.panel;
 
 /** Filter dropdown: checkbox list + Reset / OK. */
 function FilterDropdown({ column, value, onConfirm, locale, slot }) {
@@ -250,15 +266,9 @@ function FilterDropdown({ column, value, onConfirm, locale, slot }) {
         aria-label={locale.filterTitle}
         aria-expanded={open}
         onClick={toggle}
-        {...slot(
-          'filter',
-          cx(
-            'ml-1 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded transition-colors hover:bg-black/5 dark:hover:bg-white/10',
-            active ? 'text-primary dark:text-primary-light' : 'text-ink/65 dark:text-ink-dark/65'
-          )
-        )}
+        {...slot('filter', tableFilterButtonClass(active))}
       >
-        <Filter className={cx('size-3.5', active && 'fill-current')} />
+        <Filter className={tableFilterIconClass(active)} />
       </button>
       {open &&
         createPortal(
@@ -268,22 +278,22 @@ function FilterDropdown({ column, value, onConfirm, locale, slot }) {
             style={{ position: 'fixed', top: pos.top, left: pos.left }}
             className={cx(panelClass, 'min-w-40')}
           >
-            <ul className="max-h-64 overflow-auto py-1 [scrollbar-width:thin]">
+            <ul className={TABLE_PARTS.filterList}>
               {column.filters.map((f) => (
                 <li key={String(f.value)}>
-                  <label className="flex cursor-pointer items-center gap-2 px-3 py-1.5 hover:bg-black/5 dark:hover:bg-white/10">
+                  <label className={TABLE_PARTS.filterOption}>
                     <Checkbox checked={draft.includes(f.value)} onChange={() => toggleValue(f.value)} />
                     {f.text}
                   </label>
                 </li>
               ))}
             </ul>
-            <div className="flex justify-between gap-2 border-t border-line px-2 py-2 dark:border-line-dark">
+            <div className={TABLE_PARTS.filterActions}>
               <button
                 type="button"
                 disabled={draft.length === 0}
                 onClick={() => setDraft([])}
-                className="cursor-pointer rounded px-2 py-1 text-primary dark:text-primary-light hover:bg-primary/10 disabled:cursor-default disabled:text-ink/30 disabled:hover:bg-transparent dark:disabled:text-ink-dark/30"
+                className={TABLE_PARTS.filterReset}
               >
                 {locale.filterReset}
               </button>
@@ -293,7 +303,7 @@ function FilterDropdown({ column, value, onConfirm, locale, slot }) {
                   onConfirm(draft);
                   close();
                 }}
-                className="cursor-pointer rounded bg-primary px-3 py-1 text-white hover:bg-primary/90"
+                className={TABLE_PARTS.filterConfirm}
               >
                 {locale.filterConfirm}
               </button>
@@ -404,28 +414,7 @@ function FilterMenuCell({ type, filter, onChange, locale, label }) {
   );
 }
 
-/*
- * Row tints come in two layers:
- * - the row's own background (rowClassName / onRow className, e.g. bg-warning/15) sits on the <tr>;
- * - the table's state tint (stripe, hover, selected) is a CSS variable --row-ov set on the <tr> and
- *   painted by every cell as its background color, so it adds on top of the row's own background.
- * Fixed (sticky) cells need an opaque background: they paint the surface as a background image over
- * their (inherited, hidden) row color, and repeat the row background (background-color: inherit) plus
- * the state tint (as an image) on a ::before layer behind the content.
- * The ::after layer is the edge shadow, shown only while the table is scrolled sideways.
- */
-const ROW_BASE = '[--row-ov:transparent]';
-const ROW_HOVER = 'hover:[--row-ov:rgb(0_0_0/0.04)] dark:hover:[--row-ov:rgb(255_255_255/0.05)]';
-const ROW_STRIPE = '[--row-ov:rgb(0_0_0/0.025)] dark:[--row-ov:rgb(255_255_255/0.03)]';
-const ROW_SELECTED =
-  '[--row-ov:color-mix(in_oklab,var(--color-primary)_10%,transparent)] hover:[--row-ov:color-mix(in_oklab,var(--color-primary)_15%,transparent)] dark:hover:[--row-ov:color-mix(in_oklab,var(--color-primary)_15%,transparent)]';
-const CELL_TINT = 'bg-[color:var(--row-ov)]';
-const FIXED_BODY =
-  'bg-inherit bg-[image:linear-gradient(var(--color-surface),var(--color-surface))] dark:bg-[image:linear-gradient(var(--color-surface-dark),var(--color-surface-dark))] before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:bg-inherit before:bg-[image:linear-gradient(var(--row-ov),var(--row-ov))]';
-const SHADOW_LEFT =
-  'after:pointer-events-none after:absolute after:inset-y-0 after:-right-2.5 after:w-2.5 after:shadow-[inset_10px_0_8px_-8px_rgb(0_0_0/0.15)]';
-const SHADOW_RIGHT =
-  'after:pointer-events-none after:absolute after:inset-y-0 after:-left-2.5 after:w-2.5 after:shadow-[inset_-10px_0_8px_-8px_rgb(0_0_0/0.15)]';
+// Row tints, fixed-cell backgrounds and edge shadows: see recipes/table.js in the core package.
 
 /** Cell styling shared with Table.Summary (padding, borders, sticky footer). */
 const SummaryContext = createContext({ pad: SIZES.large, cellBorder: '', fixed: false });
@@ -500,7 +489,7 @@ function ExpandIcon({ expanded, onClick, label }) {
       aria-label={label}
       aria-expanded={expanded}
       onClick={onClick}
-      className="inline-flex size-[17px] cursor-pointer items-center justify-center rounded-sm border border-line bg-surface align-middle text-ink/70 transition-colors hover:border-primary hover:text-primary dark:hover:text-primary-light dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark/70"
+      className={TABLE_PARTS.expandIcon}
     >
       {expanded ? <Minus className="size-3" strokeWidth={2.5} /> : <Plus className="size-3" strokeWidth={2.5} />}
     </button>
@@ -773,7 +762,7 @@ export default function Table(props) {
   };
   const visibleCount = cols.length;
   const toolbar = hasToolbar && (
-    <div {...slot('toolbar', 'ml-auto flex flex-wrap items-center gap-2')}>
+    <div {...slot('toolbar', TABLE_PARTS.toolbar)}>
       {columnChooser && (
         <Popover
           trigger="click"
@@ -968,21 +957,19 @@ export default function Table(props) {
 
   const lastLeft = leafFixed.lastIndexOf('left');
   const firstRight = leafFixed.indexOf('right');
-  const clean = variant === 'clean';
-  const headBg = clean ? 'bg-surface dark:bg-surface-dark' : 'bg-page dark:bg-page-dark';
+  const { pad, cellBorder, cellBase, headBg } = tableLook({ size, bordered, variant });
   /** Sticky class + offset for header cell / body cell number i ('head' | 'body'); a body cell that is not sticky gets the row tint. */
   const fixedCell = (i, part) => {
     const side = leafFixed[i];
-    if (!side) return part === 'head' ? {} : { className: CELL_TINT };
+    if (!side) return tableFixedCellLook({ side, part, headBg });
     let offset = 0;
     if (side === 'left') {
       for (let j = 0; j < i; j++) if (leafFixed[j] === 'left') offset += widths[j] ?? 0;
     } else {
       for (let j = i + 1; j < leafFixed.length; j++) if (leafFixed[j] === 'right') offset += widths[j] ?? 0;
     }
-    const shadow = side === 'left' ? i === lastLeft && ping.left && SHADOW_LEFT : i === firstRight && ping.right && SHADOW_RIGHT;
-    const bg = part === 'head' ? headBg : FIXED_BODY;
-    return { className: cx('sticky z-[1]', bg, shadow), style: { [side]: offset } };
+    const shadow = side === 'left' ? i === lastLeft && ping.left : i === firstRight && ping.right;
+    return tableFixedCellLook({ side, part, headBg, offset, shadow });
   };
   const selIndex = 0;
   const expIndex = rowSelection ? 1 : 0;
@@ -1048,9 +1035,7 @@ export default function Table(props) {
     });
 
   // --- rendering ---
-  const pad = SIZES[size] ?? SIZES.large;
-  const cellBorder = cx('border-b border-line dark:border-line-dark', bordered && 'border-r last:border-r-0');
-  const alignClass = { left: 'text-left', center: 'text-center', right: 'text-right' };
+  const alignClass = TABLE_ALIGN;
   const colCount = cols.length + (rowSelection ? 1 : 0) + (showExpandColumn ? 1 : 0);
   const tableMinWidth = scroll?.x === true ? 'max-content' : scroll?.x;
 
@@ -1154,17 +1139,10 @@ export default function Table(props) {
   );
 
   // --- per-part classes, worked out once per render (not per row / cell) ---
-  const cellBase = cx(cellBorder, pad);
   /** Body cell class + style of every column: the column's place (align, fixed side) never changes per row. */
   const bodyCells = cols.map((c, ci) => {
     const fx = fixedCell(lead + ci, 'body');
-    const base = cx(
-      cellBase,
-      alignClass[c.align ?? 'left'],
-      // locked widths: content that cannot wrap is clipped instead of spilling over
-      c.ellipsis ? 'max-w-0 truncate' : detachedWidth && 'overflow-hidden break-words',
-      fx.className
-    );
+    const base = tableBodyCellClass({ cellBase, align: c.align, ellipsis: c.ellipsis, detached: !!detachedWidth, fixedClass: fx.className });
     const cls = slot.cls('cell', base);
     return { className: c.className ? tw(cls, c.className) : cls, style: slot.sty('cell', fx.style) };
   });
@@ -1178,21 +1156,13 @@ export default function Table(props) {
       style: styles?.[cellPart] || styles?.[part] ? { ...fx.style, ...styles?.[cellPart], ...styles?.[part] } : fx.style,
     };
   };
-  const selBody = rowSelection ? leadCell('selection', selIndex, 'body', cx(cellBase, 'text-center')) : null;
-  const expBody = showExpandColumn ? leadCell('expand', expIndex, 'body', cx(cellBase, 'text-center')) : null;
+  const selBody = rowSelection ? leadCell('selection', selIndex, 'body', tableLeadCellClass(cellBase)) : null;
+  const expBody = showExpandColumn ? leadCell('expand', expIndex, 'body', tableLeadCellClass(cellBase)) : null;
   const rowStyle = styles?.row;
   const rowCls = {}; // state classes (selected / stripe / clickable) -> merged with classNames.row
   const rowClassOf = (selected, stripe, clickable) => {
     const k = `${+selected}${+stripe}${+clickable}`;
-    return (rowCls[k] ??= slot.cls(
-      'row',
-      cx(
-        'group/row',
-        // one base value of --row-ov per row (two would compete in the stylesheet), hover on top
-        selected ? ROW_SELECTED : cx(stripe ? ROW_STRIPE : ROW_BASE, ROW_HOVER),
-        clickable && 'cursor-pointer'
-      )
-    ));
+    return (rowCls[k] ??= slot.cls('row', tableRowClass({ selected, stripe, clickable })));
   };
 
   /** One body row (<tr>) of any kind. n = position among all body items (for aria-rowindex). */
@@ -1202,18 +1172,18 @@ export default function Table(props) {
       const rows = groupMap.get(item.key) ?? [];
       const collapsed = collapsedGroups.includes(item.key);
       return (
-        <tr key={item.vkey} data-vkey={item.vkey} aria-rowindex={rowIndex} {...slot('group-row', 'bg-page/70 dark:bg-white/[0.03]')}>
+        <tr key={item.vkey} data-vkey={item.vkey} aria-rowindex={rowIndex} {...slot('group-row', TABLE_PARTS.groupRow)}>
           <td colSpan={colCount} className={cx('border-b border-line dark:border-line-dark', pad)}>
             <button
               type="button"
               aria-expanded={!collapsed}
               aria-label={`${collapsed ? locale.expandGroup : locale.collapseGroup}: ${String(item.key ?? '')}`}
               onClick={() => toggleGroup(item.key)}
-              className="inline-flex cursor-pointer items-center gap-2 font-semibold outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+              className={TABLE_PARTS.groupButton}
             >
               <ChevronDown className={cx('size-4 text-ink/65 transition-transform dark:text-ink-dark/65', collapsed && '-rotate-90')} />
               {groupRender ? groupRender(item.key, rows) : String(item.key ?? '-')}
-              <span className="rounded-full bg-black/5 px-2 text-xs font-medium text-ink/65 dark:bg-white/10 dark:text-ink-dark/75">{rows.length}</span>
+              <span className={TABLE_PARTS.groupCount}>{rows.length}</span>
             </button>
           </td>
         </tr>
@@ -1224,7 +1194,7 @@ export default function Table(props) {
       const rows = groupMap.get(item.key) ?? [];
       const labelAt = cols.findIndex((c) => !c.aggregate);
       return (
-        <tr key={item.vkey} data-vkey={item.vkey} aria-rowindex={rowIndex} {...slot('subtotal-row', 'bg-page/40 font-semibold dark:bg-white/[0.02]')}>
+        <tr key={item.vkey} data-vkey={item.vkey} aria-rowindex={rowIndex} {...slot('subtotal-row', TABLE_PARTS.subtotalRow)}>
           {lead > 0 && <td colSpan={lead} className={cx(cellBorder, pad)} />}
           {cols.map((c, ci) => (
             <td key={c._key} className={cx(cellBorder, pad, alignClass[c.align ?? 'left'], 'tabular-nums')}>
@@ -1238,7 +1208,7 @@ export default function Table(props) {
     if (item.type === 'expanded') {
       return (
         <tr key={item.vkey} data-vkey={item.vkey} aria-rowindex={rowIndex} {...slot('expanded-row')}>
-          <td colSpan={colCount} {...slot('expanded-cell', cx(cellBase, 'bg-page/60 dark:bg-page-dark/60'))}>
+          <td colSpan={colCount} {...slot('expanded-cell', cx(cellBase, TABLE_PARTS.expandedCell))}>
             {expandable.expandedRowRender(record, i, 0, true)}
           </td>
         </tr>
@@ -1321,33 +1291,25 @@ export default function Table(props) {
     );
   };
 
-  const sorterSlot = slot('sorter', 'inline-flex cursor-pointer items-center gap-1.5 [text-transform:inherit] hover:text-primary dark:hover:text-primary-light');
+  const sorterSlot = slot('sorter', TABLE_PARTS.sorter);
 
   return (
-    // isolate: the sticky header, fixed columns and loading overlay (z-10..20) stay below a sticky page header
-    <div {...rest} {...slot('root', 'isolate text-sm text-ink dark:text-ink-dark')}>
+    // isolate (in TABLE_PARTS.root): the sticky header, fixed columns and loading overlay stay below a sticky page header
+    <div {...rest} {...slot('root', TABLE_PARTS.root)}>
       {(title || hasToolbar) && (
-        <div {...slot('title', cx('flex flex-wrap items-center gap-2', bordered ? 'rounded-t-md border border-b-0 border-line px-3 py-2 dark:border-line-dark' : 'mb-2'))}>
+        <div {...slot('title', tableTitleClass({ bordered }))}>
           {title?.(pageData)}
           {toolbar}
         </div>
       )}
 
       <div
-        {...slot(
-          'container',
-          cx(
-            'relative overflow-hidden bg-surface dark:bg-surface-dark',
-            bordered ? 'border border-line dark:border-line-dark' : 'rounded-md',
-            bordered && !title && !hasToolbar && 'rounded-t-md',
-            bordered && !footer && 'rounded-b-md'
-          )
-        )}
+        {...slot('container', tableContainerClass({ bordered, hasTitle: !!(title || hasToolbar), hasFooter: !!footer }))}
       >
         <div
           ref={scrollRef}
           onScroll={hasFixed || virtualOpt ? onScroll : undefined}
-          {...slot('scroll', 'overflow-auto', scrollY ? { maxHeight: scrollY } : undefined)}
+          {...slot('scroll', TABLE_PARTS.scroll, scrollY ? { maxHeight: scrollY } : undefined)}
         >
           <table
             aria-label={ariaLabel}
@@ -1355,7 +1317,7 @@ export default function Table(props) {
             aria-rowcount={virtualOpt ? items.length + headerRows : undefined}
             {...slot(
               'table',
-              cx('border-separate border-spacing-0', !detachedWidth && 'w-full'),
+              tableClass({ detached: !!detachedWidth }),
               detachedWidth
                 ? { width: detachedWidth, tableLayout: 'fixed' }
                 : tableMinWidth
@@ -1370,10 +1332,10 @@ export default function Table(props) {
                 <col key={c._key} style={widthOf(c) ? { width: widthOf(c) } : undefined} />
               ))}
             </colgroup>
-            <thead ref={theadRef} {...slot('thead', cx('sticky top-0 z-10', headBg))}>
+            <thead ref={theadRef} {...slot('thead', tableHeadClass(headBg))}>
               <tr ref={headRowRef} {...mergeOwn(slot('header-row'), onHeaderRow?.(cols, 0))}>
                 {rowSelection && (
-                  <th {...leadCell('selection', selIndex, 'head', cx(cellBase, 'text-center'))}>
+                  <th {...leadCell('selection', selIndex, 'head', tableLeadCellClass(cellBase))}>
                     {!isRadio && (
                       <Checkbox
                         aria-label={locale.selectAll}
@@ -1385,25 +1347,16 @@ export default function Table(props) {
                   </th>
                 )}
                 {showExpandColumn && (
-                  <th {...leadCell('expand', expIndex, 'head', cx(cellBase, 'text-center'))}>
+                  <th {...leadCell('expand', expIndex, 'head', tableLeadCellClass(cellBase))}>
                     {expandable.columnTitle}
                   </th>
                 )}
                 {cols.map((c, ci) => {
                   const fx = fixedCell(lead + ci, 'head');
                   const order = sorter?.columnKey === c._key ? sorter.order : null;
-                  const align = alignClass[c.align ?? 'left'];
                   const th = slot(
                     'header-cell',
-                    cx(
-                      cellBase,
-                      align,
-                      'font-semibold whitespace-nowrap',
-                      'text-xs tracking-wide text-ink/65 uppercase shadow-[inset_0_-1px_0_rgb(0_0_0/0.12)] dark:text-ink-dark/65 dark:shadow-[inset_0_-1px_0_rgb(255_255_255/0.15)]',
-                      detachedWidth && 'overflow-hidden',
-                      // the resize handle is positioned against the cell; a fixed cell is already sticky
-                      fx.className ?? (canResize(c) && 'relative')
-                    ),
+                    tableHeaderCellClass({ cellBase, align: c.align, detached: !!detachedWidth, fixedClass: fx.className, resizable: canResize(c) }),
                     fx.style
                   );
                   if (c.className) th.className = tw(th.className, c.className);
@@ -1413,7 +1366,7 @@ export default function Table(props) {
                       aria-sort={order ? (order === 'ascend' ? 'ascending' : 'descending') : undefined}
                       {...mergeOwn(th, c.onHeaderCell?.(c))}
                     >
-                      <div className={cx('flex items-center', c.align === 'right' ? 'justify-end' : c.align === 'center' && 'justify-center')}>
+                      <div className={tableHeaderContentClass(c.align)}>
                         {c.sorter ? (
                           <button
                             type="button"
@@ -1421,9 +1374,9 @@ export default function Table(props) {
                             {...sorterSlot}
                           >
                             {c.title}
-                            <span className="flex flex-col text-ink/65 dark:text-ink-dark/65" aria-hidden="true">
-                              <ChevronUp className={cx('-mb-1 size-3', order === 'ascend' && 'text-primary dark:text-primary-light')} strokeWidth={3} />
-                              <ChevronDown className={cx('size-3', order === 'descend' && 'text-primary dark:text-primary-light')} strokeWidth={3} />
+                            <span className={TABLE_PARTS.sorterIcons} aria-hidden="true">
+                              <ChevronUp className={tableSortIconClass('up', order === 'ascend')} strokeWidth={3} />
+                              <ChevronDown className={tableSortIconClass('down', order === 'descend')} strokeWidth={3} />
                             </span>
                           </button>
                         ) : (
@@ -1451,12 +1404,7 @@ export default function Table(props) {
                           onKeyDown={(e) => resizeKeys(e, c)}
                           onDoubleClick={() => resetWidth(c)}
                           onClick={(e) => e.stopPropagation()}
-                          className={cx(
-                            'absolute inset-y-0 right-0 z-[2] w-2 cursor-col-resize touch-none outline-none',
-                            // the column line itself marks the edge; while hovered / focused a primary line
-                            // is drawn over it to show it can be dragged
-                            "after:absolute after:inset-y-0 after:-right-px after:w-0.5 after:bg-primary after:opacity-0 after:content-[''] hover:after:opacity-100 focus-visible:after:opacity-100"
-                          )}
+                          className={TABLE_PARTS.resizeHandle}
                         />
                       )}
                     </th>
@@ -1486,10 +1434,10 @@ export default function Table(props) {
                 </tr>
               )}
             </thead>
-            <tbody {...slot('tbody', cx(bordered && !summary && '[&>tr:last-child>td]:border-b-0'))}>
+            <tbody {...slot('tbody', tableBodyClass({ bordered, hasSummary: !!summary }))}>
               {pageData.length === 0 ? (
                 <tr>
-                  <td colSpan={colCount} {...slot('empty', 'border-b border-line px-4 py-6 dark:border-line-dark')}>
+                  <td colSpan={colCount} {...slot('empty', TABLE_PARTS.empty)}>
                     <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={locale.emptyText} />
                   </td>
                 </tr>
@@ -1514,14 +1462,14 @@ export default function Table(props) {
         </div>
 
         {loading && (
-          <div {...slot('loading', 'absolute inset-0 z-20 flex items-center justify-center bg-surface/60 dark:bg-surface-dark/60')}>
+          <div {...slot('loading', TABLE_PARTS.loading)}>
             <Spin />
           </div>
         )}
       </div>
 
       {footer && (
-        <div {...slot('footer', cx('bg-page px-4 py-3 dark:bg-page-dark', bordered ? 'rounded-b-md border border-t-0 border-line dark:border-line-dark' : 'mt-0'))}>
+        <div {...slot('footer', tableFooterClass({ bordered }))}>
           {footer(pageData)}
         </div>
       )}
@@ -1535,7 +1483,7 @@ export default function Table(props) {
           total={total}
           onChange={changePage}
           locale={{ itemsPerPage: locale.itemsPerPage, prevPage: locale.prevPage, nextPage: locale.nextPage, ...pagination.locale }}
-          className={tw(slot.cls('pagination', 'py-3'), pagination.className)}
+          className={tw(slot.cls('pagination', TABLE_PARTS.pagination), pagination.className)}
           style={slot.sty('pagination', pagination.style)}
         />
       )}

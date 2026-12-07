@@ -5,7 +5,8 @@ import { useIcons } from '../ConfigProvider/icons.js';
 import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { computePosition } from '@klaveriuzent/essential-ui-core/floating.js';
 import { useEscapeLayer } from '../../lib/overlay.js';
-import { FIELD_SIZES, fieldBox, innerInput, useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
+import { useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
+import { DATE_PICKER_PARTS, dayCell, nativeInput, pickerNav as navButtonClass, pickerClear, pickerRoot, pickerSuffix, popupPlacement } from '@klaveriuzent/essential-ui-core/recipes/date-picker.js';
 import { addDays, addMonths, monthGrid, parseISO, startOfToday, toISO } from '@klaveriuzent/essential-ui-core/DatePicker/dates.js';
 import RangePicker from './RangePicker.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
@@ -107,7 +108,7 @@ function DatePicker(props) {
   );
 }
 
-function ClearButton({ onClick, className, label = 'Clear', slot }) {
+function ClearButton({ onClick, native, label = 'Clear', slot }) {
   const { CircleX } = useIcons(ICONS);
   return (
     <button
@@ -115,7 +116,7 @@ function ClearButton({ onClick, className, label = 'Clear', slot }) {
       aria-label={label}
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
-      {...slot('clear', cx('shrink-0 cursor-pointer text-ink/65 hover:text-ink/70 dark:text-ink-dark/65 dark:hover:text-ink-dark/70 [&_svg]:size-4', className))}
+      {...slot('clear', pickerClear(native))}
     >
       <CircleX />
     </button>
@@ -124,9 +125,8 @@ function ClearButton({ onClick, className, label = 'Clear', slot }) {
 
 /** week / month / time / showTime: the browser's own input. */
 function NativePicker({ value, change, min, max, allowClear, clearLabel, placeholder, size, status, disabled, variant, id, slot, type, rest }) {
-  const s = FIELD_SIZES[size];
   return (
-    <span {...slot('root', cx('group/field flex w-full items-center gap-2', s.h, s.px, s.text, fieldBox({ status, disabled, variant, rounded: 'rounded-md' })))}>
+    <span {...slot('root', pickerRoot({ size, status, disabled, variant, calendar: false }))}>
       <input
         id={id}
         type={type}
@@ -137,12 +137,10 @@ function NativePicker({ value, change, min, max, allowClear, clearLabel, placeho
         disabled={disabled}
         aria-invalid={status === 'error' || undefined}
         onChange={(e) => change(e.target.value)}
-        {...slot('input', cx(innerInput, '[color-scheme:light] dark:[color-scheme:dark]', !value && 'text-ink/65 dark:text-ink-dark/65'))}
+        {...slot('input', nativeInput(!value))}
         {...rest}
       />
-      {allowClear && value && !disabled && (
-        <ClearButton slot={slot} label={clearLabel} onClick={() => change('')} className="flex opacity-0 group-hover/field:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100" />
-      )}
+      {allowClear && value && !disabled && <ClearButton slot={slot} label={clearLabel} onClick={() => change('')} native />}
     </span>
   );
 }
@@ -151,7 +149,6 @@ function NativePicker({ value, change, min, max, allowClear, clearLabel, placeho
 function CalendarPicker({ value, change, min, max, allowClear, clearLabel: _clearLabel, placeholder, size, status, disabled, variant, id, slot, locale, cellRender, renderExtraFooter, rest: allRest }) {
   const { Calendar, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } = useIcons(ICONS);
   const { onKeyDown: onKeyDownProp, onBlur: onBlurProp, ...rest } = allRest;
-  const s = FIELD_SIZES[size];
   const [open, setOpen] = useState(false);
   // Esc is handled in onKeyDown; registering keeps a Modal around the picker from closing too.
   useEscapeLayer(open);
@@ -280,9 +277,9 @@ function CalendarPicker({ value, change, min, max, allowClear, clearLabel: _clea
       type="button"
       aria-label={label}
       onClick={() => setView((v) => addMonths(v, delta))}
-      className="flex size-7 cursor-pointer items-center justify-center rounded text-ink/65 hover:bg-black/5 hover:text-ink dark:text-ink-dark/65 dark:hover:bg-white/10 dark:hover:text-ink-dark"
+      className={navButtonClass()}
     >
-      <Icon className="size-4" />
+      <Icon className={DATE_PICKER_PARTS.navIcon} />
     </button>
   );
 
@@ -296,7 +293,7 @@ function CalendarPicker({ value, change, min, max, allowClear, clearLabel: _clea
           inputRef.current?.focus();
           openPanel();
         }}
-        {...slot('root', cx('group/field flex w-full cursor-text items-center gap-2', s.h, s.px, s.text, fieldBox({ status, disabled, variant, active: open, rounded: 'rounded-md' })))}
+        {...slot('root', pickerRoot({ size, status, disabled, variant, active: open }))}
       >
         <input
           ref={inputRef}
@@ -320,9 +317,9 @@ function CalendarPicker({ value, change, min, max, allowClear, clearLabel: _clea
             onBlur();
             onBlurProp?.(e);
           }}
-          {...slot('input', innerInput)}
+          {...slot('input', DATE_PICKER_PARTS.input)}
         />
-        <Calendar {...slot('suffix', cx('size-4 shrink-0 text-ink/65 dark:text-ink-dark/65', clearable && 'group-hover/field:hidden'))} />
+        <Calendar {...slot('suffix', pickerSuffix(clearable))} />
         {clearable && (
           <ClearButton
             slot={slot}
@@ -331,7 +328,6 @@ function CalendarPicker({ value, change, min, max, allowClear, clearLabel: _clea
               e.stopPropagation();
               clear();
             }}
-            className="hidden group-hover/field:flex"
           />
         )}
       </span>
@@ -344,25 +340,21 @@ function CalendarPicker({ value, change, min, max, allowClear, clearLabel: _clea
             role="dialog"
             aria-label={`${locale.months[view.getMonth()]} ${view.getFullYear()}`}
             onMouseDown={(e) => e.preventDefault()} // keep focus in the input
-            {...slot(
-              'popup',
-              'z-[1050] w-[17.5rem] rounded-md border border-line bg-surface text-sm text-ink shadow-lg dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark',
-              { position: 'fixed', top: pos?.top ?? 0, left: pos?.left ?? 0, visibility: pos ? 'visible' : 'hidden' }
-            )}
+            {...slot('popup', DATE_PICKER_PARTS.popup, popupPlacement(pos))}
           >
-            <div {...slot('header', 'flex items-center gap-0.5 border-b border-line px-2 py-1.5 dark:border-line-dark')}>
+            <div {...slot('header', DATE_PICKER_PARTS.header)}>
               {navButton(locale.prevYear, ChevronsLeft, -12)}
               {navButton(locale.prevMonth, ChevronLeft, -1)}
-              <span className="flex-1 text-center font-semibold" aria-live="polite">
+              <span className={DATE_PICKER_PARTS.title} aria-live="polite">
                 {locale.months[view.getMonth()]} {view.getFullYear()}
               </span>
               {navButton(locale.nextMonth, ChevronRight, 1)}
               {navButton(locale.nextYear, ChevronsRight, 12)}
             </div>
 
-            <div role="grid" {...slot('body', 'grid grid-cols-7 gap-y-1 p-2')}>
+            <div role="grid" {...slot('body', DATE_PICKER_PARTS.body)}>
               {locale.weekdays.map((w) => (
-                <span key={w} role="columnheader" {...slot('weekday', 'flex h-7 items-center justify-center text-xs text-ink/65 dark:text-ink-dark/65')}>
+                <span key={w} role="columnheader" {...slot('weekday', DATE_PICKER_PARTS.weekday)}>
                   {w}
                 </span>
               ))}
@@ -383,24 +375,7 @@ function CalendarPicker({ value, change, min, max, allowClear, clearLabel: _clea
                     aria-current={today ? 'date' : undefined}
                     onClick={() => commit(d)}
                     onMouseEnter={() => allowed && !outside && setView(d)}
-                    {...slot(
-                      'cell',
-                      cx(
-                        // round days; the chosen one is a filled circle, today has a small dot under its number
-                        'relative mx-auto flex size-8 items-center justify-center rounded-full',
-                        !allowed
-                          ? 'cursor-not-allowed text-ink/25 dark:text-ink-dark/25'
-                          : selected
-                            ? 'cursor-pointer bg-primary font-medium text-white'
-                            : cx(
-                                'cursor-pointer',
-                                outside ? 'text-ink/65 dark:text-ink-dark/65' : today && 'font-semibold text-primary dark:text-primary-light',
-                                iso === viewISO ? 'bg-black/5 dark:bg-white/10' : 'hover:bg-black/5 dark:hover:bg-white/10'
-                              ),
-                        today && 'after:absolute after:bottom-1 after:size-1 after:rounded-full',
-                        today && (selected ? 'after:bg-white' : 'after:bg-primary')
-                      )
-                    )}
+                    {...slot('cell', dayCell({ allowed, selected, outside, today, focused: iso === viewISO }))}
                   >
                     {cellRender ? cellRender(iso, { date: d, type: 'date', today, selected, disabled: !allowed, outside }) : d.getDate()}
                   </button>
@@ -408,14 +383,9 @@ function CalendarPicker({ value, change, min, max, allowClear, clearLabel: _clea
               })}
             </div>
 
-            {renderExtraFooter && <div {...slot('extra', 'border-t border-line px-3 py-2 dark:border-line-dark')}>{renderExtraFooter()}</div>}
-            <div {...slot('footer', 'flex justify-center border-t border-line py-2 dark:border-line-dark')}>
-              <button
-                type="button"
-                disabled={!inRange(todayISO)}
-                onClick={() => commit(startOfToday())}
-                className="cursor-pointer rounded px-2 py-0.5 text-primary dark:text-primary-light hover:bg-primary/10 disabled:cursor-not-allowed disabled:text-ink/30 dark:disabled:text-ink-dark/30 disabled:hover:bg-transparent"
-              >
+            {renderExtraFooter && <div {...slot('extra', DATE_PICKER_PARTS.extra)}>{renderExtraFooter()}</div>}
+            <div {...slot('footer', DATE_PICKER_PARTS.footer)}>
+              <button type="button" disabled={!inRange(todayISO)} onClick={() => commit(startOfToday())} className={DATE_PICKER_PARTS.today}>
                 {locale.today}
               </button>
             </div>

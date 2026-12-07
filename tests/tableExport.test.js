@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { aggregate, exportCell, exportColumns, groupRows, toCsv } from '@klaveriuzent/essential-ui-core/Table/tableUtils.js';
+import { aggregate, csvSafe, exportCell, exportColumns, groupRows, toCsv } from '@klaveriuzent/essential-ui-core/Table/tableUtils.js';
 
 const rows = [
   { po: 'PO-1', vendor: 'PT Alfa Jaya', amount: 100 },
@@ -55,5 +55,44 @@ describe('export', () => {
   });
   it('can use a semicolon', () => {
     assert.equal(toCsv(columns.slice(0, 2), rows.slice(0, 1), ';'), 'PO;Vendor\r\nPO-1;PT Alfa Jaya');
+  });
+});
+
+describe('csvSafe / formula neutralising', () => {
+  it('prefixes text that a spreadsheet would run as a formula', () => {
+    assert.equal(csvSafe('=HYPERLINK("http://x","y")'), `'=HYPERLINK("http://x","y")`);
+    assert.equal(csvSafe('+1+cmd'), "'+1+cmd");
+    assert.equal(csvSafe('-2+3'), "'-2+3");
+    assert.equal(csvSafe('@SUM(A1)'), "'@SUM(A1)");
+    assert.equal(csvSafe('\t=1'), "'\t=1");
+    assert.equal(csvSafe('\r=1'), "'\r=1");
+  });
+
+  it('keeps numbers and plain numeric text as they are', () => {
+    assert.equal(csvSafe(-12.5), '-12.5');
+    assert.equal(csvSafe(0), '0');
+    assert.equal(csvSafe('-12,5'), '-12,5');
+    assert.equal(csvSafe('+62'), '+62');
+    assert.equal(csvSafe('-1.250.000'), '-1.250.000');
+    assert.equal(csvSafe('PO-1'), 'PO-1');
+    assert.equal(csvSafe(null), '');
+  });
+
+  it('toCsv neutralises cells and header titles', () => {
+    const cols = [
+      { title: '=Title', dataIndex: 'a' },
+      { title: 'Amount', dataIndex: 'b' },
+    ];
+    const csv = toCsv(cols, [
+      { a: '=cmd|"/c calc"!A1', b: -12.5 },
+      { a: '@x', b: '-12,5' },
+      { a: '\tlead', b: '+1' },
+    ]);
+    assert.deepEqual(csv.split('\r\n'), [`'=Title,Amount`, `"'=cmd|""/c calc""!A1",-12.5`, `'@x,"-12,5"`, `'\tlead,+1`]);
+  });
+
+  it('a carriage return at the start is quoted and neutralised', () => {
+    const csv = toCsv([{ title: 'A', dataIndex: 'a' }], [{ a: '\r=1' }]);
+    assert.equal(csv, `A\r\n"'\r=1"`);
   });
 });

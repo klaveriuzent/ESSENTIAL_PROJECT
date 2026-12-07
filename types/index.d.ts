@@ -367,6 +367,7 @@ export interface Locale {
     added?: string;
     removed?: string;
     changed?: string;
+    tooLarge?: string;
   };
   DocumentHeader?: {
     back?: string;
@@ -2372,6 +2373,11 @@ export interface SchemaFormProps {
    */
   preserveHidden?: boolean;
   /**
+   * Pass every key of the field props to the component. When false (the default), action, headers, withCredentials, customRequest, data and every on... handler are dropped, so a schema cannot choose where an upload sends files. A schema is code: its rule patterns run as written. Only use schemas from a trusted author (your own app or an admin screen), never from user input; set true only for schemas written in your own code.
+   * @default false
+   */
+  allowFieldProps?: boolean;
+  /**
    * Submit + reset buttons (true), none (false), or your own content
    * @default true
    */
@@ -2459,7 +2465,7 @@ export interface Field {
   options?: Option[];
   /** Choices inline (text or { label, value }; a tree for treeselect / cascader), or a key of the options prop */
   optionsKey?: string;
-  /** Extra props for the field component, e.g. { showSearch: true } */
+  /** Extra props for the field component, e.g. { showSearch: true }. Without allowFieldProps, action, headers, withCredentials, customRequest, data and on... handlers are dropped */
   props?: Record<string, any>;
   /** Text next to a checkbox / on the upload button */
   text?: string;
@@ -2730,7 +2736,7 @@ export interface ImportWizardProps {
 
 /** readXlsx / writeXlsx / readCsv / downloadBytes (docs: importwizard) */
 export interface ReadXlsxWriteXlsxReadCsvDownloadBytes {
-  /** Rows of one sheet: numbers stay numbers, date cells become Date */
+  /** Rows of one sheet: numbers stay numbers, date cells become Date. Files that are too large are refused with a readable error ("Too many rows ...") instead of filling the memory. Default limits: 100,000 rows, 1,000 columns, 10 million cells, 50 MB per file inside the .xlsx, 200 MB in total */
   readXlsx?: Promise<{ sheetNames: any; sheet: any; rows: any }>;
   /** An .xlsx file from [{ name, rows, columns: [{ width, numFmt }], header }] */
   writeXlsx?: Promise<Uint8Array>;
@@ -6381,7 +6387,7 @@ export interface DiffViewerProps {
    * @default 'Before' / 'After'
    */
   newTitle?: React.ReactNode;
-  /** Texts: before, after, field, noChanges, unchanged(n), unchangedFields(n), added, removed, changed */
+  /** Texts: before, after, field, noChanges, unchanged(n), unchangedFields(n), added, removed, changed, tooLarge (note shown when the texts are too large to compare line by line) */
   locale?: Record<string, any>;
   /** Table name for screen readers */
   'aria-label'?: string;

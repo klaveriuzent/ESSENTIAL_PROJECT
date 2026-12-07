@@ -1,0 +1,226 @@
+# Klaveriuzent.EssentialUI.Blazor
+
+[ESSENTIAL UI](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/) for Blazor: typed Razor components for
+business apps (purchasing, approvals, monitoring). They render the ESSENTIAL UI Web Components
+(`<eui-*>`), so they look and behave exactly like the React and plain-HTML versions.
+
+- **Typed parameters**: enums for choices, `EventCallback<T>` events and nullable annotations, with XML docs for IntelliSense.
+- **Every render mode**: static SSR, Server, WebAssembly and Auto. Data parameters are written as JSON attributes, so a static page needs no JavaScript interop.
+- **Trimming and AOT**: no reflection; JSON goes through a source-generated serializer. The library is built with warnings as errors and with the trimming and AOT analyzers on.
+- **Strict CSP**: the elements never build markup from strings or write style attributes.
+- **Targets**: .NET 8 (LTS) and .NET 10.
+
+## Install
+
+The package is published to GitHub Packages:
+
+```bash
+dotnet nuget add source "https://nuget.pkg.github.com/klaveriuzent/index.json" --name klaveriuzent --username <github-user> --password <token-with-read:packages>
+dotnet add package Klaveriuzent.EssentialUI.Blazor
+```
+
+In `_Imports.razor`:
+
+```razor
+@using EssentialUI.Blazor
+```
+
+In `App.razor` (or the host page), inside `<head>`:
+
+```html
+<link rel="stylesheet" href="_content/Klaveriuzent.EssentialUI.Blazor/style.css" />
+<!-- only needed for pages rendered statically (no interactivity); interactive pages load it by themselves -->
+<script type="module" src="_content/Klaveriuzent.EssentialUI.Blazor/essential-ui-wc.js"></script>
+```
+
+## Use
+
+```razor
+<EuiConfigProvider Theme="new() { Primary = &quot;#7c3aed&quot;, BorderRadius = 8 }">
+    <EuiButton Type="ButtonType.Primary" Icon="plus" OnClick="Create">New request</EuiButton>
+    <EuiButton HtmlType="ButtonHtmlType.Submit" Loading="saving">Save</EuiButton>
+    <EuiButton Variant="ButtonVariant.Filled" Color="success" Class="w-full">Approve</EuiButton>
+</EuiConfigProvider>
+
+@code {
+    bool saving;
+    void Create() { /* ... */ }
+}
+```
+
+- `Class` / `Style` go to the component's root part, and your classes win over the built-in ones for the same CSS property.
+- `ClassNames` / `Styles` style the inner parts (for a button: `root`, `icon`, `label`, `spinner`). Every part also carries `data-slot="button-icon"` and so on, for your own CSS.
+- Any other attribute (`id`, `aria-*`, `data-*`) passes through to the element.
+- `EuiConfigProvider` sets the theme, the default props per component (`Components`) and the default size for everything inside it.
+
+## Components
+
+| Group | Components |
+| --- | --- |
+| Actions | `EuiButton` |
+| Data display | `EuiTag`, `EuiCheckableTag`, `EuiBadge`, `EuiCard`, `EuiTabs` + `EuiTabPane`, `EuiTable<TItem>` |
+| Feedback | `EuiAlert`, `EuiModal`, `EuiDrawer` |
+| Data entry | `EuiInput`, `EuiInputPassword`, `EuiInputSearch`, `EuiTextarea`, `EuiSelect<TOption>`, `EuiDatePicker`, `EuiRangePicker` |
+| Setup | `EuiConfigProvider` |
+
+Conventions, the same for every component:
+
+- **Choices are enums** (`TagVariant.Solid`, `TabsType.EditableCard`, `ModalVariant.Classic`, ...).
+- **Named content** is a `RenderFragment` parameter rendered as a child with `slot="..."` (`TitleContent`, `Extra`, `Footer`, `Action`, ...). Plain text props stay `string` parameters (`Title`, `Message`, `Description`).
+- **Two-way binding**: `@bind-Value`, `@bind-Values`, `@bind-Checked`, `@bind-ActiveKey`, `@bind-Collapsed`, `@bind-Open`, `@bind-SelectedRowKeys`. When a value is bound it is always written (an empty value too), so your state drives the element.
+- **Events** are `EventCallback<T>` with small records (`TabsEditEventArgs`, `DateChangeEventArgs`, `TableChangeEventArgs`, `ModalCancelEventArgs`, ...).
+- **Who acts on close / toggle**: elements that close or toggle by themselves (Tag, Alert, Card close; CheckableTag; Modal OK / cancel; Drawer close) do so only while you bind no matching callback. Once you bind it (`OnClose`, `CheckedChanged`, `OnOk`, `OnCancel`, `@bind-Open`), the element does nothing by itself and your state decides. This uses Blazor's prevent-default and only applies in interactive render modes; static HTML carries no event attributes.
+- **Nested elements**: an element's own events stop at it, so a `change` from an `EuiSelect` inside an `EuiTabs` panel never reaches the tabs' `ActiveKeyChanged`.
+
+### Tag, badge, alert
+
+```razor
+<EuiTag Color="success">Approved</EuiTag>
+@foreach (var item in items)
+{
+    <EuiTag @key="item" Closable OnClose="() => items.Remove(item)">@item</EuiTag>
+}
+<EuiCheckableTag @bind-Checked="onlyOpen">Open orders only</EuiCheckableTag>
+
+<EuiBadge Count="5"><EuiButton Icon="bell" AriaLabel="Notifications" /></EuiBadge>
+<EuiBadge CountText="New" Color="success" />
+
+@if (showBudget)
+{
+    <EuiAlert Type="AlertType.Warning" Message="Budget almost used up" Closable OnClose="() => showBudget = false">
+        <DescriptionContent>Office chairs: 92% of the yearly budget.</DescriptionContent>
+        <Action><EuiButton Size="EuiSize.Small">Details</EuiButton></Action>
+    </EuiAlert>
+}
+```
+
+Without `OnClose` the alert shrinks away by itself and `OnAfterClose` fires after the animation.
+
+### Card and tabs
+
+```razor
+<EuiCard Title="Purchase request PR-0012" Variant="CardVariant.Outlined"
+         Tools="[CardTool.Collapse, CardTool.Reload]" @bind-Collapsed="folded"
+         OnReload="Reload" Loading="loading">
+    <Extra><a href="/pr/12">Open</a></Extra>
+    <ChildContent>Office chairs, 12 pcs, for CV Beta Mandiri.</ChildContent>
+    <Actions>
+        <EuiButton slot="actions" Type="ButtonType.Text">Approve</EuiButton>
+        <EuiButton slot="actions" Type="ButtonType.Text" Danger>Reject</EuiButton>
+    </Actions>
+</EuiCard>
+
+<EuiTabs Items="tabs" @bind-ActiveKey="active">
+    <EuiTabPane Key="general">Requester, cost center, ...</EuiTabPane>
+    <EuiTabPane Key="items">Office chairs, printer toner, ...</EuiTabPane>
+</EuiTabs>
+
+@code {
+    bool folded, loading;
+    string active = "general";
+    TabItem[] tabs = [new("general", "General"), new("items", "Items") { Icon = "list" }];
+}
+```
+
+- Each card action is its own element with `slot="actions"` (one cell each); do not wrap them.
+- The reload tool's promise-based waiting is JavaScript only: set `Loading` while `OnReload` works.
+- Tabs: the bar comes from `Items`; each `EuiTabPane` renders `<div slot="key">` with its content. Every panel stays in the page (inactive ones hidden), so fields keep their values and post with the form. `Type="TabsType.EditableCard"` with `OnEdit` adds and removes tabs.
+
+### Fields
+
+```razor
+<EuiInput @bind-Value="vendor" Name="vendor" Placeholder="Vendor name" AllowClear />
+<EuiInput @bind-Value="note" BindOn="FieldBindEvent.Change" />
+<EuiInputPassword @bind-Value="password" Name="password" Required />
+<EuiInputSearch EnterButtonText="Search" OnSearch="Find" Loading="searching" />
+<EuiTextarea @bind-Value="remarks" AutoSize MinRows="2" MaxRows="6" />
+
+<EuiSelect Options="vendors" @bind-Value="vendorId" Name="vendorId" AllowClear />
+<EuiSelect Options="units" Multiple @bind-Values="chosenUnits" />
+
+<EuiDatePicker @bind-Value="deliveryDate" Name="deliveryDate" Min="2026-01-01" />
+<EuiRangePicker @bind-Value="period" Name="period" ShowPresets />
+
+@code {
+    string? vendor, note, password, remarks, vendorId, deliveryDate = "2026-03-15";
+    IReadOnlyList<string> chosenUnits = [];
+    DateRange? period;
+    SelectOption[] vendors = [new("alfa", "PT Alfa Jaya"), new("beta", "CV Beta Mandiri")];
+    SelectOption[] units = [new("pcs", "Pieces"), SelectOption.Group("Packs", [new("box", "Box")])];
+}
+```
+
+- Text fields update `@bind-Value` on every keystroke by default (`BindOn="FieldBindEvent.Change"` for blur / commit). A late server round trip never undoes newer typing; a different value set by your code (e.g. clearing the field) replaces the text. `OnInput`, `OnChange`, `OnPressEnter` and `OnSearch` are also there.
+- Every field keeps a real form field inside (or hidden inputs), so a plain form post sends the value and `Required` works natively.
+- Dates are strings as posted: `YYYY-MM-DD` (or `YYYY-MM`, `YYYY-Www`, `HH:mm` with `Picker`). A range is a `DateRange(Start, End)` and posts `name=START&name=END`.
+- `EuiSelect` with native `<option>` children (no `Options`) needs `TOption="SelectOption"`, as there is nothing to infer it from.
+
+### Table and select with your own types
+
+Data is written into the page as JSON through **source-generated** System.Text.Json, never reflection, so it is safe with trimming and AOT. Give the component your context's type info:
+
+```razor
+<EuiTable DataSource="rows" ItemTypeInfo="AppJson.Default.OrderRow" Columns="columns" RowKey="no"
+          SelectionType="TableSelectionType.Checkbox" @bind-SelectedRowKeys="selected"
+          OnRowClick="e => Open(e.Record)" />
+
+@code {
+    // a view model with only the shown fields
+    public record OrderRow(string No, string Vendor, decimal Amount);
+
+    IReadOnlyList<OrderRow> rows = [new("PO-001", "PT Alfa Jaya", 3000m), new("PO-002", "CV Beta Mandiri", 1250m)];
+    IReadOnlyList<string> selected = [];
+    TableColumn[] columns =
+    [
+        new("Number", "no") { Sorter = true },
+        new("Vendor", "vendor") { Filters = [new("PT Alfa Jaya", "PT Alfa Jaya")] },
+        new("Amount", "amount") { Align = ColumnAlign.Right },
+    ];
+}
+```
+
+```csharp
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
+[JsonSerializable(typeof(OrderRow))]
+public partial class AppJson : JsonSerializerContext { }
+```
+
+- `TableColumn.DataIndex` names the JSON property, so it follows your naming policy (camelCase above).
+- `JsonObject` rows (and `SelectOption` / `JsonObject` options) need no type info. A custom type without it fails with a message that says what to pass.
+- `EuiSelect<TOption>` works the same way (`Options` + `OptionTypeInfo`); with `Columns` it shows options as table rows.
+- **Security**: every property of a row or option is written into the page, visible to anyone who opens it. Pass a view model with only the displayed fields; cost prices, internal notes and other sensitive fields must not be in it. Event details come from the browser and can be forged in Server / Auto mode, so the rows in `OnSelectionChange` / `OnRowClick` and the options in `EuiSelect.OnChange` are your own server-side objects, looked up by key / value (unknown keys are dropped), never the browser's copies.
+- Sorting, filtering and paging run in the browser. Column render functions, custom sorters, `onRow` and similar JavaScript-only hooks are not available from .NET.
+
+### Modal and drawer
+
+```razor
+<EuiButton OnClick="() => open = true">Approve</EuiButton>
+<EuiModal @bind-Open="open" Title="Approve request" OkText="Approve" OnOk="Approve" ConfirmLoading="saving">
+    Approve purchase request PR-0012 for office chairs?
+</EuiModal>
+
+<EuiDrawer @bind-Open="details" Title="Vendor details" Size="DrawerSize.Large">
+    <ExtraContent><EuiButton Type="ButtonType.Primary">Edit</EuiButton></ExtraContent>
+    <ChildContent>CV Beta Mandiri, office chairs and printer toner.</ChildContent>
+</EuiDrawer>
+
+@code {
+    bool open, saving, details;
+    async Task Approve()
+    {
+        saving = true;
+        await Orders.ApproveAsync("PR-0012");
+        saving = false;
+        open = false;
+    }
+}
+```
+
+- With `OnOk` bound, OK only calls it: you set `ConfirmLoading` while saving and close by setting `Open` to false. With only `@bind-Open`, OK closes.
+- Cancel, ×, mask and Esc call `OnCancel(trigger)` and then close through `OpenChanged`; the drawer's `OnClose(trigger)` works the same.
+- The overlay renders into `<body>`: put the `<form>` inside the modal or drawer, not around it.
+- There is no static confirm-dialog service yet: use an `EuiModal` with state.
+
+The element events are also available on raw tags as Blazor events (`@oneuichange`, `@oneuiclose`, ...) with `EuiEventArgs.Detail` holding the event data as JSON.
+
+MIT License. Icon shapes from Lucide (ISC), see the repository's `THIRD_PARTY_NOTICES.md`.

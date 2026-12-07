@@ -43,13 +43,35 @@ export default function Introduction() {
 
       <H2>Where it is heading</H2>
       <P>
-        Today ESSENTIAL UI holds React components. Next I will widen its scope, while staying focused on web apps (not
-        mobile or desktop apps):
+        ESSENTIAL UI started as React components, and it is no longer tied to React alone. It now comes in several
+        packages:
       </P>
       <UL>
         <li>
-          <b>Across frameworks.</b> Modules that are not tied to React, so they work in web projects with other
-          JavaScript frameworks and build tools such as Vite.
+          <b>React</b> (<C>@klaveriuzent/essential-ui</C>): every component.
+        </li>
+        <li>
+          <b>Core</b> (<C>@klaveriuzent/essential-ui-core</C>): the framework-free core (theme, icons, locale texts,
+          business logic) the other packages build on.
+        </li>
+        <li>
+          <b>Web Components</b> (<C>@klaveriuzent/essential-ui-wc</C>): <C>{'<eui-*>'}</C> elements for plain HTML,
+          server-rendered pages (ASP.NET, Laravel, Django), Angular, Vue and Svelte. New, ships with the next release.
+        </li>
+        <li>
+          <b>Blazor</b> (<C>Klaveriuzent.EssentialUI.Blazor</C>): typed Razor components over the Web Components. New,
+          ships with the next release.
+        </li>
+      </UL>
+      <P>
+        Which package suits which framework, how to install it and which components are available already is on the{' '}
+        <A href="#/frameworks">Frameworks &amp; Packages</A> page. Next I will widen the scope further, while staying
+        focused on web apps (not mobile or desktop apps):
+      </P>
+      <UL>
+        <li>
+          <b>Dedicated Vue 3, Angular and Svelte packages</b>, in that order. Until then those frameworks use the Web
+          Components.
         </li>
         <li>
           <b>Calling APIs.</b> Built-in functions for calling endpoints: sending GET, POST, and other requests, adding
@@ -128,7 +150,8 @@ export default function Introduction() {
 
       <Note title="Where next?">
         Read <A href="#/getting-started">Getting Started</A> for the prerequisites and how to run the project, then
-        see the full example in <A href="#/adminlayout">AdminLayout</A>.
+        see the full example in <A href="#/adminlayout">AdminLayout</A>. Not a React app? Start with{' '}
+        <A href="#/frameworks">Frameworks &amp; Packages</A>.
       </Note>
     </>
   );
