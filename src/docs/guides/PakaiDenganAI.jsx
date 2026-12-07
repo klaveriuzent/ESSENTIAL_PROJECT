@@ -50,7 +50,7 @@ export default function PakaiDenganAI() {
         Semua tool menerima <C>lang</C>: <C>id</C> (bawaan) atau <C>en</C>. <C>list_components</C>,{' '}
         <C>get_component</C>, dan <C>scaffold_page</C> juga menerima <C>framework</C> (<C>react</C>,{' '}
         <C>web-components</C>, <C>html</C>, <C>angular</C>, <C>vue</C>, <C>svelte</C>, <C>blazor</C>):{' '}
-        <C>get_component</C> lalu memberi cara pakai di framework itu (elemen <C>{'<eui-*>'}</C> atau komponen Blazor),
+        <C>get_component</C> lalu memberi cara pakai di framework itu (elemen <C>{'<eui-*>'}</C>, komponen Vue, atau komponen Blazor),
         atau menyebut terus terang bahwa komponennya belum ada beserta pilihan terdekat. <C>scaffold_page</C> untuk
         sementara hanya menulis kode React.
       </P>

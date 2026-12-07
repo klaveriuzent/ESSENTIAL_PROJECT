@@ -3,7 +3,7 @@
 # ESSENTIAL UI
 
 **UI components for internal business apps: dashboards, master data, transaction forms, approvals and reports.**
-React, Web Components and Blazor, with the same look and the same component names.
+React, Web Components, Vue and Blazor, with the same look and the same component names.
 
 [Bahasa Indonesia](README.md) · **English**
 
@@ -52,7 +52,7 @@ React, Web Components and Blazor, with the same look and the same component name
 - **Over 90 React components**: admin layout, navigation, data entry, tables, charts, and business workflow
   components such as ApprovalFlow, ApprovalInbox, LineItems, TaxSummary, KanbanBoard and FlowDiagram.
 - **Not only React.** Web Components (`<eui-*>`) for plain HTML, ASP.NET Razor Pages / MVC, Angular, Vue, Svelte,
-  Laravel and Django, plus a typed Blazor package for .NET.
+  Laravel and Django, a typed Blazor package for .NET, and a Vue 3 package with `v-model`.
 - **Fully customizable.** `classNames` / `styles` per part, `data-slot` markers for your own CSS, per-component
   presets through `ConfigProvider`, and theme tokens for colors, corner radius and density.
 - **Strict and safe.** Minimal runtime dependencies, TypeScript types that pass `strict` mode, safe under a strict
@@ -66,13 +66,14 @@ the [Frameworks & Packages](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/f
 
 | Package | For | Registry | Version | Status |
 |---|---|---|---|---|
-| `@klaveriuzent/essential-ui` | React (and Preact through `preact/compat`): every component | npm (GitHub Packages) | 0.3.0 | Stable |
-| `@klaveriuzent/essential-ui-core` | Framework-free core: theme, icons, locale texts, business logic | npm (GitHub Packages) | 0.3.0 | Stable |
-| [`@klaveriuzent/essential-ui-wc`](packages/wc/README.md) | Web Components `<eui-*>`: plain HTML, ASP.NET Razor Pages / MVC, Angular, Vue, Svelte, Laravel, Django, HTMX | npm (GitHub Packages) | 0.3.0 | New |
-| [`Klaveriuzent.EssentialUI.Blazor`](packages/blazor/README.md) | Blazor: typed Razor components (`EuiButton`, `EuiTable`, ...) | NuGet (GitHub Packages) | 0.3.0 | New |
-| Vue 3, Angular, Svelte | Dedicated packages, in that order | npm | - | Planned |
+| `@klaveriuzent/essential-ui` | React (and Preact through `preact/compat`): every component | npm (GitHub Packages) | 0.4.0 | Stable |
+| `@klaveriuzent/essential-ui-core` | Framework-free core: theme, icons, locale texts, business logic | npm (GitHub Packages) | 0.4.0 | Stable |
+| [`@klaveriuzent/essential-ui-wc`](packages/wc/README.md) | Web Components `<eui-*>`: plain HTML, ASP.NET Razor Pages / MVC, Angular, Vue, Svelte, Laravel, Django, HTMX | npm (GitHub Packages) | 0.4.0 | New |
+| [`Klaveriuzent.EssentialUI.Blazor`](packages/blazor/README.md) | Blazor: typed Razor components (`EuiButton`, `EuiTable`, ...) | NuGet (GitHub Packages) | 0.4.0 | New |
+| [`@klaveriuzent/essential-ui-vue`](packages/vue/README.md) | Vue 3 / Nuxt: Vue components (`EuiButton`, `EuiTable`, ...) with `v-model`, slots, events and types | npm (GitHub Packages) | 0.4.0 | New |
+| Angular, Svelte | Dedicated packages, in that order | npm | - | Planned |
 
-Until the dedicated packages ship, Angular, Vue and Svelte use the Web Components. The versions in this table are
+Until the dedicated packages ship, Angular and Svelte use the Web Components. The versions in this table are
 checked by a test against the package files (`tests/frameworks.test.js`).
 
 ```mermaid
@@ -81,10 +82,12 @@ flowchart LR
   react["essential-ui<br/><small>React components</small>"]
   wc["essential-ui-wc<br/><small>Web Components &lt;eui-*&gt;</small>"]
   blazor["EssentialUI.Blazor<br/><small>typed Razor components</small>"]
+  vue["essential-ui-vue<br/><small>Vue 3 components</small>"]
   core --> react
   core --> wc
   wc --> blazor
-  wc -.-> others["Angular · Vue · Svelte<br/>Razor Pages · Laravel · Django · HTML"]
+  wc --> vue
+  wc -.-> others["Angular · Svelte<br/>Razor Pages · Laravel · Django · HTML"]
 ```
 
 ## Quick start
@@ -156,7 +159,44 @@ Add the GitHub Packages NuGet source and the CSS / script files as in the [Blazo
 </details>
 
 <details>
-<summary><b>Angular, Vue, Svelte</b> (through the Web Components)</summary>
+<summary><b>Vue 3 / Nuxt</b> (the Vue package)</summary>
+
+```bash
+npm install @klaveriuzent/essential-ui-vue
+```
+
+```js
+// main.js
+import { createApp } from 'vue';
+import EssentialUI from '@klaveriuzent/essential-ui-vue';
+import '@klaveriuzent/essential-ui-wc/style.css';
+import App from './App.vue';
+
+createApp(App).use(EssentialUI, { theme: { primary: '#7c3aed' } }).mount('#app');
+```
+
+```vue
+<script setup>
+import { ref } from 'vue';
+const vendor = ref('');
+const open = ref(false);
+</script>
+
+<template>
+  <EuiInput v-model="vendor" placeholder="Vendor name" allow-clear />
+  <EuiButton type="primary" @click="open = true">Save</EuiButton>
+  <EuiModal v-model:open="open" title="Save request?">Save the request for {{ vendor }}?</EuiModal>
+</template>
+```
+
+No `compilerOptions.isCustomElement` needed. In Nuxt, register the plugin in a Nuxt plugin file; the components
+render on the server as tags with their plain attributes and come alive in the browser. Until the package is
+released, use the Web Components directly as below. Details in the [Vue README](packages/vue/README.md).
+
+</details>
+
+<details>
+<summary><b>Angular, Svelte</b> (through the Web Components; Vue without the Vue package too)</summary>
 
 Install `@klaveriuzent/essential-ui-wc`, allow custom elements (Angular: `CUSTOM_ELEMENTS_SCHEMA`, Vue:
 `compilerOptions.isCustomElement`), then use `<eui-*>` like any element. Data goes through properties, events are
@@ -167,7 +207,8 @@ Install `@klaveriuzent/essential-ui-wc`, allow custom elements (Angular: `CUSTOM
 
 ## Roadmap
 
-- **Dedicated Vue 3, Angular and Svelte packages**, in that order (until then: use the Web Components).
+- **Dedicated Vue 3, Angular and Svelte packages**, in that order. The Vue package is released (0.4.0); Angular
+  and Svelte follow (until then: use the Web Components).
 - **Component behaviour in the core** (keyboard, popups, field state), so every framework runs the same logic.
 - **API calls**: built-in helpers to call endpoints, with login tokens, errors, timeouts and request
   cancellation, without a separate HTTP package.
@@ -188,6 +229,7 @@ npm run dev      # opens the docs in the browser
 | `npm run build` | Static docs build to `dist/` |
 | `npm run build:lib` | React library build to `lib/` (also writes the core types) |
 | `npm run build:wc` | Web Components build (types, bundle and CSS) in `packages/wc/` |
+| `npm run build:vue` | Builds the Web Components, then the Vue package types (`packages/vue/types/`) |
 | `npm run test:blazor` | Builds the Web Components, then builds and tests the Blazor package |
 | `npm test` | Logic tests (`tests/*.test.js`) and render tests (React and Web Components) |
 | `npm run lint` | Checks the code with Oxlint |
@@ -222,6 +264,7 @@ src/
 packages/
 ├─ core/          framework-free core (@klaveriuzent/essential-ui-core)
 ├─ wc/            Web Components <eui-*> (@klaveriuzent/essential-ui-wc)
+├─ vue/           Vue 3 components over the Web Components (@klaveriuzent/essential-ui-vue)
 └─ blazor/        Blazor components (Klaveriuzent.EssentialUI.Blazor)
 mcp/              MCP server for AI assistants
 tests/            logic tests (*.test.js), render tests (render/, wc/), strict type tests
@@ -245,6 +288,12 @@ Found a vulnerability? Please don't open a public issue; report it through
 ## Star history
 
 [![Star history](https://api.star-history.com/svg?repos=klaveriuzent/ESSENTIAL_PROJECT&type=Date)](https://star-history.com/#klaveriuzent/ESSENTIAL_PROJECT&Date)
+
+## Credits
+
+This project was built with the help of **Claude Opus 5.5** by Anthropic, which helped write its code, tests and
+documentation: the React components, the core, Web Components, Blazor and Vue packages, the security review and the
+release workflow. Design decisions, review and the project's direction stay with its owner.
 
 ## License
 

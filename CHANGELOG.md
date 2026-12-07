@@ -6,13 +6,32 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-07
+
 ### Added
+- Credits to Claude Opus 5.5 (Anthropic) in the README and on the Introduction page.
+- A test that guide pages never repeat the page title or description the docs frame already shows.
 - Docs: a Changelog page (`#/changelog`) drawn from CHANGELOG.md with the kit's own components (latest version,
   release date and counts, filter by kind of change, search, a link to each GitHub release page), and a
   changelog button in the docs header. The MCP server's `get_guide("changelog")` returns CHANGELOG.md.
 - README (both languages): a prominent link to the online docs, quick links, status badges (CI, docs deploy,
   release, license, activity, issues and pull requests), the package architecture as a diagram, a quick start
   per framework, and a security contact.
+- `@klaveriuzent/essential-ui-vue`: ESSENTIAL UI for Vue 3, Vue components (`EuiButton`, `EuiInput`,
+  `EuiTable`, ...) over the Web Components for the 18 ported components. `v-model` on fields (per
+  keystroke, `.lazy` on change), selects and pickers, plus `v-model:open` (modal, drawer: a close request
+  updates the state, and with an `@ok` listener the app closes after saving), `v-model:activeKey`,
+  `v-model:checked`, `v-model:collapsed` and `v-model:selectedRowKeys`; named slots (`#title`, `#extra`,
+  `#footer`, tab keys) become element slots; events are emitted with `(detail, event)`. A plugin
+  (`app.use(EssentialUI, options)`) registers every component and passes its options to `configure()`;
+  `confirm` / `info` / `success` / `warning` / `error` are exported too. Types generated from the
+  components (props with their allowed values, events, `v-model`). Plain props are written as attributes,
+  so server-rendered HTML (Nuxt) already carries them; no `compilerOptions.isCustomElement` needed. Docs:
+  a Vue column in the support matrix, a Vue tab under "Use in other frameworks", the Vue guide now uses the
+  package; the MCP server answers `framework: "vue"` with the Vue usage, props, `v-model` and events.
+- Web Components: properties set on an element before it is defined (a framework rendered the tag before
+  the element script loaded) are now picked up when the element upgrades, instead of hiding the
+  element's own properties.
 
 ### Changed
 - GitHub Actions updated to their Node 24 versions (still pinned to commit SHAs).
@@ -213,7 +232,8 @@ assistants.
 ### Fixed
 - Priority 1–3 UI bugs from the component audit; keyboard and screen reader improvements.
 
-[Unreleased]: https://github.com/klaveriuzent/ESSENTIAL_PROJECT/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/klaveriuzent/ESSENTIAL_PROJECT/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/klaveriuzent/ESSENTIAL_PROJECT/releases/tag/v0.4.0
 [0.3.0]: https://github.com/klaveriuzent/ESSENTIAL_PROJECT/releases/tag/v0.3.0
 [0.2.0]: https://github.com/klaveriuzent/ESSENTIAL_PROJECT/releases/tag/v0.2.0
 [0.1.0]: https://github.com/klaveriuzent/ESSENTIAL_PROJECT/releases/tag/v0.1.0

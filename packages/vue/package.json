@@ -1,0 +1,48 @@
+{
+  "name": "@klaveriuzent/essential-ui-vue",
+  "version": "0.4.0",
+  "description": "ESSENTIAL UI for Vue 3: Vue components (EuiButton, EuiInput, EuiTable, ...) over the ESSENTIAL UI Web Components, with v-model, named slots, typed props and a plugin. Works with Vite and Nuxt.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/klaveriuzent/ESSENTIAL_PROJECT.git",
+    "directory": "packages/vue"
+  },
+  "homepage": "https://klaveriuzent.github.io/ESSENTIAL_PROJECT/",
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "type": "module",
+  "files": [
+    "src",
+    "types",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "main": "./src/index.js",
+  "types": "./types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./*.js": {
+      "types": "./types/*.d.ts",
+      "default": "./src/*.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": [
+    "./src/index.js"
+  ],
+  "peerDependencies": {
+    "vue": "^3.4.0"
+  },
+  "dependencies": {
+    "@klaveriuzent/essential-ui-wc": "0.4.0"
+  },
+  "engines": {
+    "node": "^22.13.0 || >=24.0.0"
+  }
+}

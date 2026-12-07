@@ -37,10 +37,24 @@ describe('release notes', () => {
     assert.equal(core.version, root.version);
     assert.equal(wc.version, root.version);
     assert.equal(wc.dependencies['@klaveriuzent/essential-ui-core'], root.version);
+    const vue = JSON.parse(readFileSync(new URL('../packages/vue/package.json', import.meta.url), 'utf8'));
+    assert.equal(vue.version, root.version);
+    assert.equal(vue.dependencies['@klaveriuzent/essential-ui-wc'], root.version);
     assert.equal(root.dependencies['@klaveriuzent/essential-ui-core'], root.version);
     const csproj = readFileSync(new URL('../packages/blazor/src/EssentialUI.Blazor.csproj', import.meta.url), 'utf8');
     assert.equal(csproj.match(/<Version>([^<]+)<\/Version>/)?.[1], root.version, 'Blazor package version');
     const changelog = readFileSync(new URL('../CHANGELOG.md', import.meta.url), 'utf8');
     assert.ok(sectionOf(changelog, root.version), `CHANGELOG.md has no section for ${root.version}`);
+  });
+});
+
+describe('package files copied into every package', () => {
+  it('LICENSE and THIRD_PARTY_NOTICES.md are the same as the repository root', () => {
+    for (const file of ['LICENSE', 'THIRD_PARTY_NOTICES.md']) {
+      const rootText = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+      for (const pkg of ['core', 'wc', 'vue']) {
+        assert.equal(readFileSync(new URL(`../packages/${pkg}/${file}`, import.meta.url), 'utf8'), rootText, `packages/${pkg}/${file} differs from the root copy`);
+      }
+    }
   });
 });

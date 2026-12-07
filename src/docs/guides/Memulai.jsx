@@ -191,8 +191,8 @@ export default function Dashboard() {
       </P>
       <Note title="Aplikasi bukan React?">
         Selain paket React, ada paket Web Components (<C>@klaveriuzent/essential-ui-wc</C>) untuk HTML biasa, ASP.NET
-        Razor Pages / MVC, Angular, Vue, Svelte, Laravel, dan Django, serta paket Blazor (
-        <C>Klaveriuzent.EssentialUI.Blazor</C>). Cara memasang dan contohnya ada di{' '}
+        Razor Pages / MVC, Angular, Vue, Svelte, Laravel, dan Django, paket Blazor (
+        <C>Klaveriuzent.EssentialUI.Blazor</C>), dan paket Vue (<C>@klaveriuzent/essential-ui-vue</C>). Cara memasang dan contohnya ada di{' '}
         <A href="#/frameworks">Framework &amp; Paket</A>. Paket React juga bisa dipasang dari GitHub Packages; caranya
         ada di halaman itu.
       </Note>

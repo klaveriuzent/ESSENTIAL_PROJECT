@@ -47,6 +47,10 @@ export const PACKAGE_INFO = {
     id: 'Menghubungkan Tailwind ke Vite.',
     en: 'Connects Tailwind to Vite.',
   },
+  vue: {
+    id: 'Vue 3, hanya untuk menguji paket Vue (packages/vue) dan membuat file tipenya. Aplikasi Vue memasang Vue sendiri; aplikasi React tidak memerlukannya.',
+    en: 'Vue 3, only to test the Vue package (packages/vue) and write its type files. Vue apps install Vue themselves; React apps do not need it.',
+  },
   oxlint: {
     id: 'Memeriksa kode (npm run lint), termasuk aturan hooks React. Ditulis dengan Rust: satu program jadi tanpa dependency lain.',
     en: "Checks the code (npm run lint), including React's hook rules. Written in Rust: one prebuilt program with no other dependencies.",

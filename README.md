@@ -3,7 +3,7 @@
 # ESSENTIAL UI
 
 **Komponen UI untuk aplikasi bisnis internal: dashboard, master data, form transaksi, approval, dan laporan.**
-React, Web Components, dan Blazor, dengan tampilan dan nama komponen yang sama.
+React, Web Components, Vue, dan Blazor, dengan tampilan dan nama komponen yang sama.
 
 **Bahasa Indonesia** · [English](README.en.md)
 
@@ -52,7 +52,7 @@ React, Web Components, dan Blazor, dengan tampilan dan nama komponen yang sama.
 - **Lebih dari 90 komponen React**: layout admin, navigasi, input data, tabel, grafik, dan komponen alur kerja
   bisnis seperti ApprovalFlow, ApprovalInbox, LineItems, TaxSummary, KanbanBoard, dan FlowDiagram.
 - **Bukan hanya React.** Web Components (`<eui-*>`) untuk HTML biasa, ASP.NET Razor Pages / MVC, Angular, Vue,
-  Svelte, Laravel, dan Django, serta paket Blazor bertipe untuk .NET.
+  Svelte, Laravel, dan Django, paket Blazor bertipe untuk .NET, dan paket Vue 3 dengan `v-model`.
 - **Bisa diatur penuh.** `classNames` / `styles` per bagian, penanda `data-slot` untuk CSS sendiri, preset per
   komponen lewat `ConfigProvider`, serta token tema untuk warna, lengkung sudut, dan kerapatan.
 - **Ketat dan aman.** Dependensi runtime minimal, tipe TypeScript yang lolos mode `strict`, aman untuk CSP yang
@@ -66,13 +66,15 @@ halaman [Framework & Paket](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/f
 
 | Paket | Untuk | Registry | Versi | Status |
 |---|---|---|---|---|
-| `@klaveriuzent/essential-ui` | React (dan Preact lewat `preact/compat`): semua komponen | npm (GitHub Packages) | 0.3.0 | Stabil |
-| `@klaveriuzent/essential-ui-core` | Inti tanpa framework: tema, ikon, teks bahasa, logika bisnis | npm (GitHub Packages) | 0.3.0 | Stabil |
-| [`@klaveriuzent/essential-ui-wc`](packages/wc/README.md) | Web Components `<eui-*>`: HTML biasa, ASP.NET Razor Pages / MVC, Angular, Vue, Svelte, Laravel, Django, HTMX | npm (GitHub Packages) | 0.3.0 | Baru |
-| [`Klaveriuzent.EssentialUI.Blazor`](packages/blazor/README.md) | Blazor: komponen Razor bertipe (`EuiButton`, `EuiTable`, ...) | NuGet (GitHub Packages) | 0.3.0 | Baru |
-| Vue 3, Angular, Svelte | Paket khusus, dengan urutan itu | npm | - | Direncanakan |
+| `@klaveriuzent/essential-ui` | React (dan Preact lewat `preact/compat`): semua komponen | npm (GitHub Packages) | 0.4.0 | Stabil |
+| `@klaveriuzent/essential-ui-core` | Inti tanpa framework: tema, ikon, teks bahasa, logika bisnis | npm (GitHub Packages) | 0.4.0 | Stabil |
+| [`@klaveriuzent/essential-ui-wc`](packages/wc/README.md) | Web Components `<eui-*>`: HTML biasa, ASP.NET Razor Pages / MVC, Angular, Vue, Svelte, Laravel, Django, HTMX | npm (GitHub Packages) | 0.4.0 | Baru |
+| [`Klaveriuzent.EssentialUI.Blazor`](packages/blazor/README.md) | Blazor: komponen Razor bertipe (`EuiButton`, `EuiTable`, ...) | NuGet (GitHub Packages) | 0.4.0 | Baru |
+| [`@klaveriuzent/essential-ui-vue`](packages/vue/README.md) | Vue 3 / Nuxt: komponen Vue (`EuiButton`, `EuiTable`, ...) dengan `v-model`, slot, event, dan tipe | npm (GitHub Packages) | 0.4.0 | Baru |
+| Angular, Svelte | Paket khusus, dengan urutan itu | npm | - | Direncanakan |
 
-Sampai paket khusus rilis, Angular, Vue, dan Svelte memakai Web Components. Versi di tabel ini diperiksa test
+Sampai paket khusus rilis, Angular dan Svelte memakai
+Web Components. Versi di tabel ini diperiksa test
 terhadap file paketnya (`tests/frameworks.test.js`).
 
 ```mermaid
@@ -81,10 +83,12 @@ flowchart LR
   react["essential-ui<br/><small>komponen React</small>"]
   wc["essential-ui-wc<br/><small>Web Components &lt;eui-*&gt;</small>"]
   blazor["EssentialUI.Blazor<br/><small>komponen Razor bertipe</small>"]
+  vue["essential-ui-vue<br/><small>komponen Vue 3</small>"]
   core --> react
   core --> wc
   wc --> blazor
-  wc -.-> others["Angular · Vue · Svelte<br/>Razor Pages · Laravel · Django · HTML"]
+  wc --> vue
+  wc -.-> others["Angular · Svelte<br/>Razor Pages · Laravel · Django · HTML"]
 ```
 
 ## Mulai cepat
@@ -156,7 +160,44 @@ Pasang sumber NuGet GitHub Packages dan file CSS / script-nya seperti di [README
 </details>
 
 <details>
-<summary><b>Angular, Vue, Svelte</b> (lewat Web Components)</summary>
+<summary><b>Vue 3 / Nuxt</b> (paket Vue)</summary>
+
+```bash
+npm install @klaveriuzent/essential-ui-vue
+```
+
+```js
+// main.js
+import { createApp } from 'vue';
+import EssentialUI from '@klaveriuzent/essential-ui-vue';
+import '@klaveriuzent/essential-ui-wc/style.css';
+import App from './App.vue';
+
+createApp(App).use(EssentialUI, { theme: { primary: '#7c3aed' } }).mount('#app');
+```
+
+```vue
+<script setup>
+import { ref } from 'vue';
+const vendor = ref('');
+const open = ref(false);
+</script>
+
+<template>
+  <EuiInput v-model="vendor" placeholder="Nama vendor" allow-clear />
+  <EuiButton type="primary" @click="open = true">Simpan</EuiButton>
+  <EuiModal v-model:open="open" title="Simpan permintaan?">Simpan permintaan untuk {{ vendor }}?</EuiModal>
+</template>
+```
+
+Tidak perlu `compilerOptions.isCustomElement`. Di Nuxt, daftarkan plugin-nya di file plugin Nuxt; komponen
+ditulis di server sebagai tag dengan atribut biasanya, lalu hidup di browser. Sampai paketnya rilis, pakai Web
+Components langsung seperti di bawah. Detail ada di [README Vue](packages/vue/README.md).
+
+</details>
+
+<details>
+<summary><b>Angular, Svelte</b> (lewat Web Components; juga Vue tanpa paket Vue)</summary>
 
 Pasang `@klaveriuzent/essential-ui-wc`, izinkan custom element (Angular: `CUSTOM_ELEMENTS_SCHEMA`, Vue:
 `compilerOptions.isCustomElement`), lalu pakai `<eui-*>` seperti elemen biasa. Data lewat properti, event lewat
@@ -167,7 +208,8 @@ Pasang `@klaveriuzent/essential-ui-wc`, izinkan custom element (Angular: `CUSTOM
 
 ## Arah pengembangan
 
-- **Paket khusus Vue 3, Angular, dan Svelte**, dengan urutan itu (sampai rilis: pakai Web Components).
+- **Paket khusus Vue 3, Angular, dan Svelte**, dengan urutan itu. Paket Vue sudah dirilis (0.4.0);
+  Angular dan Svelte menyusul (sampai rilis: pakai Web Components).
 - **Perilaku komponen di core** (keyboard, popup, state field), supaya setiap framework memakai logika yang sama.
 - **Pemanggilan API**: fungsi bawaan untuk memanggil endpoint, termasuk token login, error, timeout, dan
   pembatalan permintaan, tanpa paket HTTP tersendiri.
@@ -188,6 +230,7 @@ npm run dev      # membuka dokumentasi di browser
 | `npm run build` | Build dokumentasi statis ke `dist/` |
 | `npm run build:lib` | Build library React ke `lib/` (tipe core ikut dibuat) |
 | `npm run build:wc` | Build Web Components (tipe, bundel, dan CSS) ke `packages/wc/` |
+| `npm run build:vue` | Build Web Components, lalu buat tipe paket Vue (`packages/vue/types/`) |
 | `npm run test:blazor` | Build Web Components, lalu build dan tes paket Blazor |
 | `npm test` | Tes logika (`tests/*.test.js`) dan tes render (React dan Web Components) |
 | `npm run lint` | Cek kode dengan Oxlint |
@@ -222,6 +265,7 @@ src/
 packages/
 ├─ core/          inti tanpa framework (@klaveriuzent/essential-ui-core)
 ├─ wc/            Web Components <eui-*> (@klaveriuzent/essential-ui-wc)
+├─ vue/           komponen Vue 3 di atas Web Components (@klaveriuzent/essential-ui-vue)
 └─ blazor/        komponen Blazor (Klaveriuzent.EssentialUI.Blazor)
 mcp/              server MCP untuk asisten AI
 tests/            tes logika (*.test.js), tes render (render/, wc/), tes tipe strict
@@ -246,6 +290,12 @@ Menemukan celah keamanan? Mohon jangan buka issue publik; laporkan lewat
 ## Riwayat bintang
 
 [![Riwayat bintang](https://api.star-history.com/svg?repos=klaveriuzent/ESSENTIAL_PROJECT&type=Date)](https://star-history.com/#klaveriuzent/ESSENTIAL_PROJECT&Date)
+
+## Kredit
+
+Project ini dibangun dengan bantuan **Claude Opus 5.5** dari Anthropic, yang membantu menulis kode, tes, dan
+dokumentasinya: komponen React, paket inti, Web Components, Blazor, dan Vue, sampai pemeriksaan keamanan dan alur
+rilis. Keputusan desain, pengecekan, dan arah project tetap ditentukan pemiliknya.
 
 ## Lisensi
 

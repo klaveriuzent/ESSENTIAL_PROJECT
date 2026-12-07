@@ -189,8 +189,8 @@ export default function Dashboard() {
       </P>
       <Note title="Not a React app?">
         Besides the React package there is a Web Components package (<C>@klaveriuzent/essential-ui-wc</C>) for plain
-        HTML, ASP.NET Razor Pages / MVC, Angular, Vue, Svelte, Laravel and Django, and a Blazor package (
-        <C>Klaveriuzent.EssentialUI.Blazor</C>). Install steps and examples are on{' '}
+        HTML, ASP.NET Razor Pages / MVC, Angular, Vue, Svelte, Laravel and Django, a Blazor package (
+        <C>Klaveriuzent.EssentialUI.Blazor</C>), and a Vue package (<C>@klaveriuzent/essential-ui-vue</C>). Install steps and examples are on{' '}
         <A href="#/frameworks">Frameworks &amp; Packages</A>. The React package can also be installed from GitHub
         Packages; that page shows how.
       </Note>

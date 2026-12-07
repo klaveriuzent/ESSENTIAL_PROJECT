@@ -147,12 +147,41 @@ describe('MCP frameworks', () => {
     const ng = call('get_component', { id: 'input', lang: 'en', framework: 'angular' }).content[0].text;
     assert.match(ng, /<eui-input-password/);
     assert.match(ng, /CUSTOM_ELEMENTS_SCHEMA/);
-    assert.match(call('get_component', { id: 'datepicker', lang: 'en', framework: 'vue' }).content[0].text, /<eui-range-picker/);
+    assert.match(call('get_component', { id: 'datepicker', lang: 'en', framework: 'svelte' }).content[0].text, /<eui-range-picker/);
     const bz = call('get_component', { id: 'table', lang: 'en', framework: 'blazor' }).content[0].text;
     assert.match(bz, /<EuiTable /);
     assert.match(bz, /\| ItemTypeInfo \|/); // parameters read from the C# source
     assert.match(bz, /Klaveriuzent\.EssentialUI\.Blazor/);
     assert.match(call('get_component', { id: 'tabs', lang: 'en', framework: 'blazor' }).content[0].text, /### EuiTabPane/);
+  });
+
+  it('returns the Vue package usage, props, v-model and events for vue', () => {
+    const res = call('get_component', { id: 'datepicker', lang: 'en', framework: 'vue' });
+    assert.equal(res.isError, false);
+    const text = res.content[0].text;
+    assert.match(text, /^# DatePicker: Vue \(EuiDatePicker, EuiRangePicker\)/m);
+    assert.match(text, /@klaveriuzent\/essential-ui-vue/);
+    // released since 0.4.0: no "not released yet" note any more
+    assert.doesNotMatch(text, /not released yet/);
+    assert.match(text, /```vue\n<EuiDatePicker v-model=/);
+    assert.match(text, /### EuiRangePicker \(<eui-range-picker>\)/);
+    assert.match(text, /\| min \| `string` \| attribute `min` \|/); // props from the component metadata
+    assert.match(text, /- `v-model` \(any\) updated on `change`/);
+    assert.match(text, /`@open-change`/);
+    assert.doesNotMatch(text, /CUSTOM_ELEMENTS_SCHEMA/);
+    const modal = call('get_component', { id: 'modal', lang: 'en', framework: 'vue' }).content[0].text;
+    assert.match(modal, /`v-model:open` \(boolean\)/);
+    assert.match(modal, /`@ok`/);
+    assert.match(call('get_component', { id: 'input', lang: 'en', framework: 'vue' }).content[0].text, /`\.lazy`: `change`/);
+    assert.match(call('get_component', { id: 'kanbanboard', lang: 'en', framework: 'vue' }).content[0].text, /not available yet in Vue/);
+    const guide = call('get_framework_guide', { framework: 'vue', lang: 'en' }).content[0].text;
+    assert.match(guide, /npm install @klaveriuzent\/essential-ui-vue/);
+    assert.match(guide, /\.use\(EssentialUI/);
+    assert.match(guide, /defineNuxtPlugin/);
+    assert.match(guide, /isCustomElement/); // the "or use the elements directly" step
+    const list = call('list_components', { lang: 'en', framework: 'vue' }).content[0].text;
+    assert.match(list, /`tabs` .*Vue EuiTabs/);
+    assert.doesNotMatch(list, /`kanbanboard`/);
   });
 
   it('says clearly when a component is not available yet, with the nearest option', () => {
@@ -178,7 +207,7 @@ describe('MCP frameworks', () => {
 
   it('filters list_components by framework and shows the support of each component', () => {
     const all = call('list_components', { lang: 'en' }).content[0].text;
-    assert.match(all, /`button` .*\[React \| WC <eui-button> \| Blazor EuiButton\]/);
+    assert.match(all, /`button` .*\[React \| WC <eui-button> \| Vue EuiButton \| Blazor EuiButton\]/);
     assert.match(all, /`kanbanboard` .*\[React\]/);
     const blazor = call('list_components', { lang: 'en', framework: 'blazor' }).content[0].text;
     assert.match(blazor, /`table`/);
@@ -197,6 +226,9 @@ describe('MCP frameworks', () => {
     assert.match(call('get_framework_guide', { framework: 'aspnet', lang: 'en' }).content[0].text, /string\[\] Period/);
     assert.match(call('get_framework_guide', { lang: 'id' }).content[0].text, /^# Framework & Paket/);
     assert.match(call('get_guide', { id: 'frameworks', lang: 'en' }).content[0].text, /\| Stack \| Package \|/);
+    const overview = call('get_framework_guide', { lang: 'en' }).content[0].text;
+    assert.match(overview, /\| Vue 3 \/ Nuxt \| `@klaveriuzent\/essential-ui-vue` \|/);
+    assert.match(overview, /Angular → Svelte/); // the Vue package shipped in 0.4.0
   });
 
   it('scaffold_page stays React-only and points other frameworks to get_framework_guide', () => {

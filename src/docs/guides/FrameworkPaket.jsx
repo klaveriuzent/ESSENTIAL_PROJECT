@@ -12,7 +12,8 @@ export default function FrameworkPaket() {
       </P>
       <Note title="Satu aturan penting">
         Komponen React hanya untuk aplikasi React (dan Preact). Di aplikasi lain, jangan mencampur komponen React;
-        pakai elemen <C>{'<eui-*>'}</C> dari paket Web Components, atau komponen <C>Eui*</C> di Blazor.
+        pakai elemen <C>{'<eui-*>'}</C> dari paket Web Components, komponen <C>Eui*</C> dari paket Vue, atau komponen{' '}
+        <C>Eui*</C> di Blazor.
       </Note>
 
       <H2>Paket mana untuk framework apa</H2>
@@ -21,9 +22,10 @@ export default function FrameworkPaket() {
       <H2>Paket dan statusnya</H2>
       <PackageStatusTable lang="id" />
       <P>
-        Paket Web Components dan Blazor dirilis pertama kali di versi 0.3.0. Berikutnya menyusul
-        paket khusus dengan urutan: <b>{roadmapText()}</b>. Sampai paket khusus itu rilis, Angular, Vue, dan Svelte
-        memakai Web Components seperti di bawah, dan caranya tetap bisa dipakai setelahnya.
+        Paket Web Components dan Blazor dirilis pertama kali di versi 0.3.0, paket Vue (<C>@klaveriuzent/essential-ui-vue</C>)
+        di versi 0.4.0: komponen Vue dengan <C>v-model</C>, slot bernama, event, tipe TypeScript, dan plugin, juga untuk
+        Nuxt. Berikutnya menyusul paket khusus dengan urutan: <b>{roadmapText('id')}</b>. Sampai paket khusus itu rilis,
+        Angular dan Svelte memakai Web Components seperti di bawah, dan caranya tetap bisa dipakai setelahnya.
       </P>
 
       <H2>Memasang dan contoh per framework</H2>
@@ -47,7 +49,7 @@ export default function FrameworkPaket() {
       <H2>Dukungan per komponen</H2>
       <P>
         Tabel ini dibuat dari <C>src/docs/frameworks.js</C>. Test memastikan isinya sama dengan elemen yang benar-benar
-        ada di paket Web Components dan komponen di paket Blazor, dan versi paketnya sama dengan file paketnya. Komponen
+        ada di paket Web Components, komponen di paket Vue dan Blazor, dan versi paketnya sama dengan file paketnya. Komponen
         yang belum ada di Web Components bisa dipakai di React dulu, atau ganti dengan yang paling dekat (mis.{' '}
         <C>{'<eui-input type="number">'}</C> untuk InputNumber).
       </P>

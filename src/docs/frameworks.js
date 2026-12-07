@@ -8,6 +8,7 @@
  * - WC_ELEMENTS lists exactly the elements defined in packages/wc/src (`X.define('eui-...')`), each with
  *   the file that defines it;
  * - BLAZOR_COMPONENTS lists exactly the public components in packages/blazor/src/Components;
+ * - VUE_COMPONENTS lists exactly the components exported by packages/vue/src/index.js (`components`);
  * - PACKAGES carries the same versions as the package.json files and the Blazor .csproj;
  * - every component id used here exists in src/docs/pages.js.
  *
@@ -19,6 +20,7 @@
 export const STATUS = {
   stable: { id: 'Stabil', en: 'Stable' },
   new: { id: 'Baru', en: 'New' },
+  next: { id: 'Berikutnya (belum dirilis)', en: 'Next (unreleased)' },
   planned: { id: 'Direncanakan', en: 'Planned' },
 };
 
@@ -32,7 +34,7 @@ export const PACKAGES = [
     name: '@klaveriuzent/essential-ui',
     label: 'React',
     registry: 'npm (GitHub Packages)',
-    version: '0.3.0',
+    version: '0.4.0',
     status: 'stable',
     file: 'package.json',
     what: { id: 'Semua komponen sebagai komponen React.', en: 'Every component as a React component.' },
@@ -42,7 +44,7 @@ export const PACKAGES = [
     name: '@klaveriuzent/essential-ui-core',
     label: 'Core',
     registry: 'npm (GitHub Packages)',
-    version: '0.3.0',
+    version: '0.4.0',
     status: 'stable',
     file: 'packages/core/package.json',
     what: {
@@ -55,7 +57,7 @@ export const PACKAGES = [
     name: '@klaveriuzent/essential-ui-wc',
     label: 'Web Components',
     registry: 'npm (GitHub Packages)',
-    version: '0.3.0',
+    version: '0.4.0',
     status: 'new',
     file: 'packages/wc/package.json',
     what: {
@@ -68,7 +70,7 @@ export const PACKAGES = [
     name: 'Klaveriuzent.EssentialUI.Blazor',
     label: 'Blazor',
     registry: 'NuGet (GitHub Packages)',
-    version: '0.3.0',
+    version: '0.4.0',
     status: 'new',
     file: 'packages/blazor/src/EssentialUI.Blazor.csproj',
     what: {
@@ -76,13 +78,25 @@ export const PACKAGES = [
       en: 'Typed Razor components (EuiButton, EuiTable, ...) over the Web Components.',
     },
   },
-  { id: 'vue', name: '-', label: 'Vue 3', registry: 'npm', version: '-', status: 'planned', what: { id: 'Paket khusus Vue 3. Sampai rilis: pakai Web Components.', en: 'A dedicated Vue 3 package. Until then: use the Web Components.' } },
+  {
+    id: 'vue',
+    name: '@klaveriuzent/essential-ui-vue',
+    label: 'Vue 3',
+    registry: 'npm (GitHub Packages)',
+    version: '0.4.0',
+    status: 'new',
+    file: 'packages/vue/package.json',
+    what: {
+      id: 'Komponen Vue 3 (EuiButton, EuiTable, ...) di atas Web Components, dengan v-model, slot bernama, event, tipe TypeScript, dan plugin. Untuk Vite dan Nuxt. Dirilis pertama kali di versi 0.4.0.',
+      en: 'Vue 3 components (EuiButton, EuiTable, ...) over the Web Components, with v-model, named slots, events, TypeScript types and a plugin. For Vite and Nuxt. First released in version 0.4.0.',
+    },
+  },
   { id: 'angular', name: '-', label: 'Angular', registry: 'npm', version: '-', status: 'planned', what: { id: 'Paket khusus Angular. Sampai rilis: pakai Web Components.', en: 'A dedicated Angular package. Until then: use the Web Components.' } },
   { id: 'svelte', name: '-', label: 'Svelte', registry: 'npm', version: '-', status: 'planned', what: { id: 'Paket khusus Svelte. Sampai rilis: pakai Web Components.', en: 'A dedicated Svelte package. Until then: use the Web Components.' } },
 ];
 
-/** Agreed order of the next dedicated packages. */
-export const ROADMAP = ['vue', 'angular', 'svelte'];
+/** Agreed order of the next dedicated packages (Vue shipped in 0.4.0): Angular, then Svelte. */
+export const ROADMAP = ['angular', 'svelte'];
 
 /** Which package to use for which stack (the decision table). `guide` = id in GUIDES. */
 export const STACKS = [
@@ -91,7 +105,7 @@ export const STACKS = [
   { stack: 'Blazor (Web App, Server, WebAssembly)', pkg: 'blazor', guide: 'blazor', note: { id: 'Komponen Razor bertipe, semua render mode.', en: 'Typed Razor components, every render mode.' } },
   { stack: 'ASP.NET Razor Pages / MVC', pkg: 'wc', guide: 'aspnet', note: { id: 'Elemen <eui-*> di file .cshtml; form dikirim biasa (post).', en: '<eui-*> elements in .cshtml files; forms post the usual way.' } },
   { stack: 'Angular', pkg: 'wc', guide: 'angular', note: { id: 'Web Components sampai paket Angular rilis.', en: 'Web Components until the Angular package ships.' } },
-  { stack: 'Vue 3 / Nuxt', pkg: 'wc', guide: 'vue', note: { id: 'Web Components sampai paket Vue rilis.', en: 'Web Components until the Vue package ships.' } },
+  { stack: 'Vue 3 / Nuxt', pkg: 'vue', guide: 'vue', note: { id: 'Komponen Vue dengan `v-model`, slot, dan event (paket khusus). Elemen <eui-*> langsung juga bisa.', en: 'Vue components with `v-model`, slots and events (dedicated package). The <eui-*> elements directly work too.' } },
   { stack: 'Svelte / SvelteKit', pkg: 'wc', guide: 'svelte', note: { id: 'Web Components sampai paket Svelte rilis.', en: 'Web Components until the Svelte package ships.' } },
   { stack: 'Solid, Qwik, Lit', pkg: 'wc', guide: 'web-components', note: { id: 'Web Components lewat bundler.', en: 'Web Components through a bundler.' } },
   { stack: 'HTMX, Alpine.js', pkg: 'wc', guide: 'html', note: { id: 'Web Components; elemen tetap jalan saat HTML diganti dari server.', en: 'Web Components; the elements keep working when the server swaps HTML in.' } },
@@ -146,13 +160,37 @@ export const BLAZOR_COMPONENTS = [
   { name: 'EuiConfigProvider', file: 'EuiConfigProvider.cs', component: 'configprovider' },
 ];
 
-/** The elements / Blazor components of a docs component id. */
+/** Every Vue component exported by packages/vue/src/index.js (`components`), the element it renders, and its docs component. */
+export const VUE_COMPONENTS = [
+  { name: 'EuiButton', tag: 'eui-button', component: 'button' },
+  { name: 'EuiTag', tag: 'eui-tag', component: 'tag' },
+  { name: 'EuiCheckableTag', tag: 'eui-checkable-tag', component: 'tag' },
+  { name: 'EuiBadge', tag: 'eui-badge', component: 'badge' },
+  { name: 'EuiAlert', tag: 'eui-alert', component: 'alert' },
+  { name: 'EuiCard', tag: 'eui-card', component: 'card' },
+  { name: 'EuiTabs', tag: 'eui-tabs', component: 'tabs' },
+  { name: 'EuiInput', tag: 'eui-input', component: 'input' },
+  { name: 'EuiInputPassword', tag: 'eui-input-password', component: 'input' },
+  { name: 'EuiInputSearch', tag: 'eui-input-search', component: 'input' },
+  { name: 'EuiTextarea', tag: 'eui-textarea', component: 'input' },
+  { name: 'EuiSelect', tag: 'eui-select', component: 'select' },
+  { name: 'EuiDatePicker', tag: 'eui-date-picker', component: 'datepicker' },
+  { name: 'EuiRangePicker', tag: 'eui-range-picker', component: 'datepicker' },
+  { name: 'EuiTable', tag: 'eui-table', component: 'table' },
+  { name: 'EuiModal', tag: 'eui-modal', component: 'modal' },
+  { name: 'EuiDrawer', tag: 'eui-drawer', component: 'drawer' },
+  { name: 'EuiConfigProvider', tag: 'eui-config-provider', component: 'configprovider' },
+];
+
+/** The elements / Blazor components / Vue components of a docs component id. */
 export const elementsOf = (componentId) => WC_ELEMENTS.filter((e) => e.component === componentId).map((e) => e.tag);
+export const vueOf = (componentId) => VUE_COMPONENTS.filter((c) => c.component === componentId).map((c) => c.name);
 export const blazorOf = (componentId) => BLAZOR_COMPONENTS.filter((c) => c.component === componentId).map((c) => c.name + (c.generic ? `<${c.generic}>` : ''));
 
 /**
  * Short, real usage per component for the "Use in other frameworks" block and the MCP server:
- * html = markup with the elements, js = optional script for events / methods, blazor = Razor.
+ * html = markup with the elements, js = optional script for events / methods, vue = Vue SFC (Vue package),
+ * blazor = Razor.
  */
 export const SNIPPETS = {
   button: {
@@ -162,6 +200,15 @@ export const SNIPPETS = {
     js: `document.querySelector('eui-button').addEventListener('click', () => {
   // a normal DOM click, like any button
 });`,
+    vue: `<EuiButton type="primary" icon="plus" @click="create">New request</EuiButton>
+<EuiButton html-type="submit" :loading="saving">Save</EuiButton>
+<EuiButton variant="filled" color="success" class="w-full">Approve</EuiButton>
+
+<script setup>
+import { ref } from 'vue';
+const saving = ref(false);
+const create = () => { /* a normal DOM click */ };
+</script>`,
     blazor: `<EuiButton Type="ButtonType.Primary" Icon="plus" OnClick="Create">New request</EuiButton>
 <EuiButton HtmlType="ButtonHtmlType.Submit" Loading="saving">Save</EuiButton>
 <EuiButton Variant="ButtonVariant.Filled" Color="success" Class="w-full">Approve</EuiButton>
@@ -178,6 +225,15 @@ export const SNIPPETS = {
     js: `// close is cancelable: preventDefault() keeps the tag
 document.querySelector('eui-tag[closable]').addEventListener('close', (e) => e.preventDefault());
 document.querySelector('eui-checkable-tag').addEventListener('change', (e) => console.log(e.detail.checked));`,
+    vue: `<EuiTag color="success">Approved</EuiTag>
+<EuiTag v-for="item in items" :key="item" closable @close="items.splice(items.indexOf(item), 1)">{{ item }}</EuiTag>
+<EuiCheckableTag v-model:checked="onlyOpen">Open orders only</EuiCheckableTag>
+
+<script setup>
+import { ref } from 'vue';
+const onlyOpen = ref(false);
+const items = ref(['Office chairs', 'Printer toner']);
+</script>`,
     blazor: `<EuiTag Color="success">Approved</EuiTag>
 @foreach (var item in items)
 {
@@ -196,6 +252,9 @@ document.querySelector('eui-checkable-tag').addEventListener('change', (e) => co
 </eui-badge>
 <eui-badge count="120" overflow-count="99"></eui-badge>
 <eui-badge dot color="success"><span>Approvals</span></eui-badge>`,
+    vue: `<EuiBadge :count="5"><EuiButton icon="bell" aria-label="Notifications" /></EuiBadge>
+<EuiBadge :count="120" :overflow-count="99" />
+<EuiBadge dot color="success"><span>Approvals</span></EuiBadge>`,
     blazor: `<EuiBadge Count="5"><EuiButton Icon="bell" AriaLabel="Notifications" /></EuiBadge>
 <EuiBadge Count="120" OverflowCount="99" />
 <EuiBadge CountText="New" Color="success" />`,
@@ -207,6 +266,16 @@ document.querySelector('eui-checkable-tag').addEventListener('change', (e) => co
   <span slot="description">Office chairs: 92% of the yearly budget.</span>
   <eui-button slot="action" size="small">Details</eui-button>
 </eui-alert>`,
+    vue: `<EuiAlert type="success" message="Purchase order sent to PT Alfa Jaya" show-icon />
+<EuiAlert v-if="showBudget" type="warning" message="Budget almost used up" closable @close="showBudget = false">
+  <template #description>Office chairs: 92% of the yearly budget.</template>
+  <template #action><EuiButton size="small">Details</EuiButton></template>
+</EuiAlert>
+
+<script setup>
+import { ref } from 'vue';
+const showBudget = ref(true);
+</script>`,
     blazor: `@if (showBudget)
 {
     <EuiAlert Type="AlertType.Warning" Message="Budget almost used up" Closable OnClose="() => showBudget = false">
@@ -228,6 +297,21 @@ document.querySelector('eui-checkable-tag').addEventListener('change', (e) => co
 </eui-card>`,
     js: `// the card shows its loading look until the promise settles
 document.querySelector('eui-card').addEventListener('reload', (e) => e.detail.waitUntil(fetchRows()));`,
+    vue: `<EuiCard title="Purchase request PR-0012" variant="outlined" :tools="['collapse', 'reload']"
+         v-model:collapsed="folded" @reload="(detail) => detail.waitUntil(fetchRows())">
+  <template #extra><a href="/pr/12">Open</a></template>
+  Office chairs, 12 pcs, for CV Beta Mandiri.
+  <template #actions>
+    <EuiButton type="text">Approve</EuiButton>
+    <EuiButton type="text" danger>Reject</EuiButton>
+  </template>
+</EuiCard>
+
+<script setup>
+import { ref } from 'vue';
+const folded = ref(false);
+const fetchRows = () => new Promise((resolve) => setTimeout(resolve, 500));
+</script>`,
     blazor: `<EuiCard Title="Purchase request PR-0012" Variant="CardVariant.Outlined"
          Tools="[CardTool.Collapse, CardTool.Reload]" @bind-Collapsed="folded"
          OnReload="Reload" Loading="loading">
@@ -251,6 +335,17 @@ document.querySelector('eui-card').addEventListener('reload', (e) => e.detail.wa
   <eui-button slot="extra" size="small">Export</eui-button>
 </eui-tabs>`,
     js: `document.querySelector('eui-tabs').addEventListener('change', (e) => console.log(e.detail.activeKey));`,
+    vue: `<EuiTabs :items="tabs" v-model:activeKey="active">
+  <template #general>Requester, cost center, ...</template>
+  <template #items>Office chairs, printer toner, ...</template>
+  <template #extra><EuiButton size="small">Export</EuiButton></template>
+</EuiTabs>
+
+<script setup>
+import { ref } from 'vue';
+const active = ref('general');
+const tabs = [{ key: 'general', label: 'General' }, { key: 'items', label: 'Items', icon: 'list' }];
+</script>`,
     blazor: `<EuiTabs Items="tabs" @bind-ActiveKey="active">
     <EuiTabPane Key="general">Requester, cost center, ...</EuiTabPane>
     <EuiTabPane Key="items">Office chairs, printer toner, ...</EuiTabPane>
@@ -270,6 +365,20 @@ document.querySelector('eui-card').addEventListener('reload', (e) => e.detail.wa
 vendor.addEventListener('input', (e) => console.log(e.detail.value)); // every keystroke
 vendor.addEventListener('change', (e) => console.log(e.detail.value)); // on blur
 document.querySelector('eui-input-search').addEventListener('search', (e) => find(e.detail.value));`,
+    vue: `<EuiInput v-model="vendor" name="vendor" placeholder="Vendor name" allow-clear />
+<EuiInputPassword v-model="password" name="password" required />
+<EuiInputSearch enter-button="Search" placeholder="Order number" :loading="searching" @search="(detail) => find(detail.value)" />
+<!-- .lazy: updates on change (blur) instead of every keystroke -->
+<EuiTextarea v-model.lazy="note" :rows="3" show-count :max-length="200" />
+
+<script setup>
+import { ref } from 'vue';
+const vendor = ref('');
+const password = ref('');
+const note = ref('');
+const searching = ref(false);
+const find = (text) => { /* ... */ };
+</script>`,
     blazor: `<EuiInput @bind-Value="vendor" Name="vendor" Placeholder="Vendor name" AllowClear />
 <EuiInputPassword @bind-Value="password" Name="password" Required />
 <EuiInputSearch EnterButtonText="Search" OnSearch="Find" Loading="searching" />
@@ -291,6 +400,17 @@ document.querySelector('eui-input-search').addEventListener('search', (e) => fin
 </eui-select>`,
     js: `document.querySelector('eui-select[name="vendor"]')
   .addEventListener('change', (e) => console.log(e.detail.value, e.detail.option));`,
+    vue: `<EuiSelect v-model="vendorId" :options="vendors" name="vendorId" placeholder="Choose a vendor" allow-clear
+           @change="(detail) => console.log(detail.option)" />
+<EuiSelect v-model="units" :options="unitOptions" mode="multiple" />
+
+<script setup>
+import { ref } from 'vue';
+const vendorId = ref(null);
+const units = ref([]);
+const vendors = [{ value: 'alfa', label: 'PT Alfa Jaya' }, { value: 'beta', label: 'CV Beta Mandiri' }];
+const unitOptions = [{ value: 'pcs', label: 'Pieces' }, { label: 'Packs', options: [{ value: 'box', label: 'Box' }] }];
+</script>`,
     blazor: `<EuiSelect Options="vendors" @bind-Value="vendorId" Name="vendorId" AllowClear />
 <EuiSelect Options="units" Multiple @bind-Values="chosenUnits" />
 
@@ -308,6 +428,16 @@ document.querySelector('eui-input-search').addEventListener('search', (e) => fin
 <eui-range-picker name="range" presets></eui-range-picker>`,
     js: `document.querySelector('eui-date-picker').addEventListener('change', (e) => console.log(e.detail.value)); // 'YYYY-MM-DD' or null
 document.querySelector('eui-range-picker').addEventListener('change', (e) => console.log(e.detail.value)); // [start, end] or null`,
+    vue: `<EuiDatePicker v-model="deliveryDate" name="deliveryDate" min="2026-01-01" />
+<EuiDatePicker v-model="period" picker="month" />
+<EuiRangePicker v-model="range" name="range" presets />
+
+<script setup>
+import { ref } from 'vue';
+const deliveryDate = ref('2026-03-15'); // 'YYYY-MM-DD' or null
+const period = ref(null);
+const range = ref(null); // [start, end] or null
+</script>`,
     blazor: `<EuiDatePicker @bind-Value="deliveryDate" Name="deliveryDate" Min="2026-01-01" />
 <EuiRangePicker @bind-Value="period" Name="period" ShowPresets />
 
@@ -332,6 +462,21 @@ table.columns = [
 table.rowSelection = { type: 'checkbox' };
 table.addEventListener('selection-change', (e) => console.log(e.detail.selectedRowKeys));
 table.addEventListener('row-click', (e) => open(e.detail.record.no));`,
+    vue: `<EuiTable row-key="no" :columns="columns" :data-source="rows" :row-selection="{ type: 'checkbox' }"
+          v-model:selectedRowKeys="selected" @row-click="(detail) => open(detail.record.no)" />
+
+<script setup>
+import { ref } from 'vue';
+const selected = ref([]);
+const rows = [{ no: 'PO-001', vendor: 'PT Alfa Jaya', amount: 3000 }, { no: 'PO-002', vendor: 'CV Beta Mandiri', amount: 1250 }];
+const columns = [
+  { title: 'Number', dataIndex: 'no', sorter: true },
+  { title: 'Vendor', dataIndex: 'vendor' },
+  // functions work here: data props are set as properties
+  { title: 'Amount', dataIndex: 'amount', align: 'right', render: (value) => value.toLocaleString('id-ID') },
+];
+const open = (no) => { /* ... */ };
+</script>`,
     blazor: `<EuiTable DataSource="rows" ItemTypeInfo="AppJson.Default.OrderRow" Columns="columns" RowKey="no"
           SelectionType="TableSelectionType.Checkbox" @bind-SelectedRowKeys="selected"
           OnRowClick="e => Open(e.Record)" />
@@ -370,6 +515,27 @@ dialog.addEventListener('ok', (e) => e.detail.waitUntil(fetch('/api/pr/12/approv
 
 // without markup, like Modal.confirm in React
 modal.confirm({ title: 'Delete draft?', content: 'PR-0012 will be removed.', onOk: () => removeDraft() });`,
+    vue: `<EuiButton type="primary" @click="open = true">Approve</EuiButton>
+<!-- v-model:open: Cancel, x, mask and Esc set open to false; with @ok the app closes after saving -->
+<EuiModal v-model:open="open" title="Approve request" ok-text="Approve" :confirm-loading="saving" @ok="approve">
+  Approve purchase request PR-0012 for office chairs?
+</EuiModal>
+
+<script setup>
+import { ref } from 'vue';
+import { confirm } from '@klaveriuzent/essential-ui-vue';
+
+const open = ref(false);
+const saving = ref(false);
+async function approve() {
+  saving.value = true;
+  await fetch('/api/pr/12/approve', { method: 'POST' });
+  saving.value = false;
+  open.value = false;
+}
+// without markup:
+const removeDraft = () => confirm({ title: 'Delete draft?', content: 'PR-0012 will be removed.', onOk: () => { /* ... */ } });
+</script>`,
     blazor: `<EuiButton OnClick="() => open = true">Approve</EuiButton>
 <EuiModal @bind-Open="open" Title="Approve request" OkText="Approve" OnOk="Approve" ConfirmLoading="saving">
     Approve purchase request PR-0012 for office chairs?
@@ -394,6 +560,16 @@ modal.confirm({ title: 'Delete draft?', content: 'PR-0012 will be removed.', onO
     js: `const drawer = document.getElementById('vendor');
 drawer.show(); // or set drawer.open = true; close() / Esc / mask closes it
 drawer.addEventListener('close', (e) => console.log(e.detail.trigger)); // 'close' | 'mask' | 'escape'`,
+    vue: `<EuiButton @click="details = true">Vendor details</EuiButton>
+<EuiDrawer v-model:open="details" title="Vendor details" size="large">
+  <template #extra><EuiButton type="primary">Edit</EuiButton></template>
+  CV Beta Mandiri, office chairs and printer toner.
+</EuiDrawer>
+
+<script setup>
+import { ref } from 'vue';
+const details = ref(false);
+</script>`,
     blazor: `<EuiButton OnClick="() => details = true">Vendor details</EuiButton>
 <EuiDrawer @bind-Open="details" Title="Vendor details" Size="DrawerSize.Large">
     <ExtraContent><EuiButton Type="ButtonType.Primary">Edit</EuiButton></ExtraContent>
@@ -413,6 +589,12 @@ import { idID } from '@klaveriuzent/essential-ui-core';
 
 // app-wide; a provider sits on top of it, and attributes on an element still win
 configure({ theme: { primary: '#7c3aed' }, locale: idID, componentSize: 'small' });`,
+    vue: `<EuiConfigProvider :theme="{ primary: '#7c3aed', borderRadius: 8 }" :components="{ Button: { shape: 'round' } }">
+  <EuiButton type="primary">Uses the purple theme</EuiButton>
+</EuiConfigProvider>
+
+<!-- app-wide, in main.js: the plugin options go to configure()
+  app.use(EssentialUI, { theme: { primary: '#7c3aed' }, locale: idID, componentSize: 'small' }); -->`,
     blazor: `<EuiConfigProvider Theme="theme" ComponentSize="EuiSize.Small">
     <EuiButton Type="ButtonType.Primary">Uses the purple theme</EuiButton>
 </EuiConfigProvider>
@@ -932,51 +1114,147 @@ export class NewRequestComponent {
 
   vue: {
     title: 'Vue 3 / Nuxt',
-    pkg: 'wc',
-    install: WC_INSTALL,
+    pkg: 'vue',
+    install: `${NPMRC}
+
+# brings @klaveriuzent/essential-ui-wc with it; Vue 3.4+ is a peer dependency
+npm install @klaveriuzent/essential-ui-vue`,
     steps: [
       {
-        text: { id: 'Beri tahu Vue bahwa tag `eui-*` adalah elemen biasa, di `vite.config.js`:', en: 'Tell Vue that `eui-*` tags are custom elements, in `vite.config.js`:' },
-        code: `import vue from '@vitejs/plugin-vue';
+        text: {
+          id: 'Di `main.js`: pasang plugin-nya (semua komponen `Eui*` langsung terdaftar, dan opsinya diteruskan ke `configure()`: tema, prop bawaan per komponen, bahasa, ukuran), lalu muat CSS-nya sekali. Tidak perlu mengatur `compilerOptions.isCustomElement`:',
+          en: 'In `main.js`: install the plugin (every `Eui*` component is registered, and its options go to `configure()`: theme, default props per component, locale, size), then load the CSS once. No `compilerOptions.isCustomElement` needed:',
+        },
+        code: `import { createApp } from 'vue';
+import EssentialUI from '@klaveriuzent/essential-ui-vue';
+import '@klaveriuzent/essential-ui-wc/style.css';
+import App from './App.vue';
 
-export default {
-  plugins: [vue({ template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('eui-') } } })],
-};
-// Nuxt: nuxt.config.ts -> vue: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('eui-') } }`,
+createApp(App).use(EssentialUI, { theme: { primary: '#7c3aed' }, componentSize: 'middle' }).mount('#app');
+
+// Tailwind v4 app instead of style.css, in the main CSS:
+//   @import "tailwindcss";
+//   @import "@klaveriuzent/essential-ui-wc/tailwind.css";
+// Without the plugin, import only what you use: import { EuiButton, EuiInput } from '@klaveriuzent/essential-ui-vue';`,
         lang: 'js',
       },
-      { text: { id: 'Impor sekali di `main.js`:', en: 'Import once in `main.js`:' }, code: WC_IMPORT, lang: 'js' },
       {
         text: {
-          id: 'Vue mengisi properti bila elemen punya properti itu; `.prop` memaksanya. Event dibaca dari `$event.detail`:',
-          en: 'Vue sets a property when the element has it; `.prop` forces it. Read events from `$event.detail`:',
+          id: 'Komponen SFC dengan `v-model`, slot bernama, dan event. Event memberi `(detail, event)`:',
+          en: 'An SFC with `v-model`, named slots and events. Events give `(detail, event)`:',
         },
         code: `<script setup>
 import { ref } from 'vue';
+
 const vendor = ref('');
 const unit = ref(null);
+const active = ref('general');
+const confirmOpen = ref(false);
 const units = [{ value: 'pcs', label: 'Pieces' }, { value: 'box', label: 'Box' }];
+const tabs = [{ key: 'general', label: 'General' }, { key: 'items', label: 'Items' }];
+
+function onUnit(detail, event) {
+  console.log(detail.value, detail.option, event.type);
+}
+async function save() {
+  await fetch('/api/requests', { method: 'POST', body: JSON.stringify({ vendor: vendor.value, unit: unit.value }) });
+  confirmOpen.value = false; // with @ok, the app closes the modal after saving
+}
 </script>
 
 <template>
-  <eui-input :value="vendor" placeholder="Vendor name" allow-clear
-    @input="vendor = $event.detail.value"></eui-input>
-  <eui-select :options.prop="units" :value="unit" @change="unit = $event.detail.value"></eui-select>
-  <p>{{ vendor }} / {{ unit }}</p>
+  <EuiCard title="New purchase request">
+    <template #extra>
+      <EuiButton type="primary" @click="confirmOpen = true">Save</EuiButton>
+    </template>
+    <EuiTabs :items="tabs" v-model:activeKey="active">
+      <template #general>
+        <EuiInput v-model="vendor" placeholder="Vendor name" allow-clear />
+        <EuiSelect v-model="unit" :options="units" placeholder="Unit" @change="onUnit" />
+      </template>
+      <template #items>Office chairs, printer toner, ...</template>
+    </EuiTabs>
+  </EuiCard>
+
+  <EuiModal v-model:open="confirmOpen" title="Save request?" ok-text="Save" @ok="save">
+    Save the request for {{ vendor || 'PT Alfa Jaya' }}?
+  </EuiModal>
 </template>`,
         lang: 'vue',
       },
+      {
+        text: {
+          id: 'Nuxt: daftarkan plugin-nya di file plugin Nuxt, dan CSS-nya di `nuxt.config.ts`. Di server, komponen ditulis sebagai tag `<eui-*>` beserta atribut biasanya (teks, angka, boolean); di browser elemennya hidup dan data berupa objek / array / fungsi ikut diisi:',
+          en: 'Nuxt: register the plugin in a Nuxt plugin file, and the CSS in `nuxt.config.ts`. On the server the components render as `<eui-*>` tags with their plain attributes (text, numbers, booleans); in the browser the elements come alive and object / array / function data is set:',
+        },
+        code: `// plugins/essential-ui.ts
+import EssentialUI from '@klaveriuzent/essential-ui-vue';
+
+export default defineNuxtPlugin((nuxtApp) => {
+  nuxtApp.vueApp.use(EssentialUI, { theme: { primary: '#7c3aed' } });
+});
+
+// nuxt.config.ts
+export default defineNuxtConfig({
+  css: ['@klaveriuzent/essential-ui-wc/style.css'],
+});`,
+        lang: 'ts',
+      },
+      {
+        text: {
+          id: 'Atau pakai elemen <eui-*> langsung, tanpa paket Vue (paket Web Components saja). Beri tahu Vue bahwa tag `eui-*` adalah elemen biasa, isi data lewat properti, dan baca event dari `$event.detail`; `v-model` tidak bisa di sini:',
+          en: 'Or use the <eui-*> elements directly, without the Vue package (the Web Components package only). Tell Vue that `eui-*` tags are custom elements, set data through properties and read events from `$event.detail`; `v-model` does not work here:',
+        },
+        code: `// vite.config.js (Nuxt: nuxt.config.ts -> vue: { compilerOptions: { ... } })
+vue({ template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('eui-') } } })
+
+// main.js
+import '@klaveriuzent/essential-ui-wc';
+import '@klaveriuzent/essential-ui-wc/style.css';
+
+<!-- template -->
+<eui-input :value="vendor" placeholder="Vendor name" @input="vendor = $event.detail.value"></eui-input>
+<eui-select :options.prop="units" :value="unit" @change="unit = $event.detail.value"></eui-select>`,
+        lang: 'js',
+      },
     ],
     notes: [
-      { id: '`v-model` tidak didukung pada elemen <eui-*>: pakai `:value` + `@input` (setiap ketikan) atau `@change` (saat selesai). Bisa dibungkus sekali dalam komponen Vue kecil yang punya `v-model` sendiri.', en: '`v-model` is not supported on <eui-*> elements: use `:value` + `@input` (every keystroke) or `@change` (when committed). You can wrap that once in a small Vue component with its own `v-model`.' },
-      { id: 'Event ber-tanda hubung: `@open-change`, `@row-click`, `@press-enter`.', en: 'Dashed events: `@open-change`, `@row-click`, `@press-enter`.' },
-      { id: 'Nuxt SSR: impor paketnya aman di server, mis. dari plugin `plugins/essential-ui.client.ts`.', en: 'Nuxt SSR: importing the package is safe on the server, e.g. from a `plugins/essential-ui.client.ts` plugin.' },
+      {
+        id: 'Paket Vue dirilis pertama kali di versi 0.4.0. Elemen <eui-*> langsung (langkah terakhir) juga tetap bisa dipakai, mis. untuk elemen yang belum punya komponen Vue.',
+        en: 'The Vue package was first released in version 0.4.0. Using the <eui-*> elements directly (the last step) keeps working too, e.g. for elements without a Vue component yet.',
+      },
+      {
+        id: '`v-model`: Input, InputPassword, InputSearch, dan Textarea berubah setiap ketikan (`v-model.lazy` = saat selesai / change); Select, DatePicker, dan RangePicker saat nilai dipilih. Lainnya: `v-model:open` (Modal, Drawer), `v-model:activeKey` (Tabs), `v-model:checked` (CheckableTag), `v-model:collapsed` (Card), `v-model:selectedRowKeys` (Table).',
+        en: '`v-model`: Input, InputPassword, InputSearch and Textarea update on every keystroke (`v-model.lazy` = when committed / change); Select, DatePicker and RangePicker when a value is picked. Others: `v-model:open` (Modal, Drawer), `v-model:activeKey` (Tabs), `v-model:checked` (CheckableTag), `v-model:collapsed` (Card), `v-model:selectedRowKeys` (Table).',
+      },
+      {
+        id: '`v-model:open` di Modal / Drawer: tombol Batal, ×, klik mask, dan Esc mengubah state-nya menjadi `false`, dan elemen tidak menutup sendiri (state yang menentukan). Kalau ada `@ok`, modal tetap terbuka sampai aplikasi selesai menyimpan lalu mengisi `false`.',
+        en: '`v-model:open` on Modal / Drawer: Cancel, ×, a mask click and Esc set the state to `false`, and the element does not close by itself (the state decides). With an `@ok` listener the modal stays open until the app has saved and sets it to `false`.',
+      },
+      {
+        id: 'Event: `@change="(detail, event) => ..."`, nama ber-tanda hubung ditulis apa adanya (`@open-change`, `@row-click`, `@press-enter`). `event.preventDefault()` tetap bisa untuk event yang bisa dibatalkan (mis. `@close` pada tag). `@click` pada `EuiButton` adalah klik DOM biasa.',
+        en: 'Events: `@change="(detail, event) => ..."`, dashed names as they are (`@open-change`, `@row-click`, `@press-enter`). `event.preventDefault()` still works for cancelable events (e.g. `@close` on a tag). `@click` on `EuiButton` is the normal DOM click.',
+      },
+      {
+        id: 'Prop sama dengan tabel API (`allow-clear` atau `allowClear`). Nilai biasa (teks, angka, boolean) ditulis sebagai atribut, jadi ikut di HTML dari server; objek, array, dan fungsi diisi sebagai properti, jadi `render` kolom tabel bisa dipakai. `class`, `style`, `id`, dan `aria-*` diteruskan ke elemennya.',
+        en: 'Props match the API tables (`allow-clear` or `allowClear`). Plain values (text, numbers, booleans) are written as attributes, so they are in the server-rendered HTML; objects, arrays and functions are set as properties, so a table column `render` works. `class`, `style`, `id` and `aria-*` pass through to the element.',
+      },
+      {
+        id: 'Slot bernama Vue menjadi bagian elemen: `<template #title>`, `#extra`, `#footer`, `#actions`, dan key tab (`#general`). Slot default menjadi isi utama.',
+        en: 'Named Vue slots become the element parts: `<template #title>`, `#extra`, `#footer`, `#actions`, and tab keys (`#general`). The default slot is the main content.',
+      },
+      {
+        id: 'TypeScript: tipe props, event, dan `v-model` ikut di paketnya. `ref` pada komponen memberi `el` (elemen <eui-*>), `focus()`, dan `blur()`.',
+        en: 'TypeScript: types for props, events and `v-model` ship with the package. A `ref` on a component gives `el` (the <eui-*> element), `focus()` and `blur()`.',
+      },
     ],
     cheat: [
-      'Set `compilerOptions.isCustomElement: (tag) => tag.startsWith(\'eui-\')`.',
-      '`:options="units"` sets the property when it exists; `:options.prop` forces it.',
-      'Events: `@change="v = $event.detail.value"`; dashed names as is: `@open-change`.',
-      'No `v-model`: use `:value` + `@input` / `@change`.',
+      '`app.use(EssentialUI, options)` (options → `configure()`), or `import { EuiButton, ... } from \'@klaveriuzent/essential-ui-vue\'`; CSS: `@klaveriuzent/essential-ui-wc/style.css`. No `isCustomElement` needed.',
+      'Props as in the API tables (`allow-clear` / `allowClear`); data with `:options="units"`, `:columns="columns"` (functions allowed).',
+      '`v-model` on Input / InputPassword / InputSearch / Textarea (per keystroke, `.lazy` = on change) and Select / DatePicker / RangePicker (on change); `v-model:open`, `v-model:activeKey`, `v-model:checked`, `v-model:collapsed`, `v-model:selectedRowKeys`.',
+      'Events: `@change="(detail, event) => ..."`; dashed names as is: `@open-change`, `@row-click`.',
+      'Named content: `<template #title>`, `#extra`, `#footer`, tab keys (`#general`).',
+      'Nuxt: register the plugin in `plugins/essential-ui.ts`; tags render on the server with their plain attributes and come alive on the client.',
     ],
   },
 
@@ -1065,7 +1343,7 @@ export const FRAMEWORK_TARGETS = {
   'web-components': 'wc',
   html: 'wc',
   angular: 'wc',
-  vue: 'wc',
+  vue: 'vue',
   svelte: 'wc',
   blazor: 'blazor',
 };
@@ -1074,5 +1352,5 @@ export const FRAMEWORKS = Object.keys(FRAMEWORK_TARGETS);
 /** Plain text of a { id, en } value. */
 export const tr = (value, lang) => (value && typeof value === 'object' && !Array.isArray(value) && 'en' in value ? value[lang] : value);
 
-/** Support of one docs component: { react: true, wc: [tags], blazor: [names] }. */
-export const supportOf = (componentId) => ({ react: true, wc: elementsOf(componentId), blazor: blazorOf(componentId) });
+/** Support of one docs component: { react: true, wc: [tags], vue: [names], blazor: [names] }. */
+export const supportOf = (componentId) => ({ react: true, wc: elementsOf(componentId), vue: vueOf(componentId), blazor: blazorOf(componentId) });

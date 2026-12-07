@@ -134,6 +134,15 @@ export class EuiElement extends Base {
     if (!this.hasAttribute('data-eui-host')) this.setAttribute('data-eui-host', '');
     live.add(this);
     if (!this._ready) {
+      // Properties set before the element was defined (a framework rendered it before this script
+      // loaded) are own properties of the instance that hide the class accessors: move them over.
+      const all = { ...BASE_PROPS, .../** @type {typeof EuiElement} */ (this.constructor).props };
+      for (const name of Object.keys(all)) {
+        if (!Object.prototype.hasOwnProperty.call(this, name)) continue;
+        const value = /** @type {any} */ (this)[name];
+        delete (/** @type {any} */ (this)[name]);
+        /** @type {any} */ (this)[name] = value;
+      }
       // first connection: take the children written inside the element
       const initial = [...this.childNodes].filter((n) => !this._managed.has(n));
       this._ready = true;

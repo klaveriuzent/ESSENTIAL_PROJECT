@@ -56,11 +56,15 @@ export default function Introduction() {
         </li>
         <li>
           <b>Web Components</b> (<C>@klaveriuzent/essential-ui-wc</C>): <C>{'<eui-*>'}</C> elements for plain HTML,
-          server-rendered pages (ASP.NET, Laravel, Django), Angular, Vue and Svelte. New, ships with the next release.
+          server-rendered pages (ASP.NET, Laravel, Django), Angular, Vue and Svelte. Since version 0.3.0.
         </li>
         <li>
-          <b>Blazor</b> (<C>Klaveriuzent.EssentialUI.Blazor</C>): typed Razor components over the Web Components. New,
-          ships with the next release.
+          <b>Blazor</b> (<C>Klaveriuzent.EssentialUI.Blazor</C>): typed Razor components over the Web Components. Since
+          version 0.3.0.
+        </li>
+        <li>
+          <b>Vue 3</b> (<C>@klaveriuzent/essential-ui-vue</C>): Vue components over the Web Components, with{' '}
+          <C>v-model</C>, named slots and events, Nuxt included. Since version 0.4.0.
         </li>
       </UL>
       <P>
@@ -70,8 +74,8 @@ export default function Introduction() {
       </P>
       <UL>
         <li>
-          <b>Dedicated Vue 3, Angular and Svelte packages</b>, in that order. Until then those frameworks use the Web
-          Components.
+          <b>Dedicated Angular and Svelte packages</b>, in that order, after the Vue package. Until then those frameworks
+          use the Web Components.
         </li>
         <li>
           <b>Calling APIs.</b> Built-in functions for calling endpoints: sending GET, POST, and other requests, adding
@@ -129,6 +133,11 @@ export default function Introduction() {
       <P>
         I built this project with AI assistance. AI speeds up writing the code; design decisions, review, and the
         project's direction stay with me.
+      </P>
+      <P>
+        Credit to <b>Claude Opus 5.5</b> by Anthropic, which helped write the code, tests and documentation of this
+        project: from the React components, the core, Web Components, Blazor and Vue packages to the security review
+        and the release workflow.
       </P>
       <P>
         For documentation, I considered Storybook, but it felt like more than this project needed. So I built a

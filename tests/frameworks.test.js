@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { BLAZOR_COMPONENTS, GUIDE_ORDER, GUIDES, NEAREST, PACKAGES, ROADMAP, SNIPPETS, STACKS, STATUS, WC_ELEMENTS, elementsOf } from '../src/docs/frameworks.js';
+import { BLAZOR_COMPONENTS, FRAMEWORK_TARGETS, GUIDE_ORDER, GUIDES, NEAREST, PACKAGES, ROADMAP, SNIPPETS, STACKS, STATUS, VUE_COMPONENTS, WC_ELEMENTS, elementsOf } from '../src/docs/frameworks.js';
 import { pages } from '../src/docs/pages.js';
 
 const root = new URL('../', import.meta.url);
@@ -47,6 +47,20 @@ describe('frameworks.js', () => {
     }
   });
 
+  it('lists exactly the Vue components exported by packages/vue/src/index.js, each with the element it renders', async () => {
+    const { components } = await import('../packages/vue/src/index.js');
+    assert.deepEqual(VUE_COMPONENTS.map((c) => c.name).sort(), Object.keys(components).sort());
+    for (const c of VUE_COMPONENTS) {
+      assert.equal(c.tag, components[c.name].__eui.tag, `${c.name} renders ${components[c.name].__eui.tag}`);
+      assert.ok(WC_ELEMENTS.some((e) => e.tag === c.tag && e.component === c.component), `${c.name}: ${c.tag} belongs to ${c.component}`);
+    }
+    const vue = PACKAGES.find((p) => p.id === 'vue');
+    assert.equal(vue.file, 'packages/vue/package.json');
+    assert.equal(vue.version, JSON.parse(read('packages/vue/package.json')).version);
+    assert.equal(FRAMEWORK_TARGETS.vue, 'vue');
+    assert.equal(GUIDES.vue.pkg, 'vue');
+  });
+
   it('carries the versions of the package files', () => {
     for (const p of PACKAGES) {
       assert.ok(STATUS[p.status], `${p.id}: unknown status ${p.status}`);
@@ -60,7 +74,9 @@ describe('frameworks.js', () => {
       if (p.file.endsWith('.json')) assert.equal(p.name, JSON.parse(text).name);
       else assert.equal(p.name, text.match(/<PackageId>([^<]+)<\/PackageId>/)[1]);
     }
-    assert.deepEqual(ROADMAP, PACKAGES.filter((p) => p.status === 'planned').map((p) => p.id));
+    // the roadmap: packages in the repository but not released yet ('next'), then the planned ones
+    assert.deepEqual(ROADMAP, PACKAGES.filter((p) => p.status === 'next' || p.status === 'planned').map((p) => p.id));
+    assert.deepEqual(Object.keys(STATUS).sort(), ['new', 'next', 'planned', 'stable']);
   });
 
   it('only names components that exist, and every component with a port has snippets', () => {
@@ -71,6 +87,9 @@ describe('frameworks.js', () => {
       // the markup uses the component's own elements, the Razor its own components
       for (const tag of elementsOf(id)) if (!s.html.includes(`<${tag}`)) assert.ok(s.js?.includes(tag), `${id}: ${tag} not shown`);
       for (const c of BLAZOR_COMPONENTS.filter((b) => b.component === id)) assert.ok(s.blazor.includes(`<${c.name}`), `${id}: ${c.name} not shown`);
+      // the Vue SFC uses the Vue components, not the raw elements
+      for (const c of VUE_COMPONENTS.filter((v) => v.component === id)) assert.ok(s.vue?.includes(`<${c.name}`), `${id}: ${c.name} not shown in the Vue snippet`);
+      assert.ok(!/<eui-/.test(s.vue ?? ''), `${id}: <eui-*> tags in the Vue snippet`);
       assert.ok(!/<[A-Z]\w+/.test(s.html.replace(/<eui-/g, '')), `${id}: React tags in the HTML snippet`);
     }
     for (const [id, n] of Object.entries(NEAREST)) {

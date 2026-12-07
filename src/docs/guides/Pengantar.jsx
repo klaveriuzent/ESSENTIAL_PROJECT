@@ -58,11 +58,15 @@ export default function Pengantar() {
         </li>
         <li>
           <b>Web Components</b> (<C>@klaveriuzent/essential-ui-wc</C>): elemen <C>{'<eui-*>'}</C> untuk HTML biasa,
-          halaman dari server (ASP.NET, Laravel, Django), Angular, Vue, dan Svelte. Baru, ikut rilis berikutnya.
+          halaman dari server (ASP.NET, Laravel, Django), Angular, Vue, dan Svelte. Sejak versi 0.3.0.
         </li>
         <li>
-          <b>Blazor</b> (<C>Klaveriuzent.EssentialUI.Blazor</C>): komponen Razor bertipe di atas Web Components. Baru,
-          ikut rilis berikutnya.
+          <b>Blazor</b> (<C>Klaveriuzent.EssentialUI.Blazor</C>): komponen Razor bertipe di atas Web Components. Sejak
+          versi 0.3.0.
+        </li>
+        <li>
+          <b>Vue 3</b> (<C>@klaveriuzent/essential-ui-vue</C>): komponen Vue di atas Web Components, dengan{' '}
+          <C>v-model</C>, slot bernama, dan event, juga untuk Nuxt. Sejak versi 0.4.0.
         </li>
       </UL>
       <P>
@@ -72,8 +76,8 @@ export default function Pengantar() {
       </P>
       <UL>
         <li>
-          <b>Paket khusus Vue 3, Angular, dan Svelte</b>, dengan urutan itu. Sampai rilis, framework tersebut memakai
-          Web Components.
+          <b>Paket khusus Angular dan Svelte</b>, dengan urutan itu, setelah paket Vue. Sampai rilis, framework tersebut
+          memakai Web Components.
         </li>
         <li>
           <b>Pemanggilan API.</b> Fungsi bawaan untuk memanggil endpoint: mengirim permintaan GET, POST, dan lainnya,
@@ -131,6 +135,10 @@ export default function Pengantar() {
       <P>
         Saya membangun project ini dengan bantuan AI. AI mempercepat penulisan kode, sedangkan keputusan desain,
         pengecekan, dan arah project tetap saya yang menentukan.
+      </P>
+      <P>
+        Kredit untuk <b>Claude Opus 5.5</b> dari Anthropic, yang membantu menulis kode, tes, dan dokumentasi project ini:
+        dari komponen React, paket inti, Web Components, Blazor, dan Vue, sampai pemeriksaan keamanan dan alur rilisnya.
       </P>
       <P>
         Untuk dokumentasi, saya sempat mempertimbangkan Storybook, tetapi rasanya terlalu besar untuk kebutuhan ini.

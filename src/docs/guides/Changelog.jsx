@@ -3,7 +3,7 @@
  * read at build time (Vite ?raw), so the page always shows what the file says.
  */
 import { useMemo, useState } from 'react';
-import { Button, Card, Col, Empty, ExternalLinkIcon, HistoryIcon, Input, Radio, Row, Statistic, Tag } from '@/components';
+import { Button, Card, Col, Empty, ExternalLinkIcon, Input, Radio, Row, Statistic, Tag } from '@/components';
 import changelogText from '../../../CHANGELOG.md?raw';
 import { useLang } from '../i18n.jsx';
 import { parseChangelog, inlineTokens } from './changelogParse.js';
@@ -23,11 +23,6 @@ const TYPE_LABEL = {
 };
 
 const TEXT = {
-  title: { id: 'Catatan perubahan', en: 'Changelog' },
-  intro: {
-    id: 'Semua perubahan penting ESSENTIAL UI per versi, diambil langsung dari CHANGELOG.md di repositori. Isinya ditulis dalam bahasa Inggris. Setiap versi juga punya halaman rilis di GitHub.',
-    en: 'Every notable change to ESSENTIAL UI per version, read straight from CHANGELOG.md in the repository. Each version also has a release page on GitHub.',
-  },
   latest: { id: 'Versi terbaru', en: 'Latest version' },
   released: { id: 'Dirilis', en: 'Released' },
   versions: { id: 'Jumlah versi', en: 'Versions' },
@@ -79,12 +74,6 @@ export default function Changelog() {
 
   return (
     <>
-      <h1 className="mb-2 flex items-center gap-2 text-3xl font-semibold text-gray-900 dark:text-gray-100">
-        <HistoryIcon className="size-7 text-primary dark:text-primary-light" aria-hidden="true" />
-        {t(TEXT.title)}
-      </h1>
-      <P>{t(TEXT.intro)}</P>
-
       <Row gutter={[16, 16]} className="mb-6">
         <Col xs={12} md={6}>
           <Card size="small">

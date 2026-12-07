@@ -196,3 +196,18 @@ describe('content slots (frameworks rendering into the element)', () => {
     expect(el.querySelector('[data-slot="button-label"]').textContent).toBe('Later');
   });
 });
+
+describe('properties set before the element is defined', () => {
+  it('are picked up when the element upgrades', async () => {
+    const el = document.createElement('eui-late-button');
+    el.loading = true; // own property, the class does not exist yet
+    el.append('Later');
+    document.body.append(el);
+    const { EuiButton } = await import('@klaveriuzent/essential-ui-wc/button.js');
+    class LateButton extends EuiButton {}
+    LateButton.define('eui-late-button');
+    await settle(el);
+    expect(Object.prototype.hasOwnProperty.call(el, 'loading')).toBe(false);
+    expect(el.querySelector('button').getAttribute('aria-busy')).toBe('true');
+  });
+});

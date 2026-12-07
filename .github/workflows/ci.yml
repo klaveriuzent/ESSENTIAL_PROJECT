@@ -31,7 +31,7 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run build:lib
-      - run: npm run build:wc
+      - run: npm run build:vue
 
   blazor:
     name: Blazor components (.NET 8 and 10)

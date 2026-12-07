@@ -1,10 +1,11 @@
 /*
  * Framework-aware answers of the MCP server: which package to use for which stack, how to set it up, and
- * a component's usage in Web Components / Blazor / Angular / Vue / Svelte / plain HTML. The package data
- * and snippets come from src/docs/frameworks.js (the same data as the docs site); the element and Blazor
- * API summaries are read from the package sources themselves (the header comment of each element file in
- * packages/wc/src, the [Parameter] properties and their XML docs in packages/blazor/src), so they never
- * drift from the code. Every function returns Markdown text.
+ * a component's usage in Web Components / Vue / Blazor / Angular / Svelte / plain HTML. The package data
+ * and snippets come from src/docs/frameworks.js (the same data as the docs site); the element, Vue and
+ * Blazor API summaries are read from the package sources themselves (the header comment of each element
+ * file in packages/wc/src, the Vue components' metadata `component.__eui` from packages/vue/src plus the
+ * generated packages/vue/types when present, the [Parameter] properties and their XML docs in
+ * packages/blazor/src), so they never drift from the code. Every function returns Markdown text.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -23,6 +24,7 @@ import {
   SNIPPETS,
   STACKS,
   STATUS,
+  VUE_COMPONENTS,
   WC_ELEMENTS,
   tr,
 } from '../src/docs/frameworks.js';
@@ -31,12 +33,27 @@ import { components, findComponent, getComponent, getGuide, listComponents } fro
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const WC_SRC = `${ROOT}packages/wc/src/`;
 const BLAZOR_SRC = `${ROOT}packages/blazor/src/`;
+const VUE_TYPES = `${ROOT}packages/vue/types/index.d.ts`;
+
+/**
+ * The Vue components (name -> component with its `__eui` metadata: tag, defs, models, events). Loaded
+ * once at start; when Vue is not installed, the Vue answers fall back to the snippets alone.
+ */
+let vueComponents = {};
+try {
+  ({ components: vueComponents } = await import('../packages/vue/src/index.js'));
+} catch {
+  vueComponents = {};
+}
 
 export { FRAMEWORKS };
 export const GUIDE_IDS = GUIDE_ORDER;
 
 /** Display names of the `framework` values. */
 export const FRAMEWORK_NAMES = { react: 'React', 'web-components': 'Web Components', html: 'HTML', angular: 'Angular', vue: 'Vue', svelte: 'Svelte', blazor: 'Blazor' };
+/** What a component is called in each package target. */
+const PORT_NAMES = { wc: 'Web Components', vue: 'Vue', blazor: 'Blazor' };
+const PORTS = { wc: WC_ELEMENTS, vue: VUE_COMPONENTS, blazor: BLAZOR_COMPONENTS };
 /** The setup guide of each `framework` value. */
 const GUIDE_OF = { react: 'react', 'web-components': 'web-components', html: 'html', angular: 'angular', vue: 'vue', svelte: 'svelte', blazor: 'blazor' };
 
@@ -133,11 +150,66 @@ const paramTable = (params, lang) => {
   return [head, '|---|---|---|', ...params.map((p) => `| ${p.name}${p.required ? ' (required)' : ''} | \`${cell(p.type)}\` | ${cell(p.doc || '-')} |`)].join('\n');
 };
 
+let vueTypesCache;
+/** name -> { prop: TypeScript type } from the generated packages/vue/types/index.d.ts (empty when not built). */
+function vueTypes() {
+  if (vueTypesCache) return vueTypesCache;
+  vueTypesCache = new Map();
+  if (!existsSync(VUE_TYPES)) return vueTypesCache;
+  const text = readFileSync(VUE_TYPES, 'utf8');
+  for (const m of text.matchAll(/export interface (Eui\w+)Props \{\r?\n([\s\S]*?)\r?\n\}/g)) {
+    const props = {};
+    for (const line of m[2].split(/\r?\n/)) {
+      const p = line.match(/^\s{2}(\w+)\?: (.+);$/);
+      if (p) props[p[1]] = p[2];
+    }
+    vueTypesCache.set(m[1], props);
+  }
+  return vueTypesCache;
+}
+
+const DEF_TYPES = { string: 'string', boolean: 'boolean', number: 'number', json: 'object / array / function' };
+const kebab = (s) => s.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+
+/** Props, v-model and events of one Vue component, from its metadata (and the generated types). */
+function vueApi(name, lang) {
+  const meta = vueComponents[name]?.__eui;
+  if (!meta) return [];
+  const types = vueTypes().get(name) ?? {};
+  const modelProps = new Set(meta.models.map((m) => m.prop));
+  const cell = (v) => String(v).replace(/\|/g, '\\|');
+  const out = [`### ${name} (<${meta.tag}>)`, ''];
+  out.push(lang === 'id' ? '| Prop | Tipe | Ditulis sebagai |' : '| Prop | Type | Written as |', '|---|---|---|');
+  for (const [prop, def] of Object.entries(meta.defs)) {
+    if (modelProps.has(prop)) continue;
+    const attr = def.attribute === false ? null : def.attribute || kebab(prop);
+    let how;
+    if (def.type === 'json' || !attr) how = `${lang === 'id' ? 'properti' : 'property'} (\`:${kebab(prop)}="..."\`)`;
+    else how = `${lang === 'id' ? 'atribut' : 'attribute'} \`${attr}\``;
+    out.push(`| ${prop} | \`${cell(types[prop] ?? DEF_TYPES[def.type] ?? def.type)}\` | ${how} |`);
+  }
+  out.push('');
+  if (meta.models.length) {
+    out.push('v-model:', '');
+    for (const m of meta.models) {
+      const bind = m.prop === 'modelValue' ? 'v-model' : `v-model:${m.prop}`;
+      const when = m.lazyEvent ? `\`${m.event}\` (\`.lazy\`: \`${m.lazyEvent}\`)` : `\`${m.event}\``;
+      const controlled = m.controlled ? (lang === 'id' ? '; terkendali: hanya state yang mengubahnya' : '; controlled: only the bound state changes it') : '';
+      out.push(`- \`${bind}\` (${m.tsType ?? 'any'}) ${lang === 'id' ? 'diperbarui pada event' : 'updated on'} ${when}${controlled}`);
+    }
+    out.push('');
+  }
+  if (meta.events.length) {
+    const head = lang === 'id' ? 'Event (handler menerima `(detail, event)`): ' : 'Events (the handler gets `(detail, event)`): ';
+    out.push(head + meta.events.map((e) => `\`@${e}\``).join(', '), '');
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------------------------------------------------
 // get_component(name, framework)
 
-const supported = (target) =>
-  components.filter((c) => (target === 'blazor' ? BLAZOR_COMPONENTS : WC_ELEMENTS).some((x) => x.component === c.id)).map((c) => c.id);
+const supported = (target) => components.filter((c) => PORTS[target].some((x) => x.component === c.id)).map((c) => c.id);
 
 function notAvailable(c, framework, lang) {
   const target = FRAMEWORK_TARGETS[framework];
@@ -149,8 +221,8 @@ function notAvailable(c, framework, lang) {
     lang === 'id' ? `# ${title}: belum tersedia di ${name}` : `# ${title}: not available yet in ${name}`,
     '',
     lang === 'id'
-      ? `${title} belum punya versi ${target === 'blazor' ? 'Blazor' : 'Web Components'}. Jangan memakai komponen React di aplikasi ${name}.`
-      : `${title} has no ${target === 'blazor' ? 'Blazor' : 'Web Components'} version yet. Do not use the React component in a ${name} app.`,
+      ? `${title} belum punya versi ${PORT_NAMES[target]}. Jangan memakai komponen React di aplikasi ${name}.`
+      : `${title} has no ${PORT_NAMES[target]} version yet. Do not use the React component in a ${name} app.`,
   ];
   if (near) {
     out.push(
@@ -204,6 +276,36 @@ export function getComponentFor(query, lang = 'id', withCode = true, framework) 
     return { text: out.join('\n').trimEnd() };
   }
 
+  if (target === 'vue') {
+    const comps = VUE_COMPONENTS.filter((v) => v.component === c.id);
+    if (!comps.length) return notAvailable(c, framework, lang);
+    const out = [`# ${title}: Vue (${comps.map((v) => v.name).join(', ')})`, '', tr(c.description, lang), '', pkgLine('vue', lang)];
+    if (pkg('vue').status === 'next') { // only while the package is not released
+      out.push(
+        lang === 'id'
+          ? 'Paket Vue sudah ada di repo tetapi belum dirilis (ikut rilis berikutnya). Sampai rilis, pakai elemen <eui-*> langsung: `get_component(id, framework: "web-components")` dan langkah terakhir `get_framework_guide("vue")`.'
+          : 'The Vue package is in the repository but not released yet (ships in the next release). Until then, use the <eui-*> elements directly: `get_component(id, framework: "web-components")` and the last step of `get_framework_guide("vue")`.'
+      );
+    }
+    out.push('Setup: `get_framework_guide("vue")`.', '');
+    out.push(lang === 'id' ? '## Aturan Vue' : '## Vue rules', '', ...guide.cheat.map((l) => `- ${l}`), '');
+    out.push(lang === 'id' ? '## Contoh' : '## Example', '', '```vue', snip.vue, '```', '');
+    out.push(lang === 'id' ? '## Props, v-model, dan event' : '## Props, v-model and events', '');
+    for (const v of comps) out.push(...vueApi(v.name, lang));
+    out.push(
+      lang === 'id'
+        ? 'Slot: slot default = isi utama; slot bernama (`<template #title>`, `#extra`, `#footer`, key tab) menjadi bagian elemen dengan nama yang sama. `class`, `style`, `id`, `aria-*` diteruskan ke elemennya.'
+        : 'Slots: the default slot is the main content; named slots (`<template #title>`, `#extra`, `#footer`, tab keys) become the element parts of the same name. `class`, `style`, `id`, `aria-*` pass through to the element.',
+      ''
+    );
+    if (withCode) {
+      out.push(lang === 'id' ? '## Arti tiap prop, event, dan slot (API elemen yang dirender)' : '## Meaning of each prop, event and slot (API of the rendered element)', '');
+      const tags = WC_ELEMENTS.filter((e) => comps.some((v) => v.tag === e.tag));
+      for (const file of [...new Set(tags.map((e) => e.file))]) out.push(`### ${tags.filter((e) => e.file === file).map((e) => `<${e.tag}>`).join(', ')} (packages/wc/src/${file})`, '', '```text', elementDoc(file), '```', '');
+    }
+    return { text: out.join('\n').trimEnd() };
+  }
+
   const tags = WC_ELEMENTS.filter((e) => e.component === c.id);
   if (!tags.length) return notAvailable(c, framework, lang);
   const out = [`# ${title}: ${name} (${tags.map((e) => `<${e.tag}>`).join(', ')})`, '', tr(c.description, lang), '', pkgLine('wc', lang)];
@@ -235,11 +337,11 @@ export function listComponentsFor(lang = 'id', framework) {
   const target = framework ? FRAMEWORK_TARGETS[framework] : undefined;
   const support = (id) => {
     const wc = WC_ELEMENTS.filter((e) => e.component === id).map((e) => `<${e.tag}>`);
+    const vue = VUE_COMPONENTS.filter((v) => v.component === id).map((v) => v.name);
     const bz = BLAZOR_COMPONENTS.filter((b) => b.component === id).map((b) => b.name);
-    return [`React`, wc.length ? `WC ${wc.join(' ')}` : null, bz.length ? `Blazor ${bz.join(' ')}` : null].filter(Boolean).join(' | ');
+    return [`React`, wc.length ? `WC ${wc.join(' ')}` : null, vue.length ? `Vue ${vue.join(' ')}` : null, bz.length ? `Blazor ${bz.join(' ')}` : null].filter(Boolean).join(' | ');
   };
-  const keep = (id) =>
-    !target || target === 'react' || (target === 'wc' ? WC_ELEMENTS : BLAZOR_COMPONENTS).some((x) => x.component === id);
+  const keep = (id) => !target || target === 'react' || PORTS[target].some((x) => x.component === id);
   // a group heading or page line is written only once something under it is kept
   const lines = [];
   let group;
@@ -265,8 +367,8 @@ export function listComponentsFor(lang = 'id', framework) {
   }
   const head =
     lang === 'id'
-      ? `Dukungan per komponen dalam [kurung]: React = semua; WC = Web Components (HTML, ASP.NET Razor, Angular, Vue, Svelte, Laravel, Django); Blazor.${framework ? ` Disaring untuk: ${FRAMEWORK_NAMES[framework]}.` : ''}`
-      : `Support per component in [brackets]: React = all; WC = Web Components (HTML, ASP.NET Razor, Angular, Vue, Svelte, Laravel, Django); Blazor.${framework ? ` Filtered for: ${FRAMEWORK_NAMES[framework]}.` : ''}`;
+      ? `Dukungan per komponen dalam [kurung]: React = semua; WC = Web Components (HTML, ASP.NET Razor, Angular, Svelte, Laravel, Django, juga Vue tanpa paket Vue); Vue = paket Vue (${tr(STATUS[pkg('vue').status], lang)}); Blazor.${framework ? ` Disaring untuk: ${FRAMEWORK_NAMES[framework]}.` : ''}`
+      : `Support per component in [brackets]: React = all; WC = Web Components (HTML, ASP.NET Razor, Angular, Svelte, Laravel, Django, also Vue without the Vue package); Vue = the Vue package (${tr(STATUS[pkg('vue').status], lang)}); Blazor.${framework ? ` Filtered for: ${FRAMEWORK_NAMES[framework]}.` : ''}`;
   lines.splice(1, 0, '', head, '');
   return { text: lines.join('\n') };
 }
@@ -291,7 +393,8 @@ export function frameworksOverview(lang = 'id') {
   out.push('', lang === 'id' ? '## Paket dan status' : '## Packages and status', '');
   out.push(lang === 'id' ? '| Paket | Untuk | Registry | Versi | Status |' : '| Package | For | Registry | Version | Status |', '|---|---|---|---|---|');
   for (const p of PACKAGES) out.push(`| ${p.name === '-' ? '-' : `\`${p.name}\``} | ${p.label} | ${p.registry} | ${p.version} | ${tr(STATUS[p.status], lang)} |`);
-  out.push('', `${lang === 'id' ? 'Urutan paket berikutnya' : 'Next dedicated packages'}: ${ROADMAP.map((id) => pkg(id).label).join(' → ')}.`, '');
+  const roadmap = ROADMAP.map((id) => (pkg(id).status === 'next' ? `${pkg(id).label} (${tr(STATUS.next, lang)})` : pkg(id).label));
+  out.push('', `${lang === 'id' ? 'Urutan paket berikutnya' : 'Next dedicated packages'}: ${roadmap.join(' → ')}.`, '');
   out.push(lang === 'id' ? '## Aturan elemen <eui-*>' : '## How the <eui-*> elements work', '');
   for (const c of CONVENTIONS) out.push(`- **${tr(c.title, lang)}.** ${md(tr(c.text, lang))}`);
   out.push('', lang === 'id' ? '## Keamanan' : '## Security', '');
@@ -321,10 +424,10 @@ export function getFrameworkGuide(framework, lang = 'id') {
   }
   if (g.notes.length) out.push(lang === 'id' ? '## Catatan' : '## Notes', '', ...g.notes.map((n) => `- ${md(tr(n, lang))}`), '');
   if (g.cheat) out.push(lang === 'id' ? '## Ringkas' : '## In short', '', ...g.cheat.map((l) => `- ${l}`), '');
-  if (g.pkg === 'wc' || g.pkg === 'blazor') {
+  if (g.pkg === 'wc' || g.pkg === 'blazor' || g.pkg === 'vue') {
     out.push(lang === 'id' ? '## Aturan elemen <eui-*>' : '## How the <eui-*> elements work', '', ...CONVENTIONS.map((c) => `- **${tr(c.title, lang)}.** ${md(tr(c.text, lang))}`), '');
     out.push(lang === 'id' ? '## Keamanan' : '## Security', '', ...SECURITY.map((s) => `- ${md(tr(s, lang))}`), '');
-    const ids = supported(g.pkg === 'blazor' ? 'blazor' : 'wc');
+    const ids = supported(g.pkg);
     out.push(
       lang === 'id'
         ? `Komponen yang tersedia: ${ids.map((id) => `\`${id}\``).join(', ')}. Pakai \`get_component(id, framework)\` untuk contoh dan API-nya; komponen lain belum tersedia (jangan pakai versi React).`

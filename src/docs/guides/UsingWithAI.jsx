@@ -50,8 +50,8 @@ export default function UsingWithAI() {
         Every tool takes <C>lang</C>: <C>id</C> (the default) or <C>en</C>. <C>list_components</C>,{' '}
         <C>get_component</C> and <C>scaffold_page</C> also take <C>framework</C> (<C>react</C>,{' '}
         <C>web-components</C>, <C>html</C>, <C>angular</C>, <C>vue</C>, <C>svelte</C>, <C>blazor</C>):{' '}
-        <C>get_component</C> then returns the usage in that framework (<C>{'<eui-*>'}</C> elements or Blazor
-        components), or says plainly that the component is not there yet, with the nearest option.{' '}
+        <C>get_component</C> then returns the usage in that framework (<C>{'<eui-*>'}</C> elements, Vue components or
+        Blazor components), or says plainly that the component is not there yet, with the nearest option.{' '}
         <C>scaffold_page</C> writes React code only for now.
       </P>
       <Note title="The AI picks the package for the app">

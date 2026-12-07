@@ -12,7 +12,8 @@ export default function FrameworksPackages() {
       </P>
       <Note title="One important rule">
         The React components are for React (and Preact) apps only. In any other app, do not mix in React components;
-        use the <C>{'<eui-*>'}</C> elements of the Web Components package, or the <C>Eui*</C> components in Blazor.
+        use the <C>{'<eui-*>'}</C> elements of the Web Components package, the <C>Eui*</C> components of the Vue
+        package, or the <C>Eui*</C> components in Blazor.
       </Note>
 
       <H2>Which package for which framework</H2>
@@ -21,9 +22,11 @@ export default function FrameworksPackages() {
       <H2>Packages and status</H2>
       <PackageStatusTable lang="en" />
       <P>
-        The Web Components and Blazor packages were first released in version 0.3.0. Dedicated packages
-        follow in this order: <b>{roadmapText()}</b>. Until a dedicated package ships, Angular, Vue and Svelte use the
-        Web Components as shown below, and that keeps working afterwards.
+        The Web Components and Blazor packages were first released in version 0.3.0, the Vue package
+        (<C>@klaveriuzent/essential-ui-vue</C>) in version 0.4.0: Vue components with <C>v-model</C>, named slots, events,
+        TypeScript types and a plugin, Nuxt included. Dedicated packages follow in this order:
+        <b>{roadmapText('en')}</b>. Until a dedicated package ships, Angular and Svelte use the Web Components as shown
+        below, and that keeps working afterwards.
       </P>
 
       <H2>Install and examples per framework</H2>
@@ -46,7 +49,7 @@ export default function FrameworksPackages() {
       <H2>Support per component</H2>
       <P>
         This table is built from <C>src/docs/frameworks.js</C>. A test makes sure it matches the elements that really
-        exist in the Web Components package and the components in the Blazor package, and that the package versions match
+        exist in the Web Components package, the components in the Vue and Blazor packages, and that the package versions match
         the package files. A component without a Web Component yet can be used in React for now, or replaced by the
         nearest one (e.g. <C>{'<eui-input type="number">'}</C> for InputNumber).
       </P>

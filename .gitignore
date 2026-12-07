@@ -42,3 +42,4 @@ tests/visual/
 /packages/blazor/src/wwwroot/style.css
 /packages/blazor/**/bin/
 /packages/blazor/**/obj/
+/packages/vue/types/

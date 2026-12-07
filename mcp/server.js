@@ -27,9 +27,11 @@ const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05
 const INSTRUCTIONS =
   'ESSENTIAL UI is a UI kit for business apps such as purchasing and approvals, in several packages: React ' +
   '(@klaveriuzent/essential-ui, every component), Web Components (@klaveriuzent/essential-ui-wc, <eui-*> elements ' +
-  'for plain HTML, server-rendered pages, Angular, Vue, Svelte) and Blazor (Klaveriuzent.EssentialUI.Blazor, Eui* ' +
-  'Razor components). FIRST detect the app stack: package.json dependencies react -> React (preact -> React via ' +
-  'preact/compat); vue, @angular/core or svelte -> Web Components; a *.csproj using Microsoft.AspNetCore.Components ' +
+  'for plain HTML, server-rendered pages, Angular, Svelte), Vue (@klaveriuzent/essential-ui-vue, Eui* Vue 3 ' +
+  'components with v-model, slots and events; in the repository, ships in the next release) and Blazor ' +
+  '(Klaveriuzent.EssentialUI.Blazor, Eui* Razor components). FIRST detect the app stack: package.json dependencies ' +
+  'react -> React (preact -> React via preact/compat); vue or nuxt -> Vue; @angular/core or svelte -> Web ' +
+  'Components; a *.csproj using Microsoft.AspNetCore.Components ' +
   '(Blazor Web App, Server, WebAssembly, .razor pages) -> Blazor; ASP.NET Razor Pages / MVC (.cshtml) -> Web ' +
   'Components; plain HTML, PHP / Laravel Blade, Python / Django templates -> Web Components. Then use the matching ' +
   'package and syntax, and pass that framework to the tools: get_framework_guide(framework) for install, setup and ' +
@@ -46,7 +48,7 @@ const framework = {
   type: 'string',
   enum: FRAMEWORKS,
   description:
-    'The app framework: react (default), web-components, html, angular, vue, svelte (these five use the <eui-*> Web Components) or blazor.',
+    'The app framework: react (default), web-components, html, angular, svelte (these four use the <eui-*> Web Components), vue (the Vue package, Eui* Vue components) or blazor.',
 };
 
 const importFrom = {
@@ -63,7 +65,7 @@ export const tools = [
     title: 'List components',
     description:
       'Lists every ESSENTIAL UI component and guide by menu group, with its id, a one-line description and its support ' +
-      '(React, Web Components <eui-*>, Blazor Eui*). With framework, lists only the components available there.',
+      '(React, Web Components <eui-*>, Vue Eui*, Blazor Eui*). With framework, lists only the components available there.',
     inputSchema: { type: 'object', properties: { lang, framework }, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false },
     run: (a) => listComponentsFor(a.lang, a.framework),
@@ -73,8 +75,8 @@ export const tools = [
     title: 'Get component',
     description:
       'Returns one component: description, import line, props tables (name, description, type, default) and its examples with full source code. ' +
-      'With framework (other than react): its usage there instead (Web Components element markup and API: attributes, events, slots; or Blazor ' +
-      'components and parameters), or a clear note that it is not available yet with the nearest option.',
+      'With framework (other than react): its usage there instead (Web Components element markup and API: attributes, events, slots; Vue ' +
+      'components with props, v-model and events; or Blazor components and parameters), or a clear note that it is not available yet with the nearest option.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -123,7 +125,7 @@ export const tools = [
     title: 'Get framework guide',
     description:
       'Returns install, setup, a minimal working example and the binding rules for one stack: react, html (no bundler), ' +
-      'web-components (with a bundler), aspnet (Razor Pages / MVC), blazor, angular, vue, svelte, laravel or django; plus the ' +
+      'web-components (with a bundler), aspnet (Razor Pages / MVC), blazor, angular, vue (the Vue package, Nuxt included), svelte, laravel or django; plus the ' +
       '<eui-*> conventions and security notes. Without framework: the decision table (which package for which stack) and package status.',
     inputSchema: {
       type: 'object',
