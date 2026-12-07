@@ -1,10 +1,10 @@
 // Hardening against untrusted data: schema props, oversized diffs, card cover URLs and local SVG files.
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render } from '@testing-library/react';
-import SchemaForm from '@/components/SchemaForm/SchemaForm.jsx';
-import DiffViewer from '@/components/DiffViewer/DiffViewer.jsx';
-import KanbanBoard from '@/components/KanbanBoard/KanbanBoard.jsx';
-import Upload from '@/components/Upload/Upload.jsx';
+import SchemaForm from '@/components/SchemaForm/SchemaForm.tsx';
+import DiffViewer from '@/components/DiffViewer/DiffViewer.tsx';
+import KanbanBoard from '@/components/KanbanBoard/KanbanBoard.tsx';
+import Upload from '@/components/Upload/Upload.tsx';
 
 describe('SchemaForm allowFieldProps', () => {
   const schemaWith = (onClick) => ({ fields: [{ name: 'note', label: 'Note', type: 'text', props: { onClick, placeholder: 'Type here' } }] });

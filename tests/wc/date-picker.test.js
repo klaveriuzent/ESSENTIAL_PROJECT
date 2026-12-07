@@ -300,6 +300,16 @@ describe('<eui-range-picker>', () => {
     expect(el.value).toEqual(['2026-01-05', '2026-01-20']);
   });
 
+  it('a form proxy sends focus to its own field: the end date for the second one', async () => {
+    const el = await mount('<eui-range-picker name="period" required></eui-range-picker>');
+    const [start, end] = el.querySelectorAll('input[role="combobox"]');
+    const [first, second] = el.querySelectorAll('input[name="period"]');
+    second.dispatchEvent(new FocusEvent('focus'));
+    expect(document.activeElement).toBe(end);
+    first.dispatchEvent(new FocusEvent('focus'));
+    expect(document.activeElement).toBe(start);
+  });
+
   it('two picks make a range: change detail, two-month popup, footer days, form fields', async () => {
     const form = document.createElement('form');
     form.innerHTML = '<eui-range-picker name="period" default-value=\'["2026-03-02","2026-03-04"]\'></eui-range-picker>';

@@ -2,8 +2,8 @@
 // `components` presets, and the row / cell hooks (rowClassName, onRow, onHeaderRow, column onCell / onHeaderCell).
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render } from '@testing-library/react';
-import ConfigProvider from '@/components/ConfigProvider/ConfigProvider.jsx';
-import Table from '@/components/Table/Table.jsx';
+import ConfigProvider from '@/components/ConfigProvider/ConfigProvider.tsx';
+import Table from '@/components/Table/Table.tsx';
 
 const part = (root, name) => root.querySelector(`[data-slot="${name}"]`);
 const parts = (root, name) => [...root.querySelectorAll(`[data-slot="${name}"]`)];

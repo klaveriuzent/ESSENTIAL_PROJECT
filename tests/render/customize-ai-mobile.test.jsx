@@ -4,12 +4,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import ConfigProvider from '@/components/ConfigProvider/ConfigProvider.jsx';
-import AISummary from '@/components/AISummary/AISummary.jsx';
-import AISuggestion from '@/components/AISuggestion/AISuggestion.jsx';
-import NotificationCenter from '@/components/NotificationCenter/NotificationCenter.jsx';
-import PullToRefresh from '@/components/PullToRefresh/PullToRefresh.jsx';
-import SwipeAction from '@/components/SwipeAction/SwipeAction.jsx';
+import ConfigProvider from '@/components/ConfigProvider/ConfigProvider.tsx';
+import AISummary from '@/components/AISummary/AISummary.tsx';
+import AISuggestion from '@/components/AISuggestion/AISuggestion.tsx';
+import NotificationCenter from '@/components/NotificationCenter/NotificationCenter.tsx';
+import PullToRefresh from '@/components/PullToRefresh/PullToRefresh.tsx';
+import SwipeAction from '@/components/SwipeAction/SwipeAction.tsx';
 
 const part = (root, name) => root.querySelector(`[data-slot="${name}"]`);
 const parts = (root, name) => root.querySelectorAll(`[data-slot="${name}"]`);

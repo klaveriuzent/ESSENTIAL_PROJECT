@@ -5,14 +5,14 @@ import { join } from 'node:path';
 
 const ROOT = new URL('../src/components/', import.meta.url);
 // Form's messages live in the core package
-const RULES = new URL('../packages/core/src/Form/rules.js', import.meta.url);
+const RULES = new URL('../packages/core/src/Form/rules.ts', import.meta.url);
 
 function walk(dir) {
   const out = [];
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
     if (statSync(p).isDirectory()) out.push(...walk(p));
-    else if (/\.(jsx|js)$/.test(name)) out.push(p);
+    else if (/\.(tsx|ts|jsx|js)$/.test(name)) out.push(p);
   }
   return out;
 }

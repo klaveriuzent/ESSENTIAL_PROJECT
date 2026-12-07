@@ -1,6 +1,6 @@
 import process from 'node:process';
 import { fileURLToPath, URL } from 'node:url';
-import { defineConfig } from 'vite';
+import { defaultClientConditions, defaultServerConditions, defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
@@ -11,7 +11,10 @@ export default defineConfig({
   resolve: {
     // `@/` = the src/ folder, e.g. import { Card } from '@/components'
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    // the repo reads the core, Web Components and Vue packages from their TypeScript source (src/); apps get lib/
+    conditions: ['essential-ui-source', ...defaultClientConditions],
   },
+  ssr: { resolve: { conditions: ['essential-ui-source', ...defaultServerConditions] } },
   build: {
     rolldownOptions: {
       // index.html = docs site, preview.html = demo page inside the iframe

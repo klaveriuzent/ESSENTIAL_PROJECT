@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { mergeLocale } from '../src/components/ConfigProvider/context.js';
+import { mergeLocale } from '../src/components/ConfigProvider/context.ts';
 import { enUS } from '@klaveriuzent/essential-ui-core/locale/en_US.js';
 import { idID } from '@klaveriuzent/essential-ui-core/locale/id_ID.js';
 import { componentDefaults, evaluate } from './localeSource.js';

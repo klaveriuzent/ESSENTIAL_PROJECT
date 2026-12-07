@@ -9,7 +9,7 @@
 // directive, so they work as client components in server-rendering frameworks.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
-import { defineConfig } from 'vite';
+import { defaultClientConditions, defaultServerConditions, defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
@@ -39,7 +39,7 @@ function tailwindEntry() {
   };
 }
 
-/** Adds 'use client' to every emitted module whose source uses React (.jsx or imports react). */
+/** Adds 'use client' to every emitted module whose source uses React (.jsx / .tsx or imports react). */
 function clientDirectivePlugin() {
   const clientIds = new Set();
   const USES_REACT = /\bfrom\s*['"]react(-dom)?(\/[\w-]+)?['"]/;
@@ -47,7 +47,7 @@ function clientDirectivePlugin() {
     name: 'essential-use-client',
     transform(code, id) {
       const file = id.split('?')[0];
-      if (/[\\/]src[\\/]/.test(file) && (/\.jsx$/.test(file) || USES_REACT.test(code))) clientIds.add(file);
+      if (/[\\/]src[\\/]/.test(file) && (/\.(jsx|tsx)$/.test(file) || USES_REACT.test(code))) clientIds.add(file);
       return null;
     },
     renderChunk(code, chunk) {
@@ -59,22 +59,22 @@ function clientDirectivePlugin() {
 }
 
 /**
- * Writes lib/<Name>.js (+ .d.ts) for each component default export in src/components/index.js,
+ * Writes lib/<Name>.js (+ .d.ts) for each component default export in src/components/index.ts,
  * re-exporting straight from the component module: import Button from '@klaveriuzent/essential-ui/Button'.
  */
 function deepEntries() {
   return {
     name: 'essential-deep-entries',
     generateBundle(_, bundle) {
-      const src = readFileSync(new URL('./src/components/index.js', import.meta.url), 'utf8').replace(/\/\/.*$/gm, '');
-      for (const m of src.matchAll(/export\s*\{([^}]*)\}\s*from\s*'\.\/([^']+)\.jsx'/g)) {
+      const src = readFileSync(new URL('./src/components/index.ts', import.meta.url), 'utf8').replace(/\/\/.*$/gm, '');
+      for (const m of src.matchAll(/export\s*\{([^}]*)\}\s*from\s*'\.\/([^']+)\.tsx'/g)) {
         const parts = m[1].split(',').map((p) => p.trim()).filter(Boolean);
         const def = parts.find((p) => /^default\s+as\s+/.test(p));
         if (!def) continue;
         const name = def.split(/\s+as\s+/)[1];
         const others = parts.filter((p) => p !== def).map((p) => p.split(/\s+as\s+/).pop());
-        // Look the file up by source module: names can get a suffix (LineItems.jsx next to lineItems.js).
-        const srcPath = `/src/components/${m[2]}.jsx`;
+        // Look the file up by source module: names can get a suffix (LineItems.tsx next to lineItems.ts).
+        const srcPath = `/src/components/${m[2]}.tsx`;
         const chunk = Object.values(bundle).find((c) => c.type === 'chunk' && c.facadeModuleId?.replace(/\\/g, '/').endsWith(srcPath));
         if (!chunk) this.error(`deep entry ${name}: no module emitted for ${srcPath}`);
         const target = chunk.fileName;
@@ -97,7 +97,10 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), tailwindEntry(), clientDirectivePlugin(), deepEntries()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    // the repo reads the core, Web Components and Vue packages from their TypeScript source (src/); apps get lib/
+    conditions: ['essential-ui-source', ...defaultClientConditions],
   },
+  ssr: { resolve: { conditions: ['essential-ui-source', ...defaultServerConditions] } },
   publicDir: false,
   build: {
     outDir: 'lib',

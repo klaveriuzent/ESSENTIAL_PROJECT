@@ -12,7 +12,7 @@ const coreSrc = join(root, 'packages/core/src');
 function filesUnder(dir) {
   return readdirSync(dir).flatMap((f) => {
     const p = join(dir, f);
-    return statSync(p).isDirectory() ? filesUnder(p) : /\.js$/.test(f) ? [p] : [];
+    return statSync(p).isDirectory() ? filesUnder(p) : /\.ts$/.test(f) ? [p] : [];
   });
 }
 
@@ -42,8 +42,13 @@ describe('core package', () => {
   });
 
   it('writes its type declarations and they work from strict TypeScript', { timeout: 120000 }, () => {
-    const build = tsc('-p', 'packages/core');
+    const build = spawnSync(process.execPath, [join(root, 'scripts/build-ts.mjs'), 'core'], { cwd: root, encoding: 'utf8' });
     assert.equal(build.status, 0, build.stdout + build.stderr);
+    // the published declarations point at the .js files that ship, not at the .ts source
+    const lib = join(root, 'packages/core/lib');
+    const tsSpecs = readdirSync(lib, { recursive: true }).map(String)
+      .filter((f) => f.endsWith('.d.ts') && /\bfrom\s*['"]\.{1,2}\/[^'"]+\.ts['"]/.test(readFileSync(join(lib, f), 'utf8')));
+    assert.deepEqual(tsSpecs, []);
     const strict = tsc('-p', 'tests/core-types');
     assert.equal(strict.status, 0, strict.stdout + strict.stderr);
   });

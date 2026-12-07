@@ -1,6 +1,6 @@
 {
   "name": "@klaveriuzent/essential-ui-vue",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "ESSENTIAL UI for Vue 3: Vue components (EuiButton, EuiInput, EuiTable, ...) over the ESSENTIAL UI Web Components, with v-model, named slots, typed props and a plugin. Works with Vite and Nuxt.",
   "license": "MIT",
   "repository": {
@@ -15,32 +15,35 @@
   "type": "module",
   "files": [
     "src",
-    "types",
+    "lib",
     "README.md",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md"
   ],
-  "main": "./src/index.js",
-  "types": "./types/index.d.ts",
+  "main": "./lib/index.js",
+  "types": "./lib/index.d.ts",
   "exports": {
     ".": {
-      "types": "./types/index.d.ts",
-      "default": "./src/index.js"
+      "essential-ui-source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
     },
     "./*.js": {
-      "types": "./types/*.d.ts",
-      "default": "./src/*.js"
+      "essential-ui-source": "./src/*.ts",
+      "types": "./lib/*.d.ts",
+      "default": "./lib/*.js"
     },
     "./package.json": "./package.json"
   },
   "sideEffects": [
-    "./src/index.js"
+    "./src/index.ts",
+    "./lib/index.js"
   ],
   "peerDependencies": {
     "vue": "^3.4.0"
   },
   "dependencies": {
-    "@klaveriuzent/essential-ui-wc": "0.4.0"
+    "@klaveriuzent/essential-ui-wc": "0.4.1"
   },
   "engines": {
     "node": "^22.13.0 || >=24.0.0"

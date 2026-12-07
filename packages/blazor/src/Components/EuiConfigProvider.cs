@@ -76,6 +76,10 @@ public sealed record EuiTheme
     public double? BorderRadius { get; init; }
     /// <summary>Spacing step in pixels (default 4): heights, paddings and gaps are multiples of it.</summary>
     public double? Spacing { get; init; }
+    /// <summary>Height of a badge count in pixels (default 18), tuned with <see cref="BadgeFontSize"/> for the default font.</summary>
+    public double? BadgeSize { get; init; }
+    /// <summary>Font size of a badge count in pixels (default 11.5); change both badge values when you use another font.</summary>
+    public double? BadgeFontSize { get; init; }
 
     /// <summary>The tokens as the JSON the Web Components read.</summary>
     public JsonObject ToJson()
@@ -98,6 +102,8 @@ public sealed record EuiTheme
         Put("fontFamily", FontFamily);
         if (BorderRadius is double r) o["borderRadius"] = r;
         if (Spacing is double s) o["spacing"] = s;
+        if (BadgeSize is double bs) o["badgeSize"] = bs;
+        if (BadgeFontSize is double bf) o["badgeFontSize"] = bf;
         return o;
     }
 }

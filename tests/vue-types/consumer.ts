@@ -24,6 +24,11 @@ const Page = defineComponent({
 configure({ theme: { primary: '#7c3aed' } });
 createApp(Page).use(EssentialUI, { componentSize: 'small' });
 
+// event details are typed from the element's static events (no cast): detail.value is a SelectValue
+h(EuiSelect, { onChange: (detail) => console.log(detail.value satisfies string | number | (string | number)[] | null | undefined), 'onOpen-change': (detail) => detail.open satisfies boolean });
+// @ts-expect-error the detail is typed (not any): a select's change detail has no checked
+h(EuiSelect, { onChange: (detail) => detail.checked });
+
 // a wrong choice is a type error
 // @ts-expect-error 'banana' is not a button type
 h(EuiButton, { type: 'banana' });

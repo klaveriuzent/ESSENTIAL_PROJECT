@@ -3,19 +3,19 @@
 // new render props.
 import { describe, expect, it } from 'vitest';
 import { fireEvent, render } from '@testing-library/react';
-import ConfigProvider from '@/components/ConfigProvider/ConfigProvider.jsx';
-import AdminLayout from '@/components/AdminLayout/AdminLayout.jsx';
-import AppHeader from '@/components/AppHeader/AppHeader.jsx';
-import AppSidebar from '@/components/AppSidebar/AppSidebar.jsx';
-import AppFooter from '@/components/AppFooter/AppFooter.jsx';
-import Space from '@/components/Space/Space.jsx';
-import { Col, Row } from '@/components/Grid/Grid.jsx';
-import Splitter from '@/components/Splitter/Splitter.jsx';
-import Breadcrumb from '@/components/Breadcrumb/Breadcrumb.jsx';
-import Pagination from '@/components/Pagination/Pagination.jsx';
-import Steps from '@/components/Steps/Steps.jsx';
-import Dropdown from '@/components/Dropdown/Dropdown.jsx';
-import Collapse from '@/components/Collapse/Collapse.jsx';
+import ConfigProvider from '@/components/ConfigProvider/ConfigProvider.tsx';
+import AdminLayout from '@/components/AdminLayout/AdminLayout.tsx';
+import AppHeader from '@/components/AppHeader/AppHeader.tsx';
+import AppSidebar from '@/components/AppSidebar/AppSidebar.tsx';
+import AppFooter from '@/components/AppFooter/AppFooter.tsx';
+import Space from '@/components/Space/Space.tsx';
+import { Col, Row } from '@/components/Grid/Grid.tsx';
+import Splitter from '@/components/Splitter/Splitter.tsx';
+import Breadcrumb from '@/components/Breadcrumb/Breadcrumb.tsx';
+import Pagination from '@/components/Pagination/Pagination.tsx';
+import Steps from '@/components/Steps/Steps.tsx';
+import Dropdown from '@/components/Dropdown/Dropdown.tsx';
+import Collapse from '@/components/Collapse/Collapse.tsx';
 
 const part = (root, name) => root.querySelector(`[data-slot="${name}"]`);
 const parts = (root, name) => root.querySelectorAll(`[data-slot="${name}"]`);

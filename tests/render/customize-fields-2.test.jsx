@@ -4,17 +4,17 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import ConfigProvider from '@/components/ConfigProvider/ConfigProvider.jsx';
-import Form from '@/components/Form/Form.jsx';
-import AutoComplete from '@/components/AutoComplete/AutoComplete.jsx';
-import Cascader from '@/components/Cascader/Cascader.jsx';
-import TreeSelect from '@/components/TreeSelect/TreeSelect.jsx';
-import TimePicker from '@/components/TimePicker/TimePicker.jsx';
-import InputNumber from '@/components/InputNumber/InputNumber.jsx';
-import CurrencyInput from '@/components/CurrencyInput/CurrencyInput.jsx';
-import TagInput from '@/components/TagInput/TagInput.jsx';
-import InputOTP from '@/components/InputOTP/InputOTP.jsx';
-import ColorPicker from '@/components/ColorPicker/ColorPicker.jsx';
+import ConfigProvider from '@/components/ConfigProvider/ConfigProvider.tsx';
+import Form from '@/components/Form/Form.tsx';
+import AutoComplete from '@/components/AutoComplete/AutoComplete.tsx';
+import Cascader from '@/components/Cascader/Cascader.tsx';
+import TreeSelect from '@/components/TreeSelect/TreeSelect.tsx';
+import TimePicker from '@/components/TimePicker/TimePicker.tsx';
+import InputNumber from '@/components/InputNumber/InputNumber.tsx';
+import CurrencyInput from '@/components/CurrencyInput/CurrencyInput.tsx';
+import TagInput from '@/components/TagInput/TagInput.tsx';
+import InputOTP from '@/components/InputOTP/InputOTP.tsx';
+import ColorPicker from '@/components/ColorPicker/ColorPicker.tsx';
 
 const part = (root, name) => root.querySelector(`[data-slot="${name}"]`);
 const parts = (root, name) => [...root.querySelectorAll(`[data-slot="${name}"]`)];

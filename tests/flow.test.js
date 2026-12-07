@@ -249,6 +249,12 @@ describe('copy, paste, box select, path', () => {
     assert.equal(next.nodes.length, 5);
     assert.deepEqual(pasteNodes(data, clip, { at: { x: 500, y: 300 } }).added.map((n) => [n.x, n.y]), [[500, 300], [700, 340]]);
     assert.equal(pasteNodes(data, { nodes: [], edges: [] }), null);
+    // a hand-built clip: lists may be missing, and links or groups may name steps that are not in it
+    assert.equal(pasteNodes(data, { notes: [{ key: 'n', text: 'x', x: 0, y: 0 }] }).addedNotes.length, 1);
+    const loose = pasteNodes(data, { nodes: [data.nodes[0]], edges: data.edges, groups: [{ key: 'g', nodes: [data.nodes[0].key, 'missing'] }] });
+    assert.equal(loose.added.length, 1);
+    assert.ok(loose.addedEdges.every((e) => loose.added.some((n) => n.key === e.from) && loose.added.some((n) => n.key === e.to)));
+    assert.deepEqual(loose.addedGroups[0].nodes, [loose.added[0].key]);
   });
 
   it('finds the steps in a rectangle drawn in any direction', () => {

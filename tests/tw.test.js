@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { tw } from '@klaveriuzent/essential-ui-core/tw.js';
 import { themeVars } from '@klaveriuzent/essential-ui-core/theme.js';
-import { mergeProps, slots } from '../src/components/ConfigProvider/componentProps.js';
+import { mergeProps, slots } from '../src/components/ConfigProvider/componentProps.ts';
 
 describe('tw', () => {
   it('a later layer replaces the same property', () => {
@@ -114,5 +114,11 @@ describe('themeVars shape tokens', () => {
 
   it('spacing sets the Tailwind step', () => {
     assert.deepEqual(themeVars({ spacing: '0.2rem' }), { '--spacing': '0.2rem' });
+  });
+});
+
+describe('themeVars badge tokens', () => {
+  it('badgeSize / badgeFontSize set the badge variables (numbers are pixels)', () => {
+    assert.deepEqual(themeVars({ badgeSize: 20, badgeFontSize: '12px' }), { '--badge-size': '20px', '--badge-font-size': '12px' });
   });
 });

@@ -142,7 +142,7 @@ describe('MCP frameworks', () => {
     const wc = call('get_component', { id: 'select', lang: 'en', framework: 'web-components' });
     assert.equal(wc.isError, false);
     assert.match(wc.content[0].text, /<eui-select/);
-    assert.match(wc.content[0].text, /packages\/wc\/src\/select\.js/);
+    assert.match(wc.content[0].text, /packages\/wc\/src\/select\.ts/);
     assert.doesNotMatch(wc.content[0].text, /from '@klaveriuzent\/essential-ui';/);
     const ng = call('get_component', { id: 'input', lang: 'en', framework: 'angular' }).content[0].text;
     assert.match(ng, /<eui-input-password/);

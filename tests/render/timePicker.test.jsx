@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import TimePicker from '@/components/TimePicker/TimePicker.jsx';
-import Form from '@/components/Form/Form.jsx';
+import TimePicker from '@/components/TimePicker/TimePicker.tsx';
+import Form from '@/components/Form/Form.tsx';
 
 describe('TimePicker', () => {
   it('opens with arrow keys, moves through columns, and commits with Enter', async () => {

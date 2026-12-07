@@ -2,8 +2,8 @@
 // ConfigProvider `components` presets. One describe block per component.
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
-import ConfigProvider from '@/components/ConfigProvider/ConfigProvider.jsx';
-import Card from '@/components/Card/Card.jsx';
+import ConfigProvider from '@/components/ConfigProvider/ConfigProvider.tsx';
+import Card from '@/components/Card/Card.tsx';
 
 const part = (root, name) => root.querySelector(`[data-slot="${name}"]`);
 

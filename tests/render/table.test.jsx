@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import Table from '@/components/Table/Table.jsx';
-import LineItems from '@/components/LineItems/LineItems.jsx';
+import Table from '@/components/Table/Table.tsx';
+import LineItems from '@/components/LineItems/LineItems.tsx';
 
 const ORDERS = [
   { key: 'po1', no: 'PO-001', vendor: 'PT Alfa Komputer', amount: 3000 },

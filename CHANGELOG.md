@@ -6,6 +6,58 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.4.1]
+
+Not released yet: version number raised, the release (tag, packages) comes later.
+
+### Fixed
+- Badge counts (also inside Tabs, NotificationCenter and every framework layer): the digits now sit exactly in
+  the middle of the pill. Their text box is trimmed to the digits (cap height to baseline) and the size is tuned
+  so the browser's whole-pixel baseline rounding lands on the center at 100%, 125%, 150% and 200% screen scale
+  (before: up to half a pixel low). Digits have equal width.
+- SmartFilter: a query that names a select field without options (for example options still loading) no longer
+  throws.
+- VendorScorecard: a rise with decimals ("+1,5") keeps its plus sign in number locales that write a decimal comma.
+  The `change` text now gets the change as a number and, as a second argument, the formatted number:
+  `change(delta, text)`; texts written for one argument keep working.
+- FlowDiagram paste: a clip from outside (clipboard, hand-built) may leave out nodes, links, groups or notes, and
+  links or group members that point at steps outside the clip are left out instead of breaking the paste.
+- `<eui-card tools>`: a tool name that is a built-in object member (`"toString"`, `"constructor"`) is skipped like
+  any unknown name instead of breaking the card's render.
+- `<eui-range-picker required>`: when the end date is the empty one, the browser's "fill in this field" now
+  focuses the end date instead of the start date.
+- readXlsx: a sheet without a name in the workbook is called `Sheet1`, `Sheet2`, ... by its position instead of
+  `undefined`.
+
+### Added
+- Theme colors `skeleton` / `skeleton-dark` (CSS `--color-skeleton` / `--color-skeleton-dark`) for loading
+  placeholders: Skeleton, Card `loading`, Statistic `loading`, AISummary while it streams and the Image placeholder
+  all use them, and they are clearly visible now (before: 6–10% black, hard to see on white). The docs show
+  skeleton demo cards while the examples load instead of empty grey boxes.
+- Theme tokens `badgeSize` / `badgeFontSize` (CSS `--badge-size` / `--badge-font-size`, defaults 18px / 11.5px),
+  tuned for the default font; change both when you use another font.
+- Core package: 119 public types exported by name from the package root (for example `TaxResult`, `MenuItem`,
+  `LocalePack`, `Filter`, `FilterField`), for `import type { ... } from '@klaveriuzent/essential-ui-core'`.
+
+### Changed
+- The core package is written in TypeScript (strict). The published package ships compiled JavaScript and type
+  declarations in `lib/`; import paths stay the same. Several types are more precise than before: loose values
+  are `unknown` instead of `any`, helpers that pass rows or items through keep the caller's own type, and binary
+  data (zip, xlsx) is `Uint8Array<ArrayBuffer>`.
+- The Web Components and Vue packages are written in TypeScript (strict) too, published the same way (`lib/`).
+  The element props are typed in the element classes themselves, and the build checks them against each element's
+  `static props`. No `any` is left in their public types:
+  - Web Components: `<eui-select>` callbacks (`filterOption`, `optionRender`, `tagRender`, column `render`) get the
+    option as `SelectOption` and accept a callback typed with the app's own option type; `locale` of select, date
+    picker and range picker is typed from the locale packs; a modal's `okButtonProps` / `cancelButtonProps` are
+    `EuiButtonProps`. Table rows (`dataSource`, `detail.record`) are `unknown` (cast to your row type, or type your
+    callbacks with it).
+  - Vue: every event handler gets its real detail type (for example `EuiSelect` `@change` gets
+    `SelectChangeDetail`), and the v-model of select, date picker and range picker has the type of the element's
+    value (`string | null` for a date).
+  - Each element lists its events and their detail types (`static events`), checked against the events it fires.
+- `<eui-config-provider>` is in `HTMLElementTagNameMap`, so `document.querySelector('eui-config-provider')` is typed.
+
 ## [0.4.0] - 2026-12-07
 
 ### Added
@@ -233,6 +285,7 @@ assistants.
 - Priority 1–3 UI bugs from the component audit; keyboard and screen reader improvements.
 
 [Unreleased]: https://github.com/klaveriuzent/ESSENTIAL_PROJECT/compare/v0.4.0...HEAD
+[0.4.1]: https://github.com/klaveriuzent/ESSENTIAL_PROJECT/compare/v0.4.0...HEAD
 [0.4.0]: https://github.com/klaveriuzent/ESSENTIAL_PROJECT/releases/tag/v0.4.0
 [0.3.0]: https://github.com/klaveriuzent/ESSENTIAL_PROJECT/releases/tag/v0.3.0
 [0.2.0]: https://github.com/klaveriuzent/ESSENTIAL_PROJECT/releases/tag/v0.2.0

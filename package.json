@@ -1,6 +1,6 @@
 {
   "name": "@klaveriuzent/essential-ui",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "React component kit for business apps (purchasing, approvals) built on Tailwind CSS v4.",
   "license": "MIT",
   "repository": {
@@ -44,26 +44,26 @@
   ],
   "scripts": {
     "dev": "vite --open",
+    "build:core": "node scripts/build-ts.mjs core",
     "build": "vite build",
-    "build:core-types": "tsc -p packages/core",
-    "build:lib": "npm run build:core-types && vite build --config vite.lib.config.js",
-    "build:wc": "tsc -p packages/wc && node scripts/wc-types.mjs && vite build --config vite.wc.config.js",
-    "build:vue": "npm run build:wc && node scripts/vue-types.mjs",
+    "build:lib": "npm run build:core && vite build --config vite.lib.config.js",
+    "build:wc": "npm run build:core && node scripts/build-ts.mjs wc && node --experimental-strip-types --conditions=essential-ui-source --disable-warning=ExperimentalWarning scripts/wc-types.mjs && vite build --config vite.wc.config.js",
+    "build:vue": "npm run build:wc && node scripts/build-ts.mjs vue && node --experimental-strip-types --conditions=essential-ui-source --disable-warning=ExperimentalWarning scripts/vue-types.mjs",
     "build:blazor": "npm run build:wc && node scripts/blazor-assets.mjs && dotnet build packages/blazor/src -c Release -m:1",
     "test:blazor": "npm run build:blazor && dotnet run --project packages/blazor/tests -c Release",
     "pack:lib": "npm run build:lib && npm pack",
     "preview": "vite preview --open",
-    "test": "node --test \"tests/*.test.js\" && npm run test:render",
-    "test:unit": "node --test \"tests/*.test.js\"",
+    "test": "npm run test:unit && npm run test:render",
+    "test:unit": "node --experimental-strip-types --conditions=essential-ui-source --disable-warning=ExperimentalWarning --test \"tests/*.test.js\"",
     "test:render": "node tests/render/run.mjs",
     "lint": "oxlint",
     "check": "npm run lint && npm test && npm run build",
-    "mcp": "node mcp/server.js",
+    "mcp": "node --experimental-strip-types --conditions=essential-ui-source --disable-warning=ExperimentalWarning mcp/server.js",
     "visual": "node scripts/visual.mjs",
     "visual:update": "node scripts/visual.mjs --update",
     "a11y": "node scripts/a11y.mjs",
-    "gen:types": "node scripts/gen-types.mjs",
-    "gen:locale": "node scripts/gen-locale-en.mjs"
+    "gen:types": "node --experimental-strip-types --conditions=essential-ui-source --disable-warning=ExperimentalWarning scripts/gen-types.mjs",
+    "gen:locale": "node --experimental-strip-types --conditions=essential-ui-source --disable-warning=ExperimentalWarning scripts/gen-locale-en.mjs"
   },
   "peerDependencies": {
     "react": "^19.0.0",
@@ -74,7 +74,7 @@
   },
   "dependencies": {
     "@fontsource-variable/source-sans-3": "^5.3.1",
-    "@klaveriuzent/essential-ui-core": "0.4.0"
+    "@klaveriuzent/essential-ui-core": "0.4.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
@@ -82,6 +82,8 @@
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "14.6.14",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "happy-dom": "21.0.4",
     "lucide-react": "1.84.0",

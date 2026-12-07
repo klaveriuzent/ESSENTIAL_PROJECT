@@ -8,5 +8,5 @@
     "lib": ["es2023", "dom", "dom.iterable"],
     "skipLibCheck": false
   },
-  "include": ["*.ts", "../../packages/vue/types/**/*.d.ts"]
+  "include": ["*.ts", "../../packages/vue/lib/**/*.d.ts"]
 }

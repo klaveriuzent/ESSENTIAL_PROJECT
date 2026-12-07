@@ -130,6 +130,19 @@ describe('xlsx', () => {
     await assert.rejects(readXlsx(bytes, { sheet: 'Nope' }));
   });
 
+  it('names a sheet without a name attribute by its position', async () => {
+    const bytes = await writeXlsx([{ name: 'Vendor', rows: [['a']] }]);
+    const files = await unzip(bytes);
+    const entries = [...files].map(([name, data]) => {
+      const text = new TextDecoder().decode(data);
+      return { name, data: name === 'xl/workbook.xml' ? text.replace(/ name="Vendor"/, '') : text };
+    });
+    const back = await readXlsx(await zip(entries));
+    assert.deepEqual(back.sheetNames, ['Sheet1']);
+    assert.equal(back.sheet, 'Sheet1');
+    assert.deepEqual(back.rows, [['a']]);
+  });
+
   it('reads inline strings, rich text and gaps written by other tools', async () => {
     const sheet =
       '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>' +

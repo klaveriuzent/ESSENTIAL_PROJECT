@@ -4,4 +4,4 @@ import './style.css';
 // Kept as an external import, so the app's bundler emits the font files instead of base64 inside the CSS.
 import '@fontsource-variable/source-sans-3';
 
-export * from './components/index.js';
+export * from './components/index.ts';

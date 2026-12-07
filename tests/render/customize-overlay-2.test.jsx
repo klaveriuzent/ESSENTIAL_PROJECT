@@ -3,15 +3,15 @@
 // document.body), classNames / styles per part, ConfigProvider `components` presets, and the new props.
 import { afterEach, describe, expect, it } from 'vitest';
 import { render, screen, waitFor, act } from '@testing-library/react';
-import ConfigProvider from '@/components/ConfigProvider/ConfigProvider.jsx';
-import Tooltip from '@/components/Tooltip/Tooltip.jsx';
-import Popover from '@/components/Popover/Popover.jsx';
-import Popconfirm from '@/components/Popconfirm/Popconfirm.jsx';
-import message from '@/components/Message/Message.jsx';
-import notification from '@/components/Notification/Notification.jsx';
-import Tour from '@/components/Tour/Tour.jsx';
-import BottomSheet from '@/components/BottomSheet/BottomSheet.jsx';
-import FloatButton from '@/components/FloatButton/FloatButton.jsx';
+import ConfigProvider from '@/components/ConfigProvider/ConfigProvider.tsx';
+import Tooltip from '@/components/Tooltip/Tooltip.tsx';
+import Popover from '@/components/Popover/Popover.tsx';
+import Popconfirm from '@/components/Popconfirm/Popconfirm.tsx';
+import message from '@/components/Message/Message.tsx';
+import notification from '@/components/Notification/Notification.tsx';
+import Tour from '@/components/Tour/Tour.tsx';
+import BottomSheet from '@/components/BottomSheet/BottomSheet.tsx';
+import FloatButton from '@/components/FloatButton/FloatButton.tsx';
 
 const part = (root, name) => root.querySelector(`[data-slot="${name}"]`);
 const b = () => document.body;

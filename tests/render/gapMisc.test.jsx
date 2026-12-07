@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import KanbanBoard from '@/components/KanbanBoard/KanbanBoard.jsx';
-import LineItems from '@/components/LineItems/LineItems.jsx';
-import ThreeWayMatch from '@/components/ThreeWayMatch/ThreeWayMatch.jsx';
+import KanbanBoard from '@/components/KanbanBoard/KanbanBoard.tsx';
+import LineItems from '@/components/LineItems/LineItems.tsx';
+import ThreeWayMatch from '@/components/ThreeWayMatch/ThreeWayMatch.tsx';
 
 const COLUMNS = [
   { key: 'todo', title: 'To do' },

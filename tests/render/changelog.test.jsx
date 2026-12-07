@@ -4,17 +4,24 @@ import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Changelog from '@/docs/guides/Changelog.jsx';
+import { parseChangelog } from '@/docs/guides/changelogParse.js';
 
 const pkg = JSON.parse(readFileSync('package.json', 'utf8')); // tests run from the project folder
 
 describe('docs Changelog page', () => {
   it('shows the latest version, one card per version and links to the GitHub release pages', () => {
     const { container } = render(<Changelog />);
+    // the package version has its card; it links to a release page only once it is released (has a date)
     expect(screen.getAllByText(`v${pkg.version}`).length).toBeGreaterThan(0);
     expect(container.querySelectorAll('[data-slot="card"]').length).toBeGreaterThan(4); // 4 statistic tiles + versions
-    const release = container.querySelector(`a[href$="/releases/tag/v${pkg.version}"]`);
+    const released = parseChangelog(readFileSync('CHANGELOG.md', 'utf8')).find((r) => r.date);
+    const release = container.querySelector(`a[href$="/releases/tag/v${released.version}"]`);
     expect(release).not.toBeNull();
     expect(release.getAttribute('rel')).toContain('noopener');
+    if (released.version !== pkg.version) {
+      expect(container.querySelector(`a[href$="/releases/tag/v${pkg.version}"]`)).toBeNull();
+      expect(screen.getAllByText('Unreleased').length).toBeGreaterThan(0);
+    }
   });
 
   it('filters by kind of change and searches; nothing found shows the empty state', async () => {

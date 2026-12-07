@@ -1,18 +1,25 @@
 {
-  // Declarations for the core package, written from the JSDoc in src/ (npm run build:core-types)
+  // The core package is TypeScript: src/*.ts in the repo, lib/*.js + *.d.ts in the published package
+  // (npm run build:core). Inside the repo, Vite and Node read src/ directly through the
+  // "essential-ui-source" export condition, so no build is needed while developing or testing.
+  // Only erasable syntax (types, no enums or namespaces), so Node can run the files by stripping types.
   "compilerOptions": {
-    "allowJs": true,
-    "checkJs": false,
-    "declaration": true,
-    "emitDeclarationOnly": true,
-    "outDir": "types",
+    "outDir": "lib",
     "rootDir": "src",
+    "declaration": true,
     "module": "nodenext",
     "moduleResolution": "nodenext",
     "target": "es2022",
     "lib": ["es2023", "dom", "dom.iterable"],
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
     "strict": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true
   },
-  "include": ["src/**/*.js"]
+  "include": ["src/**/*.ts"]
 }

@@ -3,10 +3,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import ConfigProvider from '@/components/ConfigProvider/ConfigProvider.jsx';
-import Select from '@/components/Select/Select.jsx';
-import DatePicker from '@/components/DatePicker/DatePicker.jsx';
-import Form from '@/components/Form/Form.jsx';
+import ConfigProvider from '@/components/ConfigProvider/ConfigProvider.tsx';
+import Select from '@/components/Select/Select.tsx';
+import DatePicker from '@/components/DatePicker/DatePicker.tsx';
+import Form from '@/components/Form/Form.tsx';
 
 const part = (root, name) => root.querySelector(`[data-slot="${name}"]`);
 const parts = (root, name) => [...root.querySelectorAll(`[data-slot="${name}"]`)];

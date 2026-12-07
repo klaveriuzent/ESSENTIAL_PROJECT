@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { nameProps } from '../src/components/Form/context.js';
+import { nameProps } from '../src/components/Form/context.ts';
 
 describe('field accessible name', () => {
   it('uses the own aria-label first, then aria-labelledby, then the Form.Item label', () => {

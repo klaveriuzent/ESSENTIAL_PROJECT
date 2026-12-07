@@ -1,0 +1,140 @@
+import { cx, tw } from '@klaveriuzent/essential-ui-core/cx.js';
+import AmountInWords from '../AmountInWords/AmountInWords.tsx';
+import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.ts';
+import { formatAmount } from '@klaveriuzent/essential-ui-core/CurrencyInput/currency.js';
+import { computeTax } from '@klaveriuzent/essential-ui-core/TaxSummary/tax.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.ts';
+
+const DEFAULT_LOCALE = {
+  subtotal: 'Subtotal',
+  discount: 'Discount',
+  net: 'Price before VAT',
+  dpp: 'Tax base',
+  ppn: 'VAT',
+  total: 'Total',
+  pph: 'Withholding tax',
+  payable: 'Amount payable',
+  inWords: 'In words',
+  inclusiveNote: 'Prices include VAT',
+};
+
+/**
+ * Invoice totals with Indonesian taxes, right-aligned: subtotal, discount, DPP, PPN, total, PPh
+ * withheld and the amount payable, optionally with the amount in words. Pass `lines` (e.g. the
+ * LineItems value) or a `subtotal`, plus the tax options; or a ready breakdown from computeTax().
+ * Rates are options: the app decides which rules apply.
+ *
+ * @param {{qty?,price?,amount?}[]} lines   lines to add up (amount, or qty x price)
+ * @param {number} subtotal                 used when there are no lines
+ * @param {object} value                    a computeTax() result; overrides lines / subtotal / tax options
+ * @param {number} ppnRate                  default 0.11; 0 hides the PPN row
+ * @param {number|{ratio,label?}} dpp       DPP ratio ("DPP nilai lain"), e.g. { ratio: 11/12 } with ppnRate 0.12
+ * @param {boolean} inclusive               prices already include PPN
+ * @param {number} discount / discountType  'amount' (default) or 'percent' (0.05 = 5%); before tax
+ * @param {number|string|object|Array} pph  withholding: 0.02, '23', '4(2)', { label, rate, base }, or a list
+ * @param {'round'|'floor'|'ceil'} rounding default 'round'
+ * @param {number} precision                decimal places, default 0 (whole rupiah)
+ * @param {boolean} showDpp                 always show the DPP row
+ * @param {string} currency                 prefix of money values, default ConfigProvider currencySymbol or "Rp"
+ * @param {boolean|'total'|'payable'} inWords  add the amount in words; true = payable (or total without PPh)
+ * @param {object} wordsProps               AmountInWords props (lang, currency, suffix, capitalize, ...)
+ * @param {(row, info) => ReactNode} rowRender   own content of a row; row: { key, type, value, rate?, strong?, negative? },
+ *                                          info: { label, amount } (the built-in texts)
+ * @param {object} locale                   override texts
+ * @param {object} classNames / styles      class / style per part: root, box, list, row, label, value, total, note, words
+ *        (parts carry data-slot="tax-summary-<part>"; the total and payable rows are "total" and also take the row class)
+ * Defaults for every TaxSummary can come from <ConfigProvider components={{ TaxSummary: {...} }}>.
+ */
+export default function TaxSummary(props) {
+  const {
+  lines,
+  subtotal,
+  value,
+  ppnRate = 0.11,
+  dpp,
+  inclusive = false,
+  discount = 0,
+  discountType = 'amount',
+  pph,
+  rounding = 'round',
+  precision = 0,
+  showDpp = false,
+  currency: currencyProp,
+  inWords = false,
+  wordsProps,
+  rowRender,
+  locale: localeProp,
+  className,
+  style,
+  classNames,
+  styles,
+  ...rest
+  } = useComponentProps('TaxSummary', props);
+  const slot = slots('tax-summary', { className, style, classNames, styles });
+  const locale = useComponentLocale('TaxSummary', DEFAULT_LOCALE, localeProp);
+  const fmt = useFormatLocale();
+  const currency = currencyProp === undefined ? (fmt.currencySymbol ?? 'Rp') : currencyProp;
+  const sep = { group: fmt.groupSeparator ?? '.', decimal: fmt.decimalSeparator ?? ',' };
+  const money = (n) => `${currency ? `${currency} ` : ''}${formatAmount(n, { precision, ...sep })}`;
+  const pct = (r) => `${String(Math.round(r * 10000) / 100).replace('.', sep.decimal)}%`;
+
+  const sum =
+    value ??
+    computeTax(Array.isArray(lines) ? lines : (subtotal ?? 0), { ppnRate, dpp, inclusive, discount, discountType, pph, rounding, precision, showDpp });
+
+  const labelOf = (row) => {
+    switch (row.type) {
+      case 'discount':
+        return row.rate != null ? `${locale.discount} ${pct(row.rate)}` : locale.discount;
+      case 'dpp':
+        return row.label ? `${locale.dpp} (${row.label})` : locale.dpp;
+      case 'ppn':
+        return `${locale.ppn} ${pct(row.rate)}`;
+      case 'pph':
+        return row.label ? `${row.label} (${pct(row.rate)})` : `${locale.pph} ${pct(row.rate)}`;
+      default:
+        return locale[row.type] ?? row.type;
+    }
+  };
+
+  const wordsKey = inWords === true ? (sum.pphLines?.length ? 'payable' : 'total') : inWords || null;
+
+  return (
+    <div {...rest} {...slot('root', 'flex justify-end text-ink dark:text-ink-dark')}>
+      <div {...slot('box', 'w-full max-w-sm')}>
+        <dl {...slot('list', 'text-sm')}>
+          {sum.rows.map((row) => {
+            const isTotal = row.type === 'total' || row.type === 'payable';
+            const base = cx('flex items-baseline justify-between gap-4 py-1', isTotal && 'mt-1 border-t border-line pt-2 dark:border-line-dark', row.strong && 'font-semibold');
+            const rowProps = isTotal ? slot('total', slot.cls('row', base), slot.sty('row')) : slot('row', base);
+            const label = labelOf(row);
+            const amount = row.negative ? `- ${money(row.value)}` : money(row.value);
+            return (
+              <div key={row.key} data-type={row.type} {...rowProps}>
+                {rowRender ? (
+                  rowRender(row, { label, amount })
+                ) : (
+                  <>
+                    <dt {...slot('label', cx(!row.strong && 'text-ink/65 dark:text-ink-dark/65'))}>{label}</dt>
+                    <dd {...slot('value', cx('tabular-nums', row.strong && 'text-base'))}>{amount}</dd>
+                  </>
+                )}
+              </div>
+            );
+          })}
+        </dl>
+        {inclusive && !value && <p {...slot('note', 'mt-1 text-right text-xs text-ink/65 dark:text-ink-dark/65')}>{locale.inclusiveNote}</p>}
+        {wordsKey && (
+          <AmountInWords
+            value={sum[wordsKey]}
+            label={locale.inWords}
+            precision={precision}
+            {...wordsProps}
+            className={tw(slot.cls('words', 'mt-2 border-t border-line pt-2 text-right dark:border-line-dark'), wordsProps?.className)}
+            style={slot.sty('words', wordsProps?.style)}
+          />
+        )}
+      </div>
+    </div>
+  );
+}

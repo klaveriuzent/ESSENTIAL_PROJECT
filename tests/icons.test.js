@@ -6,9 +6,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as shapeData from '@klaveriuzent/essential-ui-core/icons.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const source = readFileSync(join(root, 'src/lib/icons.jsx'), 'utf8');
+const source = readFileSync(join(root, 'src/lib/icons.tsx'), 'utf8');
 
-// node cannot import .jsx: read icons.jsx as text; the shapes themselves come from the core package
+// node cannot import .tsx: read icons.tsx as text; the shapes themselves come from the core package
 const defs = [...source.matchAll(/^export const (\w+) = icon\('(\w+)', shapes\.(\w+)\);\r?$/gm)].map(([, name, display, key]) => ({
   name,
   display,

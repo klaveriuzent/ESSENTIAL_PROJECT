@@ -4,11 +4,16 @@
 //   style.css            prebuilt CSS (Tailwind reset + the utilities the elements use)
 // Apps with a bundler import the source modules (packages/wc/src) instead and share the core package.
 import { fileURLToPath, URL } from 'node:url';
-import { defineConfig } from 'vite';
+import { defaultClientConditions, defaultServerConditions, defineConfig } from 'vite';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   plugins: [tailwindcss()],
+  resolve: {
+    // the repo reads the core, Web Components and Vue packages from their TypeScript source (src/); apps get lib/
+    conditions: ['essential-ui-source', ...defaultClientConditions],
+  },
+  ssr: { resolve: { conditions: ['essential-ui-source', ...defaultServerConditions] } },
   publicDir: false,
   build: {
     outDir: 'packages/wc/dist',

@@ -1,0 +1,24 @@
+{
+  // The React package (src/components, src/lib) is TypeScript. Vite compiles it (dev server, docs, npm run
+  // build:lib); this config is the type check: npx tsc -p . (also run by the tests). The core package
+  // is read from its TypeScript source, like Vite does, through the "essential-ui-source" condition.
+  "compilerOptions": {
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "customConditions": ["essential-ui-source"],
+    "target": "es2022",
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "types": [],
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "strict": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true
+  },
+  "include": ["src/components/**/*.ts", "src/components/**/*.tsx", "src/lib/**/*.ts", "src/lib/**/*.tsx"]
+}

@@ -4,10 +4,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import ConfigProvider from '@/components/ConfigProvider/ConfigProvider.jsx';
-import Modal from '@/components/Modal/Modal.jsx';
-import Drawer from '@/components/Drawer/Drawer.jsx';
-import Tabs from '@/components/Tabs/Tabs.jsx';
+import ConfigProvider from '@/components/ConfigProvider/ConfigProvider.tsx';
+import Modal from '@/components/Modal/Modal.tsx';
+import Drawer from '@/components/Drawer/Drawer.tsx';
+import Tabs from '@/components/Tabs/Tabs.tsx';
 
 const part = (root, name) => root.querySelector(`[data-slot="${name}"]`);
 const parts = (root, name) => root.querySelectorAll(`[data-slot="${name}"]`);

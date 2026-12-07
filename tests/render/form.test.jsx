@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import Form from '@/components/Form/Form.jsx';
-import Input from '@/components/Input/Input.jsx';
-import Switch from '@/components/Switch/Switch.jsx';
-import Checkbox from '@/components/Checkbox/Checkbox.jsx';
+import Form from '@/components/Form/Form.tsx';
+import Input from '@/components/Input/Input.tsx';
+import Switch from '@/components/Switch/Switch.tsx';
+import Checkbox from '@/components/Checkbox/Checkbox.tsx';
 
 /** Renders a form and hands the useForm() instance back to the test. */
 function renderWithForm(children, props = {}) {

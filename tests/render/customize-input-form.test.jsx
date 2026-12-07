@@ -3,9 +3,9 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import ConfigProvider from '@/components/ConfigProvider/ConfigProvider.jsx';
-import Form from '@/components/Form/Form.jsx';
-import Input from '@/components/Input/Input.jsx';
+import ConfigProvider from '@/components/ConfigProvider/ConfigProvider.tsx';
+import Form from '@/components/Form/Form.tsx';
+import Input from '@/components/Input/Input.tsx';
 
 const part = (root, name) => root.querySelector(`[data-slot="${name}"]`);
 

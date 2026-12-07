@@ -1,0 +1,402 @@
+import { Children, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight } from '../../lib/icons.tsx';
+import { useIcons } from '../ConfigProvider/icons.ts';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.ts';
+import { plan, restPos, swipeDirection, wrap } from '@klaveriuzent/essential-ui-core/Carousel/carouselUtils.js';
+import { useComponentLocale } from '../ConfigProvider/context.ts';
+
+// built-in icons; a ConfigProvider `icons` map may replace them
+const ICONS = { ChevronLeft, ChevronRight };
+
+const REDUCE = '(prefers-reduced-motion: reduce)';
+
+/** True while the user asks for less motion (no slide animation, no autoplay). */
+function useReducedMotion() {
+  const [reduced, setReduced] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(REDUCE).matches);
+  useEffect(() => {
+    const mq = window.matchMedia?.(REDUCE);
+    if (!mq) return undefined;
+    const on = () => setReduced(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return reduced;
+}
+
+/** True while the browser tab is in the background. */
+function usePageHidden() {
+  const [hidden, setHidden] = useState(() => typeof document !== 'undefined' && document.hidden);
+  useEffect(() => {
+    const on = () => setHidden(document.hidden);
+    document.addEventListener('visibilitychange', on);
+    return () => document.removeEventListener('visibilitychange', on);
+  }, []);
+  return hidden;
+}
+
+const DEFAULT_LOCALE = { label: 'Carousel', prev: 'Previous slide', next: 'Next slide', slide: (n) => `Slide ${n}` };
+
+/**
+ * Slides shown one at a time: announcements, photos, featured items. Each child is one slide.
+ *
+ * @param {boolean|{dotDuration?: boolean}} autoplay  move on by itself; dotDuration fills the active
+ *                               dot as the time runs. Pauses while hovered, focused, dragged, in a
+ *                               background tab, or when the user prefers reduced motion
+ * @param {number} autoplaySpeed ms per slide with autoplay (default 3000)
+ * @param {number} speed         ms of the slide / fade animation (default 500)
+ * @param {'scrollx'|'fade'} effect
+ * @param {boolean} dots         dot buttons to jump to a slide (default true)
+ * @param {'bottom'|'top'} dotPlacement
+ * @param {boolean} arrows       previous / next buttons on the sides
+ * @param {boolean} infinite     after the last slide comes the first (default true)
+ * @param {number} initialSlide
+ * @param {boolean} draggable    drag with the mouse too (touch swipe always works)
+ * @param {(from, to) => void} beforeChange
+ * @param {(current) => void} afterChange   once the animation has finished
+ * @param ref                    { goTo(index, dontAnimate?), next(), prev() }
+ * @param {(index, active) => React.ReactNode} dotRender   own look inside each dot button
+ * @param {React.ReactNode} prevArrow / nextArrow   own icons for the arrow buttons
+ * @param {object} classNames / styles   class / style per part: root, viewport, track, slide, arrow, dots, dot,
+ *                               indicator (the bar inside a dot) (data-slot="carousel-<part>")
+ * Defaults for every Carousel can come from <ConfigProvider components={{ Carousel: {...} }}>.
+ */
+export default function Carousel(props) {
+  const {
+  locale: localeProp,
+  children,
+  autoplay = false,
+  autoplaySpeed = 3000,
+  speed = 500,
+  effect = 'scrollx',
+  dots = true,
+  dotPlacement = 'bottom',
+  arrows = false,
+  infinite = true,
+  initialSlide = 0,
+  draggable = false,
+  beforeChange,
+  afterChange,
+  ref,
+  dotRender,
+  prevArrow,
+  nextArrow,
+  className,
+  style,
+  classNames,
+  styles,
+  'aria-label': ariaLabelProp,
+  ...rest // id, data-*, aria-describedby reach the root element
+  } = useComponentProps('Carousel', props);
+  const slot = slots('carousel', { className, style, classNames, styles });
+  const { ChevronLeft, ChevronRight } = useIcons(ICONS);
+  const locale = useComponentLocale('Carousel', DEFAULT_LOCALE, localeProp);
+  const ariaLabel = ariaLabelProp ?? locale.label;
+  const slides = Children.toArray(children);
+  const count = slides.length;
+  const fade = effect === 'fade';
+  // the scrolling track loops through copies of the end slides; fade simply wraps the index
+  const loop = infinite && count > 1 && !fade;
+  const reduced = useReducedMotion();
+  const pageHidden = usePageHidden();
+  const duration = reduced ? 0 : speed;
+
+  const [current, setCurrent] = useState(() => wrap(initialSlide, count));
+  const [pos, setPos] = useState(() => restPos(wrap(initialSlide, count), loop));
+  const [animated, setAnimated] = useState(false);
+  const [dragX, setDragX] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+
+  const active = Math.min(current, Math.max(0, count - 1)); // slides may have been removed
+  const currentRef = useRef(active);
+  currentRef.current = active;
+  const moving = useRef(false);
+  const settleTimer = useRef(null);
+  const viewportRef = useRef(null);
+  const drag = useRef(null);
+  const swallowClick = useRef(false);
+
+  useEffect(() => () => clearTimeout(settleTimer.current), []);
+
+  const settleAfter = (fn) => {
+    clearTimeout(settleTimer.current);
+    settleTimer.current = setTimeout(fn, duration);
+  };
+
+  /** Moves to slide `target` (-1 / count allowed: they wrap when infinite). */
+  const go = (target, dontAnimate = false) => {
+    if (moving.current) return;
+    const from = currentRef.current;
+    const t = !loop && infinite ? wrap(target, count) : target;
+    const p = plan(t, { current: from, count, loop });
+    if (!p) return;
+    beforeChange?.(from, p.index);
+    currentRef.current = p.index;
+    setCurrent(p.index);
+    if (dontAnimate || duration === 0) {
+      setAnimated(false);
+      setPos(restPos(p.index, loop));
+      afterChange?.(p.index);
+      return;
+    }
+    moving.current = true;
+    setAnimated(true);
+    setPos(p.pos);
+    settleAfter(() => {
+      moving.current = false;
+      // off a loop copy onto the real slide, without animation
+      setAnimated(false);
+      setPos(restPos(p.index, loop));
+      afterChange?.(p.index);
+    });
+  };
+  const goRef = useRef(go);
+  goRef.current = go;
+
+  useImperativeHandle(ref, () => ({
+    goTo: (index, dontAnimate) => goRef.current(index, dontAnimate),
+    next: () => goRef.current(currentRef.current + 1),
+    prev: () => goRef.current(currentRef.current - 1),
+  }));
+
+  // ---- autoplay: a Web Animation is the timer, so pausing keeps the time already spent
+  const auto = !!autoplay && count > 1;
+  const dotDuration = auto && dots && typeof autoplay === 'object' && !!autoplay.dotDuration;
+  const paused = hovered || focused || dragging || pageHidden || reduced;
+  const timerRef = useRef(null);
+  const fillRef = useRef(null);
+  const anims = useRef([]);
+
+  useEffect(() => {
+    if (!auto || !timerRef.current?.animate) return undefined;
+    const timer = timerRef.current.animate([{ opacity: 0 }, { opacity: 1 }], { duration: autoplaySpeed });
+    timer.onfinish = () => {
+      const next = currentRef.current + 1;
+      goRef.current(!infinite && next >= count ? 0 : next);
+    };
+    const fill = dotDuration && fillRef.current?.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: autoplaySpeed, fill: 'forwards' });
+    anims.current = [timer, fill].filter(Boolean);
+    return () => anims.current.forEach((a) => a.cancel());
+  }, [auto, dotDuration, active, autoplaySpeed, infinite, count]);
+
+  useEffect(() => {
+    anims.current.forEach((a) => (paused ? a.pause() : a.play()));
+  }, [paused, active, auto]);
+
+  // ---- swipe / drag
+  const onPointerDown = (e) => {
+    if (count < 2 || moving.current) return;
+    if (e.pointerType === 'mouse' && (!draggable || e.button !== 0)) return;
+    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, started: false };
+  };
+
+  const onPointerMove = (e) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    const dx = e.clientX - d.x;
+    if (!d.started) {
+      if (Math.abs(dx) < 6) return;
+      if (Math.abs(e.clientY - d.y) > Math.abs(dx)) {
+        drag.current = null; // a vertical scroll, not a swipe
+        return;
+      }
+      d.started = true;
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+      setDragging(true);
+    }
+    d.dx = dx;
+    // resist past the ends when not looping
+    const atEdge = !infinite && ((active === 0 && dx > 0) || (active === count - 1 && dx < 0));
+    if (!fade) setDragX(atEdge ? dx / 3 : dx);
+  };
+
+  const endDrag = (e) => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d?.started) return;
+    setDragging(false);
+    setDragX(0);
+    swallowClick.current = true; // the click that ends a drag must not open a link in the slide
+    setTimeout(() => (swallowClick.current = false), 0);
+    const dir = e.type === 'pointerup' ? swipeDirection(d.dx, viewportRef.current?.offsetWidth ?? 0) : 0;
+    const before = currentRef.current;
+    if (dir) go(active + dir);
+    if (currentRef.current === before && duration > 0) {
+      // snap back with an animation
+      setAnimated(true);
+      settleAfter(() => setAnimated(false));
+    }
+  };
+
+  const onKeyDown = (e) => {
+    // only from the carousel itself or its own buttons, so arrow keys inside slide content still work
+    if (e.target !== e.currentTarget && !e.target.dataset?.carouselNav) return;
+    if (e.key === 'ArrowLeft') go(active - 1);
+    else if (e.key === 'ArrowRight') go(active + 1);
+    else return;
+    e.preventDefault();
+  };
+
+  const transition = animated && !dragging && duration > 0;
+  const items = loop
+    ? [
+        { key: 'copy-start', node: slides[count - 1], copy: true },
+        ...slides.map((node, i) => ({ key: node.key ?? i, node, index: i })),
+        { key: 'copy-end', node: slides[0], copy: true },
+      ]
+    : slides.map((node, i) => ({ key: node.key ?? i, node, index: i }));
+
+  const canPrev = infinite || active > 0;
+  const canNext = infinite || active < count - 1;
+  const navButton =
+    'flex size-8 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm transition-colors hover:bg-black/55 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none disabled:pointer-events-none disabled:opacity-0';
+
+  // part classes computed once per render, not per slide / dot
+  const fadeOn = slot.cls('slide', 'min-w-0 [grid-area:1/1] z-[1] opacity-100');
+  const fadeOff = slot.cls('slide', 'min-w-0 [grid-area:1/1] pointer-events-none opacity-0');
+  const scrollSlide = slot.cls('slide', 'w-full min-w-0 shrink-0 grow-0 basis-full');
+  const slideSty = slot.sty('slide');
+  const dotPart = slot('dot', 'group/dot flex cursor-pointer items-center px-0.5 py-2 focus-visible:outline-none');
+  const indicatorBase =
+    'relative block h-[3px] overflow-hidden rounded-full shadow-[0_0_0_0.5px_rgba(0,0,0,0.25)] transition-all duration-300 group-focus-visible/dot:ring-2 group-focus-visible/dot:ring-white';
+  const indicatorOn = slot.cls('indicator', cx(indicatorBase, 'w-6', dotDuration ? 'bg-white/50 group-hover/dot:bg-white/80' : 'bg-white'));
+  const indicatorOff = slot.cls('indicator', cx(indicatorBase, 'w-4 bg-white/50 group-hover/dot:bg-white/80'));
+  const indicatorSty = slot.sty('indicator');
+
+  return (
+    <div
+      role="region"
+      aria-roledescription="carousel"
+      aria-label={ariaLabel}
+      tabIndex={count > 1 ? 0 : undefined}
+      {...rest}
+      {...slot('root', 'group/carousel relative overflow-hidden focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none')}
+      onKeyDown={onKeyDown}
+      onPointerEnter={(e) => e.pointerType === 'mouse' && setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={(e) => setFocused(e.target.matches(':focus-visible'))}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setFocused(false)}
+    >
+      <div
+        ref={viewportRef}
+        {...slot('viewport', cx('relative touch-pan-y overflow-hidden', draggable && count > 1 && (dragging ? 'cursor-grabbing' : 'cursor-grab'), dragging && 'select-none'))}
+        aria-live={auto && !paused ? 'off' : 'polite'}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onClickCapture={(e) => {
+          if (!swallowClick.current) return;
+          e.preventDefault();
+          e.stopPropagation();
+        }}
+        onDragStart={(e) => dragging && e.preventDefault()}
+      >
+        {fade ? (
+          <div {...slot('track', 'grid')}>
+            {items.map(({ key, node, index }) => {
+              const on = index === active;
+              return (
+                <div
+                  key={key}
+                  role="group"
+                  aria-roledescription="slide"
+                  aria-label={`${index + 1} / ${count}`}
+                  aria-hidden={!on || undefined}
+                  inert={!on || undefined}
+                  data-slot="carousel-slide"
+                  className={on ? fadeOn : fadeOff}
+                  style={{ transition: duration > 0 ? `opacity ${duration}ms ease` : undefined, ...slideSty }}
+                >
+                  {node}
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div
+            {...slot('track', 'flex', {
+              transform: `translateX(calc(${-pos * 100}% + ${dragX}px))`,
+              transition: transition ? `transform ${duration}ms ease` : 'none',
+            })}
+          >
+            {items.map(({ key, node, index, copy }) => {
+              const on = !copy && index === active;
+              return (
+                <div
+                  key={key}
+                  role={copy ? undefined : 'group'}
+                  aria-roledescription={copy ? undefined : 'slide'}
+                  aria-label={copy ? undefined : `${index + 1} / ${count}`}
+                  aria-hidden={!on || undefined}
+                  inert={!on || undefined}
+                  data-slot="carousel-slide"
+                  className={scrollSlide}
+                  style={slideSty}
+                >
+                  {node}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {arrows && count > 1 && (
+        <>
+          <button
+            type="button"
+            data-carousel-nav="prev"
+            aria-label={locale.prev}
+            disabled={!canPrev}
+            onClick={() => go(active - 1)}
+            {...slot('arrow', cx(navButton, 'absolute top-1/2 left-2 z-10 -translate-y-1/2'))}
+          >
+            {prevArrow ?? <ChevronLeft className="size-5" />}
+          </button>
+          <button
+            type="button"
+            data-carousel-nav="next"
+            aria-label={locale.next}
+            disabled={!canNext}
+            onClick={() => go(active + 1)}
+            {...slot('arrow', cx(navButton, 'absolute top-1/2 right-2 z-10 -translate-y-1/2'))}
+          >
+            {nextArrow ?? <ChevronRight className="size-5" />}
+          </button>
+        </>
+      )}
+
+      {dots && count > 1 && (
+        <div {...slot('dots', cx('absolute inset-x-0 z-10 flex justify-center gap-1', dotPlacement === 'top' ? 'top-1.5' : 'bottom-1.5'))}>
+          {slides.map((_, i) => {
+            const on = i === active;
+            return (
+              <button
+                key={i}
+                type="button"
+                data-carousel-nav="dot"
+                aria-label={locale.slide(i + 1)}
+                aria-current={on || undefined}
+                onClick={() => go(i)}
+                {...dotPart}
+              >
+                {dotRender ? (
+                  dotRender(i, on)
+                ) : (
+                  <span data-slot="carousel-indicator" className={on ? indicatorOn : indicatorOff} style={indicatorSty}>
+                    {on && dotDuration && <span ref={fillRef} className="absolute inset-0 origin-left scale-x-0 bg-white" />}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {auto && <span ref={timerRef} aria-hidden="true" className="pointer-events-none absolute size-0 opacity-0" />}
+    </div>
+  );
+}

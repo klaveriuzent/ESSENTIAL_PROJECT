@@ -104,6 +104,11 @@ describe('<eui-card>', () => {
     expect(part(el, 'card-title').textContent).toBe('T');
   });
 
+  it('tools: unknown names are skipped, also names of built-in object members', async () => {
+    const el = await mount(`<eui-card title="T" tools='["toString", "constructor", "nope", "collapse"]'>B</eui-card>`);
+    expect(part(el, 'card-tools').querySelectorAll('button')).toHaveLength(1);
+  });
+
   it('collapse tool: folds the body away, fires collapse; content keeps its state', async () => {
     const el = await mount(`<eui-card title="T" tools='["collapse"]'><input id="qty" value="1"></eui-card>`);
     const onCollapse = vi.fn();

@@ -4,7 +4,7 @@
  * and snippets come from src/docs/frameworks.js (the same data as the docs site); the element, Vue and
  * Blazor API summaries are read from the package sources themselves (the header comment of each element
  * file in packages/wc/src, the Vue components' metadata `component.__eui` from packages/vue/src plus the
- * generated packages/vue/types when present, the [Parameter] properties and their XML docs in
+ * generated packages/vue/lib/index.d.ts when present, the [Parameter] properties and their XML docs in
  * packages/blazor/src), so they never drift from the code. Every function returns Markdown text.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -33,7 +33,7 @@ import { components, findComponent, getComponent, getGuide, listComponents } fro
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const WC_SRC = `${ROOT}packages/wc/src/`;
 const BLAZOR_SRC = `${ROOT}packages/blazor/src/`;
-const VUE_TYPES = `${ROOT}packages/vue/types/index.d.ts`;
+const VUE_TYPES = `${ROOT}packages/vue/lib/index.d.ts`;
 
 /**
  * The Vue components (name -> component with its `__eui` metadata: tag, defs, models, events). Loaded
@@ -41,7 +41,7 @@ const VUE_TYPES = `${ROOT}packages/vue/types/index.d.ts`;
  */
 let vueComponents = {};
 try {
-  ({ components: vueComponents } = await import('../packages/vue/src/index.js'));
+  ({ components: vueComponents } = await import('../packages/vue/src/index.ts'));
 } catch {
   vueComponents = {};
 }
@@ -151,7 +151,7 @@ const paramTable = (params, lang) => {
 };
 
 let vueTypesCache;
-/** name -> { prop: TypeScript type } from the generated packages/vue/types/index.d.ts (empty when not built). */
+/** name -> { prop: TypeScript type } from the generated packages/vue/lib/index.d.ts (empty when not built). */
 function vueTypes() {
   if (vueTypesCache) return vueTypesCache;
   vueTypesCache = new Map();

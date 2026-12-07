@@ -5,19 +5,19 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import ConfigProvider from '@/components/ConfigProvider/ConfigProvider.jsx';
-import AmountInWords from '@/components/AmountInWords/AmountInWords.jsx';
-import ApprovalFlow from '@/components/ApprovalFlow/ApprovalFlow.jsx';
-import ApprovalInbox from '@/components/ApprovalInbox/ApprovalInbox.jsx';
-import ApprovalMatrix from '@/components/ApprovalMatrix/ApprovalMatrix.jsx';
-import BudgetMeter from '@/components/BudgetMeter/BudgetMeter.jsx';
-import DocumentHeader from '@/components/DocumentHeader/DocumentHeader.jsx';
-import LineItems from '@/components/LineItems/LineItems.jsx';
-import ReasonModal from '@/components/ReasonModal/ReasonModal.jsx';
-import SlaBadge from '@/components/SlaBadge/SlaBadge.jsx';
-import TaxSummary from '@/components/TaxSummary/TaxSummary.jsx';
-import ThreeWayMatch from '@/components/ThreeWayMatch/ThreeWayMatch.jsx';
-import VendorScorecard from '@/components/VendorScorecard/VendorScorecard.jsx';
+import ConfigProvider from '@/components/ConfigProvider/ConfigProvider.tsx';
+import AmountInWords from '@/components/AmountInWords/AmountInWords.tsx';
+import ApprovalFlow from '@/components/ApprovalFlow/ApprovalFlow.tsx';
+import ApprovalInbox from '@/components/ApprovalInbox/ApprovalInbox.tsx';
+import ApprovalMatrix from '@/components/ApprovalMatrix/ApprovalMatrix.tsx';
+import BudgetMeter from '@/components/BudgetMeter/BudgetMeter.tsx';
+import DocumentHeader from '@/components/DocumentHeader/DocumentHeader.tsx';
+import LineItems from '@/components/LineItems/LineItems.tsx';
+import ReasonModal from '@/components/ReasonModal/ReasonModal.tsx';
+import SlaBadge from '@/components/SlaBadge/SlaBadge.tsx';
+import TaxSummary from '@/components/TaxSummary/TaxSummary.tsx';
+import ThreeWayMatch from '@/components/ThreeWayMatch/ThreeWayMatch.tsx';
+import VendorScorecard from '@/components/VendorScorecard/VendorScorecard.tsx';
 
 const part = (root, name) => root.querySelector(`[data-slot="${name}"]`);
 const parts = (root, name) => root.querySelectorAll(`[data-slot="${name}"]`);
@@ -527,6 +527,15 @@ describe('VendorScorecard', () => {
     expect(part(root, 'vendor-scorecard-fill').className).toContain('bg-success');
     expect(part(root, 'vendor-scorecard-fill').className).not.toContain('bg-primary');
     for (const p of ['header', 'ring', 'description', 'trend', 'criteria', 'criterion-label', 'value', 'history']) expect(part(root, `vendor-scorecard-${p}`)).toBeTruthy();
+  });
+
+  it('keeps the plus sign of a fractional rise in the number locale (1,5 is not read as a number)', () => {
+    const { container } = render(
+      <ConfigProvider locale={{ global: { numberLocale: 'id-ID' } }}>
+        <VendorScorecard vendor={{ name: 'CV Beta Mandiri', scores: { q: 4, d: 5 }, history: [70, 71.5] }} criteria={criteria} />
+      </ConfigProvider>
+    );
+    expect(part(container, 'vendor-scorecard-trend').textContent).toContain('+1,5');
   });
 
   it('Compare: rows, cells, best; preset key VendorScorecard.Compare', () => {

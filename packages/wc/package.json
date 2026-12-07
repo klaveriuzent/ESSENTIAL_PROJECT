@@ -1,6 +1,6 @@
 {
   "name": "@klaveriuzent/essential-ui-wc",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "ESSENTIAL UI as Web Components (<eui-button>, <eui-card>, ...): plain custom elements without a framework, for server-rendered pages (ASP.NET Razor / Blazor, Laravel, Django), Angular, Svelte, Vue or plain HTML.",
   "license": "MIT",
   "repository": {
@@ -15,36 +15,39 @@
   "type": "module",
   "files": [
     "src",
+    "lib",
     "dist",
-    "types",
     "README.md",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md"
   ],
-  "main": "./src/index.js",
-  "types": "./types/index.d.ts",
+  "main": "./lib/index.js",
+  "types": "./lib/index.d.ts",
   "exports": {
     ".": {
-      "types": "./types/index.d.ts",
-      "default": "./src/index.js"
+      "essential-ui-source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
     },
     "./style.css": "./dist/style.css",
     "./tailwind.css": "./src/tailwind.css",
     "./host.css": "./src/host.css",
     "./bundle": "./dist/essential-ui-wc.js",
     "./*.js": {
-      "types": "./types/*.d.ts",
-      "default": "./src/*.js"
+      "essential-ui-source": "./src/*.ts",
+      "types": "./lib/*.d.ts",
+      "default": "./lib/*.js"
     },
     "./package.json": "./package.json"
   },
   "sideEffects": [
     "*.css",
-    "./src/*.js",
+    "./src/*.ts",
+    "./lib/*.js",
     "./dist/*.js"
   ],
   "dependencies": {
-    "@klaveriuzent/essential-ui-core": "0.4.0"
+    "@klaveriuzent/essential-ui-core": "0.4.1"
   },
   "engines": {
     "node": "^22.13.0 || >=24.0.0"

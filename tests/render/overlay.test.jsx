@@ -2,9 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import Modal from '@/components/Modal/Modal.jsx';
-import Tabs from '@/components/Tabs/Tabs.jsx';
-import Select from '@/components/Select/Select.jsx';
+import Modal from '@/components/Modal/Modal.tsx';
+import Tabs from '@/components/Tabs/Tabs.tsx';
+import Select from '@/components/Select/Select.tsx';
 
 function ModalHarness({ onOk, onCancel, children, ...props }) {
   const [open, setOpen] = useState(false);

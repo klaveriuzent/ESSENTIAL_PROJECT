@@ -1,0 +1,85 @@
+/*
+ * ESSENTIAL UI core: everything that does not depend on a UI framework.
+ *   import { computeTax, terbilang, tw } from '@klaveriuzent/essential-ui-core';
+ * Every module can also be imported on its own, e.g. '@klaveriuzent/essential-ui-core/TaxSummary/tax.js'.
+ * The theme: '@klaveriuzent/essential-ui-core/theme.css' (tokens) or '.../tailwind.css' (Tailwind v4 apps).
+ */
+
+// classes and customization
+export { cx, unless } from './cx.ts';
+export type { ClassValue } from './cx.ts';
+export { tw } from './tw.ts';
+export { mergeProps, slots } from './slots.ts';
+export type { PartMap, Slot, SlotHelpers, SlotOptions, SlotProps, StyleObject } from './slots.ts';
+export { THEME_VARS, themeVars } from './theme.ts';
+export type { Theme, ThemeKey } from './theme.ts';
+export { FIELD_SIZES, addonClass, fieldBox, fullWidthUnless, innerInput } from './recipes/field.ts';
+export type { FieldBoxOptions, FieldSize, FieldSizeClasses, FieldStatus, FieldVariant } from './recipes/field.ts';
+export { INPUT_PARTS, autoSizeHeight, inputAddon, inputBox, inputGroup, inputRadius, searchButton, textareaLook } from './recipes/input.ts';
+export type { InputBoxOptions, TextareaLookOptions } from './recipes/input.ts';
+export { SELECT_PARTS, selectCell, selectHeaderCell, selectOption, selectRoot, selectSearch, selectSearchBox } from './recipes/select.ts';
+export type { SelectOptionLookOptions, SelectRootOptions } from './recipes/select.ts';
+export { cellValue, columnFilter, defaultFilter, flattenOptions, gridColumns, selectPopupPosition, wantedPopupWidth } from './Select/select.ts';
+export type { SelectColumn, SelectOption, SelectPopupPosition } from './Select/select.ts';
+export { DATE_PICKER_PARTS, RANGE_PICKER_PARTS, dayCell, nativeInput, pickerClear, pickerNav, pickerRoot, pickerSuffix, popupPlacement, rangeBand, rangeCell, rangePanel, rangePreset } from './recipes/date-picker.ts';
+export { CARD_PARTS, cardActionsClass, cardBodyClass, cardColorVar, cardHeaderClass, cardRootLook, cardTitleClass, cardToolsClass, cardVariant } from './recipes/card.ts';
+export type { CardRootLookOptions, CardVariant } from './recipes/card.ts';
+export { TABS_PARTS, tabsAddClass, tabsExtraClass, tabsIndicatorClass, tabsInkStyle, tabsItemClass, tabsKeyTarget, tabsListClass, tabsMode, tabsNavClass, tabsNeighbour, tabsPanelsClass, tabsRootClass, tabsTabClass } from './recipes/tabs.ts';
+export type { TabKeyItem, TabPosition, TabsIndicator, TabsInkBox, TabsSize, TabsType } from './recipes/tabs.ts';
+export { TAG_COLORS, TAG_PARTS, checkableTagLook, tagDotLook, tagLook } from './recipes/tag.ts';
+export type { TagLookOptions, TagVariant } from './recipes/tag.ts';
+export { BADGE_PARTS, badgeCountText, badgeHidden, badgeIndicatorLook } from './recipes/badge.ts';
+export { ALERT_PARTS, ALERT_TYPES, alertBoxLook, alertCloseLook, alertDescriptionLook, alertIconLook, alertMessageLook, alertRootLook, alertSetup } from './recipes/alert.ts';
+export type { AlertSetup, AlertSetupOptions, AlertTypeLook } from './recipes/alert.ts';
+export { CONFIRM_ICONS, CONFIRM_TEXT, CONFIRM_TONES, CONFIRM_WIDTH, MODAL_CLOSE_ICON, MODAL_DURATION, MODAL_Z_INDEX, confirmLook, modalLook } from './recipes/modal.ts';
+export type { ConfirmType, ModalLook, ModalLookOptions } from './recipes/modal.ts';
+export { DRAWER_DURATION, DRAWER_Z_INDEX, drawerLook } from './recipes/drawer.ts';
+export type { DrawerLook, DrawerLookOptions, DrawerPlacement } from './recipes/drawer.ts';
+export { TABLE_ALIGN, TABLE_PARTS, TABLE_SIZES, tableBodyCellClass, tableBodyClass, tableClass, tableContainerClass, tableFilterButtonClass, tableFilterIconClass, tableFixedCellLook, tableFooterClass, tableHeadClass, tableHeaderCellClass, tableHeaderContentClass, tableLeadCellClass, tableLook, tableRowClass, tableSortIconClass, tableTitleClass } from './recipes/table.ts';
+export type { TableAlign, TableCellOptions, TableLook, TableLookOptions, TableSize } from './recipes/table.ts';
+export { PAGINATION_PARTS, paginationLook, paginationRootClass } from './recipes/pagination.ts';
+export type { PaginationLookOptions } from './recipes/pagination.ts';
+export { CHOICE_PARTS, choiceInputClass } from './recipes/choice.ts';
+
+// texts
+export { mergeLocale } from './locale/merge.ts';
+export { idID } from './locale/id_ID.ts';
+export type { ApprovalIssueText, LocalePack } from './locale/id_ID.ts';
+export { enUS } from './locale/en_US.ts';
+
+// URL safety for attributes set from data
+export { BLOCKED_URL, URL_ATTRIBUTES, isUnsafeUrl, safeUrl } from './url.ts';
+export type { UrlKind } from './url.ts';
+
+// DOM helpers shared by overlays and popups
+export { escapeLayer, inNestedPopup, lockScroll, openLayer, openOverlay, unlockScroll } from './overlay.ts';
+export type { Layer, OverlayOptions } from './overlay.ts';
+export { getFocusable, moveFocus, trapTab } from './focus.ts';
+export type { KeyEventLike } from './focus.ts';
+export { BREAKPOINTS, getScreens, pickResponsive, subscribeScreens } from './breakpoints.ts';
+export type { Breakpoint, Responsive, Screens } from './breakpoints.ts';
+
+// icons: [tag, attributes] shapes on a 24x24 grid, e.g. icons.Check
+export * as icons from './icons.ts';
+
+// business logic
+export { terbilang } from './AmountInWords/terbilang.ts';
+export type { TerbilangCase, TerbilangOptions } from './AmountInWords/terbilang.ts';
+export { matchApprovalMatrix, normalizeMatrix, resolveApprovalMatrix, validateApprovalMatrix } from './ApprovalMatrix/approvalMatrix.ts';
+export type { ApprovalBand, ApprovalBandInput, ApprovalBandIssue, ApprovalDimension, ApprovalDocument, ApprovalLevel, ApprovalMatch, ApprovalMatrix, ApprovalMatrixInput, ApprovalMatrixIssue, ApprovalRule, ApprovalRuleInput, ApprovalStep, ApprovalStepInput, Approver } from './ApprovalMatrix/approvalMatrix.ts';
+export { containsKey, findItem, findParentKeys } from './AppSidebar/menuUtils.ts';
+export type { MenuItem } from './AppSidebar/menuUtils.ts';
+export { formatAmount, formatPercent } from './BudgetMeter/amount.ts';
+export type { AmountFormatOptions } from './BudgetMeter/amount.ts';
+export { downloadBytes, readCsv, readXlsx, writeXlsx } from './xlsx/xlsx.ts';
+export type { CellValue, ReadCellValue, ReadXlsxOptions, XlsxSheet } from './xlsx/xlsx.ts';
+export { mergeFilters, parseQuery } from './SmartFilter/smartFilterUtils.ts';
+export type { ParsedQuery, ParseQueryOptions, QueryToken, SmartFilterField, SmartFilterOption, SmartFilterPart } from './SmartFilter/smartFilterUtils.ts';
+export { validateFlow } from './FlowDiagram/flow.ts';
+export type { Box, FlowClip, FlowEdge, FlowGroup, FlowIssue, FlowNode, FlowNote, FlowRoute, Point, Rect } from './FlowDiagram/flow.ts';
+export { applyFilters } from './FilterBar/filters.ts';
+export type { Filter, FilterField, FilterFieldType, FilterOperator } from './FilterBar/filters.ts';
+export { evalCondition, normalizeSchema, validateSchema } from './SchemaForm/schemaForm.ts';
+export type { DisplayContext, FieldCondition, FormSchema, FormValues, NormalizedSchema, NormalizedSchemaField, NormalizedSchemaSection, SchemaCondition, SchemaField, SchemaOption, SchemaProblem, SchemaRule, SchemaSection } from './SchemaForm/schemaForm.ts';
+export { computeTax, PPH_PRESETS, roundAmount } from './TaxSummary/tax.ts';
+export type { PphInput, PphLine, PphOption, RoundingMode, TaxLine, TaxOptions, TaxResult, TaxRow } from './TaxSummary/tax.ts';

@@ -1,6 +1,6 @@
-// Regenerates packages/core/src/locale/en_US.js from the English defaults in the component sources.
+// Regenerates packages/core/src/locale/en_US.ts from the English defaults in the component sources.
 // Run after adding or changing a component's DEFAULT_LOCALE:  node scripts/gen-locale-en.mjs
-// (then add the Indonesian texts to packages/core/src/locale/id_ID.js; tests/locale.test.js checks both).
+// (then add the Indonesian texts to packages/core/src/locale/id_ID.ts; tests/locale.test.js checks both).
 import { writeFileSync } from 'node:fs';
 import { componentDefaults } from '../tests/localeSource.js';
 
@@ -22,13 +22,18 @@ const out = `/*
  *
  * global: number and money format shared by all components. English texts do not change the money
  * format: amounts stay in rupiah (Rp, 1.250.000) unless global sets currencySymbol / separators.
+ *
+ * \`satisfies LocalePack\` checks the keys against the Indonesian pack and gives the text functions
+ * their parameter types, so the texts copied from the components need no annotations.
  */
+import type { LocalePack } from './id_ID.ts';
+
 export const enUS = {
   global: { lang: 'en' },
 ${body}
-};
+} satisfies LocalePack;
 
 export default enUS;
 `;
-writeFileSync(new URL('../packages/core/src/locale/en_US.js', import.meta.url), out);
-console.log(`en_US.js: ${names.length} components`);
+writeFileSync(new URL('../packages/core/src/locale/en_US.ts', import.meta.url), out);
+console.log(`en_US.ts: ${names.length} components`);

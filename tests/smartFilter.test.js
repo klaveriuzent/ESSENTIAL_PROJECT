@@ -92,3 +92,11 @@ describe('smart filter parsing', () => {
     assert.deepEqual(mergeFilters(current, next, 'replace'), next);
   });
 });
+
+describe('parseQuery with a select field whose options are not loaded yet', () => {
+  it('does not throw when the query names that field', () => {
+    const fields = [{ key: 'status', label: 'Status', type: 'select' }, ...FIELDS.filter((f) => f.key !== 'status')];
+    assert.doesNotThrow(() => parseQuery('status menunggu', fields, { now: NOW }));
+    assert.doesNotThrow(() => parseQuery('status pending atau draft', fields, { now: NOW }));
+  });
+});

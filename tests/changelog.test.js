@@ -43,12 +43,15 @@ describe('changelog page data', () => {
     ]);
   });
 
-  it('the real CHANGELOG.md parses: the current version comes first with a date', () => {
+  it('the real CHANGELOG.md parses: the current version comes first, released (dated) or raised but not released yet', () => {
     const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
     const r = parseChangelog(readFileSync(new URL('../CHANGELOG.md', import.meta.url), 'utf8'));
-    const first = r.find((x) => x.date);
+    const first = r.find((x) => /^\d/.test(x.version));
     assert.equal(first.version, pkg.version);
+    assert.ok(first.date === null || /^\d{4}-\d{2}-\d{2}$/.test(first.date));
     assert.ok(first.sections.every((s) => s.items.length > 0));
+    // every version below it is a dated release
+    assert.ok(r.filter((x) => /^\d/.test(x.version) && x !== first).every((x) => x.date));
   });
 
   it('the MCP server returns CHANGELOG.md for the changelog guide', () => {

@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import Switch from '@/components/Switch/Switch.jsx';
-import Checkbox from '@/components/Checkbox/Checkbox.jsx';
-import DatePicker from '@/components/DatePicker/DatePicker.jsx';
-import Form from '@/components/Form/Form.jsx';
+import Switch from '@/components/Switch/Switch.tsx';
+import Checkbox from '@/components/Checkbox/Checkbox.tsx';
+import DatePicker from '@/components/DatePicker/DatePicker.tsx';
+import Form from '@/components/Form/Form.tsx';
 
 describe('Switch', () => {
   it('toggles with click and Space, reporting (checked, event)', async () => {

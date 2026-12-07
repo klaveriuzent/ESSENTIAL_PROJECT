@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import Select from '@/components/Select/Select.jsx';
-import Form from '@/components/Form/Form.jsx';
+import Select from '@/components/Select/Select.tsx';
+import Form from '@/components/Form/Form.tsx';
 
 const VENDORS = [
   { value: 'alfa', label: 'PT Alfa Komputer' },

@@ -15,7 +15,7 @@ const componentIds = new Set(pages.flatMap((p) => (p.sections ?? []).map((s) => 
 /** tag -> file for every element defined in packages/wc/src (`X.define('eui-...')` / customElements.define). */
 function definedElements() {
   const out = new Map();
-  for (const file of readdirSync(new URL(WC_SRC, root)).filter((f) => f.endsWith('.js'))) {
+  for (const file of readdirSync(new URL(WC_SRC, root)).filter((f) => f.endsWith('.ts'))) {
     for (const m of read(WC_SRC + file).matchAll(/\.define\(\s*'(eui-[a-z-]+)'/g)) out.set(m[1], file);
   }
   return out;
@@ -47,8 +47,8 @@ describe('frameworks.js', () => {
     }
   });
 
-  it('lists exactly the Vue components exported by packages/vue/src/index.js, each with the element it renders', async () => {
-    const { components } = await import('../packages/vue/src/index.js');
+  it('lists exactly the Vue components exported by packages/vue/src/index.ts, each with the element it renders', async () => {
+    const { components } = await import('../packages/vue/src/index.ts');
     assert.deepEqual(VUE_COMPONENTS.map((c) => c.name).sort(), Object.keys(components).sort());
     for (const c of VUE_COMPONENTS) {
       assert.equal(c.tag, components[c.name].__eui.tag, `${c.name} renders ${components[c.name].__eui.tag}`);

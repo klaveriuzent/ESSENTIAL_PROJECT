@@ -8,7 +8,7 @@
  * - WC_ELEMENTS lists exactly the elements defined in packages/wc/src (`X.define('eui-...')`), each with
  *   the file that defines it;
  * - BLAZOR_COMPONENTS lists exactly the public components in packages/blazor/src/Components;
- * - VUE_COMPONENTS lists exactly the components exported by packages/vue/src/index.js (`components`);
+ * - VUE_COMPONENTS lists exactly the components exported by packages/vue/src/index.ts (`components`);
  * - PACKAGES carries the same versions as the package.json files and the Blazor .csproj;
  * - every component id used here exists in src/docs/pages.js.
  *
@@ -34,7 +34,7 @@ export const PACKAGES = [
     name: '@klaveriuzent/essential-ui',
     label: 'React',
     registry: 'npm (GitHub Packages)',
-    version: '0.4.0',
+    version: '0.4.1',
     status: 'stable',
     file: 'package.json',
     what: { id: 'Semua komponen sebagai komponen React.', en: 'Every component as a React component.' },
@@ -44,7 +44,7 @@ export const PACKAGES = [
     name: '@klaveriuzent/essential-ui-core',
     label: 'Core',
     registry: 'npm (GitHub Packages)',
-    version: '0.4.0',
+    version: '0.4.1',
     status: 'stable',
     file: 'packages/core/package.json',
     what: {
@@ -57,7 +57,7 @@ export const PACKAGES = [
     name: '@klaveriuzent/essential-ui-wc',
     label: 'Web Components',
     registry: 'npm (GitHub Packages)',
-    version: '0.4.0',
+    version: '0.4.1',
     status: 'new',
     file: 'packages/wc/package.json',
     what: {
@@ -70,7 +70,7 @@ export const PACKAGES = [
     name: 'Klaveriuzent.EssentialUI.Blazor',
     label: 'Blazor',
     registry: 'NuGet (GitHub Packages)',
-    version: '0.4.0',
+    version: '0.4.1',
     status: 'new',
     file: 'packages/blazor/src/EssentialUI.Blazor.csproj',
     what: {
@@ -83,7 +83,7 @@ export const PACKAGES = [
     name: '@klaveriuzent/essential-ui-vue',
     label: 'Vue 3',
     registry: 'npm (GitHub Packages)',
-    version: '0.4.0',
+    version: '0.4.1',
     status: 'new',
     file: 'packages/vue/package.json',
     what: {
@@ -117,24 +117,24 @@ export const STACKS = [
 
 /** Every <eui-*> element, the file that defines it, and the docs component it belongs to. */
 export const WC_ELEMENTS = [
-  { tag: 'eui-button', file: 'button.js', component: 'button' },
-  { tag: 'eui-tag', file: 'tag.js', component: 'tag' },
-  { tag: 'eui-checkable-tag', file: 'tag.js', component: 'tag' },
-  { tag: 'eui-badge', file: 'badge.js', component: 'badge' },
-  { tag: 'eui-alert', file: 'alert.js', component: 'alert' },
-  { tag: 'eui-card', file: 'card.js', component: 'card' },
-  { tag: 'eui-tabs', file: 'tabs.js', component: 'tabs' },
-  { tag: 'eui-input', file: 'input.js', component: 'input' },
-  { tag: 'eui-input-password', file: 'input.js', component: 'input' },
-  { tag: 'eui-input-search', file: 'input.js', component: 'input' },
-  { tag: 'eui-textarea', file: 'textarea.js', component: 'input' },
-  { tag: 'eui-select', file: 'select.js', component: 'select' },
-  { tag: 'eui-date-picker', file: 'date-picker.js', component: 'datepicker' },
-  { tag: 'eui-range-picker', file: 'range-picker.js', component: 'datepicker' },
-  { tag: 'eui-table', file: 'table.js', component: 'table' },
-  { tag: 'eui-modal', file: 'modal.js', component: 'modal' },
-  { tag: 'eui-drawer', file: 'drawer.js', component: 'drawer' },
-  { tag: 'eui-config-provider', file: 'config-provider.js', component: 'configprovider' },
+  { tag: 'eui-button', file: 'button.ts', component: 'button' },
+  { tag: 'eui-tag', file: 'tag.ts', component: 'tag' },
+  { tag: 'eui-checkable-tag', file: 'tag.ts', component: 'tag' },
+  { tag: 'eui-badge', file: 'badge.ts', component: 'badge' },
+  { tag: 'eui-alert', file: 'alert.ts', component: 'alert' },
+  { tag: 'eui-card', file: 'card.ts', component: 'card' },
+  { tag: 'eui-tabs', file: 'tabs.ts', component: 'tabs' },
+  { tag: 'eui-input', file: 'input.ts', component: 'input' },
+  { tag: 'eui-input-password', file: 'input.ts', component: 'input' },
+  { tag: 'eui-input-search', file: 'input.ts', component: 'input' },
+  { tag: 'eui-textarea', file: 'textarea.ts', component: 'input' },
+  { tag: 'eui-select', file: 'select.ts', component: 'select' },
+  { tag: 'eui-date-picker', file: 'date-picker.ts', component: 'datepicker' },
+  { tag: 'eui-range-picker', file: 'range-picker.ts', component: 'datepicker' },
+  { tag: 'eui-table', file: 'table.ts', component: 'table' },
+  { tag: 'eui-modal', file: 'modal.ts', component: 'modal' },
+  { tag: 'eui-drawer', file: 'drawer.ts', component: 'drawer' },
+  { tag: 'eui-config-provider', file: 'config-provider.ts', component: 'configprovider' },
 ];
 
 /** Every public Blazor component, its file in packages/blazor/src/Components, and its docs component. */
@@ -160,7 +160,7 @@ export const BLAZOR_COMPONENTS = [
   { name: 'EuiConfigProvider', file: 'EuiConfigProvider.cs', component: 'configprovider' },
 ];
 
-/** Every Vue component exported by packages/vue/src/index.js (`components`), the element it renders, and its docs component. */
+/** Every Vue component exported by packages/vue/src/index.ts (`components`), the element it renders, and its docs component. */
 export const VUE_COMPONENTS = [
   { name: 'EuiButton', tag: 'eui-button', component: 'button' },
   { name: 'EuiTag', tag: 'eui-tag', component: 'tag' },

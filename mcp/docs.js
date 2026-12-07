@@ -22,9 +22,9 @@ export const components = pages.flatMap((p) => (p.sections ?? []).map((s) => ({ 
 
 const guidePages = pages.filter((p) => p.guide);
 
-/** Every name exported from src/components/index.js (the package exports the same list). */
+/** Every name exported from src/components/index.ts (the package exports the same list). */
 export const exported = new Set(
-  [...readFileSync(`${ROOT}src/components/index.js`, 'utf8').matchAll(/export\s*\{([^}]*)\}/g)].flatMap((m) =>
+  [...readFileSync(`${ROOT}src/components/index.ts`, 'utf8').matchAll(/export\s*\{([^}]*)\}/g)].flatMap((m) =>
     m[1].split(',').map((part) => part.trim().split(/\s+as\s+/).pop()).filter(Boolean)
   )
 );

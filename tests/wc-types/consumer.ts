@@ -21,3 +21,7 @@ const made = document.createElement('eui-button');
 made.htmlType = 'submit';
 made.append('Save');
 document.body.append(made);
+
+// the config provider element is in the tag map too
+const provider = document.querySelector('eui-config-provider');
+if (provider) provider.theme = { primary: '#0d6efd' };

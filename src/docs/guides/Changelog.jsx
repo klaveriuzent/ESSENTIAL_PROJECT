@@ -124,7 +124,9 @@ export default function Changelog() {
                 variant={isLatest ? 'accent' : 'outlined'}
                 title={
                   <span id={`v${r.version}`} className="flex flex-wrap items-center gap-2">
-                    <span className="text-lg">{r.date ? `v${r.version}` : t(TEXT.unreleased)}</span>
+                    {/* a numbered version without a date: raised in package.json, not released yet */}
+                    <span className="text-lg">{/^\d/.test(r.version) ? `v${r.version}` : t(TEXT.unreleased)}</span>
+                    {!r.date && /^\d/.test(r.version) && <Tag color="warning">{t(TEXT.unreleased)}</Tag>}
                     {isLatest && <Tag color="processing">{t(TEXT.latestTag)}</Tag>}
                     {r.date && <span className="text-sm font-normal text-ink/65 dark:text-ink-dark/65">{formatDate(r.date, lang)}</span>}
                     <span className="text-sm font-normal text-ink/65 dark:text-ink-dark/65">· {TEXT.count[lang === 'id' ? 'id' : 'en'](count)}</span>

@@ -28,8 +28,16 @@ export const PACKAGE_INFO = {
     en: "Extra icons in the docs examples, e.g. icon={<Bell />}. The components don't use it (their icon shapes live in the core package), so apps don't have to install it.",
   },
   typescript: {
-    id: 'Membuat file tipe (.d.ts) paket core dari komentar JSDoc, dan memeriksa bahwa tipe itu bisa dipakai dari TypeScript mode strict. Versi 5.x dipilih karena hanya satu paket tanpa dependensi.',
-    en: 'Writes the core package type files (.d.ts) from its JSDoc comments, and checks they work from strict TypeScript. Version 5.x because it is a single package with no dependencies.',
+    id: 'Bahasa sumber kode komponen (mode strict). Memeriksa tipe, membuat JavaScript dan file tipe (.d.ts) paket yang dipublikasikan, dan memeriksa bahwa tipe itu bisa dipakai dari aplikasi TypeScript. Satu paket tanpa dependensi.',
+    en: 'The language the components are written in (strict mode). Checks the types, writes the JavaScript and type files (.d.ts) of the published packages, and checks they work from a TypeScript app. A single package with no dependencies.',
+  },
+  '@types/react': {
+    id: 'Tipe TypeScript untuk React, dipakai saat memeriksa tipe komponen React. Aplikasi TypeScript biasanya sudah memasangnya sendiri.',
+    en: "TypeScript types for React, used when type-checking the React components. TypeScript apps usually install it themselves already.",
+  },
+  '@types/react-dom': {
+    id: 'Tipe TypeScript untuk react-dom (portal, createRoot), pasangan @types/react.',
+    en: 'TypeScript types for react-dom (portals, createRoot), the companion of @types/react.',
   },
   vite: {
     id: 'Server development dan build, untuk situs docs maupun library.',

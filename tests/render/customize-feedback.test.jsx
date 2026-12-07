@@ -2,13 +2,13 @@
 // classNames / styles, data-slot on every part, and ConfigProvider `components` presets.
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
-import ConfigProvider from '@/components/ConfigProvider/ConfigProvider.jsx';
-import Alert from '@/components/Alert/Alert.jsx';
-import Result from '@/components/Result/Result.jsx';
-import Progress from '@/components/Progress/Progress.jsx';
-import Spin from '@/components/Spin/Spin.jsx';
-import Skeleton from '@/components/Skeleton/Skeleton.jsx';
-import LoadingBar from '@/components/LoadingBar/LoadingBar.jsx';
+import ConfigProvider from '@/components/ConfigProvider/ConfigProvider.tsx';
+import Alert from '@/components/Alert/Alert.tsx';
+import Result from '@/components/Result/Result.tsx';
+import Progress from '@/components/Progress/Progress.tsx';
+import Spin from '@/components/Spin/Spin.tsx';
+import Skeleton from '@/components/Skeleton/Skeleton.tsx';
+import LoadingBar from '@/components/LoadingBar/LoadingBar.tsx';
 
 const part = (root, name) => root.querySelector(`[data-slot="${name}"]`);
 const parts = (root, name) => root.querySelectorAll(`[data-slot="${name}"]`);

@@ -1,6 +1,6 @@
 {
   "name": "@klaveriuzent/essential-ui-core",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Framework-free core of ESSENTIAL UI: theme CSS, class recipes, class merging, icons and business logic (tax, approval routing, filters, dates, tables). No dependencies.",
   "license": "MIT",
   "repository": {
@@ -15,21 +15,23 @@
   "type": "module",
   "files": [
     "src",
-    "types",
+    "lib",
     "README.md",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md"
   ],
-  "main": "./src/index.js",
-  "types": "./types/index.d.ts",
+  "main": "./lib/index.js",
+  "types": "./lib/index.d.ts",
   "exports": {
     ".": {
-      "types": "./types/index.d.ts",
-      "default": "./src/index.js"
+      "essential-ui-source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
     },
     "./*.js": {
-      "types": "./types/*.d.ts",
-      "default": "./src/*.js"
+      "essential-ui-source": "./src/*.ts",
+      "types": "./lib/*.d.ts",
+      "default": "./lib/*.js"
     },
     "./*.css": "./src/*.css",
     "./package.json": "./package.json"

@@ -4,17 +4,17 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import ConfigProvider from '@/components/ConfigProvider/ConfigProvider.jsx';
-import Form from '@/components/Form/Form.jsx';
-import Checkbox from '@/components/Checkbox/Checkbox.jsx';
-import Radio from '@/components/Radio/Radio.jsx';
-import Switch from '@/components/Switch/Switch.jsx';
-import Slider from '@/components/Slider/Slider.jsx';
-import Rate from '@/components/Rate/Rate.jsx';
-import Upload from '@/components/Upload/Upload.jsx';
-import Signature from '@/components/Signature/Signature.jsx';
-import Transfer from '@/components/Transfer/Transfer.jsx';
-import Calendar from '@/components/Calendar/Calendar.jsx';
+import ConfigProvider from '@/components/ConfigProvider/ConfigProvider.tsx';
+import Form from '@/components/Form/Form.tsx';
+import Checkbox from '@/components/Checkbox/Checkbox.tsx';
+import Radio from '@/components/Radio/Radio.tsx';
+import Switch from '@/components/Switch/Switch.tsx';
+import Slider from '@/components/Slider/Slider.tsx';
+import Rate from '@/components/Rate/Rate.tsx';
+import Upload from '@/components/Upload/Upload.tsx';
+import Signature from '@/components/Signature/Signature.tsx';
+import Transfer from '@/components/Transfer/Transfer.tsx';
+import Calendar from '@/components/Calendar/Calendar.tsx';
 
 const part = (root, name) => root.querySelector(`[data-slot="${name}"]`);
 const parts = (root, name) => root.querySelectorAll(`[data-slot="${name}"]`);

@@ -2,9 +2,9 @@
 // part, ConfigProvider `components` presets, and the CSS color / shape props.
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
-import ConfigProvider from '@/components/ConfigProvider/ConfigProvider.jsx';
-import Button from '@/components/Button/Button.jsx';
-import Tag from '@/components/Tag/Tag.jsx';
+import ConfigProvider from '@/components/ConfigProvider/ConfigProvider.tsx';
+import Button from '@/components/Button/Button.tsx';
+import Tag from '@/components/Tag/Tag.tsx';
 
 const part = (root, name) => root.querySelector(`[data-slot="${name}"]`);
 

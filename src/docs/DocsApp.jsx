@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { HistoryIcon, MoonIcon, SparklesIcon, SunIcon } from '@/components';
+import { HistoryIcon, MoonIcon, Skeleton, SparklesIcon, SunIcon } from '@/components';
 import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import Demo from './Demo.jsx';
 import FrameworkUsage from './FrameworkUsage.jsx';
@@ -13,6 +13,7 @@ import pkg from '../../package.json';
 
 const UI = {
   examples: { id: 'Contoh', en: 'Examples' },
+  loadingDemo: { id: 'Memuat contoh', en: 'Loading example' },
   onThisPage: { id: 'Di halaman ini', en: 'On this page' },
   apiHead: { id: ['Prop', 'Keterangan', 'Tipe', 'Default'], en: ['Prop', 'Description', 'Type', 'Default'] },
   language: { id: 'Bahasa', en: 'Language' },
@@ -65,10 +66,27 @@ function usePageDemos(componentIds) {
 /** Starts loading a page's demos early, e.g. when the pointer moves over its menu item. */
 const prefetch = (p) => p.sections && loadDemosFor(p.sections.map((s) => s.id));
 
-/** Grey boxes in place of the demos while they load, so the page does not jump much. */
+/**
+ * Demo cards drawn with the kit's own Skeleton while the demos load: the preview area and the toolbar
+ * strip in the shape of the real card, so the page does not jump much and it is clear something comes.
+ */
 function DemoPlaceholders({ count }) {
+  const { t } = useLang();
   return Array.from({ length: count }, (_, i) => (
-    <div key={i} className="mb-6 h-40 animate-pulse rounded-lg border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/5" aria-hidden="true" />
+    <div key={i} className="mb-6 overflow-hidden rounded-lg border border-gray-200 bg-white dark:border-white/10 dark:bg-surface-dark" role="status" aria-label={t(UI.loadingDemo)}>
+      <div className="flex flex-col gap-4 p-6">
+        <div className="flex items-center gap-3">
+          <Skeleton.Button active />
+          <Skeleton.Button active />
+          <Skeleton.Input active size="small" />
+        </div>
+        <Skeleton active title={false} paragraph={{ rows: 2, width: ['90%', '60%'] }} />
+      </div>
+      <div className="flex items-center gap-3 border-t border-gray-200 bg-gray-50 px-3 py-2 dark:border-white/10 dark:bg-white/5">
+        <Skeleton.Node active className="h-3 w-40 rounded" />
+        <Skeleton.Node active className="ml-auto h-3 w-24 rounded" />
+      </div>
+    </div>
   ));
 }
 

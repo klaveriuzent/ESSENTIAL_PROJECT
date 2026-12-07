@@ -2,19 +2,19 @@
 // ConfigProvider `components` presets, and the render hooks that redraw items while keeping their behavior.
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render } from '@testing-library/react';
-import ConfigProvider from '@/components/ConfigProvider/ConfigProvider.jsx';
-import KanbanBoard from '@/components/KanbanBoard/KanbanBoard.jsx';
-import Scheduler from '@/components/Scheduler/Scheduler.jsx';
-import CommentThread from '@/components/CommentThread/CommentThread.jsx';
-import ImportWizard from '@/components/ImportWizard/ImportWizard.jsx';
-import ExtractReview from '@/components/ExtractReview/ExtractReview.jsx';
-import EditableGrid from '@/components/EditableGrid/EditableGrid.jsx';
-import FilterBar from '@/components/FilterBar/FilterBar.jsx';
-import SmartFilter from '@/components/SmartFilter/SmartFilter.jsx';
-import SchemaForm from '@/components/SchemaForm/SchemaForm.jsx';
-import DiffViewer from '@/components/DiffViewer/DiffViewer.jsx';
-import FlowDiagram from '@/components/FlowDiagram/FlowDiagram.jsx';
-import PrintLayout from '@/components/PrintLayout/PrintLayout.jsx';
+import ConfigProvider from '@/components/ConfigProvider/ConfigProvider.tsx';
+import KanbanBoard from '@/components/KanbanBoard/KanbanBoard.tsx';
+import Scheduler from '@/components/Scheduler/Scheduler.tsx';
+import CommentThread from '@/components/CommentThread/CommentThread.tsx';
+import ImportWizard from '@/components/ImportWizard/ImportWizard.tsx';
+import ExtractReview from '@/components/ExtractReview/ExtractReview.tsx';
+import EditableGrid from '@/components/EditableGrid/EditableGrid.tsx';
+import FilterBar from '@/components/FilterBar/FilterBar.tsx';
+import SmartFilter from '@/components/SmartFilter/SmartFilter.tsx';
+import SchemaForm from '@/components/SchemaForm/SchemaForm.tsx';
+import DiffViewer from '@/components/DiffViewer/DiffViewer.tsx';
+import FlowDiagram from '@/components/FlowDiagram/FlowDiagram.tsx';
+import PrintLayout from '@/components/PrintLayout/PrintLayout.tsx';
 
 const part = (root, name) => root.querySelector(`[data-slot="${name}"]`);
 const parts = (root, name) => [...root.querySelectorAll(`[data-slot="${name}"]`)];

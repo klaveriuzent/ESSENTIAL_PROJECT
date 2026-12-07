@@ -34,12 +34,12 @@ desktop.ini
 # Visual test output (baselines depend on the machine: fonts and rendering differ per OS)
 tests/visual/
 
-# Core package type declarations (npm run build:core-types)
-/packages/core/types/
-/packages/wc/types/
+# Package builds: core (npm run build:core), Web Components, Blazor assets, Vue types
+/packages/core/lib/
+/packages/wc/lib/
 /packages/wc/dist/
 /packages/blazor/src/wwwroot/essential-ui-wc.js
 /packages/blazor/src/wwwroot/style.css
 /packages/blazor/**/bin/
 /packages/blazor/**/obj/
-/packages/vue/types/
+/packages/vue/lib/

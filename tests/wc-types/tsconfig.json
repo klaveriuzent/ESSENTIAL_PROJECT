@@ -9,5 +9,5 @@
     "skipLibCheck": false
   },
   // the strict app files here (one per group of elements), plus every declaration file of the package
-  "include": ["*.ts", "../../packages/wc/types/**/*.d.ts"]
+  "include": ["*.ts", "../../packages/wc/lib/**/*.d.ts"]
 }

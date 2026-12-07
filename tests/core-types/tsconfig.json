@@ -10,5 +10,5 @@
   },
   // the strict app below, plus every declaration file: any module can be imported on its own
   "files": ["consumer.ts"],
-  "include": ["../../packages/core/types/**/*.d.ts"]
+  "include": ["../../packages/core/lib/**/*.d.ts"]
 }

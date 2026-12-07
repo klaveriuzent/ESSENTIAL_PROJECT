@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import ConfigProvider from '@/components/ConfigProvider/ConfigProvider.jsx';
-import Select from '@/components/Select/Select.jsx';
-import DatePicker from '@/components/DatePicker/DatePicker.jsx';
-import Modal from '@/components/Modal/Modal.jsx';
-import Table from '@/components/Table/Table.jsx';
-import Collapse from '@/components/Collapse/Collapse.jsx';
-import Pagination from '@/components/Pagination/Pagination.jsx';
-import Alert from '@/components/Alert/Alert.jsx';
-import { setDetachedIcons } from '@/components/ConfigProvider/icons.js';
+import ConfigProvider from '@/components/ConfigProvider/ConfigProvider.tsx';
+import Select from '@/components/Select/Select.tsx';
+import DatePicker from '@/components/DatePicker/DatePicker.tsx';
+import Modal from '@/components/Modal/Modal.tsx';
+import Table from '@/components/Table/Table.tsx';
+import Collapse from '@/components/Collapse/Collapse.tsx';
+import Pagination from '@/components/Pagination/Pagination.tsx';
+import Alert from '@/components/Alert/Alert.tsx';
+import { setDetachedIcons } from '@/components/ConfigProvider/icons.ts';
 
 /** A stand-in icon that says which built-in it replaces and keeps the props it got. */
 function testIcon(name) {

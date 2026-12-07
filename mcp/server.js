@@ -9,6 +9,7 @@
  * with Node alone, without extra packages. Only tools are offered. Logs go to stderr: stdout carries the
  * protocol.
  */
+import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { pathToFileURL } from 'node:url';
@@ -16,6 +17,7 @@ import { LANGS, searchDocs } from './docs.js';
 import { FRAMEWORKS, FRAMEWORK_NAMES, GUIDE_IDS, getComponentFor, getFrameworkGuide, getGuideFor, listComponentsFor } from './frameworks.js';
 import { PATTERNS, getPattern, listPatterns } from './patterns.js';
 import { FIELD_TYPES, KINDS, scaffoldPage } from './scaffold.js';
+import { hasSourceFlags, withSourceFlags } from '../scripts/node-flags.mjs';
 
 // the server's version is the package version
 const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
@@ -292,4 +294,12 @@ function serve() {
   console.error(`${SERVER.name} MCP server ${SERVER.version} ready (stdio)`);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) serve();
+// The Vue answers read the Vue components, which reach the core package's TypeScript source: started
+// without the flags Node needs for that (plain `node mcp/server.js`), the server restarts itself once with them.
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  if (hasSourceFlags()) serve();
+  else {
+    const child = spawn(process.execPath, withSourceFlags(...process.execArgv, process.argv[1], ...process.argv.slice(2)), { stdio: 'inherit' });
+    child.on('exit', (code, signal) => process.exit(code ?? (signal ? 1 : 0)));
+  }
+}

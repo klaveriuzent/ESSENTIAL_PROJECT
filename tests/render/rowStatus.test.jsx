@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
-import Table from '@/components/Table/Table.jsx';
-import EditableGrid from '@/components/EditableGrid/EditableGrid.jsx';
+import Table from '@/components/Table/Table.tsx';
+import EditableGrid from '@/components/EditableGrid/EditableGrid.tsx';
 
 const ITEMS = [
   { key: 'a', code: 'BRG-001', stock: 40, min: 10 },

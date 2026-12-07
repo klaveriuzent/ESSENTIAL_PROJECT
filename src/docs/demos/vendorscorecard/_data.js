@@ -67,5 +67,5 @@ export const LOCALE = {
   overall: 'Total',
   notScored: 'Belum dinilai',
   best: 'Terbaik di kriteria ini',
-  change: (d) => `${d > 0 ? '+' : ''}${d} dari kuartal lalu`,
+  change: (d, text) => `${d > 0 ? '+' : ''}${text} dari kuartal lalu`,
 };
