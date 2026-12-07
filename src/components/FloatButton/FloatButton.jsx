@@ -1,11 +1,11 @@
 import { Children, createContext, useContext, useEffect, useId, useRef, useState } from 'react';
 import { FileText, Plus, X, createIcon } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { useEscapeLayer } from '../../lib/overlay.js';
 import Badge from '../Badge/Badge.jsx';
 import Tooltip from '../Tooltip/Tooltip.jsx';
-import { GROUP_DIRECTION, GROUP_HIDDEN_SHIFT, scrollAt } from './floatButtonUtils.js';
+import { GROUP_DIRECTION, GROUP_HIDDEN_SHIFT, scrollAt } from '@klaveriuzent/essential-ui-core/FloatButton/floatButtonUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 

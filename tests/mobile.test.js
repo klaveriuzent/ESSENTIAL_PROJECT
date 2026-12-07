@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { allowedOffset, gestureAxis, isFullSwipe, resist, settle, velocityOf } from '../src/components/SwipeAction/swipeUtils.js';
-import { dragHeight, settleSnap, snapHeights, stepSnap } from '../src/components/BottomSheet/sheetUtils.js';
-import { pullDistance, pullProgress, pullState } from '../src/components/PullToRefresh/pullUtils.js';
+import { allowedOffset, gestureAxis, isFullSwipe, resist, settle, velocityOf } from '@klaveriuzent/essential-ui-core/SwipeAction/swipeUtils.js';
+import { dragHeight, settleSnap, snapHeights, stepSnap } from '@klaveriuzent/essential-ui-core/BottomSheet/sheetUtils.js';
+import { pullDistance, pullProgress, pullState } from '@klaveriuzent/essential-ui-core/PullToRefresh/pullUtils.js';
 
 describe('swipe action math', () => {
   it('moves 1:1 inside the limit and slower past it', () => {

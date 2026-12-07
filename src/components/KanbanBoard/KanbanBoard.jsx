@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from '../ConfigProvider/portal.jsx';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { ChevronDown, ChevronLeft, ChevronRight, Clock, Plus } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
 import Avatar from '../Avatar/Avatar.jsx';
 import Tag from '../Tag/Tag.jsx';
 import { useControlled } from '../Form/context.js';
-import { cardKeyAction, itemsOf, moveItem, positionOf, wipLevel } from './kanban.js';
+import { cardKeyAction, itemsOf, moveItem, positionOf, wipLevel } from '@klaveriuzent/essential-ui-core/KanbanBoard/kanban.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 

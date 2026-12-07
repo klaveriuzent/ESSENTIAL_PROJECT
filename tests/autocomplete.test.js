@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { defaultFilter, filterOptions, nextEnabled, normalizeOptions, splitMatch } from '../src/components/AutoComplete/autoCompleteUtils.js';
+import { defaultFilter, filterOptions, nextEnabled, normalizeOptions, splitMatch } from '@klaveriuzent/essential-ui-core/AutoComplete/autoCompleteUtils.js';
 
 describe('autocomplete helpers', () => {
   it('normalizes string and object options', () => {

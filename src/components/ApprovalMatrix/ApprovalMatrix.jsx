@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Plus, Trash2, X } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import Button from '../Button/Button.jsx';
 import Checkbox from '../Checkbox/Checkbox.jsx';
 import CurrencyInput from '../CurrencyInput/CurrencyInput.jsx';
-import { formatAmount } from '../CurrencyInput/currency.js';
+import { formatAmount } from '@klaveriuzent/essential-ui-core/CurrencyInput/currency.js';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
 import { FormItemContext } from '../Form/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
@@ -13,7 +13,7 @@ import Input from '../Input/Input.jsx';
 import Select from '../Select/Select.jsx';
 import Tag from '../Tag/Tag.jsx';
 import TagInput from '../TagInput/TagInput.jsx';
-import { DIMENSIONS, appendBand, matchApprovalMatrix, move, newKey, normalizeMatrix, validateApprovalMatrix } from './approvalMatrix.js';
+import { DIMENSIONS, appendBand, matchApprovalMatrix, move, newKey, normalizeMatrix, validateApprovalMatrix } from '@klaveriuzent/essential-ui-core/ApprovalMatrix/approvalMatrix.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Plus, Trash2, X };

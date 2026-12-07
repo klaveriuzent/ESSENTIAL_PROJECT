@@ -1,5 +1,5 @@
 import { Children, Fragment } from 'react';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 const SIZES = { small: 8, middle: 16, large: 24 };

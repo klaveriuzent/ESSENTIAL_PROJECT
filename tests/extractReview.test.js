@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { acceptAbove, boxStyle, confidenceLevel, countDecisions, parseEdited, pendingAbove, resultValues } from '../src/components/ExtractReview/extractReviewUtils.js';
+import { acceptAbove, boxStyle, confidenceLevel, countDecisions, parseEdited, pendingAbove, resultValues } from '@klaveriuzent/essential-ui-core/ExtractReview/extractReviewUtils.js';
 
 const FIELDS = [
   { key: 'vendor', value: 'PT Alfa', confidence: 0.97 },

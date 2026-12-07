@@ -2,11 +2,11 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from '../ConfigProvider/portal.jsx';
 import { ChevronDown, CircleX, Search, X } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { useEscapeLayer } from '../../lib/overlay.js';
 import { FIELD_SIZES, fieldBox, nameProps, useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
 import Tree from '../Tree/Tree.jsx';
-import { conductCheck, indexTree, parentKeys, summarizeChecked, textOfTitle, toggleCheck } from '../Tree/treeUtils.js';
+import { conductCheck, indexTree, parentKeys, summarizeChecked, textOfTitle, toggleCheck } from '@klaveriuzent/essential-ui-core/Tree/treeUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 

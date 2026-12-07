@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { mergeFilters, numberAt, parseQuery, readNumber, tokenize } from '../src/components/SmartFilter/smartFilterUtils.js';
+import { mergeFilters, numberAt, parseQuery, readNumber, tokenize } from '@klaveriuzent/essential-ui-core/SmartFilter/smartFilterUtils.js';
 
 const NOW = new Date(2026, 11, 4); // Friday 4 December 2026
 const opt = (label, value = label) => ({ label, value });

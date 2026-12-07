@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { CircleAlert, CircleCheck, Clock } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
-import { formatDuration, fullTime } from '../../lib/time.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
+import { formatDuration, fullTime } from '@klaveriuzent/essential-ui-core/time.js';
 import { useNow } from '../../lib/useNow.js';
 import Tag from '../Tag/Tag.jsx';
-import { slaState } from './sla.js';
+import { slaState } from '@klaveriuzent/essential-ui-core/SlaBadge/sla.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 

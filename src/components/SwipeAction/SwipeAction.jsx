@@ -1,8 +1,8 @@
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
-import { cx, tw } from '../../lib/cx.js';
+import { cx, tw } from '@klaveriuzent/essential-ui-core/cx.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
-import { allowedOffset, gestureAxis, isFullSwipe, resist, settle, velocityOf } from './swipeUtils.js';
+import { allowedOffset, gestureAxis, isFullSwipe, resist, settle, velocityOf } from '@klaveriuzent/essential-ui-core/SwipeAction/swipeUtils.js';
 
 const DEFAULT_LOCALE = {
   actions: 'Actions',

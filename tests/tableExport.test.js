@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { aggregate, exportCell, exportColumns, groupRows, toCsv } from '../src/components/Table/tableUtils.js';
+import { aggregate, exportCell, exportColumns, groupRows, toCsv } from '@klaveriuzent/essential-ui-core/Table/tableUtils.js';
 
 const rows = [
   { po: 'PO-1', vendor: 'PT Alfa Jaya', amount: 100 },

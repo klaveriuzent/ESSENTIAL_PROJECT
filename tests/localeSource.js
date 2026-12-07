@@ -4,6 +4,8 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = new URL('../src/components/', import.meta.url);
+// Form's messages live in the core package
+const RULES = new URL('../packages/core/src/Form/rules.js', import.meta.url);
 
 function walk(dir) {
   const out = [];
@@ -60,7 +62,7 @@ export function componentDefaults() {
       const [, name, constName] = m;
       if (found[name]) continue;
       let text = literal(src, constName);
-      if (!text && constName === 'RULE_MESSAGES') text = literal(readFileSync(join(file, '..', 'rules.js'), 'utf8').replace(/\r\n/g, '\n'), constName);
+      if (!text && constName === 'RULE_MESSAGES') text = literal(readFileSync(RULES, 'utf8').replace(/\r\n/g, '\n'), constName);
       if (text) found[name] = text;
     }
   }

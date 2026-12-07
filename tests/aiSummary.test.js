@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { chunksOf, inlineParts, plainText, toBlocks } from '../src/components/AISummary/aiSummaryUtils.js';
+import { chunksOf, inlineParts, plainText, toBlocks } from '@klaveriuzent/essential-ui-core/AISummary/aiSummaryUtils.js';
 
 const collect = async (result) => {
   const out = [];

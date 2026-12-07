@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { MAX_SCALE, MIN_SCALE, clampOffset, clampScale, rotatedSize, stepIndex, stepScale, transformOf, zoomAt } from '../src/components/Image/imageUtils.js';
+import { MAX_SCALE, MIN_SCALE, clampOffset, clampScale, rotatedSize, stepIndex, stepScale, transformOf, zoomAt } from '@klaveriuzent/essential-ui-core/Image/imageUtils.js';
 
 describe('image preview math', () => {
   it('limits the zoom', () => {

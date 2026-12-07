@@ -102,9 +102,10 @@ src/
 │  ├─ demos/     examples per component (1 file = 1 example)
 │  ├─ guides/    guide pages (Indonesian & English)
 │  └─ pages.js   page list + props tables
-├─ lib/          shared helpers (cx, icons, ...)
-├─ theme.css     color tokens, dark mode, animations
+├─ lib/          shared React helpers (overlay hooks, icon components, ...)
 └─ library.js    library build entry
+packages/core/   framework-free core package (@klaveriuzent/essential-ui-core)
+└─ src/          theme (theme.css), tw / cx, icon shapes, locales, business logic
 mcp/             MCP server for AI assistants
 tests/           tests for logic without JSX (*.test.js)
 ```

@@ -135,13 +135,13 @@ git --version`}</CodeBlock>
 │  ├─ guides/          ← guide pages (Indonesian & English versions)
 │  ├─ i18n.jsx         ← docs language setting (ID / EN)
 │  └─ pages.js         ← page list + API tables
-├─ lib/cx.js           ← class name join helper
 ├─ lib/icons.jsx       ← built-in icons (CheckIcon, ..., createIcon)
-├─ theme.css           ← color tokens, dark variant, animations
-├─ index.css           ← docs site CSS (Tailwind + theme.css)
+├─ index.css           ← docs site CSS (Tailwind + the core theme)
 ├─ style.css           ← prebuilt library CSS (lib/style.css)
 └─ library.js          ← library build entry
 mcp/                   ← MCP server for AI assistants (see Using with AI)
+packages/core/src/     ← framework-free core package: theme.css, tw / cx, icon shapes,
+                         locales, business logic (@klaveriuzent/essential-ui-core)
 tests/                 ← tests for plain logic (*.test.js), run with npm test`}</CodeBlock>
 
       <H2>Basic usage</H2>
@@ -161,7 +161,7 @@ export default function Dashboard() {
 
       <H3>Changing the theme colors</H3>
       <P>
-        All colors live in <C>src/theme.css</C> in the <C>@theme</C> block. For example, change{' '}
+        All colors live in <C>packages/core/src/theme.css</C> in the <C>@theme</C> block. For example, change{' '}
         <C>--color-primary</C> to change the main color in every component.
       </P>
       <P>

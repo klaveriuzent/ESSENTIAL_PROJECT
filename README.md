@@ -100,9 +100,10 @@ src/
 │  ├─ demos/     contoh per komponen (1 file = 1 contoh)
 │  ├─ guides/    halaman panduan (Indonesia & Inggris)
 │  └─ pages.js   daftar halaman + tabel props
-├─ lib/          helper bersama (cx, ikon, ...)
-├─ theme.css     token warna, mode gelap, animasi
+├─ lib/          helper React bersama (hook overlay, komponen ikon, ...)
 └─ library.js    entry untuk build library
+packages/core/   paket inti tanpa framework (@klaveriuzent/essential-ui-core)
+└─ src/          tema (theme.css), tw / cx, bentuk ikon, locale, logika bisnis
 mcp/             server MCP untuk asisten AI
 tests/           test untuk logika tanpa JSX (*.test.js)
 ```

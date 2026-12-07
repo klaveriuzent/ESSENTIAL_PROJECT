@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { filterItems, moveKeys, selectionState, splitLists } from '../src/components/Transfer/transferUtils.js';
+import { filterItems, moveKeys, selectionState, splitLists } from '@klaveriuzent/essential-ui-core/Transfer/transferUtils.js';
 
 const data = [
   { key: 'a', title: 'Andi', description: 'Purchasing' },

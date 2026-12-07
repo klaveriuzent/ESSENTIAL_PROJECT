@@ -19,8 +19,8 @@ import {
   waterfallBars,
   waterfallDomain,
   weekdayOf,
-} from '../src/components/Chart/chartLayouts.js';
-import { dependencyPath, ganttRows, headerCells, monthLength, monthStart, normalizeTasks, timeRange, weekStart } from '../src/components/Chart/ganttUtils.js';
+} from '@klaveriuzent/essential-ui-core/Chart/chartLayouts.js';
+import { dependencyPath, ganttRows, headerCells, monthLength, monthStart, normalizeTasks, timeRange, weekStart } from '@klaveriuzent/essential-ui-core/Chart/ganttUtils.js';
 
 describe('number text', () => {
   it('formats in a locale, compact from 10,000', () => {

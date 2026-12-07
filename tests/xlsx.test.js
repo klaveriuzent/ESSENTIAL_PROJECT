@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import zlib from 'node:zlib';
-import { crc32, unzip, zip } from '../src/lib/xlsx/zip.js';
-import { colIndex, colName, escapeXml, fromSerial, isDateFormat, readCsv, readXlsx, toSerial, writeXlsx } from '../src/lib/xlsx/xlsx.js';
+import { crc32, unzip, zip } from '@klaveriuzent/essential-ui-core/xlsx/zip.js';
+import { colIndex, colName, escapeXml, fromSerial, isDateFormat, readCsv, readXlsx, toSerial, writeXlsx } from '@klaveriuzent/essential-ui-core/xlsx/xlsx.js';
 
 /** Independent ZIP walk with node:zlib, to check our writer against another inflater and CRC. */
 function nodeUnzip(bytes) {

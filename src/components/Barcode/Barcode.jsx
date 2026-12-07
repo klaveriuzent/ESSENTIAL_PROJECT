@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { bars } from './barcodeUtils.js';
+import { bars } from '@klaveriuzent/essential-ui-core/Barcode/barcodeUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 

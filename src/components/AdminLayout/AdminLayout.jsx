@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { cx } from '../../lib/cx.js';
-import { getFocusable } from '../../lib/focus.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
+import { getFocusable } from '@klaveriuzent/essential-ui-core/focus.js';
 import { lockScroll, unlockScroll, useEscapeLayer } from '../../lib/overlay.js';
 import Breadcrumb from '../Breadcrumb/Breadcrumb.jsx';
 import LoadingBar from '../LoadingBar/LoadingBar.jsx';

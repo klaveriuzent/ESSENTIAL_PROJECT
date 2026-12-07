@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
-import { cx, tw } from '../../lib/cx.js';
+import { cx, tw } from '@klaveriuzent/essential-ui-core/cx.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 import { ArrowDownRight, ArrowUpRight } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
 import Tiny from '../Chart/Tiny.jsx';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
-import { DEFAULT_GRADES, gradeOf, rankVendors, trendOf, weightShares, weightedScore } from './scoreUtils.js';
+import { DEFAULT_GRADES, gradeOf, rankVendors, trendOf, weightShares, weightedScore } from '@klaveriuzent/essential-ui-core/VendorScorecard/scoreUtils.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { ArrowDownRight, ArrowUpRight };

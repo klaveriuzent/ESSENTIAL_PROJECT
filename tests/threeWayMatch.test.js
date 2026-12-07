@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { matchOverview } from '../src/components/ThreeWayMatch/matchUtils.js';
+import { matchOverview } from '@klaveriuzent/essential-ui-core/ThreeWayMatch/matchUtils.js';
 
 const pick = ({ status, clear, total }) => ({ status, clear, total });
 const ok = { key: 'a', po: { qty: 10, price: 100 }, gr: { qty: 10 }, invoice: { qty: 10, price: 100 } };

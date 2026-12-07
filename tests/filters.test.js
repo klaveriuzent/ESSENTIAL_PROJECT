@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { applyFilters, describeValue, isComplete, matches } from '../src/components/FilterBar/filters.js';
+import { applyFilters, describeValue, isComplete, matches } from '@klaveriuzent/essential-ui-core/FilterBar/filters.js';
 
 const fields = [
   { key: 'title', type: 'text' },

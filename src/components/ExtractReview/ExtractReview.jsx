@@ -1,12 +1,12 @@
 import { useRef, useState } from 'react';
 import { Check, Pencil, RotateCcw, WandSparkles, X } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import Button from '../Button/Button.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { useControlled } from '../Form/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
-import { acceptAbove, boxStyle, confidenceLevel, countDecisions, decisionOf, parseEdited, pendingAbove, resultValues } from './extractReviewUtils.js';
+import { acceptAbove, boxStyle, confidenceLevel, countDecisions, decisionOf, parseEdited, pendingAbove, resultValues } from '@klaveriuzent/essential-ui-core/ExtractReview/extractReviewUtils.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { Check, Pencil, RotateCcw, WandSparkles, X };

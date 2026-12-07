@@ -1,8 +1,8 @@
-import { cx, tw } from '../../lib/cx.js';
+import { cx, tw } from '@klaveriuzent/essential-ui-core/cx.js';
 import AmountInWords from '../AmountInWords/AmountInWords.jsx';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
-import { formatAmount } from '../CurrencyInput/currency.js';
-import { computeTax } from './tax.js';
+import { formatAmount } from '@klaveriuzent/essential-ui-core/CurrencyInput/currency.js';
+import { computeTax } from '@klaveriuzent/essential-ui-core/TaxSummary/tax.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 const DEFAULT_LOCALE = {

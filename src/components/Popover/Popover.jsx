@@ -1,7 +1,7 @@
 import { cloneElement, isValidElement, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from '../ConfigProvider/portal.jsx';
-import { cx, tw } from '../../lib/cx.js';
-import { arrowStyle, computePosition } from '../../lib/floating.js';
+import { cx, tw } from '@klaveriuzent/essential-ui-core/cx.js';
+import { arrowStyle, computePosition } from '@klaveriuzent/essential-ui-core/floating.js';
 import { inNestedPopup, useEscapeLayer } from '../../lib/overlay.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 

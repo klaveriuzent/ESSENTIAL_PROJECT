@@ -21,7 +21,7 @@ import {
   Tabs,
   Tag,
 } from '@/components';
-import { idID } from '@/locale/id_ID.js';
+import { idID } from '@klaveriuzent/essential-ui-core/locale/id_ID.js';
 import { useLang } from '../i18n.jsx';
 import { CodeBlock } from './ui.jsx';
 import { DEFAULT_THEME, contrastChecks, providerCode, themeCss } from './themeBuilderUtils.js';

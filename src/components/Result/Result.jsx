@@ -1,6 +1,6 @@
 import { CircleAlert, CircleCheck, CircleX, Info, Lock, SearchX, ServerCrash } from '../../lib/icons.jsx';
 import { createElement } from 'react';
-import { PADDING, cx, unless } from '../../lib/cx.js';
+import { PADDING, cx, unless } from '@klaveriuzent/essential-ui-core/cx.js';
 import { useIcons } from '../ConfigProvider/icons.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 

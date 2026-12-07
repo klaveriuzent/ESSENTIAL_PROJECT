@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { FIELD_SIZES, fieldBox, useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
 import Input from '../Input/Input.jsx';
 import InputNumber from '../InputNumber/InputNumber.jsx';
 import { FloatingTrigger } from '../Popover/Popover.jsx';
 import Radio from '../Radio/Radio.jsx';
-import { formatColor, hsvToRgb, parseColor, rgbToHsv, sameColor, toCss, withChannel } from './colorUtils.js';
+import { formatColor, hsvToRgb, parseColor, rgbToHsv, sameColor, toCss, withChannel } from '@klaveriuzent/essential-ui-core/ColorPicker/colorUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 

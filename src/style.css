@@ -6,4 +6,5 @@
 @import "tailwindcss" source(none);
 @source "./components";
 @source "./lib";
-@import "./theme.css";
+@source "../packages/core/src";
+@import "@klaveriuzent/essential-ui-core/theme.css";

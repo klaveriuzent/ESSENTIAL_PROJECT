@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { textOf } from '../src/components/Select/textOf.js';
+import { textOf } from '@klaveriuzent/essential-ui-core/Select/textOf.js';
 
 // Minimal stand-ins for React elements: textOf only reads props.children.
 const el = (...children) => ({ props: { children: children.length === 1 ? children[0] : children } });

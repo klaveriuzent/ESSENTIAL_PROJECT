@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { containsKey, findItem, findParentKeys } from '../src/components/AppSidebar/menuUtils.js';
+import { containsKey, findItem, findParentKeys } from '@klaveriuzent/essential-ui-core/AppSidebar/menuUtils.js';
 
 const menu = [
   {

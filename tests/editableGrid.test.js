@@ -19,7 +19,7 @@ import {
   summarize,
   validateCell,
   validateRows,
-} from '../src/components/EditableGrid/editableGridUtils.js';
+} from '@klaveriuzent/essential-ui-core/EditableGrid/editableGridUtils.js';
 
 const cols = [
   { key: 'item', type: 'text', required: true },

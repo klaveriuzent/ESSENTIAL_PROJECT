@@ -2,10 +2,10 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import { createPortal } from '../ConfigProvider/portal.jsx';
 import { CircleX, Loader2 } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { useEscapeLayer } from '../../lib/overlay.js';
 import { FIELD_SIZES, fieldBox, innerInput, useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
-import { filterOptions, nextEnabled, normalizeOptions, splitMatch } from './autoCompleteUtils.js';
+import { filterOptions, nextEnabled, normalizeOptions, splitMatch } from '@klaveriuzent/essential-ui-core/AutoComplete/autoCompleteUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 

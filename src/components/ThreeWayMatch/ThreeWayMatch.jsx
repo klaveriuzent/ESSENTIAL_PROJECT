@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { cx, tw } from '../../lib/cx.js';
+import { cx, tw } from '@klaveriuzent/essential-ui-core/cx.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 import { Check, CircleAlert, CircleCheck, CircleX, Clock } from '../../lib/icons.jsx';
 import Button from '../Button/Button.jsx';
@@ -8,8 +8,8 @@ import { useIcons } from '../ConfigProvider/icons.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { Check, CircleAlert, CircleCheck, CircleX, Clock };
-import { formatAmount } from '../BudgetMeter/amount.js';
-import { matchDocument, matchOverview } from './matchUtils.js';
+import { formatAmount } from '@klaveriuzent/essential-ui-core/BudgetMeter/amount.js';
+import { matchDocument, matchOverview } from '@klaveriuzent/essential-ui-core/ThreeWayMatch/matchUtils.js';
 
 const DEFAULT_LOCALE = {
   item: 'Item',

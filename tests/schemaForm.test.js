@@ -17,7 +17,7 @@ import {
   valueAt,
   visibleFieldNames,
   visibleValues,
-} from '../src/components/SchemaForm/schemaForm.js';
+} from '@klaveriuzent/essential-ui-core/SchemaForm/schemaForm.js';
 
 describe('evalCondition', () => {
   const values = { type: 'capex', amount: 75000000, tags: ['it', 'urgent'], note: '', urgent: false, date: '2026-03-14', nested: { cc: 'CC-01' } };

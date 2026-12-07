@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { formatAmount, formatTyping, positionAfter, significantBefore } from '../src/components/CurrencyInput/currency.js';
+import { formatAmount, formatTyping, positionAfter, significantBefore } from '@klaveriuzent/essential-ui-core/CurrencyInput/currency.js';
 
 describe('formatAmount', () => {
   it('groups thousands the Indonesian way', () => {

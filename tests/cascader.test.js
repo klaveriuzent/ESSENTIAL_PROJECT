@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { columnsOf, findPath, flattenPaths, hasChildren, pathText, searchPaths } from '../src/components/Cascader/cascaderUtils.js';
+import { columnsOf, findPath, flattenPaths, hasChildren, pathText, searchPaths } from '@klaveriuzent/essential-ui-core/Cascader/cascaderUtils.js';
 
 const options = [
   {

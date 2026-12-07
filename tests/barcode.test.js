@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { CODE_B, CODE_C, PATTERNS, START_B, START_C, STOP, bars, checksum, code128, encodeValues, widthsOf } from '../src/components/Barcode/barcodeUtils.js';
+import { CODE_B, CODE_C, PATTERNS, START_B, START_C, STOP, bars, checksum, code128, encodeValues, widthsOf } from '@klaveriuzent/essential-ui-core/Barcode/barcodeUtils.js';
 
 describe('Code 128', () => {
   it('has 107 distinct symbols of 11 modules (stop: 13)', () => {

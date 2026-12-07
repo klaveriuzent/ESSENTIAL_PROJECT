@@ -1,6 +1,6 @@
-// Regenerates src/locale/en_US.js from the English defaults in the component sources.
+// Regenerates packages/core/src/locale/en_US.js from the English defaults in the component sources.
 // Run after adding or changing a component's DEFAULT_LOCALE:  node scripts/gen-locale-en.mjs
-// (then add the Indonesian texts to src/locale/id_ID.js; tests/locale.test.js checks both).
+// (then add the Indonesian texts to packages/core/src/locale/id_ID.js; tests/locale.test.js checks both).
 import { writeFileSync } from 'node:fs';
 import { componentDefaults } from '../tests/localeSource.js';
 
@@ -30,5 +30,5 @@ ${body}
 
 export default enUS;
 `;
-writeFileSync(new URL('../src/locale/en_US.js', import.meta.url), out);
+writeFileSync(new URL('../packages/core/src/locale/en_US.js', import.meta.url), out);
 console.log(`en_US.js: ${names.length} components`);

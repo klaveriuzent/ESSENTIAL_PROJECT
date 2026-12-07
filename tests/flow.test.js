@@ -27,7 +27,7 @@ import {
   splitBackEdges,
   throughPath,
   validateFlow,
-} from '../src/components/FlowDiagram/flow.js';
+} from '@klaveriuzent/essential-ui-core/FlowDiagram/flow.js';
 
 const keys = ['start', 'check', 'manager', 'supervisor', 'purchasing'];
 const edges = [

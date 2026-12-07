@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ChevronDown, ChevronUp, Minus, Plus } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
-import { toNumber } from './toNumber.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
+import { toNumber } from '@klaveriuzent/essential-ui-core/InputNumber/toNumber.js';
 import { FIELD_SIZES, addonClass, fieldBox, innerInput, useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';

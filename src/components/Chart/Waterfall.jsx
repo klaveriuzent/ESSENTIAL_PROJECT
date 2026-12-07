@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
 import { Axes, ChartFrame, ChartPart, ChartTooltip, DataTable, cartesianLayout, fieldMeta, keyboardProps } from './ChartFrame.jsx';
 import { useComponentProps } from '../ConfigProvider/componentProps.js';
-import { formatLocaleNumber, waterfallBars, waterfallDomain } from './chartLayouts.js';
-import { barPath, textWidth } from './chartUtils.js';
+import { formatLocaleNumber, waterfallBars, waterfallDomain } from '@klaveriuzent/essential-ui-core/Chart/chartLayouts.js';
+import { barPath, textWidth } from '@klaveriuzent/essential-ui-core/Chart/chartUtils.js';
 
 const DEFAULT_LOCALE = {
   increase: 'Increase',

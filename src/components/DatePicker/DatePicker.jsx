@@ -2,11 +2,11 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { createPortal } from '../ConfigProvider/portal.jsx';
 import { Calendar, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, CircleX } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
-import { computePosition } from '../../lib/floating.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
+import { computePosition } from '@klaveriuzent/essential-ui-core/floating.js';
 import { useEscapeLayer } from '../../lib/overlay.js';
 import { FIELD_SIZES, fieldBox, innerInput, useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
-import { addDays, addMonths, monthGrid, parseISO, startOfToday, toISO } from './dates.js';
+import { addDays, addMonths, monthGrid, parseISO, startOfToday, toISO } from '@klaveriuzent/essential-ui-core/DatePicker/dates.js';
 import RangePicker from './RangePicker.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';

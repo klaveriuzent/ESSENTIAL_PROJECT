@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { cleanChars, fillFrom, toCells, toValue } from '../src/components/InputOTP/otpUtils.js';
+import { cleanChars, fillFrom, toCells, toValue } from '@klaveriuzent/essential-ui-core/InputOTP/otpUtils.js';
 
 describe('otp', () => {
   it('keeps only the allowed characters', () => {

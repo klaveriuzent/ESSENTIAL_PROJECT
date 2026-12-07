@@ -4,8 +4,8 @@
 //   <Name>.js / .d.ts    per-component deep entries (import Button from '@klaveriuzent/essential-ui/Button')
 //   style.css            prebuilt CSS for apps without Tailwind
 //   tailwind.css         for Tailwind v4 apps: theme tokens + @source pointing at the emitted modules
-//   theme.css            the shared tokens (imported by tailwind.css)
-// react and react-dom stay external; icons are built in. Modules that use React get a 'use client'
+//   theme.css            the shared tokens (a copy of the core package's theme.css, imported by tailwind.css)
+// react, react-dom and the core package (@klaveriuzent/essential-ui-core) stay external; icons are built in. Modules that use React get a 'use client'
 // directive, so they work as client components in server-rendering frameworks.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
@@ -24,6 +24,7 @@ const TAILWIND_ENTRY = `/*
 @import "./theme.css";
 @source "./components";
 @source "./lib";
+@source "../../essential-ui-core/src";
 `;
 
 /** Copies theme.css and writes tailwind.css next to the bundle. */
@@ -31,7 +32,7 @@ function tailwindEntry() {
   return {
     name: 'essential-tailwind-entry',
     generateBundle() {
-      const theme = readFileSync(new URL('./src/theme.css', import.meta.url), 'utf8');
+      const theme = readFileSync(new URL('./packages/core/src/theme.css', import.meta.url), 'utf8');
       this.emitFile({ type: 'asset', fileName: 'theme.css', source: theme });
       this.emitFile({ type: 'asset', fileName: 'tailwind.css', source: TAILWIND_ENTRY });
     },
@@ -113,7 +114,7 @@ export default defineConfig({
     },
     rolldownOptions: {
       // Shared with the app: never bundle a second React or font copy.
-      external: (id) => /^(react|react-dom|@fontsource-variable)(\/|$)/.test(id),
+      external: (id) => /^(react|react-dom|@fontsource-variable|@klaveriuzent\/essential-ui-core)(\/|$)/.test(id),
       output: {
         preserveModules: true,
         preserveModulesRoot: 'src',

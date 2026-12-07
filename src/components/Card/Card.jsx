@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { SHADOW, cx, unless } from '../../lib/cx.js';
+import { SHADOW, cx, unless } from '@klaveriuzent/essential-ui-core/cx.js';
 import { ChevronDown, ChevronUp, Maximize, Minimize, RotateCcw, X } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
 import { lockScroll, unlockScroll, useEscapeLayer } from '../../lib/overlay.js';

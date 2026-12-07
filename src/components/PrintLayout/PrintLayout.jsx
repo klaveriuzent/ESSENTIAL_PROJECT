@@ -1,10 +1,10 @@
 import { useRef } from 'react';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { Printer } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
 import Button from '../Button/Button.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
-import { printCss, sheetSize } from './printUtils.js';
+import { printCss, sheetSize } from '@klaveriuzent/essential-ui-core/PrintLayout/printUtils.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them

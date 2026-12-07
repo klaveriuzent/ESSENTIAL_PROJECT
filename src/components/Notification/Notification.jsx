@@ -1,6 +1,6 @@
 import { useState, useSyncExternalStore } from 'react';
 import { CircleAlert, CircleCheck, CircleX, Info, X } from '../../lib/icons.jsx';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { createToastStore, useToastLifecycle } from '../../lib/toast.js';
 import { getDetachedIcons, pickIcons } from '../ConfigProvider/icons.js';
 import { mergeProps, slots } from '../ConfigProvider/componentProps.js';

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Bookmark, ChevronDown, ChevronLeft, Plus, Search, Trash2, X } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import Button from '../Button/Button.jsx';
 import Checkbox from '../Checkbox/Checkbox.jsx';
 import DatePicker from '../DatePicker/DatePicker.jsx';
@@ -10,7 +10,7 @@ import Input from '../Input/Input.jsx';
 import InputNumber from '../InputNumber/InputNumber.jsx';
 import { FloatingTrigger } from '../Popover/Popover.jsx';
 import Select from '../Select/Select.jsx';
-import { describeValue, isComplete, operatorsOf } from './filters.js';
+import { describeValue, isComplete, operatorsOf } from '@klaveriuzent/essential-ui-core/FilterBar/filters.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 

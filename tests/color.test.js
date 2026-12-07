@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { formatColor, hsvToRgb, parseColor, rgbToHex, rgbToHsv, sameColor, withChannel } from '../src/components/ColorPicker/colorUtils.js';
+import { formatColor, hsvToRgb, parseColor, rgbToHex, rgbToHsv, sameColor, withChannel } from '@klaveriuzent/essential-ui-core/ColorPicker/colorUtils.js';
 
 describe('color math', () => {
   it('converts between rgb and hsv', () => {

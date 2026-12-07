@@ -1,5 +1,5 @@
 import { forwardRef } from 'react';
-import { cx } from './cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { Check, Minus } from './icons.jsx';
 
 // Shared look of the kit's checkbox and radio: a styled native input (keyboard, forms and screen

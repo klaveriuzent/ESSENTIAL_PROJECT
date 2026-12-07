@@ -2,13 +2,13 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import { createPortal } from '../ConfigProvider/portal.jsx';
 import { ChevronDown, ChevronRight, CircleX, Loader2, Search } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { useEscapeLayer } from '../../lib/overlay.js';
 import { FIELD_SIZES, fieldBox, nameProps, useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
-import { textOf } from '../Select/textOf.js';
+import { textOf } from '@klaveriuzent/essential-ui-core/Select/textOf.js';
 import { Highlight } from '../AutoComplete/AutoComplete.jsx';
-import { nextEnabled } from '../AutoComplete/autoCompleteUtils.js';
-import { columnsOf, findPath, hasChildren, searchPaths } from './cascaderUtils.js';
+import { nextEnabled } from '@klaveriuzent/essential-ui-core/AutoComplete/autoCompleteUtils.js';
+import { columnsOf, findPath, hasChildren, searchPaths } from '@klaveriuzent/essential-ui-core/Cascader/cascaderUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 

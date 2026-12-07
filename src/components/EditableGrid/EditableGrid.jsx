@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Plus, Redo2, Trash2, Undo2 } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx, tw } from '../../lib/cx.js';
+import { cx, tw } from '@klaveriuzent/essential-ui-core/cx.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 import Button from '../Button/Button.jsx';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
@@ -21,7 +21,7 @@ import {
   rangeToTsv,
   summarize,
   validateRows,
-} from './editableGridUtils.js';
+} from '@klaveriuzent/essential-ui-core/EditableGrid/editableGridUtils.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { Plus, Redo2, Trash2, Undo2 };

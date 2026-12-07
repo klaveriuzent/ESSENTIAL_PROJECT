@@ -2,12 +2,12 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { useOverlay, usePresence } from '../../lib/overlay.js';
 import { useComponentLocale, useThemeVars } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
-import { velocityOf } from '../SwipeAction/swipeUtils.js';
-import { dragHeight, settleSnap, snapHeights, stepSnap } from './sheetUtils.js';
+import { velocityOf } from '@klaveriuzent/essential-ui-core/SwipeAction/swipeUtils.js';
+import { dragHeight, settleSnap, snapHeights, stepSnap } from '@klaveriuzent/essential-ui-core/BottomSheet/sheetUtils.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { X };

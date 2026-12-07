@@ -1,11 +1,11 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Check, CircleAlert, Copy, RotateCcw, WandSparkles, createIcon } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import Button from '../Button/Button.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
-import { chunksOf, inlineParts, plainText, toBlocks } from './aiSummaryUtils.js';
+import { chunksOf, inlineParts, plainText, toBlocks } from '@klaveriuzent/essential-ui-core/AISummary/aiSummaryUtils.js';
 
 const ThumbsUp = createIcon('ThumbsUp', [
   ['path', { d: 'M7 10v12' }],

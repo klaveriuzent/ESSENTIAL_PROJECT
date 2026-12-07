@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { cardKeyAction, itemsOf, moveItem, positionOf, wipLevel } from '../src/components/KanbanBoard/kanban.js';
+import { cardKeyAction, itemsOf, moveItem, positionOf, wipLevel } from '@klaveriuzent/essential-ui-core/KanbanBoard/kanban.js';
 
 const items = [
   { key: 'a', column: 'todo' },

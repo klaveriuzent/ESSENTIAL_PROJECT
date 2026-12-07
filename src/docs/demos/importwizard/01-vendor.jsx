@@ -6,7 +6,7 @@
  */
 import { useState } from 'react';
 import { Button, ImportWizard, Table } from '@/components';
-import { downloadBytes, writeXlsx } from '@/lib/xlsx/xlsx.js';
+import { downloadBytes, writeXlsx } from '@klaveriuzent/essential-ui-core/xlsx/xlsx.js';
 import { TEMPLATE_ROWS, VENDOR_FIELDS, sampleCsv, sampleSheetRows } from './_sample.js';
 
 const LOCALE = {

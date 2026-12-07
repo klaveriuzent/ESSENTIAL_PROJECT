@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { fillOf, snapValue, stepValue, valueAt } from '../src/components/Rate/rateUtils.js';
+import { fillOf, snapValue, stepValue, valueAt } from '@klaveriuzent/essential-ui-core/Rate/rateUtils.js';
 
 describe('rate', () => {
   it('reads the value under the pointer', () => {

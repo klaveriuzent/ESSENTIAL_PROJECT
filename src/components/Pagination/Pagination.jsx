@@ -1,11 +1,11 @@
 import { Fragment, useState } from 'react';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx, tw } from '../../lib/cx.js';
+import { cx, tw } from '@klaveriuzent/essential-ui-core/cx.js';
 import { useControlled } from '../Form/context.js';
 import Input from '../Input/Input.jsx';
 import Select from '../Select/Select.jsx';
-import { pageItems } from './pageItems.js';
+import { pageItems } from '@klaveriuzent/essential-ui-core/Pagination/pageItems.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 

@@ -1,0 +1,107 @@
+/*
+ * Field look shared by every text-like field (Input, Select, DatePicker, InputNumber, ...):
+ * sizes, the bordered box per variant and status, the bare inner input and the addon box.
+ */
+import { cx } from '../cx.js';
+
+/** @typedef {'small' | 'middle' | 'large'} FieldSize */
+/** @typedef {{ h: string, text: string, px: string, pl: string }} FieldSizeClasses Height, text size and paddings of one size. */
+
+/** @type {Record<FieldSize, FieldSizeClasses>} */
+export const FIELD_SIZES = {
+  small: { h: 'h-6', text: 'text-sm', px: 'px-2', pl: 'pl-2' },
+  middle: { h: 'h-8', text: 'text-sm', px: 'px-3', pl: 'pl-3' },
+  large: { h: 'h-10', text: 'text-base', px: 'px-3', pl: 'pl-3' },
+};
+
+/**
+ * Classes for a field box (border, focus ring, status, disabled).
+ * `rounded` is passed explicitly so addon variants never fight with rounded-md;
+ * `active` shows the focus look while a popup (e.g. Select list) is open.
+ */
+/**
+ * Box classes shared by every text-like field. variant: outlined (default), filled (soft
+ * grey background, no border until focused), borderless, underlined (only a bottom line).
+ * @param {object} options
+ * @param {'error' | 'warning' | '' | null} [options.status]
+ * @param {boolean} [options.disabled]
+ * @param {boolean} [options.active] Shows the focus look while a popup is open.
+ * @param {string} [options.rounded] Radius class, default 'rounded-md'.
+ * @param {'outlined' | 'filled' | 'borderless' | 'underlined'} [options.variant]
+ * @returns {string}
+ */
+export function fieldBox({ status, disabled, active = false, rounded = 'rounded-md', variant = 'outlined' }) {
+  const ring = (c) => `focus-within:ring-2 ${c}`;
+  if (variant === 'underlined') {
+    // one bottom line that changes color; no box, no ring
+    return cx(
+      'rounded-none border border-transparent bg-transparent text-ink transition-[color,border-color] dark:text-ink-dark',
+      disabled
+        ? 'cursor-not-allowed border-b-line opacity-60 dark:border-b-line-dark'
+        : status === 'error'
+          ? 'border-b-danger'
+          : status === 'warning'
+            ? 'border-b-warning'
+            : active
+              ? 'border-b-primary'
+              : 'border-b-line hover:border-b-primary focus-within:border-b-primary dark:border-b-line-dark'
+    );
+  }
+  if (variant === 'borderless') {
+    return cx(
+      'border border-transparent bg-transparent text-ink dark:text-ink-dark',
+      rounded,
+      disabled && 'cursor-not-allowed opacity-60',
+      status === 'error' && 'text-danger',
+      status === 'warning' && 'text-amber-700 dark:text-warning'
+    );
+  }
+  if (variant === 'filled') {
+    // grey until focused / opened, then a normal white field with the primary ring
+    return cx(
+      'border text-ink transition-[color,border-color,box-shadow,background-color] dark:text-ink-dark',
+      rounded,
+      disabled
+        ? 'cursor-not-allowed border-transparent bg-black/[0.04] opacity-60 dark:bg-white/[0.06]'
+        : status === 'error'
+          ? cx('border-transparent bg-danger/10 focus-within:border-danger focus-within:bg-surface dark:focus-within:bg-surface-dark', ring('focus-within:ring-danger/20'))
+          : status === 'warning'
+            ? cx('border-transparent bg-warning/15 focus-within:border-warning focus-within:bg-surface dark:focus-within:bg-surface-dark', ring('focus-within:ring-warning/30'))
+            : active
+              ? 'border-primary bg-surface ring-2 ring-primary/20 dark:bg-surface-dark'
+              : cx(
+                  'border-transparent bg-black/[0.04] hover:bg-black/[0.07] focus-within:border-primary focus-within:bg-surface dark:bg-white/[0.06] dark:hover:bg-white/10 dark:focus-within:bg-surface-dark',
+                  ring('focus-within:ring-primary/20')
+                )
+    );
+  }
+  return cx(
+    'border text-ink transition-[color,border-color,box-shadow] dark:text-ink-dark',
+    rounded,
+    disabled ? 'bg-page dark:bg-page-dark' : 'bg-surface dark:bg-surface-dark',
+    disabled
+      ? 'cursor-not-allowed border-line opacity-60 dark:border-line-dark'
+      : status === 'error'
+        ? 'border-danger focus-within:ring-2 focus-within:ring-danger/20'
+        : status === 'warning'
+          ? 'border-warning focus-within:ring-2 focus-within:ring-warning/30'
+          : active
+            ? 'border-primary ring-2 ring-primary/20'
+            : 'border-line hover:border-primary focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 dark:border-line-dark'
+  );
+}
+
+/**
+ * Fields fill their container (w-full) unless the caller sets a width class (w-40, w-[120px], ...).
+ * Both together would fight, since Tailwind does not resolve conflicts by class order.
+ */
+/** @type {(className?: string | null) => string} */
+export const fullWidthUnless = (className) => (/(^|\s)w-/.test(className ?? '') ? '' : 'w-full');
+
+/** The bare <input> inside a field box. */
+export const innerInput =
+  'h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink/65 disabled:cursor-not-allowed dark:placeholder:text-ink-dark/65';
+
+/** Grey addon box used by Input / InputNumber addonBefore & addonAfter. */
+export const addonClass =
+  'flex shrink-0 items-center border border-line bg-page px-3 text-ink/70 dark:border-line-dark dark:bg-page-dark dark:text-ink-dark/70';

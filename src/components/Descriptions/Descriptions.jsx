@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import { pickResponsive, useBreakpoint } from '../../lib/breakpoints.js';
-import { cx, tw } from '../../lib/cx.js';
+import { cx, tw } from '@klaveriuzent/essential-ui-core/cx.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 const DEFAULT_COLUMN = { xxl: 4, xl: 3, lg: 3, md: 3, sm: 2, xs: 1 };

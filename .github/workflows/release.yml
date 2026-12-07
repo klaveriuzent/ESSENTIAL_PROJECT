@@ -1,6 +1,7 @@
 name: Release
 
-# Publishes the package to GitHub Packages when a version tag (v1.2.3) is pushed.
+# Publishes both packages to GitHub Packages and creates the GitHub Release page when a version tag
+# (v1.2.3) is pushed. The Release page text is the version's section of CHANGELOG.md.
 # Before the first release, see RELEASING.md: package.json needs a scoped name, no "private": true,
 # a license and publishConfig, otherwise `npm publish` stops with an error.
 on:
@@ -8,7 +9,7 @@ on:
     tags: ['v*']
 
 permissions:
-  contents: read
+  contents: write # create the GitHub Release
   packages: write
 
 jobs:
@@ -26,13 +27,24 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build:lib
-      - name: Tag matches package.json version
+      - name: Tag matches both package versions
         run: |
           version="$(node -p "require('./package.json').version")"
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $version"
+          core="$(node -p "require('./packages/core/package.json').version")"
+          if [ "v$version" != "$GITHUB_REF_NAME" ] || [ "v$core" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json ($version) and packages/core ($core)"
             exit 1
           fi
+      - name: Release notes from CHANGELOG.md
+        run: node scripts/release-notes.mjs "$GITHUB_REF_NAME" > release-notes.md
+      # the core package first: the React package depends on this exact version
+      - run: npm publish --workspace packages/core
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: npm publish
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: GitHub Release
+        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file release-notes.md --verify-tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

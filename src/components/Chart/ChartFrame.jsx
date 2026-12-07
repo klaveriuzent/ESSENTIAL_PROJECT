@@ -1,10 +1,10 @@
 import { createContext, useContext, useLayoutEffect, useRef, useState } from 'react';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { slots } from '../ConfigProvider/componentProps.js';
 import Empty from '../Empty/Empty.jsx';
 import Spin from '../Spin/Spin.jsx';
-import { scaleOf, valueAxis } from './chartAxis.js';
-import { formatNumber, labelStep, textWidth } from './chartUtils.js';
+import { scaleOf, valueAxis } from '@klaveriuzent/essential-ui-core/Chart/chartAxis.js';
+import { formatNumber, labelStep, textWidth } from '@klaveriuzent/essential-ui-core/Chart/chartUtils.js';
 
 /*
  * Parts shared by every chart: root, legend, legend-item, plot (the measured drawing box), axis, tooltip.

@@ -13,6 +13,10 @@ export const PACKAGE_INFO = {
     id: 'Menampilkan komponen React di browser. Peer dependency, sama seperti react.',
     en: 'Renders React components in the browser. Peer dependency, like react.',
   },
+  '@klaveriuzent/essential-ui-core': {
+    id: 'Inti ESSENTIAL UI tanpa framework: tema CSS, resep class, bentuk ikon, dan logika bisnis (pajak, rute persetujuan, filter, tanggal, tabel). Paket dari proyek ini sendiri, tanpa dependensi.',
+    en: 'The framework-free core of ESSENTIAL UI: theme CSS, class recipes, icon shapes and business logic (tax, approval routing, filters, dates, tables). A package of this project itself, with no dependencies.',
+  },
   '@fontsource-variable/source-sans-3': {
     id: 'Font Source Sans 3, disimpan bersama aplikasi (tanpa memanggil Google Fonts).',
     en: 'The Source Sans 3 font, shipped with the app (no call to Google Fonts).',
@@ -20,8 +24,12 @@ export const PACKAGE_INFO = {
 
   // development only: building, docs, lint
   'lucide-react': {
-    id: 'Ikon tambahan di contoh docs, mis. icon={<Bell />}. Komponen tidak memakainya (ikonnya ada di src/lib/icons.jsx), jadi aplikasi tidak wajib memasangnya.',
-    en: "Extra icons in the docs examples, e.g. icon={<Bell />}. The components don't use it (their icons live in src/lib/icons.jsx), so apps don't have to install it.",
+    id: 'Ikon tambahan di contoh docs, mis. icon={<Bell />}. Komponen tidak memakainya (bentuk ikonnya ada di paket core), jadi aplikasi tidak wajib memasangnya.',
+    en: "Extra icons in the docs examples, e.g. icon={<Bell />}. The components don't use it (their icon shapes live in the core package), so apps don't have to install it.",
+  },
+  typescript: {
+    id: 'Membuat file tipe (.d.ts) paket core dari komentar JSDoc, dan memeriksa bahwa tipe itu bisa dipakai dari TypeScript mode strict. Versi 5.x dipilih karena hanya satu paket tanpa dependensi.',
+    en: 'Writes the core package type files (.d.ts) from its JSDoc comments, and checks they work from strict TypeScript. Version 5.x because it is a single package with no dependencies.',
   },
   vite: {
     id: 'Server development dan build, untuk situs docs maupun library.',

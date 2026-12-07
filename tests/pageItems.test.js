@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { pageItems } from '../src/components/Pagination/pageItems.js';
+import { pageItems } from '@klaveriuzent/essential-ui-core/Pagination/pageItems.js';
 
 describe('pageItems', () => {
   it('lists every page up to 7', () => {

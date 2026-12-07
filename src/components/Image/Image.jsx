@@ -2,10 +2,10 @@ import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffe
 import { createPortal } from '../ConfigProvider/portal.jsx';
 import { ChevronLeft, ChevronRight, Download, Eye, Image as ImageIcon, RotateCcw, X, createIcon } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx, tw } from '../../lib/cx.js';
+import { cx, tw } from '@klaveriuzent/essential-ui-core/cx.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 import { useOverlay, usePresence } from '../../lib/overlay.js';
-import { clampOffset, rotatedSize, stepIndex, stepScale, transformOf, zoomAt } from './imageUtils.js';
+import { clampOffset, rotatedSize, stepIndex, stepScale, transformOf, zoomAt } from '@klaveriuzent/essential-ui-core/Image/imageUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 
 const ZoomIn = createIcon('ZoomIn', [['circle', { cx: 11, cy: 11, r: 8 }], ['path', { d: 'm21 21-4.35-4.35' }], ['path', { d: 'M11 8v6' }], ['path', { d: 'M8 11h6' }]]);

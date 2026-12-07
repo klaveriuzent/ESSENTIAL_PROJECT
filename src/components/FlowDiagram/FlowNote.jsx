@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 
 /**
  * A note on the diagram canvas (not tied to any step), e.g. "Q1 change: GM approval added". The first

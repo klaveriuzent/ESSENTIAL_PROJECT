@@ -1,10 +1,10 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronRight, Minus } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 import { useControlled } from '../Form/context.js';
-import { conductCheck, indexTree, parentKeys, searchTree, textOfTitle, toggleCheck, visibleRows } from './treeUtils.js';
+import { conductCheck, indexTree, parentKeys, searchTree, textOfTitle, toggleCheck, visibleRows } from '@klaveriuzent/essential-ui-core/Tree/treeUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them

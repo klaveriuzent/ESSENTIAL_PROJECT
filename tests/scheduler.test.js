@@ -19,7 +19,7 @@ import {
   toDate,
   toLocalISO,
   visibleDays,
-} from '../src/components/Scheduler/schedulerUtils.js';
+} from '@klaveriuzent/essential-ui-core/Scheduler/schedulerUtils.js';
 
 const t = (s) => toDate(s);
 

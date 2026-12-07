@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { toNumber } from '../src/components/InputNumber/toNumber.js';
+import { toNumber } from '@klaveriuzent/essential-ui-core/InputNumber/toNumber.js';
 
 describe('toNumber', () => {
   it('keeps numbers', () => {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { clampDate, inRange, monthKey, monthMatrix, moveDate, moveMonth, splitItems, toISO, weekdayOrder } from '../src/components/Calendar/calendarUtils.js';
+import { clampDate, inRange, monthKey, monthMatrix, moveDate, moveMonth, splitItems, toISO, weekdayOrder } from '@klaveriuzent/essential-ui-core/Calendar/calendarUtils.js';
 
 const d = (s) => new Date(`${s}T00:00:00`);
 

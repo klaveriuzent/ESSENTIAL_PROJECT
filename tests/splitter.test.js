@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { collapse, expand, fit, initialSizes, limitsOf, moveDivider, parseSize, rescale } from '../src/components/Splitter/splitterUtils.js';
+import { collapse, expand, fit, initialSizes, limitsOf, moveDivider, parseSize, rescale } from '@klaveriuzent/essential-ui-core/Splitter/splitterUtils.js';
 
 const round = (list) => list.map((n) => Math.round(n));
 

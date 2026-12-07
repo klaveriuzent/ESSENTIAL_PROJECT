@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CircleX, Eye, EyeOff, Loader2, Search as SearchIcon } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { FIELD_SIZES, addonClass, fakeEvent, fieldBox, innerInput, useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
 import InputOTP from '../InputOTP/InputOTP.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';

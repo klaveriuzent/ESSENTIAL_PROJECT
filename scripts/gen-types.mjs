@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { pages } from '../src/docs/pages.js';
-import { enUS } from '../src/locale/en_US.js';
+import { enUS } from '@klaveriuzent/essential-ui-core/locale/en_US.js';
 
 const root = new URL('../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), 'utf8').replace(/\r\n/g, '\n');

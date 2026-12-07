@@ -1,4 +1,4 @@
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { Inbox } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';

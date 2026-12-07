@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { cx } from '../../lib/cx.js';
-import { START, trickle } from './loadingBar.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
+import { START, trickle } from '@klaveriuzent/essential-ui-core/LoadingBar/loadingBar.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 const DONE_MS = 450; // fill to 100%, then fade out, before the bar unmounts

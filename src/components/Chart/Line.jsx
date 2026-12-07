@@ -1,8 +1,8 @@
 import { useId, useMemo, useState } from 'react';
 import { Axes, ChartFrame, ChartTooltip, DataTable, Legend, PlotClip, cartesianLayout, fieldMeta, keyboardProps, legendPosition, useHidden } from './ChartFrame.jsx';
 import { useComponentProps } from '../ConfigProvider/componentProps.js';
-import { clampTo, valueAxis } from './chartAxis.js';
-import { colorAt, cumulate, formatNumber, groupSeries, linePath, segmentsOf } from './chartUtils.js';
+import { clampTo, valueAxis } from '@klaveriuzent/essential-ui-core/Chart/chartAxis.js';
+import { colorAt, cumulate, formatNumber, groupSeries, linePath, segmentsOf } from '@klaveriuzent/essential-ui-core/Chart/chartUtils.js';
 
 /**
  * Line chart. A missing value breaks the line there.

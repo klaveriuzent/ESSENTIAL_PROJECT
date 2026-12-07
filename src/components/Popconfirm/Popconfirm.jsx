@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { CircleAlert } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import Button from '../Button/Button.jsx';
 import { FloatingTrigger, bubbleProps, bubbleSlots } from '../Popover/Popover.jsx';
 import { useComponentProps } from '../ConfigProvider/componentProps.js';

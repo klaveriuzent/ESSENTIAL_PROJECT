@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 import { BREAKPOINTS, pickResponsive, useBreakpoint } from '../../lib/breakpoints.js';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 /*

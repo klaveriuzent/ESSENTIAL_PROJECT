@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { slaState } from '../src/components/SlaBadge/sla.js';
+import { slaState } from '@klaveriuzent/essential-ui-core/SlaBadge/sla.js';
 
 const h = 36e5;
 const now = Date.UTC(2026, 11, 3, 10);

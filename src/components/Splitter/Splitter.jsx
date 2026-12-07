@@ -1,8 +1,8 @@
 import { Children, isValidElement, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
-import { collapse, expand, initialSizes, limitsOf, moveDivider, rescale } from './splitterUtils.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
+import { collapse, expand, initialSizes, limitsOf, moveDivider, rescale } from '@klaveriuzent/essential-ui-core/Splitter/splitterUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 

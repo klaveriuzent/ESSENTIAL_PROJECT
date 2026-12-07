@@ -1,6 +1,6 @@
 import { FloatingTrigger, bubbleProps, bubbleSlots } from '../Popover/Popover.jsx';
 import { useComponentProps } from '../ConfigProvider/componentProps.js';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 
 const PRESET_COLORS = {
   primary: 'var(--color-primary)',

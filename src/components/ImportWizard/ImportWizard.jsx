@@ -1,17 +1,17 @@
 import { useId, useMemo, useRef, useState } from 'react';
 import { CircleAlert, CircleCheck, Download, FileText, RotateCcw } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
-import { colName, downloadBytes, readCsv, readXlsx, writeXlsx } from '../../lib/xlsx/xlsx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
+import { colName, downloadBytes, readCsv, readXlsx, writeXlsx } from '@klaveriuzent/essential-ui-core/xlsx/xlsx.js';
 import Button from '../Button/Button.jsx';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
 import EditableGrid from '../EditableGrid/EditableGrid.jsx';
-import { displayCell, isoDate } from '../EditableGrid/editableGridUtils.js';
+import { displayCell, isoDate } from '@klaveriuzent/essential-ui-core/EditableGrid/editableGridUtils.js';
 import Select from '../Select/Select.jsx';
 import Steps from '../Steps/Steps.jsx';
 import Switch from '../Switch/Switch.jsx';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
-import { autoMap, buildRows, decodeText, findHeaderRow, gridColumns, rowProblems, templateSheet } from './importUtils.js';
+import { autoMap, buildRows, decodeText, findHeaderRow, gridColumns, rowProblems, templateSheet } from '@klaveriuzent/essential-ui-core/ImportWizard/importUtils.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { CircleAlert, CircleCheck, Download, FileText, RotateCcw };

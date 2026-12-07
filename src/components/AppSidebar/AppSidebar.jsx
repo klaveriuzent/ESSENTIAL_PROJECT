@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { ChevronRight, Circle } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
-import { getFocusable, moveFocus } from '../../lib/focus.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
+import { getFocusable, moveFocus } from '@klaveriuzent/essential-ui-core/focus.js';
 import { useAdminLayout } from '../AdminLayout/AdminLayout.jsx';
-import { containsKey, findParentKeys } from './menuUtils.js';
+import { containsKey, findParentKeys } from '@klaveriuzent/essential-ui-core/AppSidebar/menuUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 

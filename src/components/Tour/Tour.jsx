@@ -2,10 +2,10 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from '../ConfigProvider/portal.jsx';
 import { X } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx, tw } from '../../lib/cx.js';
-import { arrowStyle, computePosition } from '../../lib/floating.js';
+import { cx, tw } from '@klaveriuzent/essential-ui-core/cx.js';
+import { arrowStyle, computePosition } from '@klaveriuzent/essential-ui-core/floating.js';
 import { useOverlay, usePresence } from '../../lib/overlay.js';
-import { centered, clampStep, resolveTarget, spotlightRect } from './tourUtils.js';
+import { centered, clampStep, resolveTarget, spotlightRect } from '@klaveriuzent/essential-ui-core/Tour/tourUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 

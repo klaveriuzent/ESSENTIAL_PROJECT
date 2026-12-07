@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from '../ConfigProvider/portal.jsx';
-import { cx, tw } from '../../lib/cx.js';
-import { computePosition } from '../../lib/floating.js';
+import { cx, tw } from '@klaveriuzent/essential-ui-core/cx.js';
+import { computePosition } from '@klaveriuzent/essential-ui-core/floating.js';
 import { useEscapeLayer } from '../../lib/overlay.js';
 import { innerInput } from '../Form/context.js';
-import { firstAllowed, fitTime, formatTime, from12, makeAllowed, nextEnabled, parseTime, parseValue, parts, snapTime, timeGrid, to12, toSeconds, toValue } from './time.js';
+import { firstAllowed, fitTime, formatTime, from12, makeAllowed, nextEnabled, parseTime, parseValue, parts, snapTime, timeGrid, to12, toSeconds, toValue } from '@klaveriuzent/essential-ui-core/TimePicker/time.js';
 
 const nowSeconds = () => {
   const d = new Date();

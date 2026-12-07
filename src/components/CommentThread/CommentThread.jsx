@@ -1,12 +1,12 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { MessageSquare, Paperclip, Reply, Send } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
-import { fullTime, relativeTime } from '../../lib/time.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
+import { fullTime, relativeTime } from '@klaveriuzent/essential-ui-core/time.js';
 import { useNow } from '../../lib/useNow.js';
 import Avatar, { initialsOf } from '../Avatar/Avatar.jsx';
 import Button from '../Button/Button.jsx';
-import { insertMention, matchNames, mentionQuery, mentionsIn, parseMentions } from './mentions.js';
+import { insertMention, matchNames, mentionQuery, mentionsIn, parseMentions } from '@klaveriuzent/essential-ui-core/CommentThread/mentions.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 

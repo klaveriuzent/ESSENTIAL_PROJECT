@@ -135,13 +135,13 @@ git --version`}</CodeBlock>
 │  ├─ guides/          ← halaman panduan (versi Indonesia & Inggris)
 │  ├─ i18n.jsx         ← pengaturan bahasa docs (ID / EN)
 │  └─ pages.js         ← daftar halaman + tabel API
-├─ lib/cx.js           ← helper penggabung class
 ├─ lib/icons.jsx       ← ikon bawaan (CheckIcon, ..., createIcon)
-├─ theme.css           ← token warna, varian dark, animasi
-├─ index.css           ← CSS situs docs (Tailwind + theme.css)
+├─ index.css           ← CSS situs docs (Tailwind + tema dari core)
 ├─ style.css           ← CSS siap pakai untuk library (lib/style.css)
 └─ library.js          ← pintu masuk build library
 mcp/                   ← server MCP untuk asisten AI (lihat Pakai dengan AI)
+packages/core/src/     ← paket inti tanpa framework: theme.css, tw / cx, bentuk ikon,
+                         locale, logika bisnis (@klaveriuzent/essential-ui-core)
 tests/                 ← test logika murni (*.test.js), dijalankan dengan npm test`}</CodeBlock>
 
       <H2>Pemakaian dasar</H2>
@@ -161,7 +161,7 @@ export default function Dashboard() {
 
       <H3>Mengubah warna tema</H3>
       <P>
-        Semua warna ada di <C>src/theme.css</C> pada bagian <C>@theme</C>. Misalnya, ganti{' '}
+        Semua warna ada di <C>packages/core/src/theme.css</C> pada bagian <C>@theme</C>. Misalnya, ganti{' '}
         <C>--color-primary</C> untuk mengubah warna utama di semua komponen.
       </P>
       <P>

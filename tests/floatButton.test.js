@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { GROUP_DIRECTION, GROUP_HIDDEN_SHIFT, easeInOut, scrollAt } from '../src/components/FloatButton/floatButtonUtils.js';
+import { GROUP_DIRECTION, GROUP_HIDDEN_SHIFT, easeInOut, scrollAt } from '@klaveriuzent/essential-ui-core/FloatButton/floatButtonUtils.js';
 
 describe('float button helpers', () => {
   it('eases from 0 to 1 through the middle', () => {

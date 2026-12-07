@@ -8,7 +8,7 @@ import {
   resolveApprovalMatrix,
   validateApprovalMatrix,
   validateBands,
-} from '../src/components/ApprovalMatrix/approvalMatrix.js';
+} from '@klaveriuzent/essential-ui-core/ApprovalMatrix/approvalMatrix.js';
 
 const JT = 1_000_000;
 const matrix = {

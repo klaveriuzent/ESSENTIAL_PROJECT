@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import Button from '../Button/Button.jsx';
 import { useControlled } from '../Form/context.js';
 import { FloatingTrigger } from '../Popover/Popover.jsx';
 import Radio from '../Radio/Radio.jsx';
-import { addMonths, clampDate, inRange, monthKey, monthMatrix, moveDate, moveMonth, parseISO, splitItems, toISO, weekdayOrder } from './calendarUtils.js';
+import { addMonths, clampDate, inRange, monthKey, monthMatrix, moveDate, moveMonth, parseISO, splitItems, toISO, weekdayOrder } from '@klaveriuzent/essential-ui-core/Calendar/calendarUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 

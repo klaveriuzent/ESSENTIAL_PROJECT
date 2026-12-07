@@ -1,7 +1,7 @@
 import { Children, cloneElement, isValidElement, useState } from 'react';
 import Popover from '../Popover/Popover.jsx';
-import { cx } from '../../lib/cx.js';
-import { SOLID_COLORS } from '../../lib/colors.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
+import { SOLID_COLORS } from '@klaveriuzent/essential-ui-core/colors.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 const SIZES = {

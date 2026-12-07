@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import {
   Check,
   CircleAlert,
@@ -54,7 +54,7 @@ import {
   setNodeGroup,
   throughPath,
   validateFlow,
-} from './flow.js';
+} from '@klaveriuzent/essential-ui-core/FlowDiagram/flow.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { Check, CircleAlert, CircleCheck, ClipboardPaste, Clock, Copy, Group, Loader2, Maximize, Minus, Pencil, Plus, Redo2, Scissors, SquareDashed, StickyNote, Trash2, Undo2, Ungroup, Unlink, WandSparkles, X };

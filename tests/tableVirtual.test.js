@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { averageHeight, buildOffsets, indexAt, visibleRange } from '../src/components/Table/virtualUtils.js';
-import { toXlsxSheet } from '../src/components/Table/tableUtils.js';
+import { averageHeight, buildOffsets, indexAt, visibleRange } from '@klaveriuzent/essential-ui-core/Table/virtualUtils.js';
+import { toXlsxSheet } from '@klaveriuzent/essential-ui-core/Table/tableUtils.js';
 
 describe('table virtual window', () => {
   it('builds running offsets', () => {

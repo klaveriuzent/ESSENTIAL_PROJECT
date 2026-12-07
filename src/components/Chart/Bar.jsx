@@ -1,8 +1,8 @@
 import { useId, useMemo, useState } from 'react';
 import { ChartFrame, ChartPart, ChartTooltip, DataTable, Legend, fieldMeta, keyboardProps, legendPosition, useHidden } from './ChartFrame.jsx';
 import { useComponentProps } from '../ConfigProvider/componentProps.js';
-import { clampTo, scaleOf, valueAxis } from './chartAxis.js';
-import { colorAt, formatNumber, groupSeries, hbarPath, stackSegments, textWidth, truncate } from './chartUtils.js';
+import { clampTo, scaleOf, valueAxis } from '@klaveriuzent/essential-ui-core/Chart/chartAxis.js';
+import { colorAt, formatNumber, groupSeries, hbarPath, stackSegments, textWidth, truncate } from '@klaveriuzent/essential-ui-core/Chart/chartUtils.js';
 
 const GAP = 2; // surface gap between touching bars and stacked segments
 

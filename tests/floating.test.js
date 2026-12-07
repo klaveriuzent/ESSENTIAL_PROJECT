@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
-import { arrowStyle, computePosition } from '../src/lib/floating.js';
+import { arrowStyle, computePosition } from '@klaveriuzent/essential-ui-core/floating.js';
 
 // computePosition only reads the viewport size.
 before(() => {

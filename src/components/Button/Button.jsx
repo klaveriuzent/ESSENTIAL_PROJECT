@@ -1,7 +1,7 @@
 import { Loader2 } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
-import { textOn } from '../../lib/colors.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
+import { textOn } from '@klaveriuzent/essential-ui-core/colors.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them

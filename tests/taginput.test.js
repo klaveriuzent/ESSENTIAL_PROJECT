@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { addTags, hasSeparator, isEmail, splitTokens } from '../src/components/TagInput/tagInputUtils.js';
+import { addTags, hasSeparator, isEmail, splitTokens } from '@klaveriuzent/essential-ui-core/TagInput/tagInputUtils.js';
 
 describe('tag input helpers', () => {
   it('splits pasted text at the separators and new lines', () => {

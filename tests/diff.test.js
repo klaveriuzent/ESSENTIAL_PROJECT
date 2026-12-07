@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { countChanges, diffFields, diffRows, diffSeq, foldRows, splitLines, tokenize, wordDiff } from '../src/components/DiffViewer/diffUtils.js';
+import { countChanges, diffFields, diffRows, diffSeq, foldRows, splitLines, tokenize, wordDiff } from '@klaveriuzent/essential-ui-core/DiffViewer/diffUtils.js';
 
 const types = (ops) => ops.map((o) => o.type[0]).join('');
 

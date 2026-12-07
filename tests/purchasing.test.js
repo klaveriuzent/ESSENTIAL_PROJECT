@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { formatAmount, formatPercent } from '../src/components/BudgetMeter/amount.js';
-import { computeBudget, sumBudgets } from '../src/components/BudgetMeter/budgetUtils.js';
-import { judge, matchDocument, matchLine } from '../src/components/ThreeWayMatch/matchUtils.js';
-import { isAvailable, splitActions } from '../src/components/DocumentHeader/headerUtils.js';
-import { countTabs, filterInbox, isUrgent, selectionState, toggleAll } from '../src/components/ApprovalInbox/inboxUtils.js';
-import { gradeOf, rankVendors, trendOf, weightShares, weightedScore } from '../src/components/VendorScorecard/scoreUtils.js';
-import { cssString, printCss, sheetSize } from '../src/components/PrintLayout/printUtils.js';
+import { formatAmount, formatPercent } from '@klaveriuzent/essential-ui-core/BudgetMeter/amount.js';
+import { computeBudget, sumBudgets } from '@klaveriuzent/essential-ui-core/BudgetMeter/budgetUtils.js';
+import { judge, matchDocument, matchLine } from '@klaveriuzent/essential-ui-core/ThreeWayMatch/matchUtils.js';
+import { isAvailable, splitActions } from '@klaveriuzent/essential-ui-core/DocumentHeader/headerUtils.js';
+import { countTabs, filterInbox, isUrgent, selectionState, toggleAll } from '@klaveriuzent/essential-ui-core/ApprovalInbox/inboxUtils.js';
+import { gradeOf, rankVendors, trendOf, weightShares, weightedScore } from '@klaveriuzent/essential-ui-core/VendorScorecard/scoreUtils.js';
+import { cssString, printCss, sheetSize } from '@klaveriuzent/essential-ui-core/PrintLayout/printUtils.js';
 
 describe('amount formatting', () => {
   it('formats numbers and currencies', () => {

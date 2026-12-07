@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from '../ConfigProvider/portal.jsx';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 

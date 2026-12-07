@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { isPreset, monthGrid, orderRange, parseISO, presetRange, toISO } from '../src/components/DatePicker/dates.js';
+import { isPreset, monthGrid, orderRange, parseISO, presetRange, toISO } from '@klaveriuzent/essential-ui-core/DatePicker/dates.js';
 
 const today = new Date(2026, 11, 3); // Thursday 3 Dec 2026
 

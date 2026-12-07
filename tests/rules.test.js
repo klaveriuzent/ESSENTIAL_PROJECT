@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { isEmpty, runRules } from '../src/components/Form/rules.js';
+import { isEmpty, runRules } from '@klaveriuzent/essential-ui-core/Form/rules.js';
 
 describe('isEmpty', () => {
   it('treats undefined, null, empty string and empty array as empty', () => {

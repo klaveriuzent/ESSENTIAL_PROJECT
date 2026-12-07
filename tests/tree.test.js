@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { conductCheck, indexTree, parentKeys, searchTree, summarizeChecked, textOfTitle, toggleCheck, visibleRows } from '../src/components/Tree/treeUtils.js';
+import { conductCheck, indexTree, parentKeys, searchTree, summarizeChecked, textOfTitle, toggleCheck, visibleRows } from '@klaveriuzent/essential-ui-core/Tree/treeUtils.js';
 
 const data = [
   {

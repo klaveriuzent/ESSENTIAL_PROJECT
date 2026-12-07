@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx, tw } from '../../lib/cx.js';
+import { cx, tw } from '@klaveriuzent/essential-ui-core/cx.js';
 import Button from '../Button/Button.jsx';
 import { useControlled } from '../Form/context.js';
 import Radio from '../Radio/Radio.jsx';
@@ -26,7 +26,7 @@ import {
   toDate,
   toLocalISO,
   visibleDays,
-} from './schedulerUtils.js';
+} from '@klaveriuzent/essential-ui-core/Scheduler/schedulerUtils.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { ChevronLeft, ChevronRight };

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CornerDownLeftIcon, SearchIcon } from '@/components';
-import { cx } from '@/lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { useLang } from './i18n.jsx';
 import { groups, pages } from './pages.js';
 

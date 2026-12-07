@@ -1,8 +1,8 @@
 import { useId, useState } from 'react';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 import { useWidth } from './ChartFrame.jsx';
-import { axisOptions } from './chartAxis.js';
-import { barPath, colorAt, formatNumber, linePath, toNumber } from './chartUtils.js';
+import { axisOptions } from '@klaveriuzent/essential-ui-core/Chart/chartAxis.js';
+import { barPath, colorAt, formatNumber, linePath, toNumber } from '@klaveriuzent/essential-ui-core/Chart/chartUtils.js';
 
 const PAD = 4; // room for the end dot and its ring
 

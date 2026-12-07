@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useId, useRef, useState } from 'r
 import { createPortal } from '../ConfigProvider/portal.jsx';
 import { createRoot } from 'react-dom/client';
 import { CircleAlert, CircleCheck, CircleX, Info, X } from '../../lib/icons.jsx';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { useOverlay, usePresence } from '../../lib/overlay.js';
 import Button from '../Button/Button.jsx';
 import { ConfigContext, useComponentLocale } from '../ConfigProvider/context.js';

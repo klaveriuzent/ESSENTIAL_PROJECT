@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "target": "es2022",
+    "lib": ["es2023", "dom"],
+    "skipLibCheck": false
+  },
+  // the strict app below, plus every declaration file: any module can be imported on its own
+  "files": ["consumer.ts"],
+  "include": ["../../packages/core/types/**/*.d.ts"]
+}

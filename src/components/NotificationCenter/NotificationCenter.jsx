@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Bell, CheckCheck, CircleAlert, CircleCheck, CircleX, Inbox, Info } from '../../lib/icons.jsx';
-import { cx } from '../../lib/cx.js';
-import { fullTime, groupByDay, relativeTime } from '../../lib/time.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
+import { fullTime, groupByDay, relativeTime } from '@klaveriuzent/essential-ui-core/time.js';
 import { useNow } from '../../lib/useNow.js';
 import Avatar, { initialsOf } from '../Avatar/Avatar.jsx';
 import Badge from '../Badge/Badge.jsx';

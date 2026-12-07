@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, CheckIcon, CodeIcon, CopyIcon, ExternalLinkIcon, MonitorIcon, Radio, RotateCcwIcon, SmartphoneIcon, Switch } from '@/components';
-import { cx } from '@/lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { useLang } from './i18n.jsx';
 
 const UI = {

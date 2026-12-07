@@ -1,4 +1,5 @@
 import { createContext, useContext, useMemo } from 'react';
+import { mergeLocale } from '@klaveriuzent/essential-ui-core/locale/merge.js';
 
 /**
  * App-wide settings from <ConfigProvider>: { locale, componentSize, componentDisabled, variant, theme }.
@@ -9,23 +10,8 @@ export const ConfigContext = createContext({});
 /** The nearest ConfigProvider's settings ({} without one). */
 export const useConfig = () => useContext(ConfigContext);
 
-const isPlain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v) && Object.getPrototypeOf(v) === Object.prototype;
-
-/**
- * Merges locale layers left to right. Plain-object values (e.g. FilterBar `ops`, RangePicker
- * `presets`) merge one level deep, so overriding one entry keeps the others.
- */
-export function mergeLocale(...layers) {
-  const out = {};
-  for (const layer of layers) {
-    if (!layer) continue;
-    for (const [k, v] of Object.entries(layer)) {
-      if (v === undefined) continue;
-      out[k] = isPlain(v) && isPlain(out[k]) ? { ...out[k], ...v } : v;
-    }
-  }
-  return out;
-}
+// mergeLocale lives in the core package (shared by every framework layer)
+export { mergeLocale } from '@klaveriuzent/essential-ui-core/locale/merge.js';
 
 /**
  * A component's texts: its English defaults, overridden by the ConfigProvider locale for that

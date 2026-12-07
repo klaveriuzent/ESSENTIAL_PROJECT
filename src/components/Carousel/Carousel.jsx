@@ -1,9 +1,9 @@
 import { Children, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
-import { plan, restPos, swipeDirection, wrap } from './carouselUtils.js';
+import { plan, restPos, swipeDirection, wrap } from '@klaveriuzent/essential-ui-core/Carousel/carouselUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them

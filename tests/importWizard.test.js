@@ -10,8 +10,8 @@ import {
   normalizeHeader,
   rowProblems,
   templateSheet,
-} from '../src/components/ImportWizard/importUtils.js';
-import { readXlsx, writeXlsx } from '../src/lib/xlsx/xlsx.js';
+} from '@klaveriuzent/essential-ui-core/ImportWizard/importUtils.js';
+import { readXlsx, writeXlsx } from '@klaveriuzent/essential-ui-core/xlsx/xlsx.js';
 
 const fields = [
   { key: 'code', title: 'Kode vendor', required: true, unique: true, synonyms: ['vendor code', 'no vendor'] },

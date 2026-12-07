@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { Check, Search, X } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
 import Alert from '../Alert/Alert.jsx';
@@ -14,8 +14,8 @@ import Tag from '../Tag/Tag.jsx';
 import Tooltip from '../Tooltip/Tooltip.jsx';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
-import { formatAmount } from '../BudgetMeter/amount.js';
-import { countTabs, filterInbox, isUrgent, selectionState, toggleAll } from './inboxUtils.js';
+import { formatAmount } from '@klaveriuzent/essential-ui-core/BudgetMeter/amount.js';
+import { countTabs, filterInbox, isUrgent, selectionState, toggleAll } from '@klaveriuzent/essential-ui-core/ApprovalInbox/inboxUtils.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { Check, Search, X };

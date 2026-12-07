@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { MoonIcon, SparklesIcon, SunIcon } from '@/components';
-import { cx } from '@/lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import Demo from './Demo.jsx';
 import { guides } from './guides/index.js';
 import Search from './Search.jsx';

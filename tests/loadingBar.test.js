@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { CEILING, START, trickle } from '../src/components/LoadingBar/loadingBar.js';
+import { CEILING, START, trickle } from '@klaveriuzent/essential-ui-core/LoadingBar/loadingBar.js';
 
 describe('LoadingBar trickle', () => {
   it('moves fast at first, then slower', () => {

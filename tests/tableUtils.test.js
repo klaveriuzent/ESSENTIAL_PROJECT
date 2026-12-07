@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { columnKey, defaultCompare, defaultOperator, getValue, matchesRowFilter } from '../src/components/Table/tableUtils.js';
+import { columnKey, defaultCompare, defaultOperator, getValue, matchesRowFilter } from '@klaveriuzent/essential-ui-core/Table/tableUtils.js';
 
 describe('getValue', () => {
   const record = { po: 'PO-1', vendor: { name: 'PT Alfa Jaya' } };

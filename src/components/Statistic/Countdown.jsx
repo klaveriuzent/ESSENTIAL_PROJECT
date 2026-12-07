@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { formatCountdown, toDate } from '../../lib/time.js';
+import { formatCountdown, toDate } from '@klaveriuzent/essential-ui-core/time.js';
 import { useNow } from '../../lib/useNow.js';
 
 /**

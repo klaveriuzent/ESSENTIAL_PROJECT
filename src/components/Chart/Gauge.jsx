@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
 import { ChartFrame, ChartPart } from './ChartFrame.jsx';
 import { useComponentProps } from '../ConfigProvider/componentProps.js';
-import { GAUGE_END, GAUGE_START, bandOf, formatLocaleNumber, gaugeAngle, gaugeBands } from './chartLayouts.js';
-import { statusColor } from './chartRamps.js';
-import { arcPath } from './chartUtils.js';
+import { GAUGE_END, GAUGE_START, bandOf, formatLocaleNumber, gaugeAngle, gaugeBands } from '@klaveriuzent/essential-ui-core/Chart/chartLayouts.js';
+import { statusColor } from '@klaveriuzent/essential-ui-core/Chart/chartRamps.js';
+import { arcPath } from '@klaveriuzent/essential-ui-core/Chart/chartUtils.js';
 
 const DEFAULT_LOCALE = { target: 'Target' };
 

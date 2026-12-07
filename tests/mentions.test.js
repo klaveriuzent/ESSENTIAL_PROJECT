@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { insertMention, matchNames, mentionQuery, mentionsIn, parseMentions } from '../src/components/CommentThread/mentions.js';
+import { insertMention, matchNames, mentionQuery, mentionsIn, parseMentions } from '@klaveriuzent/essential-ui-core/CommentThread/mentions.js';
 
 const names = ['Rina Wati', 'Rina', 'Budi Santoso', 'Andi Pratama'];
 

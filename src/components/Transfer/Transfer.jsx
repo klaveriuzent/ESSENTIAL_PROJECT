@@ -2,11 +2,11 @@ import { useId, useState } from 'react';
 import ChoiceBox from '../../lib/choiceBox.jsx';
 import { ChevronLeft, ChevronRight, Search, X } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import Button from '../Button/Button.jsx';
 import { FormItemContext, useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
 import Input from '../Input/Input.jsx';
-import { filterItems, moveKeys, selectionState, splitLists } from './transferUtils.js';
+import { filterItems, moveKeys, selectionState, splitLists } from '@klaveriuzent/essential-ui-core/Transfer/transferUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 

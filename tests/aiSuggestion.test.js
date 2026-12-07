@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { acceptsOnTab, completionOf, percent, remaining } from '../src/components/AISuggestion/aiSuggestionUtils.js';
+import { acceptsOnTab, completionOf, percent, remaining } from '@klaveriuzent/essential-ui-core/AISuggestion/aiSuggestionUtils.js';
 
 const tab = (extra = {}) => ({ key: 'Tab', shiftKey: false, ctrlKey: false, altKey: false, metaKey: false, ...extra });
 

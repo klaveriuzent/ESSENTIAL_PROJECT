@@ -1,12 +1,12 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Loader2, WandSparkles, X } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import Button from '../Button/Button.jsx';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
 import { FIELD_SIZES, fieldBox, useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
-import { parseQuery } from './smartFilterUtils.js';
+import { parseQuery } from '@klaveriuzent/essential-ui-core/SmartFilter/smartFilterUtils.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { Loader2, WandSparkles, X };

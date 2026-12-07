@@ -18,7 +18,7 @@ import {
   stackValues,
   toNumber,
   truncate,
-} from '../src/components/Chart/chartUtils.js';
+} from '@klaveriuzent/essential-ui-core/Chart/chartUtils.js';
 
 describe('groupSeries', () => {
   const rows = [

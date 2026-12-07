@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
 import { ChartFrame, ChartPart, ChartTooltip, DataTable, fieldMeta, keyboardProps } from './ChartFrame.jsx';
 import { useComponentProps } from '../ConfigProvider/componentProps.js';
-import { formatLocaleNumber, formatPercent, funnelStages, rampIndex } from './chartLayouts.js';
-import { ORDINAL_BG, ORDINAL_FILL } from './chartRamps.js';
-import { textWidth, truncate } from './chartUtils.js';
+import { formatLocaleNumber, formatPercent, funnelStages, rampIndex } from '@klaveriuzent/essential-ui-core/Chart/chartLayouts.js';
+import { ORDINAL_BG, ORDINAL_FILL } from '@klaveriuzent/essential-ui-core/Chart/chartRamps.js';
+import { textWidth, truncate } from '@klaveriuzent/essential-ui-core/Chart/chartUtils.js';
 
 const DEFAULT_LOCALE = {
   conversion: 'Conversion',

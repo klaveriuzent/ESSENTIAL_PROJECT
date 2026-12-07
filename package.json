@@ -1,6 +1,6 @@
 {
   "name": "@klaveriuzent/essential-ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "React component kit for business apps (purchasing, approvals) built on Tailwind CSS v4.",
   "license": "MIT",
   "repository": {
@@ -12,6 +12,9 @@
     "registry": "https://npm.pkg.github.com"
   },
   "type": "module",
+  "workspaces": [
+    "packages/core"
+  ],
   "files": [
     "lib",
     "types",
@@ -40,7 +43,8 @@
   "scripts": {
     "dev": "vite --open",
     "build": "vite build",
-    "build:lib": "vite build --config vite.lib.config.js",
+    "build:core-types": "tsc -p packages/core",
+    "build:lib": "npm run build:core-types && vite build --config vite.lib.config.js",
     "pack:lib": "npm run build:lib && npm pack",
     "preview": "vite preview --open",
     "test": "node --test \"tests/**/*.test.js\" && npm run test:render",
@@ -63,7 +67,8 @@
     "node": "^22.13.0 || >=24.0.0"
   },
   "dependencies": {
-    "@fontsource-variable/source-sans-3": "^5.3.1"
+    "@fontsource-variable/source-sans-3": "^5.3.1",
+    "@klaveriuzent/essential-ui-core": "0.2.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
@@ -78,6 +83,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.5",
+    "typescript": "5.9.3",
     "vite": "^8.4.0",
     "vitest": "5.1.2"
   }

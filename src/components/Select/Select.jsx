@@ -2,11 +2,11 @@ import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useRef, useSt
 import { createPortal } from '../ConfigProvider/portal.jsx';
 import { Check, ChevronDown, CircleX, Loader2, Search, X } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { useEscapeLayer } from '../../lib/overlay.js';
 import { FIELD_SIZES, fieldBox, nameProps, useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
-import { getValue } from '../Table/tableUtils.js';
-import { textOf } from './textOf.js';
+import { getValue } from '@klaveriuzent/essential-ui-core/Table/tableUtils.js';
+import { textOf } from '@klaveriuzent/essential-ui-core/Select/textOf.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 

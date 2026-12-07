@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { mergeLocale } from '../src/components/ConfigProvider/context.js';
-import { enUS } from '../src/locale/en_US.js';
-import { idID } from '../src/locale/id_ID.js';
+import { enUS } from '@klaveriuzent/essential-ui-core/locale/en_US.js';
+import { idID } from '@klaveriuzent/essential-ui-core/locale/id_ID.js';
 import { componentDefaults, evaluate } from './localeSource.js';
 
 const defaults = Object.fromEntries(Object.entries(componentDefaults()).map(([k, v]) => [k, evaluate(v)]));

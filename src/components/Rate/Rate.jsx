@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 import Tooltip from '../Tooltip/Tooltip.jsx';
-import { fillOf, snapValue, stepValue, valueAt } from './rateUtils.js';
+import { fillOf, snapValue, stepValue, valueAt } from '@klaveriuzent/essential-ui-core/Rate/rateUtils.js';
 
 /** Filled star (24x24), colored with currentColor. */
 function Star() {

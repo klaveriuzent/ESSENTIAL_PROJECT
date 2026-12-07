@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { totals } from '../src/components/LineItems/lineItems.js';
-import { computeTax, normalizePph, ratioLabel, roundAmount } from '../src/components/TaxSummary/tax.js';
+import { totals } from '@klaveriuzent/essential-ui-core/LineItems/lineItems.js';
+import { computeTax, normalizePph, ratioLabel, roundAmount } from '@klaveriuzent/essential-ui-core/TaxSummary/tax.js';
 
 const pick = (r) => ({ subtotal: r.subtotal, discount: r.discount, net: r.net, dpp: r.dpp, ppn: r.ppn, total: r.total, pph: r.pph, payable: r.payable });
 

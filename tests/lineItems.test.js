@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { amountOf, newLineKey, totals } from '../src/components/LineItems/lineItems.js';
+import { amountOf, newLineKey, totals } from '@klaveriuzent/essential-ui-core/LineItems/lineItems.js';
 
 describe('LineItems totals', () => {
   const rows = [

@@ -14,7 +14,7 @@ import {
   timeGrid,
   toSeconds,
   toValue,
-} from '../src/components/TimePicker/time.js';
+} from '@klaveriuzent/essential-ui-core/TimePicker/time.js';
 
 const t = (h, m = 0, s = 0) => toSeconds(h, m, s);
 

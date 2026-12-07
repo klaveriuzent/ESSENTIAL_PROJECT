@@ -33,3 +33,6 @@ desktop.ini
 
 # Visual test output (baselines depend on the machine: fonts and rendering differ per OS)
 tests/visual/
+
+# Core package type declarations (npm run build:core-types)
+/packages/core/types/

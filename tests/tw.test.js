@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { tw } from '../src/lib/tw.js';
-import { themeVars } from '../src/components/ConfigProvider/theme.js';
+import { tw } from '@klaveriuzent/essential-ui-core/tw.js';
+import { themeVars } from '@klaveriuzent/essential-ui-core/theme.js';
 import { mergeProps, slots } from '../src/components/ConfigProvider/componentProps.js';
 
 describe('tw', () => {

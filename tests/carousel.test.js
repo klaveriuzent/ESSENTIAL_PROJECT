@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { plan, restPos, swipeDirection, wrap } from '../src/components/Carousel/carouselUtils.js';
+import { plan, restPos, swipeDirection, wrap } from '@klaveriuzent/essential-ui-core/Carousel/carouselUtils.js';
 
 describe('carousel math', () => {
   it('wraps indexes', () => {

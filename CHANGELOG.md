@@ -6,7 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-07
+
 ### Added
+- `@klaveriuzent/essential-ui-core`: a second package with everything that does not depend on React,
+  as plain ES modules with no dependencies: the theme (`theme.css`, `tailwind.css`), class merging
+  (`tw`, `cx`), the customization helpers (`slots`, `mergeProps`), field class recipes, icon shapes,
+  locale packs, overlay / focus / breakpoint helpers and the business logic (tax, terbilang, approval
+  matrix, filters, schema forms, flows, xlsx). It is the base for the planned Web Components, Vue,
+  Svelte and Angular layers. Type declarations are generated from JSDoc and checked against strict
+  TypeScript (`skipLibCheck: false`). The React package depends on it and re-exports the same helpers.
+- GitHub Releases: pushing a version tag also creates the Release page from this changelog.
 - `ConfigProvider`: app-wide texts (locale), field size / disabled / variant, and theme colors.
 - Page templates in the docs: purchase request list, detail and form pages, a purchasing
   dashboard, and a settings page, each a full page inside AdminLayout, ready to copy.
@@ -133,5 +143,6 @@ assistants.
 ### Fixed
 - Priority 1–3 UI bugs from the component audit; keyboard and screen reader improvements.
 
-[Unreleased]: https://github.com/klaveriuzent/ESSENTIAL_PROJECT/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/klaveriuzent/ESSENTIAL_PROJECT/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/klaveriuzent/ESSENTIAL_PROJECT/releases/tag/v0.2.0
 [0.1.0]: https://github.com/klaveriuzent/ESSENTIAL_PROJECT/releases/tag/v0.1.0

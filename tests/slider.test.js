@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { decimals, markValues, normalize, onGrid, percentOf, snap, stepFrom } from '../src/components/Slider/sliderUtils.js';
+import { decimals, markValues, normalize, onGrid, percentOf, snap, stepFrom } from '@klaveriuzent/essential-ui-core/Slider/sliderUtils.js';
 
 const opts = { min: 0, max: 100, step: 1, marks: [] };
 

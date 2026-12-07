@@ -1,7 +1,7 @@
 import { Children, cloneElement, createContext, isValidElement, useContext, useEffect, useId, useReducer, useRef } from 'react';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { FormConfigContext, FormItemContext } from './context.js';
-import { RULE_MESSAGES, runRules } from './rules.js';
+import { RULE_MESSAGES, runRules } from '@klaveriuzent/essential-ui-core/Form/rules.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { mergeProps, slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 

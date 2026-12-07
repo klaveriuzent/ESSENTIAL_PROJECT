@@ -1,5 +1,5 @@
 import { Check, Clock, MinusCircle, RotateCcw, X } from '../../lib/icons.jsx';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import Avatar, { initialsOf } from '../Avatar/Avatar.jsx';
 import Tag from '../Tag/Tag.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';

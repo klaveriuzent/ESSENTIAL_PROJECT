@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { terbilang } from '../src/components/AmountInWords/terbilang.js';
+import { terbilang } from '@klaveriuzent/essential-ui-core/AmountInWords/terbilang.js';
 
 const id = (n, o) => terbilang(n, { capitalize: 'lower', currency: '', ...o });
 const en = (n, o) => terbilang(n, { lang: 'en', capitalize: 'lower', currency: '', ...o });

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { textOn } from '../src/lib/colors.js';
+import { textOn } from '@klaveriuzent/essential-ui-core/colors.js';
 
 describe('textOn', () => {
   it('dark text on light hex colors', () => {

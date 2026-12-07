@@ -14,7 +14,7 @@ import {
   rsDivisor,
   rsRemainder,
   versionBits,
-} from '../src/components/QRCode/qrUtils.js';
+} from '@klaveriuzent/essential-ui-core/QRCode/qrUtils.js';
 
 /** Byte-mode capacity, as listed in the spec's capacity table. */
 const byteCapacity = (v, l) => Math.floor((dataCodewords(v, l) * 8 - 4 - (v <= 9 ? 8 : 16)) / 8);

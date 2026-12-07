@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
-import { textOn } from '../../lib/colors.js';
+import { textOn } from '@klaveriuzent/essential-ui-core/colors.js';
 import { ChartFrame, ChartTooltip, DataTable, Legend, fieldMeta, legendPosition, useHidden } from './ChartFrame.jsx';
 import { useComponentProps } from '../ConfigProvider/componentProps.js';
-import { CHART_COLORS, arcPath, colorAt, formatNumber, groupSeries, midPoint, pieSlices, textWidth } from './chartUtils.js';
+import { CHART_COLORS, arcPath, colorAt, formatNumber, groupSeries, midPoint, pieSlices, textWidth } from '@klaveriuzent/essential-ui-core/Chart/chartUtils.js';
 
 const percentText = (p) => `${Math.round(p * 1000) / 10}%`;
 

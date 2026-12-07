@@ -2,7 +2,7 @@ import { useContext, useEffect, useMemo, useRef } from 'react';
 import notification from '../Notification/Notification.jsx';
 import { ConfigContext, ThemeVarsContext, mergeLocale } from './context.js';
 import { setDetachedIcons } from './icons.js';
-import { themeVars } from './theme.js';
+import { themeVars } from '@klaveriuzent/essential-ui-core/theme.js';
 import { mergeProps } from './componentProps.js';
 
 export { themeVars };

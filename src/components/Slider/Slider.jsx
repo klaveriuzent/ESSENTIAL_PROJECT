@@ -1,8 +1,8 @@
 import { useMemo, useRef, useState } from 'react';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
-import { markValues, normalize, percentOf, snap, stepFrom } from './sliderUtils.js';
+import { markValues, normalize, percentOf, snap, stepFrom } from '@klaveriuzent/essential-ui-core/Slider/sliderUtils.js';
 
 const same = (a, b) => (Array.isArray(a) ? a[0] === b[0] && a[1] === b[1] : a === b);
 const markLabel = (m) => (m && typeof m === 'object' && 'label' in m ? m.label : m);

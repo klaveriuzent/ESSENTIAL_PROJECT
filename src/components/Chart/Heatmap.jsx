@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
 import { ChartFrame, ChartPart, ChartTooltip, DataTable, fieldMeta } from './ChartFrame.jsx';
 import { useComponentProps } from '../ConfigProvider/componentProps.js';
-import { bucketOf, calendarCells, dayDate, dayNumber, formatLocaleNumber, heatGrid } from './chartLayouts.js';
-import { EMPTY_BG, EMPTY_FILL, SEQUENTIAL_BG, SEQUENTIAL_FILL } from './chartRamps.js';
-import { labelStep, textWidth, truncate } from './chartUtils.js';
+import { bucketOf, calendarCells, dayDate, dayNumber, formatLocaleNumber, heatGrid } from '@klaveriuzent/essential-ui-core/Chart/chartLayouts.js';
+import { EMPTY_BG, EMPTY_FILL, SEQUENTIAL_BG, SEQUENTIAL_FILL } from '@klaveriuzent/essential-ui-core/Chart/chartRamps.js';
+import { labelStep, textWidth, truncate } from '@klaveriuzent/essential-ui-core/Chart/chartUtils.js';
 
 const DEFAULT_LOCALE = { less: 'Less', more: 'More', noData: 'No data' };
 const STEPS = SEQUENTIAL_FILL.length;

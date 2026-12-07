@@ -1,17 +1,17 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Plus, Trash2 } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import Button from '../Button/Button.jsx';
 import CurrencyInput from '../CurrencyInput/CurrencyInput.jsx';
-import { formatAmount } from '../CurrencyInput/currency.js';
+import { formatAmount } from '@klaveriuzent/essential-ui-core/CurrencyInput/currency.js';
 import { useFormatLocale } from '../ConfigProvider/context.js';
 import Input from '../Input/Input.jsx';
 import InputNumber from '../InputNumber/InputNumber.jsx';
 import Select from '../Select/Select.jsx';
 import { FormItemContext } from '../Form/context.js';
 import Table from '../Table/Table.jsx';
-import { amountOf, newLineKey, totals } from './lineItems.js';
+import { amountOf, newLineKey, totals } from '@klaveriuzent/essential-ui-core/LineItems/lineItems.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { DISPLAY, MARGIN_BOTTOM, PADDING, ROUNDED, cx, unless } from '../src/lib/cx.js';
+import { DISPLAY, MARGIN_BOTTOM, PADDING, ROUNDED, cx, unless } from '@klaveriuzent/essential-ui-core/cx.js';
 
 describe('cx', () => {
   it('joins truthy class names', () => {

@@ -1,9 +1,9 @@
 import { Fragment, useRef, useState } from 'react';
 import { X } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { ROUNDED, cx, unless } from '../../lib/cx.js';
+import { ROUNDED, cx, unless } from '@klaveriuzent/essential-ui-core/cx.js';
 import { FIELD_SIZES, fieldBox, useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
-import { addTags, hasSeparator, splitTokens } from './tagInputUtils.js';
+import { addTags, hasSeparator, splitTokens } from '@klaveriuzent/essential-ui-core/TagInput/tagInputUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 

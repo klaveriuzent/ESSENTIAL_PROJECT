@@ -2,8 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { createPortal } from '../ConfigProvider/portal.jsx';
 import { ChevronDown, ChevronRight } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
-import { arrowStyle, computePosition } from '../../lib/floating.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
+import { arrowStyle, computePosition } from '@klaveriuzent/essential-ui-core/floating.js';
 import { inNestedPopup, useEscapeLayer } from '../../lib/overlay.js';
 import Button from '../Button/Button.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';

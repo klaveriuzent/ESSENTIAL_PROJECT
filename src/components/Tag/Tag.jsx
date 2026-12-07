@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { X } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { NAMED_SOLID_COLORS, SOLID_COLORS, textOn } from '../../lib/colors.js';
-import { cx } from '../../lib/cx.js';
+import { NAMED_SOLID_COLORS, SOLID_COLORS, textOn } from '@klaveriuzent/essential-ui-core/colors.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 

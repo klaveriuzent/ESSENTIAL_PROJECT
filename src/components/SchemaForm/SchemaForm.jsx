@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useReducer } from 'react';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { Paperclip } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
 import Form from '../Form/Form.jsx';
@@ -37,7 +37,7 @@ import {
   spanClass,
   validateSchema,
   visibleValues,
-} from './schemaForm.js';
+} from '@klaveriuzent/essential-ui-core/SchemaForm/schemaForm.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { Paperclip };

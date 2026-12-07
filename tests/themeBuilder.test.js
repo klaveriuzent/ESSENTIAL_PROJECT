@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { themeVars } from '../src/components/ConfigProvider/theme.js';
+import { themeVars } from '@klaveriuzent/essential-ui-core/theme.js';
 import { changedKeys, contrast, contrastChecks, darken, hexToRgb, lighten, providerCode, themeCss, withLightShades } from '../src/docs/guides/themeBuilderUtils.js';
 
 describe('theme builder', () => {

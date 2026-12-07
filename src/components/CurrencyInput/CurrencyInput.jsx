@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Input from '../Input/Input.jsx';
-import { formatAmount, formatTyping, positionAfter, significantBefore } from './currency.js';
+import { formatAmount, formatTyping, positionAfter, significantBefore } from '@klaveriuzent/essential-ui-core/CurrencyInput/currency.js';
 import { useFormatLocale } from '../ConfigProvider/context.js';
 import { useComponentProps } from '../ConfigProvider/componentProps.js';
 import { useFieldPreset, useFieldProps } from '../Form/context.js';

@@ -1,10 +1,10 @@
 import { useId } from 'react';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { CircleAlert } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
-import { formatAmount, formatPercent } from './amount.js';
-import { computeBudget, sumBudgets } from './budgetUtils.js';
+import { formatAmount, formatPercent } from '@klaveriuzent/essential-ui-core/BudgetMeter/amount.js';
+import { computeBudget, sumBudgets } from '@klaveriuzent/essential-ui-core/BudgetMeter/budgetUtils.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them

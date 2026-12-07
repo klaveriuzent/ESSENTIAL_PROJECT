@@ -1,11 +1,11 @@
 import { useRef } from 'react';
 import { Clock } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { FIELD_SIZES, fieldBox, useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
-import { formatTime, parseValue } from './time.js';
+import { formatTime, parseValue } from '@klaveriuzent/essential-ui-core/TimePicker/time.js';
 import TimeInput from './TimeInput.jsx';
 import { ClearButton, clockClass, withPopup } from './shared.jsx';
 import TimeRangePicker, { DEFAULT_LOCALE } from './TimeRangePicker.jsx';

@@ -1,11 +1,11 @@
 import { useId, useMemo, useState } from 'react';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { useFormatLocale } from '../ConfigProvider/context.js';
 import { ChartFrame, ChartPart, ChartTooltip, DataTable, PlotClip, fieldMeta, keyboardProps, useHidden } from './ChartFrame.jsx';
 import { useComponentProps } from '../ConfigProvider/componentProps.js';
-import { alignedAxis, axisOptions, scaleOf, valueAxis } from './chartAxis.js';
-import { formatLocaleNumber } from './chartLayouts.js';
-import { barPath, colorAt, groupSeries, labelStep, linePath, textWidth } from './chartUtils.js';
+import { alignedAxis, axisOptions, scaleOf, valueAxis } from '@klaveriuzent/essential-ui-core/Chart/chartAxis.js';
+import { formatLocaleNumber } from '@klaveriuzent/essential-ui-core/Chart/chartLayouts.js';
+import { barPath, colorAt, groupSeries, labelStep, linePath, textWidth } from '@klaveriuzent/essential-ui-core/Chart/chartUtils.js';
 
 /**
  * Columns on the left axis and a line on the right axis, for two related measures of a different

@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Info, WandSparkles, X } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 import Button from '../Button/Button.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import Popover from '../Popover/Popover.jsx';
-import { acceptsOnTab, percent, remaining } from './aiSuggestionUtils.js';
+import { acceptsOnTab, percent, remaining } from '@klaveriuzent/essential-ui-core/AISuggestion/aiSuggestionUtils.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { Check, Info, WandSparkles, X };

@@ -3,16 +3,17 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import * as shapeData from '@klaveriuzent/essential-ui-core/icons.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const source = readFileSync(join(root, 'src/lib/icons.jsx'), 'utf8');
 
-// icons.jsx is JSX-free on purpose (createElement only), but node cannot import .jsx: read it as text
-const defs = [...source.matchAll(/^export const (\w+) = icon\('(\w+)', (\[.*\])\);\r?$/gm)].map(([, name, display, shapes]) => ({
+// node cannot import .jsx: read icons.jsx as text; the shapes themselves come from the core package
+const defs = [...source.matchAll(/^export const (\w+) = icon\('(\w+)', shapes\.(\w+)\);\r?$/gm)].map(([, name, display, key]) => ({
   name,
   display,
-  // the shape list is plain data written as a JS literal
-  shapes: Function(`return ${shapes}`)(),
+  key,
+  shapes: shapeData[key],
 }));
 const aliases = [...source.matchAll(/^ {2}(\w+) as (\w+),\r?$/gm)].map(([, from, to]) => ({ from, to }));
 
@@ -30,8 +31,15 @@ describe('built-in icons', () => {
     assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b, 'en')));
   });
 
-  it('gives each icon its own name as display name', () => {
-    for (const d of defs) assert.equal(d.display, d.name);
+  it('gives each icon its own name as display name and its own shapes', () => {
+    for (const d of defs) {
+      assert.equal(d.display, d.name);
+      assert.equal(d.key, d.name);
+    }
+  });
+
+  it('the core package holds the shapes of exactly these icons', () => {
+    assert.deepEqual(Object.keys(shapeData).sort(), defs.map((d) => d.name).sort());
   });
 
   it('exports every icon with an Icon suffix, and nothing else besides createIcon', () => {

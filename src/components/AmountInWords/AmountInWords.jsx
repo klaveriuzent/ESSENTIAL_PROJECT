@@ -1,6 +1,6 @@
 import { useComponentLocale, useFormatLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
-import { terbilang } from './terbilang.js';
+import { terbilang } from '@klaveriuzent/essential-ui-core/AmountInWords/terbilang.js';
 
 const DEFAULT_LOCALE = {
   label: 'In words',

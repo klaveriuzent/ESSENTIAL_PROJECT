@@ -2,9 +2,9 @@ import { createContext, memo, useCallback, useContext, useEffect, useLayoutEffec
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown, ChevronUp, Columns3, Download, Filter, Minus, Plus, Printer, X } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx, tw } from '../../lib/cx.js';
+import { cx, tw } from '@klaveriuzent/essential-ui-core/cx.js';
 import ChoiceBox from '../../lib/choiceBox.jsx';
-import { getFocusable, moveFocus, trapTab } from '../../lib/focus.js';
+import { getFocusable, moveFocus, trapTab } from '@klaveriuzent/essential-ui-core/focus.js';
 import { inNestedPopup, useEscapeLayer } from '../../lib/overlay.js';
 import DatePicker from '../DatePicker/DatePicker.jsx';
 import Input from '../Input/Input.jsx';
@@ -18,8 +18,8 @@ import CheckboxField from '../Checkbox/Checkbox.jsx';
 import Popover from '../Popover/Popover.jsx';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
-import { downloadBytes, writeXlsx } from '../../lib/xlsx/xlsx.js';
-import { averageHeight, buildOffsets, visibleRange } from './virtualUtils.js';
+import { downloadBytes, writeXlsx } from '@klaveriuzent/essential-ui-core/xlsx/xlsx.js';
+import { averageHeight, buildOffsets, visibleRange } from '@klaveriuzent/essential-ui-core/Table/virtualUtils.js';
 import {
   aggregate,
   columnKey,
@@ -35,7 +35,7 @@ import {
   toCsv,
   toXlsxSheet,
   VALUELESS,
-} from './tableUtils.js';
+} from '@klaveriuzent/essential-ui-core/Table/tableUtils.js';
 
 // built-in icons; a ConfigProvider `icons` map may replace them
 const ICONS = { Check, ChevronDown, ChevronUp, Columns3, Download, Filter, Minus, Plus, Printer, X };

@@ -1,6 +1,6 @@
 import { createContext, useContext, useId } from 'react';
 import ChoiceBox from '../../lib/choiceBox.jsx';
-import { cx, tw } from '../../lib/cx.js';
+import { cx, tw } from '@klaveriuzent/essential-ui-core/cx.js';
 import { FIELD_SIZES, fakeEvent, nameProps, useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 

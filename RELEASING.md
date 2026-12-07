@@ -10,7 +10,7 @@ publishes it to GitHub Packages.
 |---|---|---|
 | [CI](.github/workflows/ci.yml) | push and pull request to `main` | `npm ci`, lint, unit tests, docs build, library build. A second job runs `npm run a11y` in headless Chrome; it is report-only (`continue-on-error`) until it has proven stable on CI, then make it required. |
 | [Docs site](.github/workflows/pages.yml) | push to `main`, or by hand | builds the docs with `DOCS_BASE=/ESSENTIAL_PROJECT/` and deploys to GitHub Pages: https://klaveriuzent.github.io/ESSENTIAL_PROJECT/ |
-| [Release](.github/workflows/release.yml) | a pushed tag `v*` | lint, tests, library build, checks the tag equals the `package.json` version, `npm publish` to GitHub Packages |
+| [Release](.github/workflows/release.yml) | a pushed tag `v*` | lint, tests, library build, checks the tag equals both package versions, publishes `@klaveriuzent/essential-ui-core` then `@klaveriuzent/essential-ui` to GitHub Packages, creates the GitHub Release page from `CHANGELOG.md` |
 
 The screenshot check (`npm run visual`) does not run on CI: its baselines in `tests/visual/` are
 not in the repository, and screenshots from a Linux runner would differ from local ones in fonts
@@ -77,7 +77,9 @@ the docs and the changelog under **Deprecated**, then remove it in the next majo
    `## [x.y.z] - YYYY-MM-DD` section (Added / Changed / Deprecated / Removed / Fixed), and update the
    compare links at the bottom.
 4. **Version:** `npm version <major|minor|patch> --no-git-tag-version`, then commit
-   `package.json`, `package-lock.json` and `CHANGELOG.md` together: `chore: release vX.Y.Z`.
+   `package.json`, `packages/core/package.json`, `package-lock.json` and `CHANGELOG.md` together:
+   `chore: release vX.Y.Z`. Both packages always share one version, and the React package depends on
+   that exact core version (`tests/releaseNotes.test.js` checks it).
 5. **Package check:**
    ```bash
    npm run pack:lib     # builds lib/ and creates klaveriuzent-essential-ui-X.Y.Z.tgz
@@ -90,11 +92,14 @@ the docs and the changelog under **Deprecated**, then remove it in the next majo
    Try it in a scratch app: `npm install ../path/to/klaveriuzent-essential-ui-X.Y.Z.tgz`, import a few
    components and the CSS, and run it.
 6. **Tag:** `git tag vX.Y.Z && git push origin main --tags`.
-7. **Publish:** pushing the tag starts the Release workflow, which publishes to GitHub Packages.
+7. **Publish:** pushing the tag starts the Release workflow, which publishes the core package and then
+   the React package to GitHub Packages, and creates the GitHub Release page.
    Watch it under the repo's Actions tab. If the tag does not match the `package.json` version,
    the workflow stops before publishing. (Pre-releases: see below; add `--tag next` to the
    `npm publish` step, or publish them by hand.)
-8. **Announce:** create a GitHub release from the tag with the changelog section as its text.
+8. **Release page:** made by the workflow from the version's section of `CHANGELOG.md`
+   (`node scripts/release-notes.mjs X.Y.Z` prints it), so write the changelog before tagging. Check it
+   under the repo's Releases.
 
 ## Pre-releases
 

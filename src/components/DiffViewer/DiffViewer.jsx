@@ -1,6 +1,6 @@
 import { Fragment, useMemo, useState } from 'react';
-import { cx, tw } from '../../lib/cx.js';
-import { countChanges, diffFields, diffRows, foldRows, wordDiff } from './diffUtils.js';
+import { cx, tw } from '@klaveriuzent/essential-ui-core/cx.js';
+import { countChanges, diffFields, diffRows, foldRows, wordDiff } from '@klaveriuzent/essential-ui-core/DiffViewer/diffUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 

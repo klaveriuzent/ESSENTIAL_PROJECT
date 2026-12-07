@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { centered, clampStep, resolveTarget, spotlightRect } from '../src/components/Tour/tourUtils.js';
+import { centered, clampStep, resolveTarget, spotlightRect } from '@klaveriuzent/essential-ui-core/Tour/tourUtils.js';
 
 const vp = { width: 1000, height: 800 };
 

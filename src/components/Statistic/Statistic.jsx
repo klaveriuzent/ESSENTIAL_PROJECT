@@ -1,6 +1,6 @@
 import { ArrowDownRight, ArrowUpRight, Minus } from '../../lib/icons.jsx';
 import { useIcons } from '../ConfigProvider/icons.js';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import Countdown from './Countdown.jsx';
 import { useFormatLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';

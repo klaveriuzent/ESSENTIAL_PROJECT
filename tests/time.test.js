@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { dayBucket, formatCountdown, formatDuration, groupByDay, relativeTime } from '../src/lib/time.js';
+import { dayBucket, formatCountdown, formatDuration, groupByDay, relativeTime } from '@klaveriuzent/essential-ui-core/time.js';
 
 const now = new Date(2026, 11, 3, 10, 0, 0);
 const ago = (ms) => new Date(now.getTime() - ms);

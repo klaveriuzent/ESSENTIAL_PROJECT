@@ -42,7 +42,7 @@ export function darken(hex, amount) {
   return `#${[mix(c.r), mix(c.g), mix(c.b)].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
 }
 
-// theme key -> CSS variable (same names as src/theme.css)
+// theme key -> CSS variable (same names as packages/core/src/theme.css)
 export const VARS = {
   primary: '--color-primary',
   secondary: '--color-secondary',

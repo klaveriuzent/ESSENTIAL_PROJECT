@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef } from 'react';
-import { cx } from '../../lib/cx.js';
+import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { fieldBox, nameProps, useControlled, useFieldPreset, useFieldProps } from '../Form/context.js';
-import { cleanChars, fillFrom, toCells, toValue } from './otpUtils.js';
+import { cleanChars, fillFrom, toCells, toValue } from '@klaveriuzent/essential-ui-core/InputOTP/otpUtils.js';
 import { useComponentLocale } from '../ConfigProvider/context.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.js';
 

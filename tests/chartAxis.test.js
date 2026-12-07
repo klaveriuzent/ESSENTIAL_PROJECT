@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { alignedAxis, axisDomain, axisOptions, clampTo, niceStep, scaleOf, valueAxis } from '../src/components/Chart/chartAxis.js';
-import { extent, niceTicks } from '../src/components/Chart/chartUtils.js';
+import { alignedAxis, axisDomain, axisOptions, clampTo, niceStep, scaleOf, valueAxis } from '@klaveriuzent/essential-ui-core/Chart/chartAxis.js';
+import { extent, niceTicks } from '@klaveriuzent/essential-ui-core/Chart/chartUtils.js';
 
 describe('axisOptions', () => {
   it('defaults to zero and nice, ignores non-numbers', () => {
