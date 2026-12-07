@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- Docs: a Changelog page (`#/changelog`) drawn from CHANGELOG.md with the kit's own components (latest version,
+  release date and counts, filter by kind of change, search, a link to each GitHub release page), and a
+  changelog button in the docs header. The MCP server's `get_guide("changelog")` returns CHANGELOG.md.
+- README (both languages): a prominent link to the online docs, quick links, status badges (CI, docs deploy,
+  release, license, activity, issues and pull requests), the package architecture as a diagram, a quick start
+  per framework, and a security contact.
+
+### Changed
+- GitHub Actions updated to their Node 24 versions (still pinned to commit SHAs).
+
 ## [0.3.0] - 2026-12-07
 
 ### Added

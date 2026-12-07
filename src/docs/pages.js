@@ -155,6 +155,16 @@ const entries = [
     guide: { id: 'FrameworkPaket', en: 'FrameworksPackages' },
   },
   {
+    id: 'changelog',
+    group: 'guides',
+    title: { id: 'Catatan Perubahan', en: 'Changelog' },
+    description: {
+      id: 'Semua perubahan penting per versi (ditambahkan, keamanan, diubah, diperbaiki), dari CHANGELOG.md, dengan tautan ke halaman rilis di GitHub.',
+      en: 'Every notable change per version (added, security, changed, fixed), from CHANGELOG.md, with links to the release pages on GitHub.',
+    },
+    guide: { id: 'Changelog', en: 'Changelog' },
+  },
+  {
     id: 'ai-mcp',
     group: 'guides',
     title: { id: 'Pakai dengan AI (MCP)', en: 'Using with AI (MCP)' },
@@ -5598,6 +5608,7 @@ export const pages = [
   byId.frameworks,
   byId['theme-builder'],
   byId['ai-mcp'],
+  byId.changelog,
 
   page('configprovider', 'layout', 'ConfigProvider', byId.configprovider.description, ['configprovider']),
 

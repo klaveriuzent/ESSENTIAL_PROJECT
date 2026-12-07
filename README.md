@@ -1,25 +1,68 @@
+<div align="center">
+
 # ESSENTIAL UI
+
+**Komponen UI untuk aplikasi bisnis internal: dashboard, master data, form transaksi, approval, dan laporan.**
+React, Web Components, dan Blazor, dengan tampilan dan nama komponen yang sama.
 
 **Bahasa Indonesia** · [English](README.en.md)
 
-Kumpulan komponen React (Tailwind CSS v4) untuk aplikasi web internal: dashboard, master data, form transaksi,
-approval, dan laporan. Kerangka halaman admin, tabel, form, grafik, dan komponen alur kerja seperti ApprovalFlow,
-KanbanBoard, dan FlowDiagram sudah tersedia. Satu aplikasi baru tidak perlu membangunnya dari nol.
+### [📘 Buka dokumentasi online →](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/)
 
-- **Lebih dari 90 komponen React**: Layout, Navigasi, Input Data, Tampilan Data, Bisnis, dan Umpan Balik.
-- **Bukan hanya React.** Paket Web Components (`<eui-*>`) untuk HTML biasa, ASP.NET, Angular, Vue, Svelte,
-  Laravel, dan Django, serta paket Blazor. Lihat [Paket](#paket).
-- **Tanpa library UI besar.** Dibangun langsung di atas React dan Tailwind CSS. Grafik digambar dengan SVG
-  sendiri dan ikon yang dibutuhkan komponen sudah termasuk, jadi paket yang perlu diawasi sedikit.
-- **Mode gelap** dan warna tema yang bisa diganti dari satu file.
-- **Dokumentasi dua bahasa** (Indonesia / Inggris) dengan contoh yang bisa dicoba dan kodenya tinggal disalin.
-- **Server MCP** supaya asisten AI di editor bisa membaca dokumentasinya saat menulis kode.
+[![Dokumentasi](https://img.shields.io/badge/Dokumentasi-buka%20situs-0d6efd?style=for-the-badge&logo=readthedocs&logoColor=white)](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/)
+[![Framework & Paket](https://img.shields.io/badge/Framework%20%26%20Paket-pilih%20paket-198754?style=for-the-badge)](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/frameworks)
+[![Catatan perubahan](https://img.shields.io/badge/Catatan%20perubahan-lihat-6f42c1?style=for-the-badge)](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/changelog)
+
+[![CI](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/actions/workflows/ci.yml/badge.svg)](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/actions/workflows/ci.yml)
+[![Docs site](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/actions/workflows/pages.yml/badge.svg)](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/actions/workflows/pages.yml)
+[![Rilis](https://img.shields.io/github/v/release/klaveriuzent/ESSENTIAL_PROJECT?label=rilis&color=0d6efd)](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/releases)
+[![Lisensi](https://img.shields.io/github/license/klaveriuzent/ESSENTIAL_PROJECT?label=lisensi)](LICENSE)
+
+[![Commit terakhir](https://img.shields.io/github/last-commit/klaveriuzent/ESSENTIAL_PROJECT?label=commit%20terakhir)](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/commits/main)
+[![Aktivitas commit](https://img.shields.io/github/commit-activity/m/klaveriuzent/ESSENTIAL_PROJECT?label=commit%2Fbulan)](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/pulse)
+[![Issue terbuka](https://img.shields.io/github/issues/klaveriuzent/ESSENTIAL_PROJECT?label=issue)](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/issues)
+[![PR terbuka](https://img.shields.io/github/issues-pr/klaveriuzent/ESSENTIAL_PROJECT?label=PR)](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/pulls)
+[![Ukuran kode](https://img.shields.io/github/languages/code-size/klaveriuzent/ESSENTIAL_PROJECT?label=ukuran%20kode)](https://github.com/klaveriuzent/ESSENTIAL_PROJECT)
+
+![Node](https://img.shields.io/badge/Node-22.13%2B-339933?logo=nodedotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=black)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-v4-38bdf8?logo=tailwindcss&logoColor=white)
+![.NET](https://img.shields.io/badge/.NET-8%20%7C%2010-512bd4?logo=dotnet&logoColor=white)
+![Dependensi runtime](https://img.shields.io/badge/dependensi%20runtime-minimal-success)
+![Dependabot](https://img.shields.io/badge/Dependabot-aktif-025e8c?logo=dependabot&logoColor=white)
+
+</div>
+
+---
+
+## Tautan cepat
+
+| | |
+|---|---|
+| 📘 **Dokumentasi** | https://klaveriuzent.github.io/ESSENTIAL_PROJECT/ |
+| 🧭 **Paket mana untuk framework saya?** | [Framework & Paket](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/frameworks) |
+| 🚀 **Mulai memakai** | [Memulai](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/getting-started) |
+| 📝 **Catatan perubahan** | [Di dokumentasi](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/changelog) · [CHANGELOG.md](CHANGELOG.md) · [Rilis di GitHub](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/releases) |
+| 🤖 **Pakai dengan asisten AI** | [Server MCP](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/ai-mcp) |
+| 📦 **Paket yang sudah terbit** | [GitHub Packages](https://github.com/klaveriuzent?tab=packages&repo_name=ESSENTIAL_PROJECT) |
+| ✅ **Status build dan rilis** | [GitHub Actions](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/actions) |
+
+## Kenapa ESSENTIAL UI
+
+- **Lebih dari 90 komponen React**: layout admin, navigasi, input data, tabel, grafik, dan komponen alur kerja
+  bisnis seperti ApprovalFlow, ApprovalInbox, LineItems, TaxSummary, KanbanBoard, dan FlowDiagram.
+- **Bukan hanya React.** Web Components (`<eui-*>`) untuk HTML biasa, ASP.NET Razor Pages / MVC, Angular, Vue,
+  Svelte, Laravel, dan Django, serta paket Blazor bertipe untuk .NET.
+- **Bisa diatur penuh.** `classNames` / `styles` per bagian, penanda `data-slot` untuk CSS sendiri, preset per
+  komponen lewat `ConfigProvider`, serta token tema untuk warna, lengkung sudut, dan kerapatan.
+- **Ketat dan aman.** Dependensi runtime minimal, tipe TypeScript yang lolos mode `strict`, aman untuk CSP yang
+  ketat, URL `javascript:` diblokir, dan ekspor CSV menetralkan formula.
+- **Dokumentasi dua bahasa** (Indonesia / Inggris) dengan contoh yang bisa dicoba dan disalin, plus mode gelap.
 
 ## Paket
 
-ESSENTIAL UI tersedia dalam beberapa paket dengan tampilan, nama komponen, prop, dan bagian yang sama. Pilih sesuai
-framework aplikasi Anda; detail, contoh per framework, dan dukungan tiap komponen ada di halaman
-[Framework & Paket](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/frameworks).
+Semua paket memakai nomor versi yang sama. Detail, contoh per framework, dan dukungan tiap komponen ada di
+halaman [Framework & Paket](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/frameworks).
 
 | Paket | Untuk | Registry | Versi | Status |
 |---|---|---|---|---|
@@ -29,79 +72,136 @@ framework aplikasi Anda; detail, contoh per framework, dan dukungan tiap kompone
 | [`Klaveriuzent.EssentialUI.Blazor`](packages/blazor/README.md) | Blazor: komponen Razor bertipe (`EuiButton`, `EuiTable`, ...) | NuGet (GitHub Packages) | 0.3.0 | Baru |
 | Vue 3, Angular, Svelte | Paket khusus, dengan urutan itu | npm | - | Direncanakan |
 
-Sampai paket khusus rilis, Angular, Vue, dan Svelte memakai Web Components. Aplikasi mobile native tidak termasuk
-cakupan. Versi di tabel ini diperiksa test terhadap file paketnya (`tests/frameworks.test.js`).
+Sampai paket khusus rilis, Angular, Vue, dan Svelte memakai Web Components. Versi di tabel ini diperiksa test
+terhadap file paketnya (`tests/frameworks.test.js`).
+
+```mermaid
+flowchart LR
+  core["essential-ui-core<br/><small>tema, resep class, ikon,<br/>teks bahasa, logika bisnis</small>"]
+  react["essential-ui<br/><small>komponen React</small>"]
+  wc["essential-ui-wc<br/><small>Web Components &lt;eui-*&gt;</small>"]
+  blazor["EssentialUI.Blazor<br/><small>komponen Razor bertipe</small>"]
+  core --> react
+  core --> wc
+  wc --> blazor
+  wc -.-> others["Angular · Vue · Svelte<br/>Razor Pages · Laravel · Django · HTML"]
+```
+
+## Mulai cepat
+
+Paket diterbitkan di GitHub Packages. Untuk npm, buat `.npmrc` di folder aplikasi (token GitHub dengan izin
+`read:packages`, wajib walaupun repo publik):
+
+```
+@klaveriuzent:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+```
+
+<details open>
+<summary><b>React</b></summary>
+
+```bash
+npm install @klaveriuzent/essential-ui
+```
+
+```jsx
+import '@klaveriuzent/essential-ui/style.css'; // aplikasi tanpa Tailwind
+import { Button, Card } from '@klaveriuzent/essential-ui';
+
+<Card title="Purchase request PR-0012">
+  <Button type="primary">Setujui</Button>
+</Card>;
+```
+
+Aplikasi dengan Tailwind v4: di CSS utama, setelah `@import "tailwindcss";` tambahkan
+`@import "@klaveriuzent/essential-ui/tailwind.css";`.
+
+</details>
+
+<details>
+<summary><b>HTML biasa, ASP.NET Razor Pages / MVC, Laravel, Django</b> (Web Components)</summary>
+
+```html
+<link rel="stylesheet" href="/lib/essential-ui-wc/dist/style.css" />
+<script type="module" src="/lib/essential-ui-wc/dist/essential-ui-wc.js"></script>
+
+<form method="post">
+  <eui-input name="vendor" placeholder="Nama vendor" required></eui-input>
+  <eui-select name="unit" options='[{"value":"pcs","label":"Pcs"},{"value":"box","label":"Box"}]'></eui-select>
+  <eui-button type="primary" html-type="submit">Simpan</eui-button>
+</form>
+```
+
+Field ikut terkirim saat form di-post secara biasa. Dengan bundler: `npm install @klaveriuzent/essential-ui-wc`
+lalu `import '@klaveriuzent/essential-ui-wc';`.
+
+</details>
+
+<details>
+<summary><b>Blazor</b> (.NET 8 / 10)</summary>
+
+```bash
+dotnet add package Klaveriuzent.EssentialUI.Blazor
+```
+
+```razor
+@using EssentialUI.Blazor
+
+<EuiInput @bind-Value="vendor" Placeholder="Nama vendor" />
+<EuiButton Type="ButtonType.Primary" OnClick="Save">Simpan</EuiButton>
+```
+
+Pasang sumber NuGet GitHub Packages dan file CSS / script-nya seperti di [README Blazor](packages/blazor/README.md).
+
+</details>
+
+<details>
+<summary><b>Angular, Vue, Svelte</b> (lewat Web Components)</summary>
+
+Pasang `@klaveriuzent/essential-ui-wc`, izinkan custom element (Angular: `CUSTOM_ELEMENTS_SCHEMA`, Vue:
+`compilerOptions.isCustomElement`), lalu pakai `<eui-*>` seperti elemen biasa. Data lewat properti, event lewat
+`CustomEvent` dengan `detail`. Contoh lengkap per framework ada di
+[Framework & Paket](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/frameworks).
+
+</details>
 
 ## Arah pengembangan
 
-Ke depan cakupannya diperluas, tetap khusus untuk aplikasi web:
-
 - **Paket khusus Vue 3, Angular, dan Svelte**, dengan urutan itu (sampai rilis: pakai Web Components).
-- **Pemanggilan API:** fungsi bawaan untuk memanggil endpoint, termasuk token login, penanganan error dan timeout,
-  serta pembatalan permintaan, tanpa perlu paket HTTP tersendiri.
+- **Perilaku komponen di core** (keyboard, popup, state field), supaya setiap framework memakai logika yang sama.
+- **Pemanggilan API**: fungsi bawaan untuk memanggil endpoint, termasuk token login, error, timeout, dan
+  pembatalan permintaan, tanpa paket HTTP tersendiri.
 
-## Menjalankan dokumentasi
+## Mengembangkan proyek ini
 
-Butuh [Node.js](https://nodejs.org) 22.13 atau lebih baru (disarankan 24 LTS).
+Butuh [Node.js](https://nodejs.org) 22.13 atau lebih baru (disarankan 24 LTS); untuk paket Blazor juga .NET SDK 8
+atau 10.
 
 ```bash
 npm install
 npm run dev      # membuka dokumentasi di browser
 ```
 
-Dokumentasi berisi semua komponen, tabel props, dan contohnya. Mulai dari halaman **Pengantar** dan **Memulai**.
-
 | Perintah | Fungsi |
 |---|---|
 | `npm run dev` | Dokumentasi dengan reload otomatis |
 | `npm run build` | Build dokumentasi statis ke `dist/` |
-| `npm run build:lib` | Build library ke `lib/` |
-| `npm run pack:lib` | Build library lalu bungkus jadi `klaveriuzent-essential-ui-x.y.z.tgz` |
-| `npm test` | Test di folder `tests/` (test runner bawaan Node) |
+| `npm run build:lib` | Build library React ke `lib/` (tipe core ikut dibuat) |
+| `npm run build:wc` | Build Web Components (tipe, bundel, dan CSS) ke `packages/wc/` |
+| `npm run test:blazor` | Build Web Components, lalu build dan tes paket Blazor |
+| `npm test` | Tes logika (`tests/*.test.js`) dan tes render (React dan Web Components) |
 | `npm run lint` | Cek kode dengan Oxlint |
 | `npm run check` | Lint, test, dan build sekaligus; jalankan sebelum commit |
+| `npm run a11y` | Cek aksesibilitas semua demo di Chrome headless |
 | `npm run mcp` | Menjalankan server MCP untuk asisten AI |
 
-## Memakai di aplikasi lain
-
-Dokumentasi online: https://klaveriuzent.github.io/ESSENTIAL_PROJECT/
-
-1. Pasang paketnya dari GitHub Packages. Di folder aplikasi, buat file `.npmrc`:
-
-   ```
-   @klaveriuzent:registry=https://npm.pkg.github.com
-   //npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
-   ```
-
-   `GITHUB_TOKEN` adalah token GitHub dengan izin `read:packages` (wajib walaupun repo publik). Lalu:
-
-   ```bash
-   npm install @klaveriuzent/essential-ui
-   ```
-
-2. Atau tanpa registry, dari file paket: di folder ini jalankan `npm run pack:lib` (menghasilkan
-   `klaveriuzent-essential-ui-0.1.0.tgz`), lalu di folder aplikasi
-   `npm install ../ESSENTIAL_PROJECT/klaveriuzent-essential-ui-0.1.0.tgz`.
-
-3. Muat CSS-nya:
-   - Aplikasi **tanpa Tailwind**: di `main.jsx` tambahkan `import '@klaveriuzent/essential-ui/style.css';`
-   - Aplikasi **dengan Tailwind v4**: di CSS utama, setelah `@import "tailwindcss";` tambahkan
-     `@import "@klaveriuzent/essential-ui/tailwind.css";`
-
-4. Import komponennya:
-
-   ```jsx
-   import { Button, Card, Table } from '@klaveriuzent/essential-ui';
-   ```
-
-React dan React DOM (versi 19) tidak ikut dibundel, jadi aplikasi tetap memakai satu salinan React. Hindari
-`npm install ../ESSENTIAL_PROJECT` (symlink): aplikasi bisa memuat dua salinan React sehingga komponen yang memakai
-hook akan error.
+Cara merilis versi baru ada di [RELEASING.md](RELEASING.md).
 
 ## Pakai dengan asisten AI (MCP)
 
 Folder [`mcp/`](mcp/) berisi server MCP lokal yang memberi asisten AI akses ke daftar komponen, tabel props, contoh
-kode, dan halaman panduan. Datanya dibaca langsung dari dokumentasi, jadi selalu sama.
+kode, panduan, dan cara pakai per framework. Asisten diarahkan untuk mendeteksi framework aplikasi lebih dulu, lalu
+memakai paket yang sesuai.
 
 `.mcp.json` dan `.vscode/mcp.json` di repo ini sengaja kosong, jadi tambahkan servernya sendiri:
 
@@ -109,25 +209,22 @@ kode, dan halaman panduan. Datanya dibaca langsung dari dokumentasi, jadi selalu
 - **VS Code:** isi `.vscode/mcp.json` dengan server `essential-ui` (`"command": "node"`, `"args": ["mcp/server.js"]`) atau pakai perintah **MCP: Add Server**.
 - **ChatGPT (Codex):** `codex mcp add essential-ui -- node <path-repo>/mcp/server.js`
 
-Cara memasang untuk editor lain dan dari project lain ada di halaman **Pakai dengan AI (MCP)** di dokumentasi.
+Cara memasang untuk editor lain ada di halaman [Pakai dengan AI (MCP)](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/ai-mcp).
 
 ## Struktur folder
 
 ```
 src/
-├─ components/   satu folder per komponen; index.js berisi semua export
-├─ docs/         situs dokumentasi
-│  ├─ demos/     contoh per komponen (1 file = 1 contoh)
-│  ├─ guides/    halaman panduan (Indonesia & Inggris)
-│  └─ pages.js   daftar halaman + tabel props
-├─ lib/          helper React bersama (hook overlay, komponen ikon, ...)
-└─ library.js    entry untuk build library
-packages/core/   paket inti tanpa framework (@klaveriuzent/essential-ui-core)
-└─ src/          tema (theme.css), tw / cx, bentuk ikon, locale, logika bisnis
-packages/wc/     Web Components <eui-*> (@klaveriuzent/essential-ui-wc)
-packages/blazor/ komponen Blazor (Klaveriuzent.EssentialUI.Blazor)
-mcp/             server MCP untuk asisten AI
-tests/           test untuk logika tanpa JSX (*.test.js)
+├─ components/    satu folder per komponen React; index.js berisi semua export
+├─ docs/          situs dokumentasi (demos/, guides/, pages.js, frameworks.js)
+├─ lib/           helper React bersama (hook overlay, komponen ikon, ...)
+└─ library.js     entry untuk build library
+packages/
+├─ core/          inti tanpa framework (@klaveriuzent/essential-ui-core)
+├─ wc/            Web Components <eui-*> (@klaveriuzent/essential-ui-wc)
+└─ blazor/        komponen Blazor (Klaveriuzent.EssentialUI.Blazor)
+mcp/              server MCP untuk asisten AI
+tests/            tes logika (*.test.js), tes render (render/, wc/), tes tipe strict
 ```
 
 ## Menambah komponen atau contoh
@@ -136,6 +233,20 @@ tests/           test untuk logika tanpa JSX (*.test.js)
   `title`, `title.en`, `description`, dan `description.en`. Contoh langsung muncul di halaman komponennya.
 - **Komponen baru:** buat di `src/components/`, ekspor dari `src/components/index.js`, tambahkan entri (judul,
   grup, tabel props) di `src/docs/pages.js`, lalu buat folder demonya.
-- **Logika yang perlu dites:** pisahkan ke file `.js` tanpa JSX, lalu tambahkan `tests/<nama>.test.js`.
+- **Logika yang perlu dites:** taruh di `packages/core/src` (JavaScript tanpa JSX), lalu tambahkan
+  `tests/<nama>.test.js`.
 
-Panduan lengkapnya ada di halaman **Memulai** pada dokumentasi.
+Panduan lengkapnya ada di halaman [Memulai](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/getting-started).
+
+## Keamanan
+
+Menemukan celah keamanan? Mohon jangan buka issue publik; laporkan lewat
+[Security advisories](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/security/advisories/new) di repo ini.
+
+## Riwayat bintang
+
+[![Riwayat bintang](https://api.star-history.com/svg?repos=klaveriuzent/ESSENTIAL_PROJECT&type=Date)](https://star-history.com/#klaveriuzent/ESSENTIAL_PROJECT&Date)
+
+## Lisensi
+
+[MIT](LICENSE). Bentuk ikon dari Lucide (ISC), lihat [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -184,6 +184,11 @@ export function getGuide(id, lang = 'id') {
     const list = guidePages.map((g) => `\`${g.id}\``).join(', ');
     return { error: true, text: `${lang === 'id' ? 'Panduan tidak ditemukan. Pilihan' : 'Guide not found. Choices'}: ${list}` };
   }
+  // the changelog page only draws CHANGELOG.md: give the file itself, which is what an assistant needs
+  if (p.id === 'changelog') {
+    const changelog = readFileSync(`${ROOT}CHANGELOG.md`, 'utf8').trimEnd();
+    return { text: [`# ${tr(p.title, lang)}`, '', tr(p.description, lang), '', changelog].join('\n') };
+  }
   const file = tr(p.guide, lang);
   const source = readFileSync(`${GUIDES}${file}.jsx`, 'utf8').trimEnd();
   return { text: [`# ${tr(p.title, lang)}`, '', tr(p.description, lang), '', '```jsx', source, '```'].join('\n') };

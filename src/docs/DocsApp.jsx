@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { MoonIcon, SparklesIcon, SunIcon } from '@/components';
+import { HistoryIcon, MoonIcon, SparklesIcon, SunIcon } from '@/components';
 import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import Demo from './Demo.jsx';
 import FrameworkUsage from './FrameworkUsage.jsx';
@@ -20,6 +20,7 @@ const UI = {
   toLight: { id: 'Ganti ke mode terang', en: 'Switch to light mode' },
   repo: { id: 'Buka repositori di GitHub', en: 'Open the repository on GitHub' },
   ai: { id: 'Pakai dengan AI (MCP)', en: 'Using with AI (MCP)' },
+  changelog: { id: 'Catatan perubahan', en: 'Changelog' },
 };
 
 const REPO_URL = 'https://github.com/klaveriuzent/ESSENTIAL_PROJECT';
@@ -136,6 +137,17 @@ function AiLink({ active }) {
   );
 }
 
+/** Link to the changelog page, styled like the theme switch. */
+function ChangelogLink({ active }) {
+  const { t } = useLang();
+  const label = t(UI.changelog);
+  return (
+    <a href="#/changelog" aria-label={label} title={label} aria-current={active ? 'page' : undefined} className={cx(ICON_BUTTON, iconButtonColors(active))}>
+      <HistoryIcon className="size-4" />
+    </a>
+  );
+}
+
 /** Link to the source repository, styled like the theme switch. */
 function RepoLink() {
   const { t } = useLang();
@@ -225,6 +237,7 @@ export default function DocsApp() {
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-2">
           <AiLink active={page.id === 'ai-mcp'} />
+          <ChangelogLink active={page.id === 'changelog'} />
           <RepoLink />
           <ThemeToggle />
           <LangToggle />
