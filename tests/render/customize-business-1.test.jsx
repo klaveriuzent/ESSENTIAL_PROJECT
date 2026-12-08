@@ -158,6 +158,11 @@ describe('ApprovalInbox', () => {
     { key: '2', number: 'PR-0013', type: 'PR', title: 'Printer toner', requester: 'Budi', amount: 250000 },
   ];
 
+  it('its grid column may shrink below the toolbar width (no overflow on phones)', () => {
+    const { container } = render(<ApprovalInbox items={items} />);
+    expect(part(container, 'approval-inbox').className).toContain('grid-cols-1');
+  });
+
   it('marks parts', () => {
     const { container } = render(
       <ApprovalInbox
@@ -555,6 +560,8 @@ describe('VendorScorecard', () => {
     const root = part(container, 'vendor-scorecard-compare');
     expect(root.dataset.testid).toBe('cmp');
     expect(parts(root, 'vendor-scorecard-compare-row')).toHaveLength(2);
+    // the scroll box holds the visually hidden "best" texts: without it they widened the page on phones
+    expect(root.className.split(' ')).toContain('relative');
     expect(part(root, 'vendor-scorecard-compare-row').className).toContain('bg-page');
     expect(part(root, 'vendor-scorecard-compare-cell').className).toContain('py-1');
     expect(part(root, 'vendor-scorecard-compare-cell').className).not.toContain('py-2.5');

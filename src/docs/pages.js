@@ -4316,6 +4316,13 @@ const entries = [
           ...custom('vendor-scorecard-compare', ['table', 'thead', 'header-cell', 'row', 'cell', 'best', 'grade']),
         ],
       },
+      {
+        name: 'VendorScorecard.Grade',
+        props: [
+          ['grade', { id: 'Huruf nilai (mis. hasil skor vendor); tanpa nilai tidak tampil apa-apa', en: 'The grade letter (e.g. from a vendor score); nothing shows without it' }, 'string | null', '-'],
+          ['size', { id: 'Ukuran lencana', en: 'Badge size' }, "'default' | 'small'", "'default'"],
+        ],
+      },
     ],
   },
   {
@@ -4997,6 +5004,106 @@ const entries = [
     description: {
       id: 'Halaman pengaturan: Tabs di samping untuk profil, notifikasi, aturan approval, dan keamanan; tiap tab satu Form dengan Simpan yang aktif hanya bila ada perubahan.',
       en: 'Settings page: side Tabs for profile, notifications, approval rules and security; each tab is a Form whose Save turns on only after a change.',
+    },
+    api: [],
+  },
+  {
+    id: 'templates-po-form',
+    group: 'templates',
+    title: { id: 'Purchase Order', en: 'Purchase order' },
+    description: {
+      id: 'Membuat PO dari PR yang sudah disetujui: pilih PR dan vendor, baris barang terisi dari PR, syarat pembayaran dan pengiriman, TaxSummary dengan terbilang, dan pratinjau cetak PO.',
+      en: 'Creating a purchase order from approved requests: pick the requests and the vendor, item lines filled from the requests, payment and delivery terms, TaxSummary with the amount in words, and a print preview of the order.',
+    },
+    api: [],
+  },
+  {
+    id: 'templates-goods-receipt',
+    group: 'templates',
+    title: { id: 'Penerimaan barang', en: 'Goods receipt' },
+    description: {
+      id: 'Penerimaan barang atas PO: jumlah diterima dibanding dipesan per baris, barang ditolak dengan alasan, foto bukti, sisa yang belum datang, dan riwayat penerimaan sebagian.',
+      en: 'Receiving goods against a purchase order: received versus ordered quantity per line, rejected goods with a reason, photo proof, what is still to come, and the history of partial receipts.',
+    },
+    api: [],
+  },
+  {
+    id: 'templates-rfq-compare',
+    group: 'templates',
+    title: { id: 'Perbandingan penawaran', en: 'Quotation comparison' },
+    description: {
+      id: 'Membandingkan penawaran beberapa vendor untuk satu permintaan: harga per barang berdampingan dengan harga terbaik ditandai, total, waktu kirim, syarat bayar, skor vendor, dan pilihan pemenang dengan alasan.',
+      en: 'Comparing several vendor quotations for one request: prices per item side by side with the best price marked, totals, delivery time, payment terms, vendor score, and picking the winner with a reason.',
+    },
+    api: [],
+  },
+  {
+    id: 'templates-vendor-detail',
+    group: 'templates',
+    title: { id: 'Profil vendor', en: 'Vendor profile' },
+    description: {
+      id: 'Halaman satu vendor: data perusahaan dan kontak, VendorScorecard, riwayat PO dan nilai belanja, dokumen legal dengan masa berlaku, dan catatan evaluasi.',
+      en: 'One vendor page: company and contact details, VendorScorecard, purchase order history and spend, legal documents with their expiry dates, and evaluation notes.',
+    },
+    api: [],
+  },
+  {
+    id: 'templates-master-data',
+    group: 'templates',
+    title: { id: 'Master data', en: 'Master data' },
+    description: {
+      id: 'Halaman master data (contoh: barang): pencarian, filter kategori dan status, Table dengan status aktif dan ekspor Excel, form tambah dan ubah di Drawer dengan validasi (kode unik, nama tidak dobel), nonaktifkan dengan konfirmasi, serta impor dari Excel lewat ImportWizard.',
+      en: 'A master data page (example: items): search, category and status filters, a Table with an active status and Excel export, add and edit forms in a Drawer with validation (unique code, no repeated names), deactivating with a confirmation, and importing from Excel through ImportWizard.',
+    },
+    api: [],
+  },
+  {
+    id: 'templates-approval-inbox',
+    group: 'templates',
+    title: { id: 'Kotak masuk persetujuan', en: 'Approval inbox' },
+    description: {
+      id: 'Satu antrean persetujuan untuk semua jenis dokumen (PR, PO, cuti, reimbursement): kotak ringkasan, chip jenis dokumen, ApprovalInbox dengan sisa SLA serta setujui dan tolak massal dengan alasan, pratinjau dokumen per jenis dengan Setujui, Minta revisi, atau Tolak lewat ReasonModal, dan riwayat keputusan.',
+      en: 'One approval queue for every kind of document (requests, orders, leave, expense claims): summary tiles, document type chips, ApprovalInbox with the SLA left and bulk approve and reject with a reason, a preview per document type with Approve, Ask for revision or Reject through ReasonModal, and a log of decisions.',
+    },
+    api: [],
+  },
+  {
+    id: 'templates-report',
+    group: 'templates',
+    title: { id: 'Laporan', en: 'Report' },
+    description: {
+      id: 'Halaman laporan: filter periode, departemen, dan dimensi pengelompokan, Statistic dengan tren dibanding periode lalu, grafik Column dan Pie, Table dengan groupBy, subtotal, dan total keseluruhan, ekspor Excel lengkap dengan subtotal, dan pratinjau cetak PrintLayout.',
+      en: 'A report page: period, department and grouping dimension filters, Statistics with a trend against the previous period, Column and Pie charts, a Table with groupBy, subtotals and a grand total, Excel export with the subtotals, and a PrintLayout print preview.',
+    },
+    api: [],
+  },
+  {
+    id: 'templates-roles',
+    group: 'templates',
+    title: { id: 'Pengguna & hak akses', en: 'Users & permissions' },
+    description: {
+      id: 'Pengelolaan pengguna dan peran: daftar pengguna dengan peran, status, dan waktu terakhir masuk, undang pengguna baru lewat Modal berisi Form, serta matriks hak akses per peran untuk setiap modul (lihat, buat, ubah, hapus, setujui) dengan Checkbox, centang semua per baris dan kolom, dan Simpan / Batalkan.',
+      en: 'Managing users and roles: a user list with role, status and last sign-in, inviting a new user through a Modal with a Form, and a permission matrix per role for every module (view, create, edit, delete, approve) with Checkboxes, select-all per row and column, and Save / Discard.',
+    },
+    api: [],
+  },
+  {
+    id: 'templates-audit-log',
+    group: 'templates',
+    title: { id: 'Riwayat perubahan', en: 'Audit log' },
+    description: {
+      id: 'Jejak audit: siapa mengubah apa dan kapan, dikelompokkan per hari, dengan filter tanggal, pengguna, modul, dan jenis aksi, ekspor Excel, serta detail perubahan berisi DiffViewer sebelum dan sesudah dan Timeline riwayat data yang sama.',
+      en: 'An audit trail: who changed what and when, grouped per day, with date, user, module and action filters, Excel export, and change details with a before and after DiffViewer and a Timeline of the same record.',
+    },
+    api: [],
+  },
+  {
+    id: 'templates-auth',
+    group: 'templates',
+    title: { id: 'Login & halaman error', en: 'Sign-in & error pages' },
+    description: {
+      id: 'Halaman masuk tanpa bingkai aplikasi, lupa kata sandi dalam tiga langkah (email, kode OTP, kata sandi baru), dan halaman error 403, 404, dan 500 dengan Result di dalam bingkai aplikasi.',
+      en: 'A sign-in page without the app frame, forgot password in three steps (email, one-time code, new password), and 403, 404 and 500 error pages with Result inside the app frame.',
     },
     api: [],
   },
@@ -5926,10 +6033,20 @@ export const pages = [
     'templates',
     { id: 'Pembelian', en: 'Purchasing' },
     {
-      id: 'Halaman lengkap siap salin untuk divisi pembelian, dibangun hanya dari komponen ESSENTIAL UI: daftar, detail, dan form Purchase Request, dashboard purchasing, serta pengaturan. Bingkai aplikasi (AdminLayout, header, sidebar) dan data contoh ada di templates-shared, terlihat sebagai tab di Lihat kode.',
-      en: 'Complete pages ready to copy for the purchasing division, built only from ESSENTIAL UI components: purchase request list, detail and form, a purchasing dashboard, and settings. The app frame (AdminLayout, header, sidebar) and sample data live in templates-shared, shown as tabs under Show code.',
+      id: 'Halaman lengkap siap salin untuk divisi pembelian, dibangun hanya dari komponen ESSENTIAL UI: daftar, detail, dan form Purchase Request, Purchase Order, penerimaan barang, perbandingan penawaran vendor, profil vendor, dashboard purchasing, serta pengaturan. Bingkai aplikasi (AdminLayout, header, sidebar) dan data contoh ada di templates-shared, terlihat sebagai tab di Lihat kode.',
+      en: 'Complete pages ready to copy for the purchasing division, built only from ESSENTIAL UI components: purchase request list, detail and form, a purchase order, goods receipt, a vendor quotation comparison, a vendor profile, a purchasing dashboard, and settings. The app frame (AdminLayout, header, sidebar) and sample data live in templates-shared, shown as tabs under Show code.',
     },
-    ['templates-pr-list', 'templates-pr-detail', 'templates-pr-form', 'templates-dashboard', 'templates-settings']
+    ['templates-pr-list', 'templates-pr-detail', 'templates-pr-form', 'templates-po-form', 'templates-goods-receipt', 'templates-rfq-compare', 'templates-vendor-detail', 'templates-dashboard', 'templates-settings']
+  ),
+  page(
+    'templates-common',
+    'templates',
+    { id: 'Halaman umum', en: 'Common pages' },
+    {
+      id: 'Halaman yang dipakai hampir semua modul aplikasi bisnis, siap salin dan hanya memakai komponen ESSENTIAL UI: master data, kotak masuk persetujuan, laporan, pengguna dan hak akses, riwayat perubahan, serta login dan halaman error. Menu dan data contoh ada di templates-common-shared; bingkai aplikasi memakai templates-shared yang sama dengan template lain.',
+      en: 'Pages almost every module of a business app needs, ready to copy and built only from ESSENTIAL UI components: master data, an approval inbox, a report, users and permissions, an audit log, and sign-in and error pages. The menu and sample data live in templates-common-shared; the app frame is the same templates-shared as the other templates.',
+    },
+    ['templates-master-data', 'templates-approval-inbox', 'templates-report', 'templates-roles', 'templates-audit-log', 'templates-auth']
   ),
   page(
     'templates-finance',

@@ -38,6 +38,11 @@ Not released yet: version number raised, the release (tag, packages) comes later
 - Statistic.Countdown no longer accepts `precision`, `groupSeparator` and `decimalSeparator` in its type: they never
   changed anything, the countdown text comes from `format`.
 - Upload: the internal flag that Upload.Dragger sets is no longer part of the public `UploadProps` type.
+- ApprovalInbox no longer overflows its container on phones: its column may shrink below the width of the tab bar
+  and search box.
+- VendorScorecard.Compare: the visually hidden "best" texts stay inside the table's scroll box instead of widening
+  the page on phones.
+- Docs: VendorScorecard.Grade has its API table.
 - Docs API tables match the React props again: missing props added (for example Modal.confirm `okType` /
   `okButtonProps` / `okCancel` / `afterClose`, NotificationCenter `title` / `maxHeight`, notification `type`, Upload
   `method`, the Table locale texts, Form.Item `getValueFromEvent`, the `aria-label` of several fields), wrong rows
@@ -48,6 +53,12 @@ Not released yet: version number raised, the release (tag, packages) comes later
 - Docs: the Tabs `type` default is `'pills'` (the docs table said `'line'`).
 
 ### Added
+- Page templates (docs, ready to copy): a new "Common pages" group with master data (list, Drawer form, deactivate,
+  Excel import), an approval inbox for every document type, a report (grouped table with subtotals, chart, Excel
+  export, print preview), users and permissions (role × module matrix), an audit log (before / after comparison),
+  and sign-in, forgot password and error pages; the purchasing group gains a purchase order made from approved
+  requests, goods receipt with partial deliveries, a vendor quotation comparison and a vendor profile. The shared
+  template frame now sets the Indonesian component texts for every page in it.
 - Theme colors `skeleton` / `skeleton-dark` (CSS `--color-skeleton` / `--color-skeleton-dark`) for loading
   placeholders: Skeleton, Card `loading`, Statistic `loading`, AISummary while it streams and the Image placeholder
   all use them, and they are clearly visible now (before: 6–10% black, hard to see on white). The docs show

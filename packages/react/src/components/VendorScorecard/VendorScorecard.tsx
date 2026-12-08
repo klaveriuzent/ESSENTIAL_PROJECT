@@ -305,7 +305,7 @@ function VendorScorecardCompare(props: VendorScorecardCompareProps) {
   const bestProps = slot('best', 'bg-success/12 font-semibold text-success-strong dark:text-success-light');
 
   return (
-    <div {...rest} {...slot('root', 'overflow-x-auto rounded-lg border border-line bg-surface text-ink dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark')}>
+    <div {...rest} {...slot('root', 'relative overflow-x-auto rounded-lg border border-line bg-surface text-ink dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark')}>
       <table {...slot('table', 'w-full border-collapse text-sm')}>
         <thead {...slot('thead', 'border-b border-line bg-page text-ink/70 dark:border-line-dark dark:bg-page-dark dark:text-ink-dark/70')}>
           <tr>

@@ -1,7 +1,7 @@
 // App frame shared by the page templates: AdminLayout with header, sidebar menu and footer.
 // Copy it once into your app and give each page its menu key, title and breadcrumb.
 import { useState } from 'react';
-import { AdminLayout, AppFooter, AppHeader, AppSidebar, Badge, ClipboardListIcon, FilePlus2Icon, GaugeIcon, LogOutIcon, NotificationCenter, SettingsIcon, UserIcon } from '@/components';
+import { AdminLayout, AppFooter, ConfigProvider, AppHeader, AppSidebar, Badge, Building2Icon, ClipboardListIcon, FilePlus2Icon, GaugeIcon, LogOutIcon, NotificationCenter, SettingsIcon, ShoppingCartIcon, UserIcon, idID } from '@/components';
 
 export const MENU = [
   {
@@ -18,6 +18,17 @@ export const MENU = [
           { key: 'pr-new', label: 'Buat PR', icon: <FilePlus2Icon /> },
         ],
       },
+      {
+        key: 'po',
+        label: 'Purchase Order',
+        icon: <ShoppingCartIcon />,
+        children: [
+          { key: 'rfq', label: 'Perbandingan penawaran' },
+          { key: 'po-new', label: 'Buat PO', icon: <FilePlus2Icon /> },
+          { key: 'gr', label: 'Penerimaan barang', extra: <Badge count={2} /> },
+        ],
+      },
+      { key: 'vendors', label: 'Vendor', icon: <Building2Icon /> },
     ],
   },
   {
@@ -47,31 +58,34 @@ const USER = { name: 'Rina Kartika', description: 'Staf Purchasing' };
 
 export function Shell({ active, title, breadcrumb = [], app = 'E-Procurement', menu = MENU, user = USER, notifications = NOTIFICATIONS, children }) {
   const [theme, setTheme] = useState(() => (document.documentElement.classList.contains('dark') ? 'dark' : 'light'));
+  // Indonesian component texts (field labels, amount in words, ...) for every page in the frame
   return (
-    <AdminLayout
-      theme={theme}
-      title={title}
-      breadcrumb={[{ title: 'Beranda', href: '#' }, ...breadcrumb]}
-      header={
-        <AppHeader
-          theme={theme}
-          onThemeChange={setTheme}
-          user={user}
-          userMenu={{
-            items: [
-              { key: 'profile', label: 'Profil', icon: <UserIcon /> },
-              { type: 'divider' },
-              { key: 'logout', label: 'Keluar', icon: <LogOutIcon />, danger: true },
-            ],
-          }}
-        >
-          <NotificationCenter items={notifications} />
-        </AppHeader>
-      }
-      sider={<AppSidebar title={app} items={menu} selectedKeys={[active]} />}
-      footer={<AppFooter extra="Versi 1.0">© 2026 PT Contoh Sejahtera</AppFooter>}
-    >
-      {children}
-    </AdminLayout>
+    <ConfigProvider locale={idID}>
+      <AdminLayout
+        theme={theme}
+        title={title}
+        breadcrumb={[{ title: 'Beranda', href: '#' }, ...breadcrumb]}
+        header={
+          <AppHeader
+            theme={theme}
+            onThemeChange={setTheme}
+            user={user}
+            userMenu={{
+              items: [
+                { key: 'profile', label: 'Profil', icon: <UserIcon /> },
+                { type: 'divider' },
+                { key: 'logout', label: 'Keluar', icon: <LogOutIcon />, danger: true },
+              ],
+            }}
+          >
+            <NotificationCenter items={notifications} />
+          </AppHeader>
+        }
+        sider={<AppSidebar title={app} items={menu} selectedKeys={[active]} />}
+        footer={<AppFooter extra="Versi 1.0">© 2026 PT Contoh Sejahtera</AppFooter>}
+      >
+        {children}
+      </AdminLayout>
+    </ConfigProvider>
   );
 }

@@ -443,7 +443,7 @@ export default function ApprovalInbox<T extends ApprovalInboxItem = ApprovalInbo
   const rejectingItems = rejecting ? items.filter((i) => rejecting.includes(i.key)) : [];
 
   return (
-    <div {...rest} {...slot('root', 'grid gap-3 text-ink dark:text-ink-dark')}>
+    <div {...rest} {...slot('root', 'grid grid-cols-1 gap-3 text-ink dark:text-ink-dark')}>
       {delegation && (
         <Alert
           className={slot.cls('delegation')}
