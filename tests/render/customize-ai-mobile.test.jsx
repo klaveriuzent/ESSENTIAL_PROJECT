@@ -78,6 +78,13 @@ describe('AISummary', () => {
     expect(parts(container, 'ai-summary-source')[0].innerHTML).toBe('<b>0:A</b>');
   });
 
+  it('gives every source its own React key, also text sources and repeated titles', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { container } = render(<AISummary defaultText="Ringkasan" sources={['Riwayat harga', 'Kontrak', 'Kontrak', { title: 'PO-0057' }, { title: 'PO-0057' }, { title: <b>x</b> }]} />);
+    expect(container.querySelectorAll('[data-slot="ai-summary-source"]').length).toBe(6);
+    expect(error.mock.calls.some((c) => String(c[0]).includes('same key'))).toBe(false);
+  });
+
   it('no sources block while idle', () => {
     const { container } = render(<AISummary sources={['A']} />);
     expect(part(container, 'ai-summary-sources')).toBeNull();

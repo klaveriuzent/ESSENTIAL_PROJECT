@@ -10,7 +10,7 @@ publishes it to GitHub Packages.
 |---|---|---|
 | [CI](.github/workflows/ci.yml) | push and pull request to `main` | `npm ci`, lint, unit tests, docs build, library build. A second job runs `npm run a11y` in headless Chrome; it is report-only (`continue-on-error`) until it has proven stable on CI, then make it required. |
 | [Docs site](.github/workflows/pages.yml) | push to `main`, or by hand | builds the docs with `DOCS_BASE=/ESSENTIAL_PROJECT/` and deploys to GitHub Pages: https://klaveriuzent.github.io/ESSENTIAL_PROJECT/ |
-| [Release](.github/workflows/release.yml) | a pushed tag `v*` | lint, tests, library build, checks the tag equals both package versions, publishes `@klaveriuzent/essential-ui-core`, `@klaveriuzent/essential-ui-wc` and `@klaveriuzent/essential-ui` to GitHub Packages, creates the GitHub Release page from `CHANGELOG.md` |
+| [Release](.github/workflows/release.yml) | a pushed tag `v*` | lint, tests, package builds, checks the tag equals every package version, publishes `@klaveriuzent/essential-ui-core`, `@klaveriuzent/essential-ui-wc`, `@klaveriuzent/essential-ui-vue`, `@klaveriuzent/essential-ui` (React, from `packages/react`) and `Klaveriuzent.EssentialUI.Blazor` to GitHub Packages, creates the GitHub Release page from `CHANGELOG.md` |
 
 The screenshot check (`npm run visual`) does not run on CI: its baselines in `tests/visual/` are
 not in the repository, and screenshots from a Linux runner would differ from local ones in fonts
@@ -40,7 +40,9 @@ into a Windows path.)
 
 ## Package settings
 
-- **Name:** `@klaveriuzent/essential-ui` (GitHub Packages only accepts names scoped to the repo owner).
+- **Names:** `@klaveriuzent/essential-ui` (React, `packages/react`), `@klaveriuzent/essential-ui-core`,
+  `-wc` and `-vue` (GitHub Packages only accepts names scoped to the repo owner). The project root
+  (`package.json` at the top) is private and never published.
 - **License:** MIT (`LICENSE` file and the `"license"` field).
 - **Registry:** `"publishConfig": { "registry": "https://npm.pkg.github.com" }`, with a
   `"repository"` field pointing at https://github.com/klaveriuzent/ESSENTIAL_PROJECT.
@@ -84,14 +86,16 @@ the docs and the changelog under **Deprecated**, then remove it in the next majo
 3. **Changelog:** move the items under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md) into a new
    `## [x.y.z] - YYYY-MM-DD` section (Added / Changed / Deprecated / Removed / Fixed), and update the
    compare links at the bottom.
-4. **Version:** `npm version <major|minor|patch> --no-git-tag-version`, then commit
-   `package.json`, `packages/core/package.json`, `packages/wc/package.json`, `package-lock.json` and
-   `CHANGELOG.md` together: `chore: release vX.Y.Z`. All three packages always share one version, and
-   the React and Web Components packages depend on that exact core version (`tests/releaseNotes.test.js`
-   checks it).
+4. **Version:** `npm version <major|minor|patch> --workspaces --include-workspace-root --no-git-tag-version`
+   raises the project root and the npm packages (`packages/core`, `packages/react`, `packages/wc`,
+   `packages/vue`). Then raise by hand the exact versions they depend on (`@klaveriuzent/essential-ui-core` in
+   the React and Web Components packages, `@klaveriuzent/essential-ui-wc` in the Vue package) and `<Version>`
+   in `packages/blazor/src/EssentialUI.Blazor.csproj`, run `npm install` to update `package-lock.json`,
+   and commit everything with `CHANGELOG.md`: `chore: release vX.Y.Z`. All packages always share one version
+   (`tests/releaseNotes.test.js` checks it).
 5. **Package check:**
    ```bash
-   npm run pack:lib     # builds lib/ and creates klaveriuzent-essential-ui-X.Y.Z.tgz
+   npm run pack:lib     # builds packages/react and creates klaveriuzent-essential-ui-X.Y.Z.tgz
    tar -tzf klaveriuzent-essential-ui-*.tgz
    ```
    The archive should hold only `package/package.json`, `package/README*`, `package/LICENSE`,
@@ -102,8 +106,8 @@ the docs and the changelog under **Deprecated**, then remove it in the next majo
    components and the CSS, and run it.
 6. **Tag:** `git tag vX.Y.Z && git push origin main --tags`.
 7. **Publish:** pushing the tag starts the Release workflow, which publishes the core package, then the
-   Web Components and React packages to GitHub Packages, and creates the GitHub Release page.
-   Watch it under the repo's Actions tab. If the tag does not match the `package.json` version,
+   Web Components, Vue and React packages to GitHub Packages, the Blazor package to NuGet, and creates the
+   GitHub Release page. Watch it under the repo's Actions tab. If the tag does not match every package version,
    the workflow stops before publishing. (Pre-releases: see below; add `--tag next` to the
    `npm publish` step, or publish them by hand.)
 8. **Release page:** made by the workflow from the version's section of `CHANGELOG.md`

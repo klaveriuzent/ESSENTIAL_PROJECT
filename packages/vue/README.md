@@ -12,7 +12,7 @@ Each component renders one ESSENTIAL UI Web Component (`<eui-button>`, `<eui-tab
 - **Named slots**: `<template #title>`, `#extra`, `#footer`, tab keys like `#general`.
 - **Events** with `(detail, event)`: `@change="(detail) => detail.value"`.
 - **Plugin**: `app.use(EssentialUI, options)` registers every component and applies the theme.
-- **Typed**: props, events and `v-model` in `types/index.d.ts`.
+- **Typed**: props, events and `v-model` in `lib/index.d.ts`.
 - **SSR / Nuxt friendly**: plain props are written as attributes, so the server-rendered HTML already carries them.
 - **No `compilerOptions.isCustomElement`** needed: the components render the tags themselves.
 
@@ -280,7 +280,7 @@ and function props are set.
 
 ## TypeScript
 
-Types ship in `types/index.d.ts`: props (with their allowed values), events and `v-model` for every component,
+Types ship in `lib/index.d.ts`: props (with their allowed values), events and `v-model` for every component,
 the plugin options and `configure()`. A template `ref` on a component gives `el` (the `<eui-*>` element),
 `focus()` and `blur()`.
 

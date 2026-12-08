@@ -1,3 +1,3 @@
-/* Docs site CSS: Tailwind scans the whole src/ folder (components + docs). */
+/* Docs site CSS: Tailwind scans the project folder (the docs in src/ and the packages in packages/). */
 @import "tailwindcss";
 @import "@klaveriuzent/essential-ui-core/theme.css";

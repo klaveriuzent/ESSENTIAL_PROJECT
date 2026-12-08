@@ -1,5 +1,5 @@
 /*
- * Changelog page: CHANGELOG.md of the repository, drawn with the kit's own components. The file is
+ * Changelog page: CHANGELOG.md of the repository, drawn with the library's own components. The file is
  * read at build time (Vite ?raw), so the page always shows what the file says.
  */
 import { useMemo, useState } from 'react';

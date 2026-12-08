@@ -20,19 +20,28 @@ export interface SelectColumn {
   dataIndex?: string | string[];
   width?: number;
   align?: 'left' | 'center' | 'right';
-  key?: string | number;
-  render?: (value: unknown, option: SelectOption, index: number) => unknown;
+  key?: string | number | bigint;
+  /** Content of the cell (method syntax: a column typed with the app's own option still fits) */
+  render?(value: unknown, option: SelectOption, index: number): unknown;
 }
+
+/** A group of options: its title and the options. */
+export interface SelectOptionGroupOf<O> {
+  label?: unknown;
+  options: O[];
+}
+
+const isGroup = <O extends SelectOption>(o: O | SelectOptionGroupOf<O>): o is SelectOptionGroupOf<O> => !!o && Array.isArray(o.options);
 
 /**
  * Groups ({ label, options }) flattened; the options keep their own objects, groupOf maps an option
  * to its group's title.
  */
-export function flattenOptions(options: SelectOption[] | null | undefined): { flat: SelectOption[]; groupOf: Map<SelectOption, unknown> } {
-  const groupOf = new Map<SelectOption, unknown>();
-  const flat: SelectOption[] = [];
+export function flattenOptions<O extends SelectOption>(options: readonly (O | SelectOptionGroupOf<O>)[] | null | undefined): { flat: O[]; groupOf: Map<O, unknown> } {
+  const groupOf = new Map<O, unknown>();
+  const flat: O[] = [];
   for (const o of options ?? []) {
-    if (o && Array.isArray(o.options)) {
+    if (isGroup(o)) {
       for (const c of o.options) {
         flat.push(c);
         groupOf.set(c, o.label);

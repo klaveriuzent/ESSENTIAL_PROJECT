@@ -383,6 +383,20 @@ describe('Steps', () => {
 });
 
 describe('Dropdown', () => {
+  it('Dropdown.Button puts className and style on the whole button group', () => {
+    const { container } = render(
+      <Dropdown.Button className="ml-2" style={{ marginTop: 3 }} menu={{ items: [{ key: 'a', label: 'Edit' }] }}>
+        Simpan
+      </Dropdown.Button>
+    );
+    const group = container.firstElementChild;
+    expect(group.className).toContain('ml-2');
+    expect(group.className).toContain('inline-flex');
+    expect(group.style.marginTop).toBe('3px');
+    expect(group.querySelectorAll('button').length).toBe(2);
+    expect(group.querySelector('.ml-2')).toBeNull();
+  });
+
   const menu = {
     items: [
       { key: 'a', label: 'Edit', extra: 'Ctrl+E' },

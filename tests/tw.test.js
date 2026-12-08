@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { tw } from '@klaveriuzent/essential-ui-core/tw.js';
 import { themeVars } from '@klaveriuzent/essential-ui-core/theme.js';
-import { mergeProps, slots } from '../src/components/ConfigProvider/componentProps.ts';
+import { mergeProps, slots } from '../packages/react/src/components/ConfigProvider/componentProps.ts';
 
 describe('tw', () => {
   it('a later layer replaces the same property', () => {

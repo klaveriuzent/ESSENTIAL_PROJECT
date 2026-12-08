@@ -1,4 +1,4 @@
-// The docs Changelog page: drawn from CHANGELOG.md with the kit's components.
+// The docs Changelog page: drawn from CHANGELOG.md with the library's components.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';

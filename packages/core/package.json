@@ -16,6 +16,7 @@
   "files": [
     "src",
     "lib",
+    "!lib/.build-stamp",
     "README.md",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md"

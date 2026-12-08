@@ -67,9 +67,10 @@ git --version`}</CodeBlock>
 
       <H2>npm packages used</H2>
       <P>
-        This list is read straight from <C>package.json</C>, so it always matches what is installed. Only the{' '}
-        <b>Apps</b> packages are installed in apps that use ESSENTIAL UI; the <b>Development</b> packages are only for
-        working on this kit and its documentation site.
+        This list is read straight from the <C>package.json</C> of the React package (<C>packages/react</C>) and of the
+        project root, so it always matches what is installed. Only the <b>Apps</b> packages are installed in apps that
+        use ESSENTIAL UI; the <b>Development</b> packages are only for working on this library and its documentation
+        site.
       </P>
       <PackageTable lang="en" />
       <P>
@@ -178,13 +179,13 @@ export default function Dashboard() {
         Tailwind classes in <C>className</C> replace a component's default for the same property, for example{' '}
         <C>{'<Form.Item className="mb-0">'}</C>, <C>{'<Card className="rounded-lg">'}</C>, or{' '}
         <C>{'<Input className="h-10">'}</C>. When building a new component, use the <C>unless()</C> helper from{' '}
-        <C>src/lib/cx.js</C> for defaults that may be replaced: Tailwind does not make a later class win
+        <C>@klaveriuzent/essential-ui-core</C> (<C>packages/core/src/cx.ts</C>) for defaults that may be replaced: Tailwind does not make a later class win
         automatically.
       </P>
 
       <H2>Using it in another app</H2>
       <P>
-        ESSENTIAL UI can be installed into other React apps (purchasing, approval, monitoring, and so on) as a
+        The ESSENTIAL UI React package can be installed into other React apps (purchasing, approval, monitoring, and so on) as a
         package. React, React DOM and the font are not bundled, so the app keeps a single copy of React. The icons the components need are built in; apps may still add any icon package for their own icons.
       </P>
       <Note title="Not a React app?">
@@ -231,7 +232,7 @@ export default function Dashboard() {
       <P>Then import components straight from the package name:</P>
       <CodeBlock>{`import { Button, Card, Table } from '@klaveriuzent/essential-ui';`}</CodeBlock>
       <Note type="info" title="Updating the version">
-        Raise <C>version</C> in ESSENTIAL UI's <C>package.json</C>, run <C>npm run pack:lib</C> again, then install the
+        Raise <C>version</C> in <C>packages/react/package.json</C>, run <C>npm run pack:lib</C> again, then install the
         new <C>.tgz</C> file in the app. Avoid <C>npm install ../ESSENTIAL_PROJECT</C> (a symlink): the app can end up
         loading two copies of React, and components with hooks will throw errors.
       </Note>
@@ -256,14 +257,14 @@ export default function Dashboard() {
           <C>{"function Demo({ status = 'success' })"}</C>.
         </li>
         <li>
-          <b>New component:</b> create the component in <C>src/components/</C>, add one entry to{' '}
+          <b>New component:</b> create the component in <C>packages/react/src/components/</C>, add one entry to{' '}
           <C>src/docs/pages.js</C> (title, group, API table), then create its demo folder. Translatable text
           is written as <C>{"{ id: '...', en: '...' }"}</C>.
         </li>
         <li>
-          <b>Logic worth testing:</b> put it in a separate <C>.js</C> file without JSX (e.g.{' '}
-          <C>Form/rules.js</C>, <C>Table/tableUtils.js</C>), then add <C>tests/&lt;name&gt;.test.js</C>. Node's test
-          runner cannot read <C>.jsx</C> files.
+          <b>Logic worth testing:</b> put it in the core package, a <C>.ts</C> file without JSX (e.g.{' '}
+          <C>packages/core/src/Form/rules.ts</C>, <C>packages/core/src/Table/tableUtils.ts</C>), then add{' '}
+          <C>tests/&lt;name&gt;.test.js</C>. Node's test runner reads <C>.ts</C>, but not <C>.tsx</C>.
         </li>
       </UL>
 

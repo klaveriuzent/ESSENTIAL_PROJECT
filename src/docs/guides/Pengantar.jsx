@@ -4,7 +4,7 @@ export default function Pengantar() {
   return (
     <>
       <P>
-        <b>ESSENTIAL UI</b> adalah kumpulan komponen React yang saya buat untuk membangun aplikasi web internal:
+        <b>ESSENTIAL UI</b> adalah library UI yang saya buat untuk membangun aplikasi web internal:
         dashboard, halaman master data, form transaksi, dan laporan. Tujuan saya sederhana: setiap aplikasi baru
         tidak perlu lagi membangun kerangka halaman, sidebar, header, dan komponen dasar dari nol.
       </P>
@@ -21,7 +21,7 @@ export default function Pengantar() {
         dengan nama mirip, atau dependensi tersembunyi yang ikut terpasang. Setiap paket membawa paket lain, dan
         semuanya perlu dipantau: aman atau tidak, perlu diperbarui atau tidak. Karena saya mengerjakan banyak
         aplikasi sendirian, pemantauan itu menyita waktu. Jadi saya memilih menulis sendiri hanya komponen yang
-        benar-benar dibutuhkan, di atas React dan Tailwind CSS, tanpa library UI besar.
+        benar-benar dibutuhkan, di atas Tailwind CSS, tanpa library UI besar.
       </P>
       <P>Dengan semua pola itu terkumpul di satu tempat:</P>
       <UL>
@@ -88,7 +88,7 @@ export default function Pengantar() {
 
       <H2>Inspirasi</H2>
       <P>
-        Saya tidak memakai kode dari library-library di bawah ini. Semua komponen saya tulis ulang dengan React dan
+        Saya tidak memakai kode dari library-library di bawah ini. Semua komponen saya tulis ulang sendiri dengan
         Tailwind CSS, tetapi idenya saya ambil dari mereka:
       </P>
       <Table
@@ -118,7 +118,8 @@ export default function Pengantar() {
           <C>{'<Statistic title="PR" value={150} />'}</C>.
         </li>
         <li>
-          <b>Sedikit dependensi, sedikit celah.</b> Saya hanya memakai React, Tailwind CSS, dan ikon Lucide, tanpa
+          <b>Sedikit dependensi, sedikit celah.</b> Paket inti tanpa dependensi, dan paket lain hanya bergantung
+          pada paket inti dan platformnya sendiri (React, Vue, atau .NET). Tanpa
           Bootstrap, jQuery, atau library UI besar. Yang tidak saya pasang tidak perlu saya audit. Paket yang tersisa
           adalah proyek besar yang diawasi banyak orang, jadi cukup saya cek berkala dengan <C>npm audit</C>. Sedikit
           dependensi memperkecil risiko, tetapi tidak menghapusnya.
@@ -151,10 +152,13 @@ export default function Pengantar() {
       <Table
         head={['Teknologi', 'Versi', 'Kegunaan']}
         rows={[
-          ['React', '19', 'Membangun komponen'],
+          ['React', '19', 'Paket React'],
+          ['Vue', '3.5', 'Paket Vue'],
+          ['.NET', '8 / 10', 'Paket Blazor'],
+          ['TypeScript', '5.9', 'Tipe (mode strict) di paket inti, Web Components, Vue, dan React'],
           ['Vite', '8', 'Server pengembangan dan build'],
           ['Tailwind CSS', '4', 'Styling'],
-          ['Lucide', '1.x', 'Ikon'],
+          ['Lucide', '1.x', 'Bentuk ikon'],
           ['Source Sans 3', '-', 'Font'],
         ]}
       />

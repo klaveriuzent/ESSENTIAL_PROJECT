@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { pickResponsive } from '../src/lib/breakpoints.ts';
+import { pickResponsive } from '../packages/react/src/lib/breakpoints.ts';
 
 const screensFor = (width) => ({ xs: true, sm: width >= 576, md: width >= 768, lg: width >= 992, xl: width >= 1200, xxl: width >= 1600 });
 

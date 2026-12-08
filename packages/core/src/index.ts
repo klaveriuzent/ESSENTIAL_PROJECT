@@ -20,7 +20,7 @@ export type { InputBoxOptions, TextareaLookOptions } from './recipes/input.ts';
 export { SELECT_PARTS, selectCell, selectHeaderCell, selectOption, selectRoot, selectSearch, selectSearchBox } from './recipes/select.ts';
 export type { SelectOptionLookOptions, SelectRootOptions } from './recipes/select.ts';
 export { cellValue, columnFilter, defaultFilter, flattenOptions, gridColumns, selectPopupPosition, wantedPopupWidth } from './Select/select.ts';
-export type { SelectColumn, SelectOption, SelectPopupPosition } from './Select/select.ts';
+export type { SelectColumn, SelectOption, SelectOptionGroupOf, SelectPopupPosition } from './Select/select.ts';
 export { DATE_PICKER_PARTS, RANGE_PICKER_PARTS, dayCell, nativeInput, pickerClear, pickerNav, pickerRoot, pickerSuffix, popupPlacement, rangeBand, rangeCell, rangePanel, rangePreset } from './recipes/date-picker.ts';
 export { CARD_PARTS, cardActionsClass, cardBodyClass, cardColorVar, cardHeaderClass, cardRootLook, cardTitleClass, cardToolsClass, cardVariant } from './recipes/card.ts';
 export type { CardRootLookOptions, CardVariant } from './recipes/card.ts';
@@ -44,7 +44,7 @@ export { CHOICE_PARTS, choiceInputClass } from './recipes/choice.ts';
 // texts
 export { mergeLocale } from './locale/merge.ts';
 export { idID } from './locale/id_ID.ts';
-export type { ApprovalIssueText, LocalePack } from './locale/id_ID.ts';
+export type { ApprovalIssueText, LocaleLinks, LocalePack, WithLocaleLinks } from './locale/id_ID.ts';
 export { enUS } from './locale/en_US.ts';
 
 // URL safety for attributes set from data

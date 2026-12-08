@@ -1,5 +1,7 @@
-// only these fields: the rest of package.json (scripts, ...) stays out of the docs bundle
-import { dependencies, devDependencies, peerDependencies } from '../../../package.json';
+// only these fields: the rest of package.json (scripts, ...) stays out of the docs bundle. What apps install comes
+// from the React package (packages/react), the development tools from the project root.
+import { dependencies, peerDependencies } from '../../../packages/react/package.json';
+import { devDependencies } from '../../../package.json';
 import { PACKAGE_INFO, packageRows } from './packages.js';
 import { A, C, Table } from './ui.jsx';
 

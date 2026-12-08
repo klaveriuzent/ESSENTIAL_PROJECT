@@ -1,9 +1,10 @@
 // Reads every component's default texts straight from the source files, so the locale packs can be
 // generated and checked against them (tests/locale.test.js). Plain node, no bundler.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { stripTypeScriptTypes } from 'node:module';
 import { join } from 'node:path';
 
-const ROOT = new URL('../src/components/', import.meta.url);
+const ROOT = new URL('../packages/react/src/components/', import.meta.url);
 // Form's messages live in the core package
 const RULES = new URL('../packages/core/src/Form/rules.ts', import.meta.url);
 
@@ -17,9 +18,9 @@ function walk(dir) {
   return out;
 }
 
-/** Source text of `const <name> = { ... };` (balanced braces) in `src`, or null. */
+/** Source text of `const <name> = { ... };` or `const <name>: Type = { ... }` (balanced braces) in `src`, or null. */
 function literal(src, name) {
-  const at = src.search(new RegExp(`(^|\\n)(export )?const ${name} = \\{`));
+  const at = src.search(new RegExp(`(^|\\n)(export )?const ${name}(\\s*:[^=\\n]+)? = \\{`));
   if (at < 0) return null;
   const start = src.indexOf('{', at);
   let depth = 0;
@@ -58,7 +59,8 @@ export function componentDefaults() {
   const dir = ROOT.pathname.replace(/^\/([A-Za-z]:)/, '$1');
   for (const file of walk(dir)) {
     const src = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
-    for (const m of src.matchAll(/useComponentLocale\('(\w+)', (\w+)/g)) {
+    // also useComponentLocale<Texts>('Name', CONST as Texts, ...)
+    for (const m of src.matchAll(/useComponentLocale(?:<[^>()]*>)?\(\s*'(\w+)',\s*(\w+)/g)) {
       const [, name, constName] = m;
       if (found[name]) continue;
       let text = literal(src, constName);
@@ -69,5 +71,5 @@ export function componentDefaults() {
   return found;
 }
 
-/** Evaluates an object literal's source (component defaults are plain data and arrow functions). */
-export const evaluate = (text) => new Function(`return (${text});`)();
+/** Evaluates an object literal's source (component defaults are plain data and arrow functions, maybe with type annotations). */
+export const evaluate = (text) => new Function(`return ${stripTypeScriptTypes(`(${text})`)};`)();

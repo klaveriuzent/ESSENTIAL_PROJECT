@@ -1,0 +1,10 @@
+/*
+ * Prebuilt library CSS (lib/style.css), for apps that do NOT use Tailwind.
+ * Contains Tailwind's reset and only the utilities the components use.
+ * The font is loaded by lib/essential-ui.js itself (see src/library.js).
+ */
+@import "tailwindcss" source(none);
+@source "./components";
+@source "./lib";
+@source "../../core/src";
+@import "@klaveriuzent/essential-ui-core/theme.css";

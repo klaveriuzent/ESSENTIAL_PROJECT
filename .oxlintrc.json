@@ -2,7 +2,7 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   // Lint setup (npm run lint): Oxlint's correctness rules + React's rules of hooks.
   // Off on purpose: react/refs, set-state-in-effect and immutability are React Compiler rules that flag
-  // patterns this kit uses deliberately (latest-value refs, lazily created stores, prop -> state sync),
+  // patterns this library uses deliberately (latest-value refs, lazily created stores, prop -> state sync),
   // which are fine without the Compiler. react/jsx-key reports JSX kept as data in arrays (table rows
   // in the guides) that is never rendered as a list. no-unused-expressions reports `a ? b() : c()`.
   "plugins": ["react"],

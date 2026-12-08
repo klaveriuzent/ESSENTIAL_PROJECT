@@ -6,7 +6,11 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { PACKAGE_INFO, packageRows } from '../src/docs/guides/packages.js';
 
-const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+// the same sources as PackageTable.jsx: runtime packages from the React package, development tools from the root
+const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
+const { dependencies, peerDependencies } = read('../packages/react/package.json');
+const { devDependencies } = read('../package.json');
+const pkg = { dependencies, peerDependencies, devDependencies };
 const names = [...new Set(Object.keys({ ...pkg.peerDependencies, ...pkg.dependencies, ...pkg.devDependencies }))];
 
 describe('packages used (Getting Started)', () => {

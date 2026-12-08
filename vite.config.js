@@ -9,8 +9,12 @@ export default defineConfig({
   base: process.env.DOCS_BASE || '/',
   plugins: [react(), tailwindcss()],
   resolve: {
-    // `@/` = the src/ folder, e.g. import { Card } from '@/components'
-    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    // `@/components` and `@/lib` = the React package's source (packages/react/src), e.g. import { Card } from '@/components';
+    // any other `@/` = the docs site's src/ folder
+    alias: [
+      { find: /^@\/(components|lib)(?=\/|$)/, replacement: fileURLToPath(new URL('./packages/react/src/$1', import.meta.url)) },
+      { find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },
+    ],
     // the repo reads the core, Web Components and Vue packages from their TypeScript source (src/); apps get lib/
     conditions: ['essential-ui-source', ...defaultClientConditions],
   },

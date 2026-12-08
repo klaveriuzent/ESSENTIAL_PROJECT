@@ -12,7 +12,7 @@ export const ALERT_TYPES = {
   info: { box: 'border-primary/30 bg-primary/10', solid: 'bg-primary text-white', strip: 'var(--color-primary)', icon: 'Info', color: 'text-primary dark:text-primary-light' },
   warning: { box: 'border-warning/50 bg-warning/15', solid: 'bg-warning text-ink', strip: 'var(--color-warning)', icon: 'CircleAlert', color: 'text-amber-600 dark:text-warning' },
   error: { box: 'border-danger/30 bg-danger/10', solid: 'bg-danger text-white', strip: 'var(--color-danger)', icon: 'CircleX', color: 'text-danger dark:text-danger-light' },
-};
+} as const;
 
 /** The look of one alert type (an entry of ALERT_TYPES). */
 export type AlertTypeLook = (typeof ALERT_TYPES)[keyof typeof ALERT_TYPES];

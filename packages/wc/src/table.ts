@@ -685,7 +685,7 @@ export class EuiTable extends EuiElement {
   }
 
   /**
-   * The kit's checkbox / radio box (same look as Checkbox and Radio).
+   * The library's checkbox / radio box (same look as Checkbox and Radio).
    */
   _choice(type: 'checkbox' | 'radio', { label, checked, indeterminate = false, disabled = false, key, onChange }: ChoiceOptions): HTMLSpanElement {
     const input = h('input', { className: choiceInputClass(type), attrs: { type, 'aria-label': label, disabled } });

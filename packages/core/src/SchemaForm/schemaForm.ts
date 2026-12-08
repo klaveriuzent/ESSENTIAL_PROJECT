@@ -10,6 +10,8 @@
  * schema could come from elsewhere, set SchemaForm's allowFieldProps to false (see safeFieldProps).
  */
 
+import type { FormRule } from '../Form/rules.ts';
+
 export type FormValues = Record<string, unknown>;
 
 /**
@@ -46,15 +48,18 @@ type ConditionObject = {
   [op: string]: unknown;
 };
 
-/** A Form.Item rule; a `pattern` string becomes a RegExp. */
-export interface SchemaRule {
-  required?: boolean;
-  message?: unknown;
+/** A Form.Item rule as written in a schema; a `pattern` string becomes a RegExp. */
+export interface SchemaRule extends Omit<FormRule, 'pattern'> {
+  /** A RegExp, or its JSON form: "^PR-\d+$" or "/^pr-\d+$/i" */
   pattern?: RegExp | string;
-  type?: string;
-  validator?: (rule: unknown, value: unknown) => Promise<void>;
   [extra: string]: unknown;
 }
+
+/** A rule without a pattern is a Form rule as it is. */
+const withoutPattern = (r: SchemaRule): r is SchemaRule & { pattern?: undefined } => r.pattern === undefined;
+
+/** Whether a rule is an object (a schema may hold anything); a boolean, so the rule keeps its type. */
+const isRuleObject = (r: FormRule): boolean => isObj(r);
 
 /** An option: { label, value } (option groups hold `options`, tree nodes `children`). */
 export interface SchemaOption {
@@ -90,6 +95,12 @@ export interface SchemaField {
   optionsKey?: string;
   /** Props for the input component. */
   props?: Record<string, unknown>;
+  /** Placeholder of the input. */
+  placeholder?: string;
+  /** A hint below the field (text or an element of the UI layer). */
+  help?: unknown;
+  /** Text next to a checkbox / on the upload button (text or an element of the UI layer). */
+  text?: unknown;
 }
 
 export interface SchemaSection {
@@ -328,9 +339,9 @@ export function fieldRules(
   field: SchemaField,
   values: FormValues = {},
   checkedMessage: string | ((label: unknown) => string) = (label) => `${label} must be checked`,
-): SchemaRule[] {
-  const rules = (Array.isArray(field.rules) ? field.rules : []).map((r): SchemaRule => {
-    if (!isObj(r) || r.pattern === undefined) return r;
+): FormRule[] {
+  const rules = (Array.isArray(field.rules) ? field.rules : []).map((r): FormRule => {
+    if (!isObj(r) || withoutPattern(r)) return r;
     const pattern = toRegExp(r.pattern);
     const { pattern: _p, ...rest } = r;
     return pattern ? { ...rest, pattern } : rest;
@@ -342,10 +353,10 @@ export function fieldRules(
   if (field.type === 'email' && !rules.some((r) => isObj(r) && r.type === 'email')) rules.push({ type: 'email' });
   // a single checkbox is "filled" when unchecked too (false): required means it must be checked
   if (field.type === 'checkbox') {
-    return rules.map((r) => {
-      if (!isObj(r) || !r.required || r.validator) return r;
+    return rules.map((r): FormRule => {
+      if (!isRuleObject(r) || !r.required || r.validator) return r;
       const text = r.message ?? (typeof checkedMessage === 'function' ? checkedMessage(field.label ?? field.name) : checkedMessage);
-      return { ...r, validator: (_: unknown, v: unknown) => (v ? Promise.resolve() : Promise.reject(new Error(text as string))) };
+      return { ...r, validator: (_: unknown, v: unknown) => (v ? Promise.resolve() : Promise.reject(new Error(text))) };
     });
   }
   return rules;

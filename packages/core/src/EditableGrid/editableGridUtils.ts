@@ -179,7 +179,7 @@ export function parseCell(
 }
 
 /** Text shown in a cell (and copied to the clipboard). */
-export function displayCell(column: GridColumn<never>, value: unknown, numbers: NumberSeparators = ID_NUMBERS, currencySymbol = 'Rp'): string {
+export function displayCell(column: Pick<GridColumn, 'type' | 'format' | 'precision' | 'options'>, value: unknown, numbers: NumberSeparators = ID_NUMBERS, currencySymbol = 'Rp'): string {
   if (value === null || value === undefined || value === '') return '';
   if (column.format) return column.format(value);
   const type = column.type ?? 'text';

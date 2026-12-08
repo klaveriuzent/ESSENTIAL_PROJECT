@@ -28,6 +28,24 @@ Not released yet: version number raised, the release (tag, packages) comes later
   focuses the end date instead of the start date.
 - readXlsx: a sheet without a name in the workbook is called `Sheet1`, `Sheet2`, ... by its position instead of
   `undefined`.
+- Scheduler: with a `title` that is an element, the grid's accessible name no longer reads "[object Object]".
+- Signature: a canvas without a 2D context (some test or locked-down browsers) no longer throws; it just does not draw.
+- Checkbox inside a Checkbox.Group without a `value` no longer adds `undefined` to the group's value.
+- AISummary sources: every source gets its own React key. Before, all text sources shared one key (`"false"`), and
+  two sources with the same title shared one too, so React could drop or mix them up when the list changed.
+- Dropdown.Button: `className` and `style` go on the whole button group. Before, they landed on the wrapper of the
+  arrow button only.
+- Statistic.Countdown no longer accepts `precision`, `groupSeparator` and `decimalSeparator` in its type: they never
+  changed anything, the countdown text comes from `format`.
+- Upload: the internal flag that Upload.Dragger sets is no longer part of the public `UploadProps` type.
+- Docs API tables match the React props again: missing props added (for example Modal.confirm `okType` /
+  `okButtonProps` / `okCancel` / `afterClose`, NotificationCenter `title` / `maxHeight`, notification `type`, Upload
+  `method`, the Table locale texts, Form.Item `getValueFromEvent`, the `aria-label` of several fields), wrong rows
+  corrected (BottomSheet `getContainer` type, TimePicker.RangePicker steps, DiffViewer part names listed as props),
+  and old prop names (`destroyOnClose`, `dropdownRender`, Steps `type: 'default'`, Timeline `variant: 'default'`)
+  mentioned where their current name is. A new test (`tests/docsApi.test.js`) reads the props types with the
+  TypeScript compiler and fails when a table and the code disagree.
+- Docs: the Tabs `type` default is `'pills'` (the docs table said `'line'`).
 
 ### Added
 - Theme colors `skeleton` / `skeleton-dark` (CSS `--color-skeleton` / `--color-skeleton-dark`) for loading
@@ -40,6 +58,11 @@ Not released yet: version number raised, the release (tag, packages) comes later
   `LocalePack`, `Filter`, `FilterField`), for `import type { ... } from '@klaveriuzent/essential-ui-core'`.
 
 ### Changed
+- Repository layout: the React package moved from the repository root to `packages/react` (its own
+  `package.json`, README and build), next to the core, Web Components, Vue and Blazor packages. The package name
+  (`@klaveriuzent/essential-ui`), its import paths and CSS files stay the same, so apps change nothing. The root is
+  now a private project folder (docs site, scripts, tests, MCP server); `npm run build:lib` writes
+  `packages/react/lib/` and `packages/react/types/`, and `npm run pack:lib` still creates the `.tgz` in the root.
 - The core package is written in TypeScript (strict). The published package ships compiled JavaScript and type
   declarations in `lib/`; import paths stay the same. Several types are more precise than before: loose values
   are `unknown` instead of `any`, helpers that pass rows or items through keep the caller's own type, and binary
@@ -57,6 +80,46 @@ Not released yet: version number raised, the release (tag, packages) comes later
     value (`string | null` for a date).
   - Each element lists its events and their detail types (`static events`), checked against the events it fires.
 - `<eui-config-provider>` is in `HTMLElementTagNameMap`, so `document.querySelector('eui-config-provider')` is typed.
+- The React package is written in TypeScript (strict) too. Its published types (`types/`) are now written by tsc
+  from the components themselves instead of from the docs tables, and contain no `any` (before: about 220):
+  - Every component has an exported props type (`ButtonProps`, `TableProps<T>`, `FormProps<V>`, ...), and the
+    part, item and helper types too, for `import type { ... } from '@klaveriuzent/essential-ui'`.
+  - Components that pass app data are generic: Table, EditableGrid, Tree, TreeSelect, Transfer, LineItems,
+    KanbanBoard, Select, AutoComplete, Cascader, the charts, SchemaForm, ImportWizard and others take the app's row,
+    item or option type, so `render`, `onRow`, `optionRender` and similar callbacks see it.
+    `Form.useForm<V>()` / `FormInstance<V>` type the values.
+  - ConfigProvider `components` presets are checked per component (a misspelled preset prop is an error).
+  - Renamed types: the EditableGrid column is `EditableGridColumn` (was `ColumnProps`), the Table column
+    `TableColumn` (was `Column`), the Column chart props `ColumnChartProps`, the Form rule `FormRule` (was
+    `Rule`); `BaseProps` gave way to `PartProps<Part>`. `InputTextAreaProps` still works as an alias of
+    `TextAreaProps`.
+  - Stricter where the component needs a value: `TabItem.key`, the `key` of a clickable sidebar menu item,
+    `BudgetMeter.List` item `key` and `SlaBadge` `deadline` are required; chart field props (`xField`,
+    `yField`, ...) are required where the chart cannot draw without them, and typed as keys of the row.
+  - Input takes a `ref` to the native `<input>`.
+- Core package types are more precise, so the React components need no casts on them (36 fewer):
+  - `CONFIRM_ICONS` and `ALERT_TYPES` are readonly literal types.
+  - Locale packs: `ApprovalInbox.sla` takes SlaBadge texts and `ApprovalInbox.reasonModal` takes ReasonModal
+    texts (they were typed `undefined`), and `Scheduler.lang` is a known key. New types `LocaleLinks` and
+    `WithLocaleLinks`.
+  - `CascaderOptionType` is an interface whose `children` have the option's own type (`this[]`): an option type
+    whose children are a different type no longer fits.
+  - Select: `SelectColumn.render` is a method and its `key` also accepts `bigint`; `flattenOptions` keeps the option
+    type, and `SelectOptionGroupOf<O>` is new. AutoComplete: `normalizeOptions` / `filterOptions` keep the option
+    and input types.
+  - FlowDiagram: `FlowRoute` and `FlowClip` are generic (same defaults), and `removeNode`, `duplicateNode`,
+    `disconnectNode`, `copyNodes`, `copySelection` and `pasteNodes` return the app's own node, link, group and note
+    types.
+  - SchemaForm: `SchemaField` has `placeholder`, `help` and `text`; a rule's `message` is a string, its `validator`
+    is `(rule, value) => unknown` (a promise still works), and `len` / `min` / `max` / `whitespace` are typed;
+    `fieldRules` returns `FormRule[]`.
+  - ImportWizard `templateSheet()` returns `XlsxSheet`; EditableGrid `displayCell` needs only the column's `type`,
+    `format`, `precision` and `options`.
+- Docs, READMEs, the site description and the MCP server instructions all describe ESSENTIAL UI the same way: a UI
+  library for business apps, in React, Web Components, Vue and Blazor (before: "a set of React components", "UI kit"
+  or "component kit" in different places). General statements no longer speak of React alone: "over 90 components"
+  (the React package has all of them, the others follow), the introduction's technology table lists every package
+  platform, and React stays named only where a sentence is about the React package.
 
 ## [0.4.0] - 2026-12-07
 

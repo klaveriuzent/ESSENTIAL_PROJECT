@@ -12,8 +12,12 @@ export interface AutoCompleteOption {
 }
 
 /** Options as { value, label }: plain strings become { value: s, label: s }. */
+export function normalizeOptions<O extends AutoCompleteOption>(options?: readonly (O | string | number)[]): (O | { value: string | number; label: string | number })[];
 export function normalizeOptions<O extends AutoCompleteOption>(
-  options: (O | string | number | null | undefined)[] = [],
+  options?: readonly (O | string | number | null | undefined)[],
+): (O | { value: string | number | null | undefined; label: string | number | null | undefined })[];
+export function normalizeOptions<O extends AutoCompleteOption>(
+  options: readonly (O | string | number | null | undefined)[] = [],
 ): (O | { value: string | number | null | undefined; label: string | number | null | undefined })[] {
   return options.map((o) => (o !== null && typeof o === 'object' ? { ...o, label: o.label ?? o.value } : { value: o, label: o }));
 }
@@ -25,11 +29,14 @@ export function defaultFilter(input: unknown, option: AutoCompleteOption): boole
   return (textOf(option.label) || String(option.value ?? '')).toLowerCase().includes(q);
 }
 
-/** The options to show for the typed text. filterOption: true (default filter), false (all) or a function. */
-export function filterOptions<O extends AutoCompleteOption>(
+/**
+ * The options to show for the typed text. filterOption: true (default filter), false (all) or a
+ * function (it gets the input as given, e.g. the typed string).
+ */
+export function filterOptions<O extends AutoCompleteOption, I = unknown>(
   options: O[],
-  input: unknown,
-  filterOption: boolean | ((input: unknown, option: O) => boolean) = true,
+  input: I,
+  filterOption: boolean | ((input: I, option: O) => boolean) = true,
 ): O[] {
   if (filterOption === false) return options;
   const fn = typeof filterOption === 'function' ? filterOption : defaultFilter;

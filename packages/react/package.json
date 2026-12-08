@@ -1,0 +1,54 @@
+{
+  "name": "@klaveriuzent/essential-ui",
+  "version": "0.4.1",
+  "description": "React components of ESSENTIAL UI, a UI library for business apps (purchasing, approvals) built on Tailwind CSS v4. The same library is also available as essential-ui-core, essential-ui-wc, essential-ui-vue and Klaveriuzent.EssentialUI.Blazor.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/klaveriuzent/ESSENTIAL_PROJECT.git",
+    "directory": "packages/react"
+  },
+  "homepage": "https://klaveriuzent.github.io/ESSENTIAL_PROJECT/",
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "type": "module",
+  "files": [
+    "lib",
+    "types",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "module": "./lib/essential-ui.js",
+  "types": "./types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./lib/essential-ui.js"
+    },
+    "./style.css": "./lib/style.css",
+    "./tailwind.css": "./lib/tailwind.css",
+    "./theme.css": "./lib/theme.css",
+    "./*": {
+      "types": "./lib/*.d.ts",
+      "default": "./lib/*.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": [
+    "*.css",
+    "./lib/essential-ui.js"
+  ],
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "engines": {
+    "node": "^22.13.0 || >=24.0.0"
+  },
+  "dependencies": {
+    "@fontsource-variable/source-sans-3": "^5.3.1",
+    "@klaveriuzent/essential-ui-core": "0.4.1"
+  }
+}

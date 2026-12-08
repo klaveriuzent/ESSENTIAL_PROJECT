@@ -1,8 +1,8 @@
 /**
  * title: Semua ikon
  * title.en: Every icon
- * description: Ikon yang tersedia di kit. Klik salah satu untuk menyalin kodenya, mis. <CheckIcon />. Impor dari '@/components' seperti komponen lain.
- * description.en: The icons that come with the kit. Click one to copy its code, e.g. <CheckIcon />. Import them from '@/components' like any component.
+ * description: Ikon bawaan ESSENTIAL UI. Klik salah satu untuk menyalin kodenya, mis. <CheckIcon />. Impor dari '@/components' seperti komponen lain.
+ * description.en: The icons that come with ESSENTIAL UI. Click one to copy its code, e.g. <CheckIcon />. Import them from '@/components' like any component.
  */
 import * as kit from '@/components';
 import { message } from '@/components';

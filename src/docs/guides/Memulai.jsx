@@ -67,9 +67,9 @@ git --version`}</CodeBlock>
 
       <H2>Paket npm yang dipakai</H2>
       <P>
-        Daftar ini dibaca langsung dari <C>package.json</C>, jadi selalu sama dengan yang terpasang. Hanya paket{' '}
-        <b>Aplikasi</b> yang ikut terpasang di aplikasi yang memakai ESSENTIAL UI; paket <b>Development</b> hanya
-        untuk mengembangkan kit ini dan situs dokumentasinya.
+        Daftar ini dibaca langsung dari <C>package.json</C> paket React (<C>packages/react</C>) dan root proyek, jadi
+        selalu sama dengan yang terpasang. Hanya paket <b>Aplikasi</b> yang ikut terpasang di aplikasi yang memakai
+        ESSENTIAL UI; paket <b>Development</b> hanya untuk mengembangkan library ini dan situs dokumentasinya.
       </P>
       <PackageTable lang="id" />
       <P>
@@ -178,15 +178,15 @@ export default function Dashboard() {
         Class Tailwind di <C>className</C> menggantikan bawaan komponen untuk properti yang sama, misalnya{' '}
         <C>{'<Form.Item className="mb-0">'}</C>, <C>{'<Card className="rounded-lg">'}</C>, atau{' '}
         <C>{'<Input className="h-10">'}</C>. Saat membuat komponen baru, pakai helper <C>unless()</C> dari{' '}
-        <C>src/lib/cx.js</C> untuk class bawaan yang boleh diganti: Tailwind tidak membuat class yang ditulis
+        <C>@klaveriuzent/essential-ui-core</C> (<C>packages/core/src/cx.ts</C>) untuk class bawaan yang boleh diganti: Tailwind tidak membuat class yang ditulis
         belakangan otomatis menang.
       </P>
 
       <H2>Memakai di aplikasi lain</H2>
       <P>
-        ESSENTIAL UI bisa dipasang ke aplikasi React lain (purchasing, approval, monitoring, dan lain-lain) sebagai
+        Paket React ESSENTIAL UI bisa dipasang ke aplikasi React lain (purchasing, approval, monitoring, dan lain-lain) sebagai
         paket. React, React DOM, dan font tidak ikut dibundel, jadi aplikasi tetap memakai satu salinan React saja.
-        Ikon yang dibutuhkan komponen sudah ada di dalam kit; aplikasi tetap boleh memasang paket ikon apa pun untuk
+        Ikon yang dibutuhkan komponen sudah ada di dalam paket; aplikasi tetap boleh memasang paket ikon apa pun untuk
         ikonnya sendiri.
       </P>
       <Note title="Aplikasi bukan React?">
@@ -233,7 +233,7 @@ export default function Dashboard() {
       <P>Setelah itu import komponen langsung dari nama paketnya:</P>
       <CodeBlock>{`import { Button, Card, Table } from '@klaveriuzent/essential-ui';`}</CodeBlock>
       <Note type="info" title="Memperbarui versi">
-        Naikkan <C>version</C> di <C>package.json</C> ESSENTIAL UI, jalankan lagi <C>npm run pack:lib</C>, lalu pasang
+        Naikkan <C>version</C> di <C>packages/react/package.json</C>, jalankan lagi <C>npm run pack:lib</C>, lalu pasang
         file <C>.tgz</C> yang baru di aplikasi. Hindari <C>npm install ../ESSENTIAL_PROJECT</C> (symlink), karena
         aplikasi bisa memuat dua salinan React dan komponen ber-hook akan error.
       </Note>
@@ -259,14 +259,14 @@ export default function Dashboard() {
           <C>{"function Demo({ status = 'success' })"}</C>.
         </li>
         <li>
-          <b>Komponen baru:</b> buat komponennya di <C>src/components/</C>, tambahkan satu entri di{' '}
+          <b>Komponen baru:</b> buat komponennya di <C>packages/react/src/components/</C>, tambahkan satu entri di{' '}
           <C>src/docs/pages.js</C> (judul, grup, tabel API), lalu buat folder demonya. Teks yang bisa
           diterjemahkan ditulis sebagai <C>{"{ id: '...', en: '...' }"}</C>.
         </li>
         <li>
-          <b>Logika yang perlu dites:</b> taruh di file <C>.js</C> terpisah tanpa JSX (contoh:{' '}
-          <C>Form/rules.js</C>, <C>Table/tableUtils.js</C>), lalu buat <C>tests/&lt;nama&gt;.test.js</C>. Test runner
-          Node tidak bisa membaca file <C>.jsx</C>.
+          <b>Logika yang perlu dites:</b> taruh di paket inti, file <C>.ts</C> tanpa JSX (contoh:{' '}
+          <C>packages/core/src/Form/rules.ts</C>, <C>packages/core/src/Table/tableUtils.ts</C>), lalu buat{' '}
+          <C>tests/&lt;nama&gt;.test.js</C>. Test runner Node bisa membaca <C>.ts</C>, tetapi tidak <C>.tsx</C>.
         </li>
       </UL>
 

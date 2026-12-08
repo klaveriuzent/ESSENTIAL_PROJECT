@@ -1,7 +1,7 @@
 {
   "name": "ESSENTIAL UI",
   "short_name": "ESSENTIAL UI",
-  "description": "React components for business apps: purchasing, approvals and dashboards.",
+  "description": "UI library for business apps: purchasing, approvals and dashboards. For React, Web Components, Vue and Blazor.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

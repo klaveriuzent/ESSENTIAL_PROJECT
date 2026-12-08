@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as shapeData from '@klaveriuzent/essential-ui-core/icons.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const source = readFileSync(join(root, 'src/lib/icons.tsx'), 'utf8');
+const source = readFileSync(join(root, 'packages/react/src/lib/icons.tsx'), 'utf8');
 
 // node cannot import .tsx: read icons.tsx as text; the shapes themselves come from the core package
 const defs = [...source.matchAll(/^export const (\w+) = icon\('(\w+)', shapes\.(\w+)\);\r?$/gm)].map(([, name, display, key]) => ({
@@ -19,7 +19,7 @@ const aliases = [...source.matchAll(/^ {2}(\w+) as (\w+),\r?$/gm)].map(([, from,
 
 function filesUnder(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
-    e.isDirectory() ? filesUnder(join(dir, e.name)) : /\.(jsx?|mjs)$/.test(e.name) ? [join(dir, e.name)] : []
+    e.isDirectory() ? filesUnder(join(dir, e.name)) : /\.(jsx?|mjs|tsx?)$/.test(e.name) ? [join(dir, e.name)] : []
   );
 }
 
@@ -79,7 +79,7 @@ describe('built-in icons', () => {
 
 describe('docs icons', () => {
   it('do not import a third-party icon package', () => {
-    const offenders = filesUnder(join(root, 'src')).filter((f) => /from 'lucide-react'/.test(readFileSync(f, 'utf8')));
+    const offenders = [...filesUnder(join(root, 'src')), ...filesUnder(join(root, 'packages/react/src'))].filter((f) => /from 'lucide-react'/.test(readFileSync(f, 'utf8')));
     assert.deepEqual(offenders, []);
   });
 });

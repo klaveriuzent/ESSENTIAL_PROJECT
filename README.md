@@ -2,7 +2,7 @@
 
 # ESSENTIAL UI
 
-**Komponen UI untuk aplikasi bisnis internal: dashboard, master data, form transaksi, approval, dan laporan.**
+**Library UI untuk aplikasi bisnis internal: dashboard, master data, form transaksi, approval, dan laporan.**
 React, Web Components, Vue, dan Blazor, dengan tampilan dan nama komponen yang sama.
 
 **Bahasa Indonesia** · [English](README.en.md)
@@ -49,9 +49,10 @@ React, Web Components, Vue, dan Blazor, dengan tampilan dan nama komponen yang s
 
 ## Kenapa ESSENTIAL UI
 
-- **Lebih dari 90 komponen React**: layout admin, navigasi, input data, tabel, grafik, dan komponen alur kerja
-  bisnis seperti ApprovalFlow, ApprovalInbox, LineItems, TaxSummary, KanbanBoard, dan FlowDiagram.
-- **Bukan hanya React.** Web Components (`<eui-*>`) untuk HTML biasa, ASP.NET Razor Pages / MVC, Angular, Vue,
+- **Lebih dari 90 komponen**: layout admin, navigasi, input data, tabel, grafik, dan komponen alur kerja
+  bisnis seperti ApprovalFlow, ApprovalInbox, LineItems, TaxSummary, KanbanBoard, dan FlowDiagram. Paket React
+  sudah memuat semuanya; paket lain menyusul bertahap (lihat matriks dukungan).
+- **Satu library, beberapa platform.** Selain paket React: Web Components (`<eui-*>`) untuk HTML biasa, ASP.NET Razor Pages / MVC, Angular, Vue,
   Svelte, Laravel, dan Django, paket Blazor bertipe untuk .NET, dan paket Vue 3 dengan `v-model`.
 - **Bisa diatur penuh.** `classNames` / `styles` per bagian, penanda `data-slot` untuk CSS sendiri, preset per
   komponen lewat `ConfigProvider`, serta token tema untuk warna, lengkung sudut, dan kerapatan.
@@ -66,7 +67,7 @@ halaman [Framework & Paket](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/f
 
 | Paket | Untuk | Registry | Versi | Status |
 |---|---|---|---|---|
-| `@klaveriuzent/essential-ui` | React (dan Preact lewat `preact/compat`): semua komponen | npm (GitHub Packages) | 0.4.1 | Stabil |
+| [`@klaveriuzent/essential-ui`](packages/react/README.md) | React (dan Preact lewat `preact/compat`): semua komponen | npm (GitHub Packages) | 0.4.1 | Stabil |
 | `@klaveriuzent/essential-ui-core` | Inti tanpa framework: tema, ikon, teks bahasa, logika bisnis | npm (GitHub Packages) | 0.4.1 | Stabil |
 | [`@klaveriuzent/essential-ui-wc`](packages/wc/README.md) | Web Components `<eui-*>`: HTML biasa, ASP.NET Razor Pages / MVC, Angular, Vue, Svelte, Laravel, Django, HTMX | npm (GitHub Packages) | 0.4.1 | Baru |
 | [`Klaveriuzent.EssentialUI.Blazor`](packages/blazor/README.md) | Blazor: komponen Razor bertipe (`EuiButton`, `EuiTable`, ...) | NuGet (GitHub Packages) | 0.4.1 | Baru |
@@ -228,9 +229,9 @@ npm run dev      # membuka dokumentasi di browser
 |---|---|
 | `npm run dev` | Dokumentasi dengan reload otomatis |
 | `npm run build` | Build dokumentasi statis ke `dist/` |
-| `npm run build:lib` | Build library React ke `lib/` (tipe core ikut dibuat) |
+| `npm run build:lib` | Build paket React ke `packages/react/lib/` dan tipenya ke `packages/react/types/` (dibuat tsc dari kode; tipe core ikut dibuat) |
 | `npm run build:wc` | Build Web Components (tipe, bundel, dan CSS) ke `packages/wc/` |
-| `npm run build:vue` | Build Web Components, lalu buat tipe paket Vue (`packages/vue/types/`) |
+| `npm run build:vue` | Build Web Components, lalu buat paket Vue beserta tipenya (`packages/vue/lib/`) |
 | `npm run test:blazor` | Build Web Components, lalu build dan tes paket Blazor |
 | `npm test` | Tes logika (`tests/*.test.js`) dan tes render (React dan Web Components) |
 | `npm run lint` | Cek kode dengan Oxlint |
@@ -258,12 +259,12 @@ Cara memasang untuk editor lain ada di halaman [Pakai dengan AI (MCP)](https://k
 
 ```
 src/
-├─ components/    satu folder per komponen React; index.js berisi semua export
-├─ docs/          situs dokumentasi (demos/, guides/, pages.js, frameworks.js)
-├─ lib/           helper React bersama (hook overlay, komponen ikon, ...)
-└─ library.js     entry untuk build library
+└─ docs/          situs dokumentasi (demos/, guides/, pages.js, frameworks.js)
 packages/
 ├─ core/          inti tanpa framework (@klaveriuzent/essential-ui-core)
+├─ react/         komponen React (@klaveriuzent/essential-ui)
+│  └─ src/        components/ (satu folder per komponen; index.ts berisi semua export),
+│                 lib/ (helper React bersama), library.js (entry build)
 ├─ wc/            Web Components <eui-*> (@klaveriuzent/essential-ui-wc)
 ├─ vue/           komponen Vue 3 di atas Web Components (@klaveriuzent/essential-ui-vue)
 └─ blazor/        komponen Blazor (Klaveriuzent.EssentialUI.Blazor)
@@ -275,9 +276,9 @@ tests/            tes logika (*.test.js), tes render (render/, wc/), tes tipe st
 
 - **Contoh baru:** buat file di `src/docs/demos/<komponen>/`, misalnya `03-contoh-baru.jsx`, diawali komentar
   `title`, `title.en`, `description`, dan `description.en`. Contoh langsung muncul di halaman komponennya.
-- **Komponen baru:** buat di `src/components/`, ekspor dari `src/components/index.js`, tambahkan entri (judul,
+- **Komponen baru:** buat di `packages/react/src/components/`, ekspor dari `packages/react/src/components/index.ts`, tambahkan entri (judul,
   grup, tabel props) di `src/docs/pages.js`, lalu buat folder demonya.
-- **Logika yang perlu dites:** taruh di `packages/core/src` (JavaScript tanpa JSX), lalu tambahkan
+- **Logika yang perlu dites:** taruh di `packages/core/src` (TypeScript tanpa JSX), lalu tambahkan
   `tests/<nama>.test.js`.
 
 Panduan lengkapnya ada di halaman [Memulai](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/getting-started).

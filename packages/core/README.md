@@ -12,8 +12,8 @@ that does not depend on a UI framework, as plain ES modules with **no dependenci
 - **Business logic:** Indonesian tax (`computeTax`), `terbilang`, approval matrix, filters, schema
   forms, flows, CSV / xlsx, table helpers
 
-The React components (`@klaveriuzent/essential-ui`) are built on it; Web Components, Vue, Svelte and
-Angular layers are planned on the same core, with the same component names, props and part names.
+The React components (`@klaveriuzent/essential-ui`), the Web Components (`@klaveriuzent/essential-ui-wc`) and,
+through them, the Vue and Blazor packages are built on it, with the same component names, props and part names.
 
 ## Install
 

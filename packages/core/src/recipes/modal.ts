@@ -78,7 +78,7 @@ export const MODAL_CLOSE_ICON = 'size-4';
 // ---- confirm / info / success / warning / error
 
 /** Icon name per dialog type. */
-export const CONFIRM_ICONS = { confirm: 'CircleAlert', warning: 'CircleAlert', info: 'Info', success: 'CircleCheck', error: 'CircleX' };
+export const CONFIRM_ICONS = { confirm: 'CircleAlert', warning: 'CircleAlert', info: 'Info', success: 'CircleCheck', error: 'CircleX' } as const;
 
 /** Tinted square behind the icon per type (classic: the icon alone, colored). */
 export const CONFIRM_TONES = {

@@ -47,13 +47,14 @@ jobs:
       - name: Tag matches every package version
         run: |
           version="$(node -p "require('./package.json').version")"
+          react="$(node -p "require('./packages/react/package.json').version")"
           core="$(node -p "require('./packages/core/package.json').version")"
           wc="$(node -p "require('./packages/wc/package.json').version")"
           vue="$(node -p "require('./packages/vue/package.json').version")"
           blazor="$(node -p "require('fs').readFileSync('packages/blazor/src/EssentialUI.Blazor.csproj', 'utf8').match(/<Version>([^<]+)</)[1]")"
-          for v in "$version" "$core" "$wc" "$vue" "$blazor"; do
+          for v in "$version" "$react" "$core" "$wc" "$vue" "$blazor"; do
             if [ "v$v" != "$GITHUB_REF_NAME" ]; then
-              echo "::error::Tag $GITHUB_REF_NAME does not match every package version: npm $version, core $core, wc $wc, vue $vue, blazor $blazor"
+              echo "::error::Tag $GITHUB_REF_NAME does not match every package version: root $version, react $react, core $core, wc $wc, vue $vue, blazor $blazor"
               exit 1
             fi
           done
@@ -63,7 +64,7 @@ jobs:
           npm pack --workspace packages/core --pack-destination out
           npm pack --workspace packages/wc --pack-destination out
           npm pack --workspace packages/vue --pack-destination out
-          npm pack --pack-destination out
+          npm pack --workspace packages/react --pack-destination out
           dotnet pack packages/blazor/src -c Release -m:1 -o out
           node scripts/release-notes.mjs "$GITHUB_REF_NAME" > out/release-notes.md
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

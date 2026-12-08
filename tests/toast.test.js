@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
-import { createToastStore } from '../src/lib/toast.ts';
+import { createToastStore } from '../packages/react/src/lib/toast.ts';
 
 // No DOM here: the store never mounts its React host, so only the state logic runs.
 // The first toasts wait 100 ms for the live region (see toast.js), hence the timer ticks.

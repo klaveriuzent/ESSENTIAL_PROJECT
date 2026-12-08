@@ -40,7 +40,9 @@ describe('release notes', () => {
     const vue = JSON.parse(readFileSync(new URL('../packages/vue/package.json', import.meta.url), 'utf8'));
     assert.equal(vue.version, root.version);
     assert.equal(vue.dependencies['@klaveriuzent/essential-ui-wc'], root.version);
-    assert.equal(root.dependencies['@klaveriuzent/essential-ui-core'], root.version);
+    const react = JSON.parse(readFileSync(new URL('../packages/react/package.json', import.meta.url), 'utf8'));
+    assert.equal(react.version, root.version);
+    assert.equal(react.dependencies['@klaveriuzent/essential-ui-core'], root.version);
     const csproj = readFileSync(new URL('../packages/blazor/src/EssentialUI.Blazor.csproj', import.meta.url), 'utf8');
     assert.equal(csproj.match(/<Version>([^<]+)<\/Version>/)?.[1], root.version, 'Blazor package version');
     const changelog = readFileSync(new URL('../CHANGELOG.md', import.meta.url), 'utf8');

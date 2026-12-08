@@ -4,6 +4,7 @@
  */
 import { ID_NUMBERS, isBlankRow, parseCell, validateCell } from '../EditableGrid/editableGridUtils.ts';
 import type { CellProblem, GridColumn, GridRow, NumberSeparators } from '../EditableGrid/editableGridUtils.ts';
+import type { CellValue, XlsxSheet } from '../xlsx/xlsx.ts';
 
 /** A field to import: an EditableGrid column plus its title, header synonyms and uniqueness. */
 export interface ImportField extends GridColumn<GridRow> {
@@ -132,24 +133,23 @@ export function rowProblems<R extends GridRow>(
   return out;
 }
 
+/** A sample value as a cell: other values become their text (what writeXlsx would write for them). */
+const toCellValue = (v: unknown): CellValue =>
+  v === null || v === undefined || typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean' || v instanceof Date ? v : String(v);
+
 /** The import template: a header row of field titles (required ones marked *) and optional sample rows. */
 export function templateSheet(
   fields: readonly ImportField[],
   sampleRows: readonly GridRow[] = [],
   name = 'Template',
-): {
-  name: string;
-  header: true;
-  columns: { width: number; numFmt: string | undefined }[];
-  rows: unknown[][];
-} {
+): XlsxSheet {
   return {
     name,
-    header: true as const,
+    header: true,
     columns: fields.map((f) => ({ width: Math.max(12, String(f.title ?? f.key).length + 6), numFmt: f.type === 'currency' ? '#,##0' : undefined })),
     rows: [
       fields.map((f) => `${f.title ?? f.key}${f.required ? ' *' : ''}`),
-      ...sampleRows.map((r) => fields.map((f) => (f.type === 'date' && typeof r[f.key] === 'string' ? new Date(`${r[f.key]}T00:00:00`) : (r[f.key] ?? null)))),
+      ...sampleRows.map((r) => fields.map((f) => (f.type === 'date' && typeof r[f.key] === 'string' ? new Date(`${r[f.key]}T00:00:00`) : toCellValue(r[f.key] ?? null)))),
     ],
   };
 }

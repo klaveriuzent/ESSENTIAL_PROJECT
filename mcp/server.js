@@ -27,7 +27,7 @@ const MAX_LINE = 1_000_000;
 const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 
 const INSTRUCTIONS =
-  'ESSENTIAL UI is a UI kit for business apps such as purchasing and approvals, in several packages: React ' +
+  'ESSENTIAL UI is a UI library for business apps such as purchasing and approvals, in several packages: React ' +
   '(@klaveriuzent/essential-ui, every component), Web Components (@klaveriuzent/essential-ui-wc, <eui-*> elements ' +
   'for plain HTML, server-rendered pages, Angular, Svelte), Vue (@klaveriuzent/essential-ui-vue, Eui* Vue 3 ' +
   'components with v-model, slots and events; in the repository, ships in the next release) and Blazor ' +

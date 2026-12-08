@@ -36,7 +36,7 @@ export const PACKAGES = [
     registry: 'npm (GitHub Packages)',
     version: '0.4.1',
     status: 'stable',
-    file: 'package.json',
+    file: 'packages/react/package.json',
     what: { id: 'Semua komponen sebagai komponen React.', en: 'Every component as a React component.' },
   },
   {

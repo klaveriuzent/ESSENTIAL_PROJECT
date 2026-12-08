@@ -2,7 +2,7 @@
 
 # ESSENTIAL UI
 
-**UI components for internal business apps: dashboards, master data, transaction forms, approvals and reports.**
+**A UI library for internal business apps: dashboards, master data, transaction forms, approvals and reports.**
 React, Web Components, Vue and Blazor, with the same look and the same component names.
 
 [Bahasa Indonesia](README.md) · **English**
@@ -49,9 +49,10 @@ React, Web Components, Vue and Blazor, with the same look and the same component
 
 ## Why ESSENTIAL UI
 
-- **Over 90 React components**: admin layout, navigation, data entry, tables, charts, and business workflow
-  components such as ApprovalFlow, ApprovalInbox, LineItems, TaxSummary, KanbanBoard and FlowDiagram.
-- **Not only React.** Web Components (`<eui-*>`) for plain HTML, ASP.NET Razor Pages / MVC, Angular, Vue, Svelte,
+- **Over 90 components**: admin layout, navigation, data entry, tables, charts, and business workflow
+  components such as ApprovalFlow, ApprovalInbox, LineItems, TaxSummary, KanbanBoard and FlowDiagram. The React
+  package has all of them; the other packages follow step by step (see the support matrix).
+- **One library, several platforms.** Besides the React package: Web Components (`<eui-*>`) for plain HTML, ASP.NET Razor Pages / MVC, Angular, Vue, Svelte,
   Laravel and Django, a typed Blazor package for .NET, and a Vue 3 package with `v-model`.
 - **Fully customizable.** `classNames` / `styles` per part, `data-slot` markers for your own CSS, per-component
   presets through `ConfigProvider`, and theme tokens for colors, corner radius and density.
@@ -66,7 +67,7 @@ the [Frameworks & Packages](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/f
 
 | Package | For | Registry | Version | Status |
 |---|---|---|---|---|
-| `@klaveriuzent/essential-ui` | React (and Preact through `preact/compat`): every component | npm (GitHub Packages) | 0.4.1 | Stable |
+| [`@klaveriuzent/essential-ui`](packages/react/README.md) | React (and Preact through `preact/compat`): every component | npm (GitHub Packages) | 0.4.1 | Stable |
 | `@klaveriuzent/essential-ui-core` | Framework-free core: theme, icons, locale texts, business logic | npm (GitHub Packages) | 0.4.1 | Stable |
 | [`@klaveriuzent/essential-ui-wc`](packages/wc/README.md) | Web Components `<eui-*>`: plain HTML, ASP.NET Razor Pages / MVC, Angular, Vue, Svelte, Laravel, Django, HTMX | npm (GitHub Packages) | 0.4.1 | New |
 | [`Klaveriuzent.EssentialUI.Blazor`](packages/blazor/README.md) | Blazor: typed Razor components (`EuiButton`, `EuiTable`, ...) | NuGet (GitHub Packages) | 0.4.1 | New |
@@ -227,9 +228,9 @@ npm run dev      # opens the docs in the browser
 |---|---|
 | `npm run dev` | Docs with live reload |
 | `npm run build` | Static docs build to `dist/` |
-| `npm run build:lib` | React library build to `lib/` (also writes the core types) |
+| `npm run build:lib` | React package build to `packages/react/lib/` and its types to `packages/react/types/` (written by tsc from the source; also the core types) |
 | `npm run build:wc` | Web Components build (types, bundle and CSS) in `packages/wc/` |
-| `npm run build:vue` | Builds the Web Components, then the Vue package types (`packages/vue/types/`) |
+| `npm run build:vue` | Builds the Web Components, then the Vue package and its types (`packages/vue/lib/`) |
 | `npm run test:blazor` | Builds the Web Components, then builds and tests the Blazor package |
 | `npm test` | Logic tests (`tests/*.test.js`) and render tests (React and Web Components) |
 | `npm run lint` | Checks the code with Oxlint |
@@ -257,12 +258,12 @@ Setup for other editors: the [Using with AI (MCP)](https://klaveriuzent.github.i
 
 ```
 src/
-├─ components/    one folder per React component; index.js holds every export
-├─ docs/          the docs site (demos/, guides/, pages.js, frameworks.js)
-├─ lib/           shared React helpers (overlay hooks, icon components, ...)
-└─ library.js     library build entry
+└─ docs/          the docs site (demos/, guides/, pages.js, frameworks.js)
 packages/
 ├─ core/          framework-free core (@klaveriuzent/essential-ui-core)
+├─ react/         React components (@klaveriuzent/essential-ui)
+│  └─ src/        components/ (one folder per component; index.ts holds every export),
+│                 lib/ (shared React helpers), library.js (build entry)
 ├─ wc/            Web Components <eui-*> (@klaveriuzent/essential-ui-wc)
 ├─ vue/           Vue 3 components over the Web Components (@klaveriuzent/essential-ui-vue)
 └─ blazor/        Blazor components (Klaveriuzent.EssentialUI.Blazor)
@@ -274,9 +275,9 @@ tests/            logic tests (*.test.js), render tests (render/, wc/), strict t
 
 - **New example:** add a file in `src/docs/demos/<component>/`, e.g. `03-new-example.jsx`, starting with a
   `title`, `title.en`, `description` and `description.en` comment. It shows up on the component's page.
-- **New component:** create it in `src/components/`, export it from `src/components/index.js`, add an entry
+- **New component:** create it in `packages/react/src/components/`, export it from `packages/react/src/components/index.ts`, add an entry
   (title, group, props table) in `src/docs/pages.js`, then add its demo folder.
-- **Logic worth testing:** put it in `packages/core/src` (JavaScript without JSX) and add `tests/<name>.test.js`.
+- **Logic worth testing:** put it in `packages/core/src` (TypeScript without JSX) and add `tests/<name>.test.js`.
 
 The full guide is on the [Getting Started](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/getting-started) page.
 

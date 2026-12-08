@@ -17,10 +17,10 @@ export function findPath<O extends CascaderOption>(options: O[] = [], values: re
   const out: O[] = [];
   let level: O[] | undefined = options;
   for (const v of values ?? []) {
-    const hit = level?.find((o) => o.value === v);
+    const hit: O | undefined = level?.find((o) => o.value === v);
     if (!hit) break;
     out.push(hit);
-    level = hit.children as O[] | undefined;
+    level = hit.children;
   }
   return out;
 }
@@ -29,7 +29,7 @@ export function findPath<O extends CascaderOption>(options: O[] = [], values: re
 export function columnsOf<O extends CascaderOption>(options: O[] = [], activePath: readonly unknown[] = []): O[][] {
   const cols: O[][] = [options];
   for (const o of findPath(options, activePath)) {
-    if (o.children?.length) cols.push(o.children as O[]);
+    if (o.children?.length) cols.push(o.children);
     else break;
   }
   return cols;
@@ -49,7 +49,7 @@ export function flattenPaths<O extends CascaderOption>(options: O[] = [], { chan
       const path = [...trail, o];
       const kids = (o.children?.length ?? 0) > 0;
       if (!kids || changeOnSelect) out.push(path);
-      if (kids) walk(o.children as O[], path);
+      if (kids) walk(o.children, path);
     }
   };
   walk(options, []);

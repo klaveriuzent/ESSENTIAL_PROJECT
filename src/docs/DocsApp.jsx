@@ -67,7 +67,7 @@ function usePageDemos(componentIds) {
 const prefetch = (p) => p.sections && loadDemosFor(p.sections.map((s) => s.id));
 
 /**
- * Demo cards drawn with the kit's own Skeleton while the demos load: the preview area and the toolbar
+ * Demo cards drawn with the library's own Skeleton while the demos load: the preview area and the toolbar
  * strip in the shape of the real card, so the page does not jump much and it is clear something comes.
  */
 function DemoPlaceholders({ count }) {

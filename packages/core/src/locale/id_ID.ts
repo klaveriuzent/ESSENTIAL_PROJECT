@@ -752,8 +752,31 @@ type LocalePart<T> = {
         : T[K];
 };
 
+type IdPack = typeof idID;
+
 /**
- * Shape of a locale pack: the components and keys of idID, all optional. en_US.ts is checked against
- * it (`satisfies`), which also gives its text functions their parameter types.
+ * Keys a component's texts carry besides its own texts: the texts of another component it passes on,
+ * or a setting. The packs leave them undefined (the other component's own texts apply).
  */
-export type LocalePack = LocalePart<typeof idID>;
+export interface LocaleLinks {
+  ApprovalInbox: {
+    /** Texts of the time-left badges (SlaBadge texts) */
+    sla?: LocalePart<IdPack['SlaBadge']>;
+    /** Texts inside the reject dialog (ReasonModal texts) */
+    reasonModal?: LocalePart<IdPack['ReasonModal']>;
+  };
+  Scheduler: {
+    /** Language of the dates, e.g. 'id-ID' (else locale.global.lang) */
+    lang?: string;
+  };
+}
+
+/** The texts of a component with its LocaleLinks keys typed as what they hold. */
+export type WithLocaleLinks<N extends string, T> = N extends keyof LocaleLinks ? Omit<T, keyof LocaleLinks[N]> & LocaleLinks[N] : T;
+
+/**
+ * Shape of a locale pack: the components and keys of idID, all optional (LocaleLinks keys typed as
+ * what they hold). en_US.ts is checked against it (`satisfies`), which also gives its text functions
+ * their parameter types.
+ */
+export type LocalePack = { [N in keyof IdPack]?: WithLocaleLinks<N, LocalePart<IdPack[N]>> };

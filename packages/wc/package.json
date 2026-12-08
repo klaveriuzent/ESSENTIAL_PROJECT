@@ -16,6 +16,7 @@
   "files": [
     "src",
     "lib",
+    "!lib/.build-stamp",
     "dist",
     "README.md",
     "LICENSE",

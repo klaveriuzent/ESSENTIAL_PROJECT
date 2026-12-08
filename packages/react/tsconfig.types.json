@@ -1,0 +1,13 @@
+{
+  // Type declarations of the React package: node scripts/build-react-types.mjs (part of npm run build:lib)
+  // writes them to types/ from the TypeScript source. types/index.d.ts is the package's "types" entry.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "outDir": "types",
+    "rootDir": "src"
+  },
+  "include": ["src/components/index.ts"]
+}

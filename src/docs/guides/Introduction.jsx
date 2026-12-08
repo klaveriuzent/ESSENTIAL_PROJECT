@@ -4,7 +4,7 @@ export default function Introduction() {
   return (
     <>
       <P>
-        <b>ESSENTIAL UI</b> is a set of React components I made for building internal web apps: dashboards, master data
+        <b>ESSENTIAL UI</b> is a UI library I made for building internal web apps: dashboards, master data
         pages, transaction forms, and reports. My goal is simple: a new app should not have to build its page shell,
         sidebar, header, and basic components from scratch.
       </P>
@@ -20,7 +20,7 @@ export default function Introduction() {
         The second reason is security. Attacks through npm packages keep growing: hijacked packages, look-alike fakes,
         or hidden dependencies that come along unnoticed. Every package brings others, and all of them need watching:
         are they safe, do they need an update? Since I work on many apps on my own, that watching takes a lot of time.
-        So I chose to write only the components I actually need myself, on top of React and Tailwind CSS, with no
+        So I chose to write only the components I actually need myself, on top of Tailwind CSS, with no
         large UI library.
       </P>
       <P>With all those patterns collected in one place:</P>
@@ -86,7 +86,7 @@ export default function Introduction() {
 
       <H2>Inspiration</H2>
       <P>
-        I don't use code from the libraries below. I wrote every component from scratch with React and Tailwind CSS,
+        I don't use code from the libraries below. I wrote every component from scratch with Tailwind CSS,
         but I took the ideas from them:
       </P>
       <Table
@@ -116,7 +116,8 @@ export default function Introduction() {
           <C>{'<Statistic title="PR" value={150} />'}</C>.
         </li>
         <li>
-          <b>Fewer packages, fewer surprises.</b> I only use React, Tailwind CSS, and Lucide icons; no Bootstrap,
+          <b>Fewer packages, fewer surprises.</b> The core package has no dependencies, and the other
+          packages only depend on the core and their own platform (React, Vue or .NET). No Bootstrap,
           jQuery, or large UI libraries. What I don't install, I don't have to audit. The remaining packages are
           large, widely watched projects, so a regular <C>npm audit</C> is enough for me. Fewer dependencies shrink
           the risk; they don't remove it.
@@ -149,10 +150,13 @@ export default function Introduction() {
       <Table
         head={['Technology', 'Version', 'Used for']}
         rows={[
-          ['React', '19', 'Building components'],
+          ['React', '19', 'React package'],
+          ['Vue', '3.5', 'Vue package'],
+          ['.NET', '8 / 10', 'Blazor package'],
+          ['TypeScript', '5.9', 'Types (strict mode) in the core, Web Components, Vue and React packages'],
           ['Vite', '8', 'Dev server and build'],
           ['Tailwind CSS', '4', 'Styling'],
-          ['Lucide', '1.x', 'Icons'],
+          ['Lucide', '1.x', 'Icon shapes'],
           ['Source Sans 3', '-', 'Font'],
         ]}
       />

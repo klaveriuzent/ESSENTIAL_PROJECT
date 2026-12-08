@@ -1,57 +1,31 @@
 {
-  "name": "@klaveriuzent/essential-ui",
+  "name": "essential-ui-project",
   "version": "0.4.1",
-  "description": "React component kit for business apps (purchasing, approvals) built on Tailwind CSS v4.",
+  "private": true,
+  "description": "ESSENTIAL UI, a UI library for business apps (purchasing, approvals) built on Tailwind CSS v4, for React, Web Components, Vue and Blazor. This is the project root (docs site, scripts, tests); the packages are in packages/.",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/klaveriuzent/ESSENTIAL_PROJECT.git"
   },
   "homepage": "https://klaveriuzent.github.io/ESSENTIAL_PROJECT/",
-  "publishConfig": {
-    "registry": "https://npm.pkg.github.com"
-  },
   "type": "module",
   "workspaces": [
     "packages/core",
+    "packages/react",
     "packages/wc",
     "packages/vue"
-  ],
-  "files": [
-    "lib",
-    "types",
-    "THIRD_PARTY_NOTICES.md"
-  ],
-  "module": "./lib/essential-ui.js",
-  "types": "./types/index.d.ts",
-  "exports": {
-    ".": {
-      "types": "./types/index.d.ts",
-      "default": "./lib/essential-ui.js"
-    },
-    "./style.css": "./lib/style.css",
-    "./tailwind.css": "./lib/tailwind.css",
-    "./theme.css": "./lib/theme.css",
-    "./*": {
-      "types": "./lib/*.d.ts",
-      "default": "./lib/*.js"
-    },
-    "./package.json": "./package.json"
-  },
-  "sideEffects": [
-    "*.css",
-    "./lib/essential-ui.js"
   ],
   "scripts": {
     "dev": "vite --open",
     "build:core": "node scripts/build-ts.mjs core",
     "build": "vite build",
-    "build:lib": "npm run build:core && vite build --config vite.lib.config.js",
+    "build:lib": "npm run build:core && node scripts/build-react-types.mjs && vite build --config packages/react/vite.config.js",
     "build:wc": "npm run build:core && node scripts/build-ts.mjs wc && node --experimental-strip-types --conditions=essential-ui-source --disable-warning=ExperimentalWarning scripts/wc-types.mjs && vite build --config vite.wc.config.js",
     "build:vue": "npm run build:wc && node scripts/build-ts.mjs vue && node --experimental-strip-types --conditions=essential-ui-source --disable-warning=ExperimentalWarning scripts/vue-types.mjs",
     "build:blazor": "npm run build:wc && node scripts/blazor-assets.mjs && dotnet build packages/blazor/src -c Release -m:1",
     "test:blazor": "npm run build:blazor && dotnet run --project packages/blazor/tests -c Release",
-    "pack:lib": "npm run build:lib && npm pack",
+    "pack:lib": "npm run build:lib && npm pack --workspace packages/react",
     "preview": "vite preview --open",
     "test": "npm run test:unit && npm run test:render",
     "test:unit": "node --experimental-strip-types --conditions=essential-ui-source --disable-warning=ExperimentalWarning --test \"tests/*.test.js\"",
@@ -62,19 +36,10 @@
     "visual": "node scripts/visual.mjs",
     "visual:update": "node scripts/visual.mjs --update",
     "a11y": "node scripts/a11y.mjs",
-    "gen:types": "node --experimental-strip-types --conditions=essential-ui-source --disable-warning=ExperimentalWarning scripts/gen-types.mjs",
     "gen:locale": "node --experimental-strip-types --conditions=essential-ui-source --disable-warning=ExperimentalWarning scripts/gen-locale-en.mjs"
-  },
-  "peerDependencies": {
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
   },
   "engines": {
     "node": "^22.13.0 || >=24.0.0"
-  },
-  "dependencies": {
-    "@fontsource-variable/source-sans-3": "^5.3.1",
-    "@klaveriuzent/essential-ui-core": "0.4.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

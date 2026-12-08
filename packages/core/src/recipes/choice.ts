@@ -1,5 +1,5 @@
 /*
- * Look of the kit's checkbox and radio box, shared by every framework layer: a styled native input
+ * Look of the library's checkbox and radio box, shared by every framework layer: a styled native input
  * (keyboard, forms and screen readers keep working) with the mark drawn on top. Checkbox: rounded
  * square, white check on the primary fill (a dash when indeterminate). Radio: the whole circle fills,
  * with a white dot. Used by Checkbox, Radio, the Table's selection column and Transfer.
