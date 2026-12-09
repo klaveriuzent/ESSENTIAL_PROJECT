@@ -81,7 +81,7 @@ export default function UsingWithAI() {
         For other projects (for example an app that uses the package), register it once for all projects with the full
         path to this repository:
       </P>
-      <CodeBlock>{`claude mcp add --scope user essential-ui -- node D:/path/to/ESSENTIAL_PROJECT/mcp/server.js`}</CodeBlock>
+      <CodeBlock>{`claude mcp add --scope user essential-ui -- node D:/path/to/ESSENTIAL_UI/mcp/server.js`}</CodeBlock>
 
       <H3>VS Code (GitHub Copilot, Agent mode)</H3>
       <P>
@@ -94,7 +94,7 @@ export default function UsingWithAI() {
     "essential-ui": {
       "type": "stdio",
       "command": "node",
-      "args": ["D:/path/to/ESSENTIAL_PROJECT/mcp/server.js"]
+      "args": ["D:/path/to/ESSENTIAL_UI/mcp/server.js"]
     }
   }
 }`}</CodeBlock>
@@ -104,14 +104,14 @@ export default function UsingWithAI() {
         OpenAI's Codex (the CLI, the VS Code extension, and the ChatGPT desktop app) reads local MCP servers from one
         shared file, <C>~/.codex/config.toml</C>. Register it once from a terminal:
       </P>
-      <CodeBlock>{`codex mcp add essential-ui -- node D:/path/to/ESSENTIAL_PROJECT/mcp/server.js
+      <CodeBlock>{`codex mcp add essential-ui -- node D:/path/to/ESSENTIAL_UI/mcp/server.js
 codex mcp list   # check that the server is registered`}</CodeBlock>
       <P>
         Or write it in <C>~/.codex/config.toml</C> yourself. The format is TOML, not JSON:
       </P>
       <CodeBlock>{`[mcp_servers.essential-ui]
 command = "node"
-args = ["D:/path/to/ESSENTIAL_PROJECT/mcp/server.js"]`}</CodeBlock>
+args = ["D:/path/to/ESSENTIAL_UI/mcp/server.js"]`}</CodeBlock>
       <Note type="warning" title="ChatGPT in the browser (chatgpt.com)">
         MCP connectors in the web version of ChatGPT (Settings → Apps &amp; Connectors, Developer mode) can only call
         servers reachable over the internet (HTTPS), while this server runs locally on your own computer. For ChatGPT,
@@ -127,12 +127,12 @@ args = ["D:/path/to/ESSENTIAL_PROJECT/mcp/server.js"]`}</CodeBlock>
   "mcpServers": {
     "essential-ui": {
       "command": "node",
-      "args": ["D:/path/to/ESSENTIAL_PROJECT/mcp/server.js"]
+      "args": ["D:/path/to/ESSENTIAL_UI/mcp/server.js"]
     }
   }
 }`}</CodeBlock>
       <Note type="info" title="Paths on Windows">
-        Replace <C>D:/path/to/ESSENTIAL_PROJECT</C> with where the repository is on your computer. Forward slashes (
+        Replace <C>D:/path/to/ESSENTIAL_UI</C> with where the repository is on your computer. Forward slashes (
         <C>/</C>) work on Windows; if you use backslashes in a JSON file, double them (<C>\\</C>).
       </Note>
 

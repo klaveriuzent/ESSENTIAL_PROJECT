@@ -1,13 +1,13 @@
 # @klaveriuzent/essential-ui-wc
 
-[ESSENTIAL UI](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/) as **Web Components**: plain custom
+[ESSENTIAL UI](https://klaveriuzent.github.io/ESSENTIAL_UI/) as **Web Components**: plain custom
 elements (`<eui-button>`, `<eui-table>`, ...) without a framework, for business apps such as purchasing and
 approvals. They look and behave like the React components, with the same prop names, part names and theme.
 
 Use them in plain HTML, server-rendered pages (ASP.NET Razor Pages / MVC, Laravel Blade, Django, PHP),
 HTMX / Alpine.js, Angular, Vue, Svelte, Solid or Qwik. Blazor apps get typed wrappers in
 `Klaveriuzent.EssentialUI.Blazor`. Per-framework setup and examples:
-[Frameworks & Packages](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/frameworks).
+[Frameworks & Packages](https://klaveriuzent.github.io/ESSENTIAL_UI/#/frameworks).
 
 - **Light DOM, no shadow root**: your Tailwind classes, `classNames` and `data-slot` selectors reach every part.
 - **Real form fields inside**: `<eui-input name>`, `<eui-select name>`, the date pickers post with a plain `<form>`.

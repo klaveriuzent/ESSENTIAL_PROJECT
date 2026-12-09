@@ -1,6 +1,6 @@
 # @klaveriuzent/essential-ui-core
 
-The framework-free core of [ESSENTIAL UI](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/): everything
+The framework-free core of [ESSENTIAL UI](https://klaveriuzent.github.io/ESSENTIAL_UI/): everything
 that does not depend on a UI framework, as plain ES modules with **no dependencies**.
 
 - **Theme:** `theme.css` (color, radius and spacing tokens, dark mode) and `tailwind.css` for Tailwind v4 apps

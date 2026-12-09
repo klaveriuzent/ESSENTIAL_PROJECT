@@ -400,9 +400,9 @@ assistants.
 ### Fixed
 - Priority 1–3 UI bugs from the component audit; keyboard and screen reader improvements.
 
-[Unreleased]: https://github.com/klaveriuzent/ESSENTIAL_PROJECT/compare/v0.5.0...HEAD
-[0.5.0]: https://github.com/klaveriuzent/ESSENTIAL_PROJECT/compare/v0.4.0...v0.5.0
-[0.4.0]: https://github.com/klaveriuzent/ESSENTIAL_PROJECT/releases/tag/v0.4.0
-[0.3.0]: https://github.com/klaveriuzent/ESSENTIAL_PROJECT/releases/tag/v0.3.0
-[0.2.0]: https://github.com/klaveriuzent/ESSENTIAL_PROJECT/releases/tag/v0.2.0
-[0.1.0]: https://github.com/klaveriuzent/ESSENTIAL_PROJECT/releases/tag/v0.1.0
+[Unreleased]: https://github.com/klaveriuzent/ESSENTIAL_UI/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/klaveriuzent/ESSENTIAL_UI/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/klaveriuzent/ESSENTIAL_UI/releases/tag/v0.4.0
+[0.3.0]: https://github.com/klaveriuzent/ESSENTIAL_UI/releases/tag/v0.3.0
+[0.2.0]: https://github.com/klaveriuzent/ESSENTIAL_UI/releases/tag/v0.2.0
+[0.1.0]: https://github.com/klaveriuzent/ESSENTIAL_UI/releases/tag/v0.1.0

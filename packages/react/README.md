@@ -1,6 +1,6 @@
 # @klaveriuzent/essential-ui
 
-[ESSENTIAL UI](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/) for **React**: more than 90 components for
+[ESSENTIAL UI](https://klaveriuzent.github.io/ESSENTIAL_UI/) for **React**: more than 90 components for
 business apps such as purchasing, approvals and dashboards (Table, Form, Select, DatePicker, ApprovalFlow,
 LineItems, TaxSummary, charts, ...), built on Tailwind CSS v4.
 
@@ -70,8 +70,8 @@ import { ConfigProvider, enUS } from '@klaveriuzent/essential-ui';
 ## Docs
 
 Every component, with live examples and its API table:
-[klaveriuzent.github.io/ESSENTIAL_PROJECT](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/).
-Changes per version: [CHANGELOG.md](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/blob/main/CHANGELOG.md).
+[klaveriuzent.github.io/ESSENTIAL_UI](https://klaveriuzent.github.io/ESSENTIAL_UI/).
+Changes per version: [CHANGELOG.md](https://github.com/klaveriuzent/ESSENTIAL_UI/blob/main/CHANGELOG.md).
 
 ## License
 

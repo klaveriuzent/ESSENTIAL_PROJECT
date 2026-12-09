@@ -9,7 +9,7 @@ publishes it to GitHub Packages.
 | Workflow | When | What |
 |---|---|---|
 | [CI](.github/workflows/ci.yml) | push and pull request to `main` | `npm ci`, lint, unit and render tests (including server rendering and StrictMode of every demo), docs build, package builds, bundle size budgets (`npm run size`), package smoke test (`npm run smoke`). A second job runs `npm run a11y` in headless Chrome and fails on any accessibility error. |
-| [Docs site](.github/workflows/pages.yml) | push to `main`, or by hand | builds the docs with `DOCS_BASE=/ESSENTIAL_PROJECT/` and deploys to GitHub Pages: https://klaveriuzent.github.io/ESSENTIAL_PROJECT/ |
+| [Docs site](.github/workflows/pages.yml) | push to `main`, or by hand | builds the docs with `DOCS_BASE=/ESSENTIAL_UI/` and deploys to GitHub Pages: https://klaveriuzent.github.io/ESSENTIAL_UI/ |
 | [Release](.github/workflows/release.yml) | a pushed tag `v*` | lint, tests, package builds, package smoke test, checks the tag equals every package version, publishes `@klaveriuzent/essential-ui-core`, `@klaveriuzent/essential-ui-wc`, `@klaveriuzent/essential-ui-vue`, `@klaveriuzent/essential-ui` (React, from `packages/react`) and `Klaveriuzent.EssentialUI.Blazor` to GitHub Packages, creates the GitHub Release page from `CHANGELOG.md` |
 
 The screenshot check (`npm run visual`) does not run on CI: its baselines in `tests/visual/` are
@@ -31,11 +31,11 @@ The docs build reads its public path from `DOCS_BASE` (default `/`). To try the 
 locally:
 
 ```bash
-DOCS_BASE=/ESSENTIAL_PROJECT/ npm run build
-npx vite preview --base /ESSENTIAL_PROJECT/      # open http://localhost:4173/ESSENTIAL_PROJECT/
+DOCS_BASE=/ESSENTIAL_UI/ npm run build
+npx vite preview --base /ESSENTIAL_UI/      # open http://localhost:4173/ESSENTIAL_UI/
 ```
 
-(In Git Bash on Windows, prefix with `MSYS_NO_PATHCONV=1`, or the shell rewrites `/ESSENTIAL_PROJECT/`
+(In Git Bash on Windows, prefix with `MSYS_NO_PATHCONV=1`, or the shell rewrites `/ESSENTIAL_UI/`
 into a Windows path.)
 
 ## Package settings
@@ -45,7 +45,7 @@ into a Windows path.)
   (`package.json` at the top) is private and never published.
 - **License:** MIT (`LICENSE` file and the `"license"` field).
 - **Registry:** `"publishConfig": { "registry": "https://npm.pkg.github.com" }`, with a
-  `"repository"` field pointing at https://github.com/klaveriuzent/ESSENTIAL_PROJECT.
+  `"repository"` field pointing at https://github.com/klaveriuzent/ESSENTIAL_UI.
 - **Installing:** even for a public repo, installing from GitHub Packages needs a GitHub token with
   `read:packages`. Apps add this to their `.npmrc`:
   ```

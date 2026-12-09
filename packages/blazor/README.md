@@ -1,6 +1,6 @@
 # Klaveriuzent.EssentialUI.Blazor
 
-[ESSENTIAL UI](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/) for Blazor: typed Razor components for
+[ESSENTIAL UI](https://klaveriuzent.github.io/ESSENTIAL_UI/) for Blazor: typed Razor components for
 business apps (purchasing, approvals, monitoring). They render the ESSENTIAL UI Web Components
 (`<eui-*>`), so they look and behave exactly like the React and plain-HTML versions.
 

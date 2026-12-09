@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  // Public path of the docs site: '/' locally, e.g. DOCS_BASE=/ESSENTIAL_PROJECT/ for a project page.
+  // Public path of the docs site: '/' locally, e.g. DOCS_BASE=/ESSENTIAL_UI/ for a project page.
   base: process.env.DOCS_BASE || '/',
   plugins: [react(), tailwindcss()],
   resolve: {

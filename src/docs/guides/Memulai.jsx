@@ -208,7 +208,7 @@ export default function Dashboard() {
           <C>package.json</C>, jadi tidak bergantung pada registry npm publik:
         </li>
       </OL>
-      <CodeBlock>{`npm install ../ESSENTIAL_PROJECT/klaveriuzent-essential-ui-${pkg.version}.tgz`}</CodeBlock>
+      <CodeBlock>{`npm install ../ESSENTIAL_UI/klaveriuzent-essential-ui-${pkg.version}.tgz`}</CodeBlock>
       <OL>
         <li value={3}>Pilih cara memuat CSS sesuai aplikasinya:</li>
       </OL>
@@ -236,7 +236,7 @@ export default function Dashboard() {
       <CodeBlock>{`import { Button, Card, Table } from '@klaveriuzent/essential-ui';`}</CodeBlock>
       <Note type="info" title="Memperbarui versi">
         Naikkan <C>version</C> di <C>packages/react/package.json</C>, jalankan lagi <C>npm run pack:lib</C>, lalu pasang
-        file <C>.tgz</C> yang baru di aplikasi. Hindari <C>npm install ../ESSENTIAL_PROJECT</C> (symlink), karena
+        file <C>.tgz</C> yang baru di aplikasi. Hindari <C>npm install ../ESSENTIAL_UI</C> (symlink), karena
         aplikasi bisa memuat dua salinan React dan komponen ber-hook akan error.
       </Note>
 

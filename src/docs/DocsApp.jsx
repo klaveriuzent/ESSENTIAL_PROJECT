@@ -24,7 +24,7 @@ const UI = {
   changelog: { id: 'Catatan perubahan', en: 'Changelog' },
 };
 
-const REPO_URL = 'https://github.com/klaveriuzent/ESSENTIAL_PROJECT';
+const REPO_URL = 'https://github.com/klaveriuzent/ESSENTIAL_UI';
 
 /** The current page lives in the URL hash (#/button) so it survives refresh and can be shared. */
 function useRoute() {

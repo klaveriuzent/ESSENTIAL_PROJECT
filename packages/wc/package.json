@@ -5,10 +5,10 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/klaveriuzent/ESSENTIAL_PROJECT.git",
+    "url": "git+https://github.com/klaveriuzent/ESSENTIAL_UI.git",
     "directory": "packages/wc"
   },
-  "homepage": "https://klaveriuzent.github.io/ESSENTIAL_PROJECT/",
+  "homepage": "https://klaveriuzent.github.io/ESSENTIAL_UI/",
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
   },

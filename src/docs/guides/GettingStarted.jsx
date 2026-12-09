@@ -207,7 +207,7 @@ export default function Dashboard() {
           <C>package.json</C>, so it does not depend on the public npm registry:
         </li>
       </OL>
-      <CodeBlock>{`npm install ../ESSENTIAL_PROJECT/klaveriuzent-essential-ui-${pkg.version}.tgz`}</CodeBlock>
+      <CodeBlock>{`npm install ../ESSENTIAL_UI/klaveriuzent-essential-ui-${pkg.version}.tgz`}</CodeBlock>
       <OL>
         <li value={3}>Load the CSS in the way that fits the app:</li>
       </OL>
@@ -235,7 +235,7 @@ export default function Dashboard() {
       <CodeBlock>{`import { Button, Card, Table } from '@klaveriuzent/essential-ui';`}</CodeBlock>
       <Note type="info" title="Updating the version">
         Raise <C>version</C> in <C>packages/react/package.json</C>, run <C>npm run pack:lib</C> again, then install the
-        new <C>.tgz</C> file in the app. Avoid <C>npm install ../ESSENTIAL_PROJECT</C> (a symlink): the app can end up
+        new <C>.tgz</C> file in the app. Avoid <C>npm install ../ESSENTIAL_UI</C> (a symlink): the app can end up
         loading two copies of React, and components with hooks will throw errors.
       </Note>
 

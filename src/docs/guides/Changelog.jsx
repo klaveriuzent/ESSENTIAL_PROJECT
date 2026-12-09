@@ -9,7 +9,7 @@ import { useLang } from '../i18n.jsx';
 import { parseChangelog, inlineTokens } from './changelogParse.js';
 import { A, C, H2, P } from './ui.jsx';
 
-const RELEASES_URL = 'https://github.com/klaveriuzent/ESSENTIAL_PROJECT/releases';
+const RELEASES_URL = 'https://github.com/klaveriuzent/ESSENTIAL_UI/releases';
 const releases = parseChangelog(changelogText);
 
 const TYPE_COLOR = { Added: 'success', Security: 'error', Changed: 'processing', Fixed: 'warning', Deprecated: 'default', Removed: 'default' };

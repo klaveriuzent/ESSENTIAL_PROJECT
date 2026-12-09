@@ -7,22 +7,22 @@ React, Web Components, Vue and Blazor, with the same look and the same component
 
 [Bahasa Indonesia](README.md) · **English**
 
-### [📘 Open the online docs →](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/)
+### [📘 Open the online docs →](https://klaveriuzent.github.io/ESSENTIAL_UI/)
 
-[![Docs](https://img.shields.io/badge/Docs-open%20site-0d6efd?style=for-the-badge&logo=readthedocs&logoColor=white)](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/)
-[![Frameworks & Packages](https://img.shields.io/badge/Frameworks%20%26%20Packages-pick%20a%20package-198754?style=for-the-badge)](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/frameworks)
-[![Changelog](https://img.shields.io/badge/Changelog-view-6f42c1?style=for-the-badge)](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/changelog)
+[![Docs](https://img.shields.io/badge/Docs-open%20site-0d6efd?style=for-the-badge&logo=readthedocs&logoColor=white)](https://klaveriuzent.github.io/ESSENTIAL_UI/)
+[![Frameworks & Packages](https://img.shields.io/badge/Frameworks%20%26%20Packages-pick%20a%20package-198754?style=for-the-badge)](https://klaveriuzent.github.io/ESSENTIAL_UI/#/frameworks)
+[![Changelog](https://img.shields.io/badge/Changelog-view-6f42c1?style=for-the-badge)](https://klaveriuzent.github.io/ESSENTIAL_UI/#/changelog)
 
-[![CI](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/actions/workflows/ci.yml/badge.svg)](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/actions/workflows/ci.yml)
-[![Docs site](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/actions/workflows/pages.yml/badge.svg)](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/actions/workflows/pages.yml)
-[![Release](https://img.shields.io/github/v/release/klaveriuzent/ESSENTIAL_PROJECT?color=0d6efd)](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/releases)
-[![License](https://img.shields.io/github/license/klaveriuzent/ESSENTIAL_PROJECT)](LICENSE)
+[![CI](https://github.com/klaveriuzent/ESSENTIAL_UI/actions/workflows/ci.yml/badge.svg)](https://github.com/klaveriuzent/ESSENTIAL_UI/actions/workflows/ci.yml)
+[![Docs site](https://github.com/klaveriuzent/ESSENTIAL_UI/actions/workflows/pages.yml/badge.svg)](https://github.com/klaveriuzent/ESSENTIAL_UI/actions/workflows/pages.yml)
+[![Release](https://img.shields.io/github/v/release/klaveriuzent/ESSENTIAL_UI?color=0d6efd)](https://github.com/klaveriuzent/ESSENTIAL_UI/releases)
+[![License](https://img.shields.io/github/license/klaveriuzent/ESSENTIAL_UI)](LICENSE)
 
-[![Last commit](https://img.shields.io/github/last-commit/klaveriuzent/ESSENTIAL_PROJECT)](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/commits/main)
-[![Commit activity](https://img.shields.io/github/commit-activity/m/klaveriuzent/ESSENTIAL_PROJECT)](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/pulse)
-[![Open issues](https://img.shields.io/github/issues/klaveriuzent/ESSENTIAL_PROJECT)](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/issues)
-[![Open PRs](https://img.shields.io/github/issues-pr/klaveriuzent/ESSENTIAL_PROJECT)](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/pulls)
-[![Code size](https://img.shields.io/github/languages/code-size/klaveriuzent/ESSENTIAL_PROJECT)](https://github.com/klaveriuzent/ESSENTIAL_PROJECT)
+[![Last commit](https://img.shields.io/github/last-commit/klaveriuzent/ESSENTIAL_UI)](https://github.com/klaveriuzent/ESSENTIAL_UI/commits/main)
+[![Commit activity](https://img.shields.io/github/commit-activity/m/klaveriuzent/ESSENTIAL_UI)](https://github.com/klaveriuzent/ESSENTIAL_UI/pulse)
+[![Open issues](https://img.shields.io/github/issues/klaveriuzent/ESSENTIAL_UI)](https://github.com/klaveriuzent/ESSENTIAL_UI/issues)
+[![Open PRs](https://img.shields.io/github/issues-pr/klaveriuzent/ESSENTIAL_UI)](https://github.com/klaveriuzent/ESSENTIAL_UI/pulls)
+[![Code size](https://img.shields.io/github/languages/code-size/klaveriuzent/ESSENTIAL_UI)](https://github.com/klaveriuzent/ESSENTIAL_UI)
 
 ![Node](https://img.shields.io/badge/Node-22.13%2B-339933?logo=nodedotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=black)
@@ -39,13 +39,13 @@ React, Web Components, Vue and Blazor, with the same look and the same component
 
 | | |
 |---|---|
-| 📘 **Docs** | https://klaveriuzent.github.io/ESSENTIAL_PROJECT/ |
-| 🧭 **Which package for my framework?** | [Frameworks & Packages](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/frameworks) |
-| 🚀 **Get started** | [Getting Started](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/getting-started) |
-| 📝 **Changelog** | [In the docs](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/changelog) · [CHANGELOG.md](CHANGELOG.md) · [GitHub releases](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/releases) |
-| 🤖 **Use with an AI assistant** | [MCP server](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/ai-mcp) |
-| 📦 **Published packages** | [GitHub Packages](https://github.com/klaveriuzent?tab=packages&repo_name=ESSENTIAL_PROJECT) |
-| ✅ **Build and release status** | [GitHub Actions](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/actions) |
+| 📘 **Docs** | https://klaveriuzent.github.io/ESSENTIAL_UI/ |
+| 🧭 **Which package for my framework?** | [Frameworks & Packages](https://klaveriuzent.github.io/ESSENTIAL_UI/#/frameworks) |
+| 🚀 **Get started** | [Getting Started](https://klaveriuzent.github.io/ESSENTIAL_UI/#/getting-started) |
+| 📝 **Changelog** | [In the docs](https://klaveriuzent.github.io/ESSENTIAL_UI/#/changelog) · [CHANGELOG.md](CHANGELOG.md) · [GitHub releases](https://github.com/klaveriuzent/ESSENTIAL_UI/releases) |
+| 🤖 **Use with an AI assistant** | [MCP server](https://klaveriuzent.github.io/ESSENTIAL_UI/#/ai-mcp) |
+| 📦 **Published packages** | [GitHub Packages](https://github.com/klaveriuzent?tab=packages&repo_name=ESSENTIAL_UI) |
+| ✅ **Build and release status** | [GitHub Actions](https://github.com/klaveriuzent/ESSENTIAL_UI/actions) |
 
 ## Why ESSENTIAL UI
 
@@ -63,7 +63,7 @@ React, Web Components, Vue and Blazor, with the same look and the same component
 ## Packages
 
 All packages share one version number. Details, examples per framework and the support of each component are on
-the [Frameworks & Packages](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/frameworks) page.
+the [Frameworks & Packages](https://klaveriuzent.github.io/ESSENTIAL_UI/#/frameworks) page.
 
 | Package | For | Registry | Version | Status |
 |---|---|---|---|---|
@@ -202,7 +202,7 @@ released, use the Web Components directly as below. Details in the [Vue README](
 Install `@klaveriuzent/essential-ui-wc`, allow custom elements (Angular: `CUSTOM_ELEMENTS_SCHEMA`, Vue:
 `compilerOptions.isCustomElement`), then use `<eui-*>` like any element. Data goes through properties, events are
 `CustomEvent`s with a `detail`. Full examples per framework are on
-[Frameworks & Packages](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/frameworks).
+[Frameworks & Packages](https://klaveriuzent.github.io/ESSENTIAL_UI/#/frameworks).
 
 </details>
 
@@ -257,7 +257,7 @@ matching package.
 - **VS Code:** fill `.vscode/mcp.json` with an `essential-ui` server (`"command": "node"`, `"args": ["mcp/server.js"]`) or use the **MCP: Add Server** command.
 - **ChatGPT (Codex):** `codex mcp add essential-ui -- node <repo-path>/mcp/server.js`
 
-Setup for other editors: the [Using with AI (MCP)](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/ai-mcp) page.
+Setup for other editors: the [Using with AI (MCP)](https://klaveriuzent.github.io/ESSENTIAL_UI/#/ai-mcp) page.
 
 ## Folder structure
 
@@ -302,16 +302,16 @@ tests/            run-render.mjs + setup-render.js: run and set up the render te
   (title, group, props table) in `src/docs/pages.js`, then add its demo folder.
 - **Logic worth testing:** put it in `packages/core/src` (TypeScript without JSX) and add `tests/core/<name>.test.js`.
 
-The full guide is on the [Getting Started](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/getting-started) page.
+The full guide is on the [Getting Started](https://klaveriuzent.github.io/ESSENTIAL_UI/#/getting-started) page.
 
 ## Security
 
 Found a vulnerability? Please don't open a public issue; report it through
-[Security advisories](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/security/advisories/new) in this repository.
+[Security advisories](https://github.com/klaveriuzent/ESSENTIAL_UI/security/advisories/new) in this repository.
 
 ## Star history
 
-[![Star history](https://api.star-history.com/svg?repos=klaveriuzent/ESSENTIAL_PROJECT&type=Date)](https://star-history.com/#klaveriuzent/ESSENTIAL_PROJECT&Date)
+[![Star history](https://api.star-history.com/svg?repos=klaveriuzent/ESSENTIAL_UI&type=Date)](https://star-history.com/#klaveriuzent/ESSENTIAL_UI&Date)
 
 ## Credits
 

@@ -6,9 +6,9 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/klaveriuzent/ESSENTIAL_PROJECT.git"
+    "url": "git+https://github.com/klaveriuzent/ESSENTIAL_UI.git"
   },
-  "homepage": "https://klaveriuzent.github.io/ESSENTIAL_PROJECT/",
+  "homepage": "https://klaveriuzent.github.io/ESSENTIAL_UI/",
   "type": "module",
   "workspaces": [
     "packages/core",

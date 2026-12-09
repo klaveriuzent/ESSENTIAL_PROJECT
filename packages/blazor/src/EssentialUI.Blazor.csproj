@@ -23,8 +23,8 @@
     <Authors>klaveriuzent</Authors>
     <Description>ESSENTIAL UI for Blazor: typed Razor components (EuiButton, EuiConfigProvider, ...) over the ESSENTIAL UI Web Components, for business apps such as purchasing and approvals. Works with static SSR, Server, WebAssembly and Auto render modes.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageProjectUrl>https://klaveriuzent.github.io/ESSENTIAL_PROJECT/</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/klaveriuzent/ESSENTIAL_PROJECT</RepositoryUrl>
+    <PackageProjectUrl>https://klaveriuzent.github.io/ESSENTIAL_UI/</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/klaveriuzent/ESSENTIAL_UI</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>blazor;components;web-components;ui;business</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>

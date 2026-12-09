@@ -7,22 +7,22 @@ React, Web Components, Vue, dan Blazor, dengan tampilan dan nama komponen yang s
 
 **Bahasa Indonesia** · [English](README.en.md)
 
-### [📘 Buka dokumentasi online →](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/)
+### [📘 Buka dokumentasi online →](https://klaveriuzent.github.io/ESSENTIAL_UI/)
 
-[![Dokumentasi](https://img.shields.io/badge/Dokumentasi-buka%20situs-0d6efd?style=for-the-badge&logo=readthedocs&logoColor=white)](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/)
-[![Framework & Paket](https://img.shields.io/badge/Framework%20%26%20Paket-pilih%20paket-198754?style=for-the-badge)](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/frameworks)
-[![Catatan perubahan](https://img.shields.io/badge/Catatan%20perubahan-lihat-6f42c1?style=for-the-badge)](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/changelog)
+[![Dokumentasi](https://img.shields.io/badge/Dokumentasi-buka%20situs-0d6efd?style=for-the-badge&logo=readthedocs&logoColor=white)](https://klaveriuzent.github.io/ESSENTIAL_UI/)
+[![Framework & Paket](https://img.shields.io/badge/Framework%20%26%20Paket-pilih%20paket-198754?style=for-the-badge)](https://klaveriuzent.github.io/ESSENTIAL_UI/#/frameworks)
+[![Catatan perubahan](https://img.shields.io/badge/Catatan%20perubahan-lihat-6f42c1?style=for-the-badge)](https://klaveriuzent.github.io/ESSENTIAL_UI/#/changelog)
 
-[![CI](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/actions/workflows/ci.yml/badge.svg)](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/actions/workflows/ci.yml)
-[![Docs site](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/actions/workflows/pages.yml/badge.svg)](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/actions/workflows/pages.yml)
-[![Rilis](https://img.shields.io/github/v/release/klaveriuzent/ESSENTIAL_PROJECT?label=rilis&color=0d6efd)](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/releases)
-[![Lisensi](https://img.shields.io/github/license/klaveriuzent/ESSENTIAL_PROJECT?label=lisensi)](LICENSE)
+[![CI](https://github.com/klaveriuzent/ESSENTIAL_UI/actions/workflows/ci.yml/badge.svg)](https://github.com/klaveriuzent/ESSENTIAL_UI/actions/workflows/ci.yml)
+[![Docs site](https://github.com/klaveriuzent/ESSENTIAL_UI/actions/workflows/pages.yml/badge.svg)](https://github.com/klaveriuzent/ESSENTIAL_UI/actions/workflows/pages.yml)
+[![Rilis](https://img.shields.io/github/v/release/klaveriuzent/ESSENTIAL_UI?label=rilis&color=0d6efd)](https://github.com/klaveriuzent/ESSENTIAL_UI/releases)
+[![Lisensi](https://img.shields.io/github/license/klaveriuzent/ESSENTIAL_UI?label=lisensi)](LICENSE)
 
-[![Commit terakhir](https://img.shields.io/github/last-commit/klaveriuzent/ESSENTIAL_PROJECT?label=commit%20terakhir)](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/commits/main)
-[![Aktivitas commit](https://img.shields.io/github/commit-activity/m/klaveriuzent/ESSENTIAL_PROJECT?label=commit%2Fbulan)](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/pulse)
-[![Issue terbuka](https://img.shields.io/github/issues/klaveriuzent/ESSENTIAL_PROJECT?label=issue)](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/issues)
-[![PR terbuka](https://img.shields.io/github/issues-pr/klaveriuzent/ESSENTIAL_PROJECT?label=PR)](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/pulls)
-[![Ukuran kode](https://img.shields.io/github/languages/code-size/klaveriuzent/ESSENTIAL_PROJECT?label=ukuran%20kode)](https://github.com/klaveriuzent/ESSENTIAL_PROJECT)
+[![Commit terakhir](https://img.shields.io/github/last-commit/klaveriuzent/ESSENTIAL_UI?label=commit%20terakhir)](https://github.com/klaveriuzent/ESSENTIAL_UI/commits/main)
+[![Aktivitas commit](https://img.shields.io/github/commit-activity/m/klaveriuzent/ESSENTIAL_UI?label=commit%2Fbulan)](https://github.com/klaveriuzent/ESSENTIAL_UI/pulse)
+[![Issue terbuka](https://img.shields.io/github/issues/klaveriuzent/ESSENTIAL_UI?label=issue)](https://github.com/klaveriuzent/ESSENTIAL_UI/issues)
+[![PR terbuka](https://img.shields.io/github/issues-pr/klaveriuzent/ESSENTIAL_UI?label=PR)](https://github.com/klaveriuzent/ESSENTIAL_UI/pulls)
+[![Ukuran kode](https://img.shields.io/github/languages/code-size/klaveriuzent/ESSENTIAL_UI?label=ukuran%20kode)](https://github.com/klaveriuzent/ESSENTIAL_UI)
 
 ![Node](https://img.shields.io/badge/Node-22.13%2B-339933?logo=nodedotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=black)
@@ -39,13 +39,13 @@ React, Web Components, Vue, dan Blazor, dengan tampilan dan nama komponen yang s
 
 | | |
 |---|---|
-| 📘 **Dokumentasi** | https://klaveriuzent.github.io/ESSENTIAL_PROJECT/ |
-| 🧭 **Paket mana untuk framework saya?** | [Framework & Paket](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/frameworks) |
-| 🚀 **Mulai memakai** | [Memulai](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/getting-started) |
-| 📝 **Catatan perubahan** | [Di dokumentasi](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/changelog) · [CHANGELOG.md](CHANGELOG.md) · [Rilis di GitHub](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/releases) |
-| 🤖 **Pakai dengan asisten AI** | [Server MCP](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/ai-mcp) |
-| 📦 **Paket yang sudah terbit** | [GitHub Packages](https://github.com/klaveriuzent?tab=packages&repo_name=ESSENTIAL_PROJECT) |
-| ✅ **Status build dan rilis** | [GitHub Actions](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/actions) |
+| 📘 **Dokumentasi** | https://klaveriuzent.github.io/ESSENTIAL_UI/ |
+| 🧭 **Paket mana untuk framework saya?** | [Framework & Paket](https://klaveriuzent.github.io/ESSENTIAL_UI/#/frameworks) |
+| 🚀 **Mulai memakai** | [Memulai](https://klaveriuzent.github.io/ESSENTIAL_UI/#/getting-started) |
+| 📝 **Catatan perubahan** | [Di dokumentasi](https://klaveriuzent.github.io/ESSENTIAL_UI/#/changelog) · [CHANGELOG.md](CHANGELOG.md) · [Rilis di GitHub](https://github.com/klaveriuzent/ESSENTIAL_UI/releases) |
+| 🤖 **Pakai dengan asisten AI** | [Server MCP](https://klaveriuzent.github.io/ESSENTIAL_UI/#/ai-mcp) |
+| 📦 **Paket yang sudah terbit** | [GitHub Packages](https://github.com/klaveriuzent?tab=packages&repo_name=ESSENTIAL_UI) |
+| ✅ **Status build dan rilis** | [GitHub Actions](https://github.com/klaveriuzent/ESSENTIAL_UI/actions) |
 
 ## Kenapa ESSENTIAL UI
 
@@ -63,7 +63,7 @@ React, Web Components, Vue, dan Blazor, dengan tampilan dan nama komponen yang s
 ## Paket
 
 Semua paket memakai nomor versi yang sama. Detail, contoh per framework, dan dukungan tiap komponen ada di
-halaman [Framework & Paket](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/frameworks).
+halaman [Framework & Paket](https://klaveriuzent.github.io/ESSENTIAL_UI/#/frameworks).
 
 | Paket | Untuk | Registry | Versi | Status |
 |---|---|---|---|---|
@@ -203,7 +203,7 @@ Components langsung seperti di bawah. Detail ada di [README Vue](packages/vue/RE
 Pasang `@klaveriuzent/essential-ui-wc`, izinkan custom element (Angular: `CUSTOM_ELEMENTS_SCHEMA`, Vue:
 `compilerOptions.isCustomElement`), lalu pakai `<eui-*>` seperti elemen biasa. Data lewat properti, event lewat
 `CustomEvent` dengan `detail`. Contoh lengkap per framework ada di
-[Framework & Paket](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/frameworks).
+[Framework & Paket](https://klaveriuzent.github.io/ESSENTIAL_UI/#/frameworks).
 
 </details>
 
@@ -258,7 +258,7 @@ memakai paket yang sesuai.
 - **VS Code:** isi `.vscode/mcp.json` dengan server `essential-ui` (`"command": "node"`, `"args": ["mcp/server.js"]`) atau pakai perintah **MCP: Add Server**.
 - **ChatGPT (Codex):** `codex mcp add essential-ui -- node <path-repo>/mcp/server.js`
 
-Cara memasang untuk editor lain ada di halaman [Pakai dengan AI (MCP)](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/ai-mcp).
+Cara memasang untuk editor lain ada di halaman [Pakai dengan AI (MCP)](https://klaveriuzent.github.io/ESSENTIAL_UI/#/ai-mcp).
 
 ## Struktur folder
 
@@ -304,16 +304,16 @@ tests/            run-render.mjs + setup-render.js: menjalankan dan menyiapkan t
 - **Logika yang perlu dites:** taruh di `packages/core/src` (TypeScript tanpa JSX), lalu tambahkan
   `tests/core/<nama>.test.js`.
 
-Panduan lengkapnya ada di halaman [Memulai](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/getting-started).
+Panduan lengkapnya ada di halaman [Memulai](https://klaveriuzent.github.io/ESSENTIAL_UI/#/getting-started).
 
 ## Keamanan
 
 Menemukan celah keamanan? Mohon jangan buka issue publik; laporkan lewat
-[Security advisories](https://github.com/klaveriuzent/ESSENTIAL_PROJECT/security/advisories/new) di repo ini.
+[Security advisories](https://github.com/klaveriuzent/ESSENTIAL_UI/security/advisories/new) di repo ini.
 
 ## Riwayat bintang
 
-[![Riwayat bintang](https://api.star-history.com/svg?repos=klaveriuzent/ESSENTIAL_PROJECT&type=Date)](https://star-history.com/#klaveriuzent/ESSENTIAL_PROJECT&Date)
+[![Riwayat bintang](https://api.star-history.com/svg?repos=klaveriuzent/ESSENTIAL_UI&type=Date)](https://star-history.com/#klaveriuzent/ESSENTIAL_UI&Date)
 
 ## Kredit
 

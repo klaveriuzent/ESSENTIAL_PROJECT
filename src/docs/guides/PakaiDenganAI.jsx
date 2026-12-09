@@ -81,7 +81,7 @@ export default function PakaiDenganAI() {
         Untuk project lain (mis. aplikasi yang memakai paketnya), daftarkan sekali untuk semua project dengan path
         lengkap ke repo ini:
       </P>
-      <CodeBlock>{`claude mcp add --scope user essential-ui -- node D:/path/ke/ESSENTIAL_PROJECT/mcp/server.js`}</CodeBlock>
+      <CodeBlock>{`claude mcp add --scope user essential-ui -- node D:/path/ke/ESSENTIAL_UI/mcp/server.js`}</CodeBlock>
 
       <H3>VS Code (GitHub Copilot, mode Agent)</H3>
       <P>
@@ -94,7 +94,7 @@ export default function PakaiDenganAI() {
     "essential-ui": {
       "type": "stdio",
       "command": "node",
-      "args": ["D:/path/ke/ESSENTIAL_PROJECT/mcp/server.js"]
+      "args": ["D:/path/ke/ESSENTIAL_UI/mcp/server.js"]
     }
   }
 }`}</CodeBlock>
@@ -104,14 +104,14 @@ export default function PakaiDenganAI() {
         Codex dari OpenAI (CLI, ekstensi VS Code, dan aplikasi desktop ChatGPT) membaca server MCP lokal dari satu file
         yang sama, <C>~/.codex/config.toml</C>. Daftarkan sekali lewat terminal:
       </P>
-      <CodeBlock>{`codex mcp add essential-ui -- node D:/path/ke/ESSENTIAL_PROJECT/mcp/server.js
+      <CodeBlock>{`codex mcp add essential-ui -- node D:/path/ke/ESSENTIAL_UI/mcp/server.js
 codex mcp list   # cek server sudah terdaftar`}</CodeBlock>
       <P>
         Atau tulis langsung di <C>~/.codex/config.toml</C>. Formatnya TOML, bukan JSON:
       </P>
       <CodeBlock>{`[mcp_servers.essential-ui]
 command = "node"
-args = ["D:/path/ke/ESSENTIAL_PROJECT/mcp/server.js"]`}</CodeBlock>
+args = ["D:/path/ke/ESSENTIAL_UI/mcp/server.js"]`}</CodeBlock>
       <Note type="warning" title="ChatGPT di browser (chatgpt.com)">
         Konektor MCP di ChatGPT versi web (Settings → Apps &amp; Connectors, mode Developer) hanya bisa memanggil server
         yang bisa diakses lewat internet (HTTPS), sedangkan server ini berjalan lokal di komputer sendiri. Untuk
@@ -128,12 +128,12 @@ args = ["D:/path/ke/ESSENTIAL_PROJECT/mcp/server.js"]`}</CodeBlock>
   "mcpServers": {
     "essential-ui": {
       "command": "node",
-      "args": ["D:/path/ke/ESSENTIAL_PROJECT/mcp/server.js"]
+      "args": ["D:/path/ke/ESSENTIAL_UI/mcp/server.js"]
     }
   }
 }`}</CodeBlock>
       <Note type="info" title="Path di Windows">
-        Ganti <C>D:/path/ke/ESSENTIAL_PROJECT</C> dengan lokasi repo di komputer masing-masing. Garis miring biasa (
+        Ganti <C>D:/path/ke/ESSENTIAL_UI</C> dengan lokasi repo di komputer masing-masing. Garis miring biasa (
         <C>/</C>) bisa dipakai di Windows; kalau memakai backslash di file JSON, tulis dobel (<C>\\</C>).
       </Note>
 

@@ -1,6 +1,6 @@
 # @klaveriuzent/essential-ui-vue
 
-[ESSENTIAL UI](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/) for **Vue 3**: Vue components (`EuiButton`,
+[ESSENTIAL UI](https://klaveriuzent.github.io/ESSENTIAL_UI/) for **Vue 3**: Vue components (`EuiButton`,
 `EuiInput`, `EuiTable`, ...) for business apps such as purchasing and approvals. They look and behave like the
 React components, with the same prop names, part names and theme.
 

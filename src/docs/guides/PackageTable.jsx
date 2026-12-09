@@ -16,7 +16,7 @@ const TEXT = {
 export default function PackageTable({ lang }) {
   const rows = packageRows({ dependencies, devDependencies, peerDependencies }).map((r) => [
     // the project's own packages live on GitHub Packages, not on npmjs.com
-    <A href={r.name.startsWith('@klaveriuzent/') ? `https://github.com/klaveriuzent/ESSENTIAL_PROJECT/pkgs/npm/${r.name.slice('@klaveriuzent/'.length)}` : `https://www.npmjs.com/package/${r.name}`}>{r.name}</A>,
+    <A href={r.name.startsWith('@klaveriuzent/') ? `https://github.com/klaveriuzent/ESSENTIAL_UI/pkgs/npm/${r.name.slice('@klaveriuzent/'.length)}` : `https://www.npmjs.com/package/${r.name}`}>{r.name}</A>,
     <C>{r.version}</C>,
     r.runtime ? (r.peer ? TEXT.peer[lang] : TEXT.runtime[lang]) : TEXT.dev[lang],
     PACKAGE_INFO[r.name]?.[lang] ?? '-',
