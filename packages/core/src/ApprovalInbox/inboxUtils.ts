@@ -1,5 +1,5 @@
 /*
- * List logic for ApprovalInbox, kept free of React so tests/approvalInbox.test.js can run it.
+ * List logic for ApprovalInbox, kept free of React so tests/core/purchasing.test.js can run it.
  *
  * An item: { key, number, type?, title?, requester?, amount?, submittedAt?, deadline?, urgent?, delegatedFrom? }
  */

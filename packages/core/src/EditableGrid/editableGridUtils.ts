@@ -1,5 +1,5 @@
 /*
- * Logic of EditableGrid, kept free of React so tests/editableGrid.test.js can run it:
+ * Logic of EditableGrid, kept free of React so tests/core/editableGrid.test.js can run it:
  * reading typed / pasted values per column type, validation, ranges, clipboard (TSV), paste, fill down.
  */
 

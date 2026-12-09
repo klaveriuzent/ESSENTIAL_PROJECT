@@ -1,5 +1,5 @@
 /*
- * Helpers for AISuggestion, kept free of React so tests/aiSuggestion.test.js can run them.
+ * Helpers for AISuggestion, kept free of React so tests/core/aiSuggestion.test.js can run them.
  */
 
 /** "92%" for 0.92; null without a confidence. */

@@ -4,7 +4,7 @@
  * hand. Use it as the list of keys a locale can set:
  *   <ConfigProvider locale={enUS}>  or  <ConfigProvider locale={{ ...enUS, Table: { emptyText: 'Nothing here' } }}>
  *
- * Components: AdminLayout, AISuggestion, AISummary, Alert, AmountInWords, AppHeader, ApprovalFlow, ApprovalInbox, ApprovalMatrix, AppSidebar, AutoComplete, Barcode, BottomSheet, Breadcrumb, BudgetMeter, Calendar, Card, Carousel, Cascader, ColorPicker, CommentThread, DatePicker, DiffViewer, DocumentHeader, Drawer, Dropdown, EditableGrid, Empty, ExtractReview, FilterBar, FloatButton, FlowDiagram, Form, Funnel, Gantt, Gauge, Heatmap, Image, ImportWizard, Input, InputNumber, InputOTP, KanbanBoard, LineItems, Modal, Notification, NotificationCenter, Pagination, Popconfirm, PrintLayout, PullToRefresh, QRCode, RangePicker, ReasonModal, Scheduler, SchemaForm, Select, Signature, SlaBadge, SmartFilter, Spin, Splitter, SwipeAction, Switch, Table, Tabs, Tag, TagInput, TaxSummary, ThreeWayMatch, TimePicker, Tour, Transfer, Tree, TreeSelect, Upload, VendorScorecard, Waterfall.
+ * Components: AdminLayout, AISuggestion, AISummary, Alert, AmountInWords, AppHeader, ApprovalFlow, ApprovalInbox, ApprovalMatrix, AppSidebar, AutoComplete, Barcode, BottomSheet, Breadcrumb, BudgetMeter, Calendar, Card, Carousel, Cascader, Chat, ColorPicker, CommentThread, Conversations, DatePicker, DiffViewer, DocumentHeader, Drawer, Dropdown, EditableGrid, Empty, ExtractReview, FilterBar, FloatButton, FlowDiagram, Form, Funnel, Gantt, Gauge, Heatmap, Image, ImportWizard, Input, InputNumber, InputOTP, KanbanBoard, LineItems, Modal, Notification, NotificationCenter, Pagination, Popconfirm, PrintLayout, PullToRefresh, QRCode, RangePicker, ReasonModal, Scheduler, SchemaForm, Select, Signature, SlaBadge, SmartFilter, Spin, Splitter, SwipeAction, Switch, Table, Tabs, Tag, TagInput, TaxSummary, ThreeWayMatch, TimePicker, Tour, Transfer, Tree, TreeSelect, Upload, VendorScorecard, Waterfall.
  *
  * global: number and money format shared by all components. English texts do not change the money
  * format: amounts stay in rupiah (Rp, 1.250.000) unless global sets currencySymbol / separators.
@@ -170,15 +170,41 @@ export const enUS = {
     monthsShort: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
     weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
     weekdaysNarrow: ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
-    more: (n) => `+${n} more`,
-    events: (n) => `${n} ${n === 1 ? 'event' : 'events'}`,
+    more: (n: number) => `+${n} more`,
+    events: (n: number) => `${n} ${n === 1 ? 'event' : 'events'}`,
   },
   Card: { collapse: 'Collapse', expand: 'Expand', maximize: 'Maximize', restore: 'Restore', reload: 'Reload', close: 'Close' },
   Carousel: { label: 'Carousel', prev: 'Previous slide', next: 'Next slide', slide: (n) => `Slide ${n}` },
   Cascader: {
     notFound: 'No matches',
     clear: 'Clear',
-    level: (n) => `Level ${n}`,
+    level: (n: number) => `Level ${n}`,
+  },
+  Chat: {
+    placeholder: 'Type a message…',
+    send: 'Send',
+    attach: 'Attach files',
+    removeFile: 'Remove file',
+    reply: 'Reply',
+    replyingTo: (name: string) => `Replying to ${name}`,
+    cancelReply: 'Cancel reply',
+    you: 'You',
+    attachment: 'Attachment',
+    today: 'Today',
+    yesterday: 'Yesterday',
+    unread: 'Unread messages',
+    newMessages: (n: number) => (n === 1 ? '1 new message' : `${n} new messages`),
+    loadMore: 'Load earlier messages',
+    typing: (names: string[]) =>
+      names.length === 1 ? `${names[0]} is typing…` : names.length === 2 ? `${names[0]} and ${names[1]} are typing…` : `${names.length} people are typing…`,
+    sending: 'Sending',
+    sent: 'Sent',
+    delivered: 'Delivered',
+    read: 'Read',
+    failed: 'Not sent',
+    retry: 'Retry',
+    empty: 'No messages yet. Say hello.',
+    lang: 'en',
   },
   ColorPicker: {
     picker: 'Choose color',
@@ -205,6 +231,18 @@ export const enUS = {
     activity: 'Activity',
     hint: 'Ctrl + Enter to send',
     empty: 'No comments yet. Start the conversation.',
+    lang: 'en',
+  },
+  Conversations: {
+    search: 'Search conversations',
+    empty: 'No conversations yet',
+    noMatch: 'No conversations found',
+    unread: (n: number) => (n === 1 ? '1 unread message' : `${n} unread messages`),
+    pinned: 'Pinned',
+    muted: 'Muted',
+    online: 'Online',
+    today: 'Today',
+    yesterday: 'Yesterday',
     lang: 'en',
   },
   DatePicker: {
@@ -385,7 +423,7 @@ export const enUS = {
     today: 'Today',
     start: 'Start',
     end: 'End',
-    duration: (n) => `${n} ${n === 1 ? 'day' : 'days'}`,
+    duration: (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`,
     progress: 'Progress',
     milestone: 'Milestone',
     after: 'After',
@@ -501,7 +539,7 @@ export const enUS = {
     yesterday: 'Yesterday',
     week: 'Earlier this week',
     older: 'Older',
-    newCount: (n) => `${n} new`,
+    newCount: (n: number) => `${n} new`,
     lang: 'en',
   },
   Pagination: {
@@ -515,7 +553,7 @@ export const enUS = {
     // variant="minimal"
     prevText: 'Previous',
     nextText: 'Next',
-    pageOf: (current, count) => `Page ${current} of ${count}`,
+    pageOf: (current: number, count: number) => `Page ${current} of ${count}`,
   },
   Popconfirm: { okText: 'OK', cancelText: 'Cancel' },
   PrintLayout: {
@@ -549,7 +587,7 @@ export const enUS = {
     nextMonth: 'Next month',
     nextYear: 'Next year',
     pickEnd: 'Now pick the end date',
-    days: (n) => (n === 1 ? '1 day' : `${n} days`),
+    days: (n: number) => (n === 1 ? '1 day' : `${n} days`),
     months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
     weekdays: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
     presets: {
@@ -586,7 +624,7 @@ export const enUS = {
     resource: 'Resource',
     free: 'free',
     busy: 'booked',
-    events: (n) => `${n} ${n === 1 ? 'booking' : 'bookings'}`,
+    events: (n: number) => `${n} ${n === 1 ? 'booking' : 'bookings'}`,
     noResources: 'No resources',
     status: {
       tentative: 'Tentative',
@@ -606,7 +644,7 @@ export const enUS = {
     mustCheck: (label) => `${label} must be checked`,
     unknownType: (type) => `Unknown field type "${type}"`,
   },
-  Select: { notFound: 'No data', clear: 'Clear', remove: (label) => `Remove ${label}` },
+  Select: { notFound: 'No data', clear: 'Clear', remove: (label: string) => `Remove ${label}` },
   Signature: { clear: 'Clear', undo: 'Undo', label: 'Signature pad', placeholder: 'Sign here' },
   SlaBadge: {
     left: (d) => `${d} left`,
@@ -701,10 +739,10 @@ export const enUS = {
   Tabs: { close: (label) => `Close ${label}`, tab: 'tab', add: 'Add tab' },
   Tag: { close: 'Close' },
   TagInput: {
-    remove: (tag) => `Remove ${tag}`,
-    duplicate: (tag) => `"${tag}" is already in the list`,
-    invalid: (tag) => `"${tag}" is not valid`,
-    max: (n) => `At most ${n} items`,
+    remove: (tag: string) => `Remove ${tag}`,
+    duplicate: (tag: string) => `"${tag}" is already in the list`,
+    invalid: (tag: string) => `"${tag}" is not valid`,
+    max: (n: number) => `At most ${n} items`,
   },
   TaxSummary: {
     subtotal: 'Subtotal',
@@ -765,7 +803,7 @@ export const enUS = {
     previous: 'Previous',
     finish: 'Finish',
     close: 'Close',
-    counter: (i, n) => `${i} / ${n}`,
+    counter: (i: number, n: number) => `${i} / ${n}`,
   },
   Transfer: {
     items: (n) => `${n} ${n === 1 ? 'item' : 'items'}`,

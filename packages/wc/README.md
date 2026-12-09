@@ -13,7 +13,7 @@ HTMX / Alpine.js, Angular, Vue, Svelte, Solid or Qwik. Blazor apps get typed wra
 - **Real form fields inside**: `<eui-input name>`, `<eui-select name>`, the date pickers post with a plain `<form>`.
 - **Strict CSP**: no `eval`, no markup built from strings, no `style` attributes written.
 - **SSR import-safe**: importing on the server registers nothing; the elements come alive in the browser.
-- **Typed**: declarations in `types/` (`document.querySelector('eui-select')` is an `EuiSelect`).
+- **Typed**: declarations in `lib/` (`document.querySelector('eui-select')` is an `EuiSelect`).
 
 ## Install
 
@@ -106,6 +106,7 @@ form behaviour.
 | `<eui-modal>` (+ `modal.confirm` and friends) | Modal |
 | `<eui-drawer>` | Drawer |
 | `<eui-config-provider>` (+ `configure()`) | ConfigProvider |
+| `<eui-chat>`, `<eui-conversations>` | Chat, Conversations |
 
 The other components are React-only for now; the docs site shows the support of every component.
 

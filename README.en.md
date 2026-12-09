@@ -67,15 +67,15 @@ the [Frameworks & Packages](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/f
 
 | Package | For | Registry | Version | Status |
 |---|---|---|---|---|
-| [`@klaveriuzent/essential-ui`](packages/react/README.md) | React (and Preact through `preact/compat`): every component | npm (GitHub Packages) | 0.4.1 | Stable |
-| `@klaveriuzent/essential-ui-core` | Framework-free core: theme, icons, locale texts, business logic | npm (GitHub Packages) | 0.4.1 | Stable |
-| [`@klaveriuzent/essential-ui-wc`](packages/wc/README.md) | Web Components `<eui-*>`: plain HTML, ASP.NET Razor Pages / MVC, Angular, Vue, Svelte, Laravel, Django, HTMX | npm (GitHub Packages) | 0.4.1 | New |
-| [`Klaveriuzent.EssentialUI.Blazor`](packages/blazor/README.md) | Blazor: typed Razor components (`EuiButton`, `EuiTable`, ...) | NuGet (GitHub Packages) | 0.4.1 | New |
-| [`@klaveriuzent/essential-ui-vue`](packages/vue/README.md) | Vue 3 / Nuxt: Vue components (`EuiButton`, `EuiTable`, ...) with `v-model`, slots, events and types | npm (GitHub Packages) | 0.4.1 | New |
+| [`@klaveriuzent/essential-ui`](packages/react/README.md) | React (and Preact through `preact/compat`): every component | npm (GitHub Packages) | 0.5.0 | Stable |
+| `@klaveriuzent/essential-ui-core` | Framework-free core: theme, icons, locale texts, business logic | npm (GitHub Packages) | 0.5.0 | Stable |
+| [`@klaveriuzent/essential-ui-wc`](packages/wc/README.md) | Web Components `<eui-*>`: plain HTML, ASP.NET Razor Pages / MVC, Angular, Vue, Svelte, Laravel, Django, HTMX | npm (GitHub Packages) | 0.5.0 | New |
+| [`Klaveriuzent.EssentialUI.Blazor`](packages/blazor/README.md) | Blazor: typed Razor components (`EuiButton`, `EuiTable`, ...) | NuGet (GitHub Packages) | 0.5.0 | New |
+| [`@klaveriuzent/essential-ui-vue`](packages/vue/README.md) | Vue 3 / Nuxt: Vue components (`EuiButton`, `EuiTable`, ...) with `v-model`, slots, events and types | npm (GitHub Packages) | 0.5.0 | New |
 | Angular, Svelte | Dedicated packages, in that order | npm | - | Planned |
 
 Until the dedicated packages ship, Angular and Svelte use the Web Components. The versions in this table are
-checked by a test against the package files (`tests/frameworks.test.js`).
+checked by a test against the package files (`tests/docs/frameworks.test.js`).
 
 ```mermaid
 flowchart LR
@@ -228,15 +228,20 @@ npm run dev      # opens the docs in the browser
 |---|---|
 | `npm run dev` | Docs with live reload |
 | `npm run build` | Static docs build to `dist/` |
+| `npm run build:core` | Core package build to `packages/core/lib/` |
 | `npm run build:lib` | React package build to `packages/react/lib/` and its types to `packages/react/types/` (written by tsc from the source; also the core types) |
 | `npm run build:wc` | Web Components build (types, bundle and CSS) in `packages/wc/` |
 | `npm run build:vue` | Builds the Web Components, then the Vue package and its types (`packages/vue/lib/`) |
 | `npm run test:blazor` | Builds the Web Components, then builds and tests the Blazor package |
-| `npm test` | Logic tests (`tests/*.test.js`) and render tests (React and Web Components) |
+| `npm test` | Logic tests (`tests/<folder>/*.test.js`, with `node --test`) and render tests (`render/` in `tests/react`, `tests/wc`, `tests/vue`, with Vitest) |
 | `npm run lint` | Checks the code with Oxlint |
 | `npm run check` | Lint, test and build at once; run it before committing |
 | `npm run a11y` | Accessibility check of every demo in headless Chrome |
 | `npm run mcp` | Starts the MCP server for AI assistants |
+
+Each npm package has its own `build` script in its `package.json` (`npm run build -w packages/wc`); the root
+`build:*` commands call them in order (the core first). The Blazor package is a .NET project, so `build:blazor`
+stays at the root.
 
 How to release a new version: [RELEASING.md](RELEASING.md).
 
@@ -259,16 +264,34 @@ Setup for other editors: the [Using with AI (MCP)](https://klaveriuzent.github.i
 ```
 src/
 └─ docs/          the docs site (demos/, guides/, pages.js, frameworks.js)
-packages/
+packages/         each package builds itself (npm run build in its folder); a package's scripts/ holds build
+│                 tools for that package only, not published
 ├─ core/          framework-free core (@klaveriuzent/essential-ui-core)
 ├─ react/         React components (@klaveriuzent/essential-ui)
-│  └─ src/        components/ (one folder per component; index.ts holds every export),
-│                 lib/ (shared React helpers), library.js (build entry)
+│  ├─ src/        components/ (one folder per component; index.ts holds every export),
+│  │              lib/ (shared React helpers), library.js (build entry)
+│  ├─ scripts/    build-types.mjs (.d.ts types), type-exports.mjs (the type export block of index.ts)
+│  └─ vite.config.js
 ├─ wc/            Web Components <eui-*> (@klaveriuzent/essential-ui-wc)
+│  ├─ scripts/    element-types.mjs (checks props / events, writes elements.d.ts)
+│  └─ vite.config.js, build-entry.js   the dist/ bundle
 ├─ vue/           Vue 3 components over the Web Components (@klaveriuzent/essential-ui-vue)
+│  └─ scripts/    component-types.mjs (types of the Vue components)
 └─ blazor/        Blazor components (Klaveriuzent.EssentialUI.Blazor)
+   └─ scripts/    copy-assets.mjs (copies the Web Components bundle into wwwroot)
 mcp/              MCP server for AI assistants
-tests/            logic tests (*.test.js), render tests (render/, wc/), strict type tests
+scripts/          tools shared by several packages or the whole repo: build-ts.mjs (TypeScript build of core / wc /
+                  vue), node-flags.mjs + run-source.mjs (Node flags for reading the TypeScript source), a11y /
+                  visual / browser / png (checks in Chrome), size, pack-smoke, release-notes, gen-locale-en (reads
+                  the React components to write the core locale)
+tests/            run-render.mjs + setup-render.js: run and set up the render tests (Vitest)
+├─ core/          logic tests of the core package (node --test)
+├─ react/         React helper and type tests; render/ = render tests of the components and every demo (Vitest)
+├─ wc/            Web Components package tests; render/ = element tests in a DOM (Vitest)
+├─ vue/           Vue package tests; render/ = Vue component tests (Vitest)
+├─ docs/          docs site tests (API tables, guides, changelog, demos)
+├─ tooling/       tests of the MCP server, release notes, Node versions, PNG
+└─ types/         strict TypeScript projects per package (core, react, wc, vue)
 ```
 
 ## Adding a component or an example
@@ -277,7 +300,7 @@ tests/            logic tests (*.test.js), render tests (render/, wc/), strict t
   `title`, `title.en`, `description` and `description.en` comment. It shows up on the component's page.
 - **New component:** create it in `packages/react/src/components/`, export it from `packages/react/src/components/index.ts`, add an entry
   (title, group, props table) in `src/docs/pages.js`, then add its demo folder.
-- **Logic worth testing:** put it in `packages/core/src` (TypeScript without JSX) and add `tests/<name>.test.js`.
+- **Logic worth testing:** put it in `packages/core/src` (TypeScript without JSX) and add `tests/core/<name>.test.js`.
 
 The full guide is on the [Getting Started](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/getting-started) page.
 

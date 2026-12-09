@@ -4,7 +4,7 @@
  *   <ConfigProvider locale={idID}>...</ConfigProvider>
  *
  * Key per komponen sama dengan src/locale/en_US.js (dibuat otomatis dari teks bawaan komponen);
- * tests/locale.test.js memastikan tidak ada key yang terlewat. Komponen baru: jalankan
+ * tests/core/locale.test.js memastikan tidak ada key yang terlewat. Komponen baru: jalankan
  * `node scripts/gen-locale-en.mjs`, lalu tambahkan terjemahannya di sini.
  *
  * global: format angka dan uang untuk semua komponen (Rp, titik pemisah ribuan, koma desimal).
@@ -193,6 +193,32 @@ export const idID = {
   Card: { collapse: 'Ciutkan', expand: 'Bentangkan', maximize: 'Perbesar', restore: 'Kembalikan ukuran', reload: 'Muat ulang', close: 'Tutup' },
   Carousel: { label: 'Slide', prev: 'Slide sebelumnya', next: 'Slide berikutnya', slide: (n: number) => `Slide ${n}` },
   Cascader: { notFound: 'Tidak ada yang cocok', clear: 'Hapus', level: (n: number) => `Tingkat ${n}` },
+  Chat: {
+    placeholder: 'Tulis pesan…',
+    send: 'Kirim',
+    attach: 'Lampirkan file',
+    removeFile: 'Hapus file',
+    reply: 'Balas',
+    replyingTo: (name: string) => `Membalas ${name}`,
+    cancelReply: 'Batal membalas',
+    you: 'Anda',
+    attachment: 'Lampiran',
+    today: 'Hari ini',
+    yesterday: 'Kemarin',
+    unread: 'Pesan belum dibaca',
+    newMessages: (n: number) => `${n} pesan baru`,
+    loadMore: 'Muat pesan sebelumnya',
+    typing: (names: string[]) =>
+      names.length === 1 ? `${names[0]} sedang mengetik…` : names.length === 2 ? `${names[0]} dan ${names[1]} sedang mengetik…` : `${names.length} orang sedang mengetik…`,
+    sending: 'Mengirim',
+    sent: 'Terkirim',
+    delivered: 'Diterima',
+    read: 'Dibaca',
+    failed: 'Gagal terkirim',
+    retry: 'Coba lagi',
+    empty: 'Belum ada pesan. Mulai percakapan.',
+    lang: 'id',
+  },
   ColorPicker: {
     picker: 'Pilih warna',
     area: 'Saturasi dan kecerahan',
@@ -218,6 +244,18 @@ export const idID = {
     activity: 'Aktivitas',
     hint: 'Ctrl + Enter untuk mengirim',
     empty: 'Belum ada komentar. Mulai diskusinya.',
+    lang: 'id',
+  },
+  Conversations: {
+    search: 'Cari percakapan',
+    empty: 'Belum ada percakapan',
+    noMatch: 'Percakapan tidak ditemukan',
+    unread: (n: number) => `${n} pesan belum dibaca`,
+    pinned: 'Disematkan',
+    muted: 'Dibisukan',
+    online: 'Online',
+    today: 'Hari ini',
+    yesterday: 'Kemarin',
     lang: 'id',
   },
   DatePicker: {

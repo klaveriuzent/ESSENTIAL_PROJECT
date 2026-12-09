@@ -1,5 +1,5 @@
 /*
- * Gesture math for SwipeAction, kept free of React so tests/swipeAction.test.js can run it.
+ * Gesture math for SwipeAction, kept free of React so tests/core/mobile.test.js can run it.
  *
  * Offsets: x > 0 means the content moved right, which uncovers the LEFT actions;
  * x < 0 uncovers the RIGHT actions.

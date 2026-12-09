@@ -35,24 +35,43 @@ function read(): Screens {
   return snapshot;
 }
 
+function onChange() {
+  read();
+  listeners.forEach((l) => l());
+}
+
+/** Starts or stops watching every query (one handler per query, so each can be removed again). */
+let watchers: Array<() => void> = [];
+function watch(on: boolean) {
+  if (!on || !queries) {
+    watchers.forEach((stop) => stop());
+    watchers = [];
+    return;
+  }
+  watchers = Object.values(queries).map((mq) => {
+    const handler = () => onChange();
+    mq.addEventListener('change', handler);
+    return () => mq.removeEventListener('change', handler);
+  });
+}
+
 function setup() {
   if (queries || typeof window === 'undefined') return;
   queries = Object.fromEntries(BREAKPOINTS.map(([name, min]) => [name, window.matchMedia(`(min-width: ${min}px)`)])) as Record<Breakpoint, MediaQueryList>;
-  const onChange = () => {
-    read();
-    listeners.forEach((l) => l());
-  };
-  Object.values(queries).forEach((mq) => mq.addEventListener('change', onChange));
   read();
 }
 
 /**
  * Calls `listener` whenever the matching breakpoints change; returns the unsubscribe function.
+ * The media queries are watched only while someone listens: the last unsubscribe stops watching.
  */
 export function subscribeScreens(listener: () => void): () => void {
   setup();
+  if (!listeners.size) watch(true);
   listeners.add(listener);
-  return () => listeners.delete(listener);
+  return () => {
+    if (listeners.delete(listener) && !listeners.size) watch(false);
+  };
 }
 
 /** { xs, sm, md, lg, xl, xxl }: true for every breakpoint the window is at least as wide as. Same object while nothing changed. */

@@ -1,7 +1,7 @@
 /*
  * What each npm package in package.json is for, shown on the Getting Started page. Names and versions
  * are read from package.json itself (see PackageTable.jsx), so only the descriptions live here.
- * tests/packages.test.js fails when a package in package.json has no entry here, or the other way round.
+ * tests/docs/packages.test.js fails when a package in package.json has no entry here, or the other way round.
  */
 export const PACKAGE_INFO = {
   // runtime: installed in every app that uses ESSENTIAL UI
@@ -66,8 +66,8 @@ export const PACKAGE_INFO = {
 
   // development only: component tests (npm run test:render)
   vitest: {
-    id: 'Menjalankan pengujian komponen (tests/render), memakai konfigurasi Vite yang sama dengan docs.',
-    en: 'Runs the component tests (tests/render), using the same Vite setup as the docs.',
+    id: 'Menjalankan pengujian komponen (folder render/ di tests/react, tests/wc, dan tests/vue), memakai konfigurasi Vite yang sama dengan docs.',
+    en: 'Runs the component tests (the render/ folders in tests/react, tests/wc and tests/vue), using the same Vite setup as the docs.',
   },
   'happy-dom': {
     id: 'DOM tiruan yang ringan untuk pengujian, jadi komponen bisa dirender tanpa browser.',

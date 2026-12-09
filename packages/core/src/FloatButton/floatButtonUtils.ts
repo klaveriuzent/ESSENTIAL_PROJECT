@@ -1,5 +1,5 @@
 /*
- * Small helpers for FloatButton.BackTop, kept free of React so tests/floatButton.test.js can run them.
+ * Small helpers for FloatButton.BackTop, kept free of React so tests/core/floatButton.test.js can run them.
  */
 
 /** Ease in-out (cubic) for t in 0..1. */

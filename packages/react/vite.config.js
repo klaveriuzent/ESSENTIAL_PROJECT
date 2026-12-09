@@ -1,4 +1,4 @@
-// Library build of the React package: npm run build:lib (from the project root) -> packages/react/lib/
+// Library build of the React package: npm run build in packages/react (npm run build:lib at the root) -> packages/react/lib/
 //   essential-ui.js      main entry: re-exports every component (import { Button } from '@klaveriuzent/essential-ui')
 //   components/**, lib/** one ES module per source file (preserved modules), so apps only load what they import
 //   <Name>.js / .d.ts    per-component deep entries (import Button from '@klaveriuzent/essential-ui/Button')
@@ -15,12 +15,16 @@ import tailwindcss from '@tailwindcss/vite';
 
 const ENTRY = 'essential-ui';
 
+// The font package, @imported by both CSS entries (kept external, so the app's bundler emits its files).
+const FONT = '@fontsource-variable/source-sans-3';
+
 const TAILWIND_ENTRY = `/*
  * ESSENTIAL UI for Tailwind v4 apps. In the app's main CSS:
  *   @import "tailwindcss";
  *   @import "@klaveriuzent/essential-ui/tailwind.css";
  * Your Tailwind then also generates the classes used inside the components.
  */
+@import "${FONT}";
 @import "./theme.css";
 @source "./components";
 @source "./lib";
@@ -35,6 +39,21 @@ function tailwindEntry() {
       const theme = readFileSync(new URL('../core/src/theme.css', import.meta.url), 'utf8');
       this.emitFile({ type: 'asset', fileName: 'theme.css', source: theme });
       this.emitFile({ type: 'asset', fileName: 'tailwind.css', source: TAILWIND_ENTRY });
+    },
+  };
+}
+
+/** Puts the font @import at the top of the prebuilt lib/style.css (after Vite has written the CSS). */
+function fontImport() {
+  return {
+    name: 'essential-font-import',
+    enforce: 'post',
+    generateBundle(_, bundle) {
+      const style = bundle['style.css'];
+      if (!style || style.type !== 'asset') this.error('style.css was not emitted');
+      // an @import must come before every rule
+      style.source = `@import "${FONT}";
+${style.source}`;
     },
   };
 }
@@ -96,7 +115,7 @@ function deepEntries() {
 export default defineConfig({
   // paths below (outDir lib/) are relative to this package, also when built from the project root
   root: fileURLToPath(new URL('.', import.meta.url)),
-  plugins: [react(), tailwindcss(), tailwindEntry(), clientDirectivePlugin(), deepEntries()],
+  plugins: [react(), tailwindcss(), tailwindEntry(), fontImport(), clientDirectivePlugin(), deepEntries()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
     // the repo reads the core, Web Components and Vue packages from their TypeScript source (src/); apps get lib/
@@ -118,6 +137,9 @@ export default defineConfig({
       cssFileName: 'style',
     },
     rolldownOptions: {
+      // module comments in the output name files from the project root (packages/react/src/...), the same
+      // whether the build starts here (npm run build) or at the root
+      cwd: fileURLToPath(new URL('../..', import.meta.url)),
       // Shared with the app: never bundle a second React or font copy.
       external: (id) => /^(react|react-dom|@fontsource-variable|@klaveriuzent\/essential-ui-core)(\/|$)/.test(id),
       output: {

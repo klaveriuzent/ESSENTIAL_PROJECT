@@ -1,5 +1,5 @@
 /*
- * Character handling for InputOTP, kept free of React so tests/otp.test.js can run it.
+ * Character handling for InputOTP, kept free of React so tests/core/otp.test.js can run it.
  */
 
 /** Which characters an InputOTP accepts. */

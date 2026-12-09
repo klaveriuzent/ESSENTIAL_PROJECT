@@ -15,7 +15,9 @@ import { EuiAlert as AlertElement } from '@klaveriuzent/essential-ui-wc/alert.js
 import { EuiBadge as BadgeElement } from '@klaveriuzent/essential-ui-wc/badge.js';
 import { EuiButton as ButtonElement } from '@klaveriuzent/essential-ui-wc/button.js';
 import { EuiCard as CardElement } from '@klaveriuzent/essential-ui-wc/card.js';
+import { EuiChat as ChatElement } from '@klaveriuzent/essential-ui-wc/chat.js';
 import { EuiConfigProvider as ConfigProviderElement } from '@klaveriuzent/essential-ui-wc/config-provider.js';
+import { EuiConversations as ConversationsElement } from '@klaveriuzent/essential-ui-wc/conversations.js';
 import { EuiDatePicker as DatePickerElement } from '@klaveriuzent/essential-ui-wc/date-picker.js';
 import { EuiDrawer as DrawerElement } from '@klaveriuzent/essential-ui-wc/drawer.js';
 import { EuiInput as InputElement, EuiInputPassword as InputPasswordElement, EuiInputSearch as InputSearchElement } from '@klaveriuzent/essential-ui-wc/input.js';
@@ -40,7 +42,7 @@ type EuiOptions = Parameters<typeof configure>[0];
 /** v-model on a text field: per keystroke (like v-model on <input>), on commit with .lazy */
 const textModel: ModelConfig = { prop: 'modelValue', element: 'value', event: 'input', lazyEvent: 'change', tsType: 'string' };
 /** v-model on a picker / select: when a value is chosen */
-// typed like the element's value prop (scripts/vue-types.mjs reads it from the element)
+// typed like the element's value prop (scripts/component-types.mjs reads it from the element)
 const choiceModel: ModelConfig = { prop: 'modelValue', element: 'value', event: 'change' };
 const fieldEvents = ['input', 'change', 'press-enter'];
 
@@ -89,6 +91,11 @@ export const EuiTable = euiComponent('EuiTable', 'eui-table', TableElement, {
   mapProps: ({ selectedRowKeys, ...rest }) =>
     selectedRowKeys === undefined ? rest : { ...rest, rowSelection: { ...((rest.rowSelection as Record<string, unknown> | undefined) ?? {}), selectedRowKeys } },
 });
+export const EuiChat = euiComponent('EuiChat', 'eui-chat', ChatElement, { events: ['send', 'retry', 'load-more'] });
+export const EuiConversations = euiComponent('EuiConversations', 'eui-conversations', ConversationsElement, {
+  events: ['change', 'search'],
+  models: [{ prop: 'activeKey', element: 'activeKey', event: 'change', read: (d) => d?.activeKey, tsType: 'string' }],
+});
 export const EuiModal = euiComponent('EuiModal', 'eui-modal', ModalElement, {
   events: ['ok', 'cancel', 'open-change', 'after-close'],
   models: [{ prop: 'open', element: 'open', event: 'open-change', read: (d) => d?.open, tsType: 'boolean' }],
@@ -116,8 +123,10 @@ export const components = {
   EuiBadge,
   EuiButton,
   EuiCard,
+  EuiChat,
   EuiCheckableTag,
   EuiConfigProvider,
+  EuiConversations,
   EuiDatePicker,
   EuiDrawer,
   EuiInput,

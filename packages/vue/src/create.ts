@@ -21,21 +21,21 @@ import type { DefineComponent, Prop, PropType as VuePropType, VNode } from 'vue'
 /** How an element prop is written: the `type` of a `static props` entry. */
 export type PropType = 'boolean' | 'string' | 'number' | 'json';
 
-/** One entry of an element's `static props` (the fields this layer and scripts/vue-types.mjs read). */
+/** One entry of an element's `static props` (the fields this layer and scripts/component-types.mjs read). */
 export interface PropDef {
   type: PropType;
   /** attribute name (default: the prop in kebab-case); false: property only */
   attribute?: string | false;
   default?: unknown;
   consume?: boolean;
-  /** TypeScript type of the prop (scripts/vue-types.mjs) */
+  /** TypeScript type of the prop (scripts/component-types.mjs) */
   tsType?: string;
 }
 
 /** The element class, as far as this layer needs it: its `static props` and `static events`. */
 export interface ElementClass {
   props?: Record<string, PropDef>;
-  /** event name -> TypeScript type of its detail (scripts/vue-types.mjs) */
+  /** event name -> TypeScript type of its detail (scripts/component-types.mjs) */
   events?: Record<string, string>;
 }
 
@@ -72,7 +72,7 @@ export interface ModelConfig {
   read?: (detail: EventDetail) => unknown;
   /** event used instead with the `.lazy` modifier (fields: 'change') */
   lazyEvent?: string;
-  /** TypeScript type of the bound value (scripts/vue-types.mjs) */
+  /** TypeScript type of the bound value (scripts/component-types.mjs) */
   tsType?: string;
   /**
    * cancel the element's own change when v-model is bound, so the bound
@@ -91,7 +91,7 @@ export interface ComponentConfig {
   mapProps?: (props: Record<string, unknown>) => Record<string, unknown>;
 }
 
-/** What a component wraps (its `__eui` property): read by scripts/vue-types.mjs and tooling. */
+/** What a component wraps (its `__eui` property): read by scripts/component-types.mjs and tooling. */
 export interface EuiComponentMeta {
   tag: string;
   defs: Record<string, PropDef>;
@@ -228,7 +228,7 @@ export function euiComponent(name: string, tag: string, Element: ElementClass, c
       };
     },
   });
-  // what the component wraps, for scripts/vue-types.mjs (types) and tooling
+  // what the component wraps, for scripts/component-types.mjs (types) and tooling
   const meta: EuiComponentMeta = { tag, defs, models, events, eventTypes: { ...(Element.events ?? {}) } };
   Object.defineProperty(component, '__eui', { value: meta });
   return component as EuiComponent;

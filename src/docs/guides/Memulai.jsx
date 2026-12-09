@@ -143,7 +143,9 @@ git --version`}</CodeBlock>
 mcp/                   ← server MCP untuk asisten AI (lihat Pakai dengan AI)
 packages/core/src/     ← paket inti tanpa framework: theme.css, tw / cx, bentuk ikon,
                          locale, logika bisnis (@klaveriuzent/essential-ui-core)
-tests/                 ← test logika murni (*.test.js), dijalankan dengan npm test`}</CodeBlock>
+scripts/               ← alat bersama: build TypeScript, cek aksesibilitas, smoke test paket, dll.
+tests/                 ← core/, react/, wc/, vue/, docs/, tooling/ (tes per bagian) dan types/;
+                         dijalankan dengan npm test`}</CodeBlock>
 
       <H2>Pemakaian dasar</H2>
       <P>
@@ -266,7 +268,7 @@ export default function Dashboard() {
         <li>
           <b>Logika yang perlu dites:</b> taruh di paket inti, file <C>.ts</C> tanpa JSX (contoh:{' '}
           <C>packages/core/src/Form/rules.ts</C>, <C>packages/core/src/Table/tableUtils.ts</C>), lalu buat{' '}
-          <C>tests/&lt;nama&gt;.test.js</C>. Test runner Node bisa membaca <C>.ts</C>, tetapi tidak <C>.tsx</C>.
+          <C>tests/core/&lt;nama&gt;.test.js</C>. Test runner Node bisa membaca <C>.ts</C>, tetapi tidak <C>.tsx</C>.
         </li>
       </UL>
 

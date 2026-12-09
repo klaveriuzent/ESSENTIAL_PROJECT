@@ -1,6 +1,7 @@
 // Render / interaction tests: components mounted in a simulated DOM (happy-dom) and driven with
-// Testing Library. Only tests/render/*.test.jsx; the plain helper tests stay on node --test.
-// Run them with `npm run test:render` (tests/render/run.mjs explains why not plain `vitest run`).
+// Testing Library. Only the render/ folders (tests/react/render, tests/wc/render, tests/vue/render); the plain
+// logic tests stay on node --test. Run them with `npm run test:render` (tests/run-render.mjs explains why not
+// plain `vitest run`).
 import { fileURLToPath, URL } from 'node:url';
 import { defaultClientConditions, defaultServerConditions } from 'vite';
 import { defineConfig } from 'vitest/config';
@@ -24,8 +25,8 @@ export default defineConfig({
   test: {
     server: { deps: { inline: ['vue', /@vue\//, '@klaveriuzent/essential-ui-vue'] } },
     environment: 'happy-dom',
-    include: ['tests/render/**/*.test.jsx', 'tests/wc/**/*.test.js', 'tests/vue/**/*.test.js'],
-    setupFiles: ['tests/render/setup.js'],
+    include: ['tests/react/render/**/*.test.jsx', 'tests/wc/render/**/*.test.js', 'tests/vue/render/**/*.test.js'],
+    setupFiles: ['tests/setup-render.js'],
     restoreMocks: true,
   },
 });

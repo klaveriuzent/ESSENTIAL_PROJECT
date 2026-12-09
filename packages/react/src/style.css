@@ -1,7 +1,8 @@
 /*
  * Prebuilt library CSS (lib/style.css), for apps that do NOT use Tailwind.
  * Contains Tailwind's reset and only the utilities the components use.
- * The font is loaded by lib/essential-ui.js itself (see src/library.js).
+ * The build puts an @import of the font package at the top of lib/style.css (see vite.config.js), so the
+ * app's bundler emits the font files itself.
  */
 @import "tailwindcss" source(none);
 @source "./components";

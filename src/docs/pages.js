@@ -3294,6 +3294,80 @@ const entries = [
     ],
   },
   {
+    id: 'chat',
+    group: 'business',
+    title: 'Chat',
+    description: {
+      id: 'Jendela percakapan: gelembung pesan (pesan Anda di kanan), pemisah hari, status kirim, balasan dengan kutipan, lampiran dan pratinjau gambar, "sedang mengetik", pesan lama yang dimuat saat diminta, dan kotak tulis. Cocok untuk chat dengan vendor, tim gudang, atau helpdesk.',
+      en: 'A conversation window: message bubbles (yours on the right), day dividers, delivery state, quoted replies, files and picture previews, "is typing", older messages loaded on demand, and a composer. For chats with suppliers, the warehouse team, or the helpdesk.',
+    },
+    api: [
+      {
+        name: 'Chat',
+        props: [
+          [
+            'messages',
+            {
+              id: "Pesan, yang lama di atas. author berupa nama atau { name, src }; type 'system' = catatan di tengah. status hanya tampil pada pesan Anda. replyTo = key pesan yang dibalas (dikutip di atas teks). thumb pada lampiran = gambar pratinjau",
+              en: "The messages, oldest first. author is a name or { name, src }; type 'system' = a centered note. status shows on your own messages only. replyTo = key of the message answered (quoted above the text). thumb on a file = a preview picture",
+            },
+            "{ key, type?, author, content, time, status?: 'sending' | 'sent' | 'delivered' | 'read' | 'failed', attachments?: { name, url?, size?, thumb? }[], replyTo? }[]",
+            '[]',
+          ],
+          ['currentUser', { id: 'Anda; pesan dari author ini tampil di kanan', en: 'You; messages from this author show on the right' }, 'string | { name, src? }', '-'],
+          ['onSend', { id: 'Menampilkan kotak tulis. Enter mengirim, Shift + Enter baris baru; Promise yang gagal mempertahankan teks dan file', en: 'Shows the composer. Enter sends, Shift + Enter adds a line; a rejected Promise keeps the text and files' }, '(text, { replyTo?, files: File[] }) => void | Promise', '-'],
+          ['onRetry', { id: 'Tombol Coba lagi pada pesan Anda yang gagal', en: 'Retry button on your failed messages' }, '(message) => void', '-'],
+          ['attachment', { id: 'Tombol lampiran di kotak tulis; file ikut di onSend', en: 'Attach button in the composer; the files come with onSend' }, 'boolean | { accept?, multiple? }', 'false'],
+          ['typing', { id: 'Orang yang sedang mengetik', en: 'People typing now' }, '(string | { name })[]', '[]'],
+          ['title / description / extra', { id: 'Kepala chat: judul, baris di bawahnya, tombol di kanan', en: 'Chat header: title, the line under it, buttons on the right' }, 'ReactNode', '-'],
+          ['avatar', { id: 'Avatar di kepala chat; judul berupa teks memakai inisialnya, false menyembunyikan', en: 'Header avatar; a text title uses its initials, false hides it' }, 'ReactNode | false', { id: 'inisial judul', en: 'title initials' }],
+          ['hasMore / onLoadMore', { id: 'Tombol "Muat pesan sebelumnya"; taruh pesan lama di depan, posisi gulir tetap. onLoadMore boleh mengembalikan Promise', en: 'A "Load earlier messages" button; put older messages in front, the scroll position stays. onLoadMore may return a Promise' }, 'boolean / () => void | Promise', 'false / -'],
+          ['unreadFrom', { id: 'Key pesan belum dibaca pertama: garis "Pesan belum dibaca" dan chat dibuka di sana', en: 'Key of the first unread message: an "Unread messages" line, and the chat opens there' }, 'string | number', '-'],
+          ['allowReply', { id: 'Tombol Balas pada pesan', en: 'Reply button on messages' }, 'boolean', 'true'],
+          ['showAvatar', { id: 'Avatar di samping pesan orang lain', en: "Avatars beside other people's messages" }, 'boolean', 'true'],
+          ['showName', { id: 'Nama pengirim di atas pesan orang lain', en: "Sender names above other people's messages" }, 'boolean', { id: 'bila lebih dari satu orang lain', en: 'when more than one other person writes' }],
+          ['gap', { id: 'Pesan satu pengirim yang jaraknya di bawah ini (ms) digabung', en: 'Messages of one sender closer than this (ms) are joined' }, 'number', '300000'],
+          ['height', { id: "Tinggi chat; pesan bergulir di dalamnya. '100%' mengisi induknya", en: "Height of the chat; the messages scroll inside it. '100%' fills the parent" }, 'number | string', '480'],
+          ['disabled', { id: 'Kotak tulis dimatikan, mis. tiket yang ditutup', en: 'Composer turned off, e.g. a closed ticket' }, 'boolean', 'false'],
+          ['placeholder', { id: 'Teks kosong kotak tulis', en: 'Empty text of the composer' }, 'string', '-'],
+          ['locale', { id: 'Teks dan lang untuk nama hari dan jam', en: 'Texts and lang for day names and times' }, 'object', "{ lang: 'en', ... }"],
+          ['messageRender', { id: 'Isi gelembung sendiri; avatar, nama, jam, status, dan tombol Balas tetap ada', en: 'Own bubble content; the avatar, name, time, status and Reply button stay' }, '(message, { mine, first, last }) => ReactNode', '-'],
+          ...custom('chat', ['header', 'title', 'description', 'extra', 'list', 'more', 'day', 'unread', 'message', 'avatar', 'author', 'bubble', 'quote', 'attachment', 'meta', 'actions', 'system', 'typing', 'jump', 'editor', 'reply-preview', 'empty']),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'conversations',
+    group: 'business',
+    title: 'Conversations',
+    description: {
+      id: 'Daftar percakapan di samping Chat: avatar, nama, pesan terakhir, waktu, jumlah belum dibaca, tanda disematkan dan dibisukan, titik online, dan kotak cari.',
+      en: 'A list of conversations beside a Chat: avatar, name, last message, time, unread counter, pinned and muted marks, an online dot, and a search box.',
+    },
+    api: [
+      {
+        name: 'Conversations',
+        props: [
+          [
+            'items',
+            { id: 'Percakapan; yang disematkan naik ke atas. avatar berupa URL gambar atau elemen sendiri', en: 'The conversations; pinned ones go first. avatar is an image URL or your own element' },
+            '{ key, title, description?, time?, avatar?, unread?, muted?, pinned?, online?, disabled? }[]',
+            '[]',
+          ],
+          ['activeKey / defaultActiveKey', { id: 'Percakapan yang terbuka', en: 'The open conversation' }, 'string | number', '-'],
+          ['onActiveChange', { id: 'Percakapan dipilih', en: 'A conversation was picked' }, '(key, item) => void', '-'],
+          ['showSearch', { id: 'Kotak cari yang menyaring judul dan deskripsi (teks)', en: 'Search box that filters by title and description (text)' }, 'boolean', 'false'],
+          ['onSearch', { id: 'Teks cari berubah, mis. untuk mencari juga di server', en: 'The search text changed, e.g. to search on a server too' }, '(value) => void', '-'],
+          ['title / extra', { id: 'Judul di atas daftar dan tombol di sampingnya', en: 'Title above the list and buttons beside it' }, 'ReactNode', '-'],
+          ['locale', { id: 'Teks dan lang untuk waktu', en: 'Texts and lang for times' }, 'object', "{ lang: 'en', ... }"],
+          ['itemRender', { id: 'Isi baris sendiri; baris tetap tombol yang membuka percakapan', en: 'Own row content; the row stays a button that opens the conversation' }, '(item, { active }) => ReactNode', '-'],
+          ...custom('conversations', ['header', 'search', 'list', 'item', 'avatar', 'title', 'description', 'time', 'count', 'empty']),
+        ],
+      },
+    ],
+  },
+  {
     id: 'slabadge',
     group: 'dataDisplay',
     title: 'SlaBadge',
@@ -5985,6 +6059,16 @@ export const pages = [
       en: 'For approvers on their phones: SwipeAction to approve or reject by swiping a row or card, BottomSheet for a panel from the bottom of the screen with snap points, and PullToRefresh to reload a list by pulling it down. All of them still work with a mouse and the keyboard.',
     },
     ['swipeaction', 'bottomsheet', 'pulltorefresh']
+  ),
+  page(
+    'chat',
+    'business',
+    { id: 'Chat', en: 'Chat' },
+    {
+      id: 'Untuk percakapan di dalam aplikasi: Chat sebagai jendela percakapan (pesan, balasan, lampiran, status kirim) dan Conversations sebagai daftar percakapan di sampingnya. Untuk diskusi yang menempel pada satu dokumen dengan riwayat aktivitasnya, pakai CommentThread.',
+      en: 'For conversations inside the app: Chat as the conversation window (messages, replies, files, delivery state) and Conversations as the list of chats beside it. For a discussion attached to one document with its activity log, use CommentThread.',
+    },
+    ['chat', 'conversations']
   ),
 
   page(

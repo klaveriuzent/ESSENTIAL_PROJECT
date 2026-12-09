@@ -23,5 +23,5 @@
     "react/jsx-key": "off",
     "no-unused-expressions": "off"
   },
-  "overrides": [{ "files": ["*.config.js", "tests/**/*.js", "mcp/**/*.js", "scripts/**"], "env": { "node": true } }]
+  "overrides": [{ "files": ["*.config.js", "tests/**/*.js", "mcp/**/*.js", "scripts/**", "packages/*/scripts/**"], "env": { "node": true } }]
 }

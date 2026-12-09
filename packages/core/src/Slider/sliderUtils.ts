@@ -1,5 +1,5 @@
 /*
- * Value math for Slider, kept free of React so tests/slider.test.js can run it.
+ * Value math for Slider, kept free of React so tests/core/slider.test.js can run it.
  */
 
 /** Decimal places of a number (0.25 -> 2), so step arithmetic does not leave 0.30000000000000004. */

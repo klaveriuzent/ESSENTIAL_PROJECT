@@ -1,5 +1,5 @@
 /*
- * Scoring math for VendorScorecard, kept free of React so tests/vendorScorecard.test.js can run it.
+ * Scoring math for VendorScorecard, kept free of React so tests/core/purchasing.test.js can run it.
  *
  * criteria: [{ key, label, weight }]   weights in any unit (they are normalized)
  * scores:   { [criterionKey]: number } on a 0..max scale (default 5)

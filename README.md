@@ -67,16 +67,16 @@ halaman [Framework & Paket](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/f
 
 | Paket | Untuk | Registry | Versi | Status |
 |---|---|---|---|---|
-| [`@klaveriuzent/essential-ui`](packages/react/README.md) | React (dan Preact lewat `preact/compat`): semua komponen | npm (GitHub Packages) | 0.4.1 | Stabil |
-| `@klaveriuzent/essential-ui-core` | Inti tanpa framework: tema, ikon, teks bahasa, logika bisnis | npm (GitHub Packages) | 0.4.1 | Stabil |
-| [`@klaveriuzent/essential-ui-wc`](packages/wc/README.md) | Web Components `<eui-*>`: HTML biasa, ASP.NET Razor Pages / MVC, Angular, Vue, Svelte, Laravel, Django, HTMX | npm (GitHub Packages) | 0.4.1 | Baru |
-| [`Klaveriuzent.EssentialUI.Blazor`](packages/blazor/README.md) | Blazor: komponen Razor bertipe (`EuiButton`, `EuiTable`, ...) | NuGet (GitHub Packages) | 0.4.1 | Baru |
-| [`@klaveriuzent/essential-ui-vue`](packages/vue/README.md) | Vue 3 / Nuxt: komponen Vue (`EuiButton`, `EuiTable`, ...) dengan `v-model`, slot, event, dan tipe | npm (GitHub Packages) | 0.4.1 | Baru |
+| [`@klaveriuzent/essential-ui`](packages/react/README.md) | React (dan Preact lewat `preact/compat`): semua komponen | npm (GitHub Packages) | 0.5.0 | Stabil |
+| `@klaveriuzent/essential-ui-core` | Inti tanpa framework: tema, ikon, teks bahasa, logika bisnis | npm (GitHub Packages) | 0.5.0 | Stabil |
+| [`@klaveriuzent/essential-ui-wc`](packages/wc/README.md) | Web Components `<eui-*>`: HTML biasa, ASP.NET Razor Pages / MVC, Angular, Vue, Svelte, Laravel, Django, HTMX | npm (GitHub Packages) | 0.5.0 | Baru |
+| [`Klaveriuzent.EssentialUI.Blazor`](packages/blazor/README.md) | Blazor: komponen Razor bertipe (`EuiButton`, `EuiTable`, ...) | NuGet (GitHub Packages) | 0.5.0 | Baru |
+| [`@klaveriuzent/essential-ui-vue`](packages/vue/README.md) | Vue 3 / Nuxt: komponen Vue (`EuiButton`, `EuiTable`, ...) dengan `v-model`, slot, event, dan tipe | npm (GitHub Packages) | 0.5.0 | Baru |
 | Angular, Svelte | Paket khusus, dengan urutan itu | npm | - | Direncanakan |
 
 Sampai paket khusus rilis, Angular dan Svelte memakai
 Web Components. Versi di tabel ini diperiksa test
-terhadap file paketnya (`tests/frameworks.test.js`).
+terhadap file paketnya (`tests/docs/frameworks.test.js`).
 
 ```mermaid
 flowchart LR
@@ -229,15 +229,20 @@ npm run dev      # membuka dokumentasi di browser
 |---|---|
 | `npm run dev` | Dokumentasi dengan reload otomatis |
 | `npm run build` | Build dokumentasi statis ke `dist/` |
+| `npm run build:core` | Build paket core ke `packages/core/lib/` |
 | `npm run build:lib` | Build paket React ke `packages/react/lib/` dan tipenya ke `packages/react/types/` (dibuat tsc dari kode; tipe core ikut dibuat) |
 | `npm run build:wc` | Build Web Components (tipe, bundel, dan CSS) ke `packages/wc/` |
 | `npm run build:vue` | Build Web Components, lalu buat paket Vue beserta tipenya (`packages/vue/lib/`) |
 | `npm run test:blazor` | Build Web Components, lalu build dan tes paket Blazor |
-| `npm test` | Tes logika (`tests/*.test.js`) dan tes render (React dan Web Components) |
+| `npm test` | Tes logika (`tests/<folder>/*.test.js`, dengan `node --test`) dan tes render (`render/` di `tests/react`, `tests/wc`, `tests/vue`, dengan Vitest) |
 | `npm run lint` | Cek kode dengan Oxlint |
 | `npm run check` | Lint, test, dan build sekaligus; jalankan sebelum commit |
 | `npm run a11y` | Cek aksesibilitas semua demo di Chrome headless |
 | `npm run mcp` | Menjalankan server MCP untuk asisten AI |
+
+Setiap paket npm punya skrip `build` sendiri di `package.json`-nya (`npm run build -w packages/wc`); perintah `build:*`
+di root memanggilnya sesuai urutan (core lebih dulu). Paket Blazor adalah proyek .NET, jadi `build:blazor` tetap
+dijalankan dari root.
 
 Cara merilis versi baru ada di [RELEASING.md](RELEASING.md).
 
@@ -260,16 +265,34 @@ Cara memasang untuk editor lain ada di halaman [Pakai dengan AI (MCP)](https://k
 ```
 src/
 └─ docs/          situs dokumentasi (demos/, guides/, pages.js, frameworks.js)
-packages/
+packages/         tiap paket punya build sendiri (npm run build di foldernya); scripts/ di paket = alat build
+│                 paket itu saja, tidak ikut dipublikasikan
 ├─ core/          inti tanpa framework (@klaveriuzent/essential-ui-core)
 ├─ react/         komponen React (@klaveriuzent/essential-ui)
-│  └─ src/        components/ (satu folder per komponen; index.ts berisi semua export),
-│                 lib/ (helper React bersama), library.js (entry build)
+│  ├─ src/        components/ (satu folder per komponen; index.ts berisi semua export),
+│  │              lib/ (helper React bersama), library.js (entry build)
+│  ├─ scripts/    build-types.mjs (tipe .d.ts), type-exports.mjs (blok export tipe di index.ts)
+│  └─ vite.config.js
 ├─ wc/            Web Components <eui-*> (@klaveriuzent/essential-ui-wc)
+│  ├─ scripts/    element-types.mjs (cek props / event, tulis elements.d.ts)
+│  └─ vite.config.js, build-entry.js   bundel dist/
 ├─ vue/           komponen Vue 3 di atas Web Components (@klaveriuzent/essential-ui-vue)
+│  └─ scripts/    component-types.mjs (tipe komponen Vue)
 └─ blazor/        komponen Blazor (Klaveriuzent.EssentialUI.Blazor)
+   └─ scripts/    copy-assets.mjs (salin bundel Web Components ke wwwroot)
 mcp/              server MCP untuk asisten AI
-tests/            tes logika (*.test.js), tes render (render/, wc/), tes tipe strict
+scripts/          alat bersama beberapa paket atau seluruh repo: build-ts.mjs (build TypeScript core / wc / vue),
+                  node-flags.mjs + run-source.mjs (flag Node untuk membaca sumber TypeScript), a11y / visual /
+                  browser / png (cek di Chrome), size, pack-smoke, release-notes, gen-locale-en (membaca
+                  komponen React untuk menulis locale core)
+tests/            run-render.mjs + setup-render.js: menjalankan dan menyiapkan tes render (Vitest)
+├─ core/          tes logika paket core (node --test)
+├─ react/         tes helper dan tipe React; render/ = tes render komponen dan semua demo (Vitest)
+├─ wc/            tes paket Web Components; render/ = tes elemen di DOM (Vitest)
+├─ vue/           tes paket Vue; render/ = tes komponen Vue (Vitest)
+├─ docs/          tes situs dokumentasi (tabel API, panduan, changelog, demo)
+├─ tooling/       tes server MCP, catatan rilis, versi Node, PNG
+└─ types/         proyek TypeScript strict per paket (core, react, wc, vue)
 ```
 
 ## Menambah komponen atau contoh
@@ -279,7 +302,7 @@ tests/            tes logika (*.test.js), tes render (render/, wc/), tes tipe st
 - **Komponen baru:** buat di `packages/react/src/components/`, ekspor dari `packages/react/src/components/index.ts`, tambahkan entri (judul,
   grup, tabel props) di `src/docs/pages.js`, lalu buat folder demonya.
 - **Logika yang perlu dites:** taruh di `packages/core/src` (TypeScript tanpa JSX), lalu tambahkan
-  `tests/<nama>.test.js`.
+  `tests/core/<nama>.test.js`.
 
 Panduan lengkapnya ada di halaman [Memulai](https://klaveriuzent.github.io/ESSENTIAL_PROJECT/#/getting-started).
 

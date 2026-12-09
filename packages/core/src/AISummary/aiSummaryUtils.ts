@@ -1,5 +1,5 @@
 /*
- * Helpers for AISummary, kept free of React so tests/aiSummary.test.js can run them.
+ * Helpers for AISummary, kept free of React so tests/core/aiSummary.test.js can run them.
  */
 
 /**

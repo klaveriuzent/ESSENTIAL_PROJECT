@@ -47,7 +47,7 @@ tw('px-4 py-2 rounded-md', 'p-0'); // 'rounded-md p-0'
 ```
 
 - ES modules only, no build step needed to read or audit the source (`src/`).
-- Type declarations in `types/`, checked against TypeScript with `strict` and `skipLibCheck: false`.
+- Type declarations next to the JavaScript in `lib/`, checked against TypeScript with `strict` and `skipLibCheck: false`.
 - No `eval`, no injected `<style>` or scripts: works under a strict Content Security Policy.
 
 MIT License. Icon shapes from Lucide (ISC), see `THIRD_PARTY_NOTICES.md`.

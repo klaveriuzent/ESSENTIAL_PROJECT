@@ -28,3 +28,5 @@ export { EuiInput, EuiInputPassword, EuiInputSearch } from './input.ts';
 export { EuiTextarea } from './textarea.ts';
 export { EuiSelect } from './select.ts';
 export { EuiTable } from './table.ts';
+export { EuiChat } from './chat.ts';
+export { EuiConversations } from './conversations.ts';

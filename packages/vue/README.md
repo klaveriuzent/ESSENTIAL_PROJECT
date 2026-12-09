@@ -230,7 +230,7 @@ is the normal DOM click.
 | `v-model` | `EuiInput`, `EuiInputPassword`, `EuiInputSearch`, `EuiTextarea` | `input` (`.lazy`: `change`) |
 | `v-model` | `EuiSelect`, `EuiDatePicker`, `EuiRangePicker` | `change` |
 | `v-model:open` | `EuiModal`, `EuiDrawer` | `open-change` and close requests |
-| `v-model:activeKey` | `EuiTabs` | `change` |
+| `v-model:activeKey` | `EuiTabs`, `EuiConversations` | `change` |
 | `v-model:checked` | `EuiCheckableTag` (controlled: only the bound state changes it) | `change` |
 | `v-model:collapsed` | `EuiCard` | `collapse` |
 | `v-model:selectedRowKeys` | `EuiTable` | `selection-change` |
@@ -305,6 +305,7 @@ import type { EuiSelectProps } from '@klaveriuzent/essential-ui-vue';
 | `EuiModal` (+ `confirm` and friends) | `<eui-modal>` | Modal |
 | `EuiDrawer` | `<eui-drawer>` | Drawer |
 | `EuiConfigProvider` (+ `configure()`) | `<eui-config-provider>` | ConfigProvider |
+| `EuiChat`, `EuiConversations` | `<eui-chat>`, `<eui-conversations>` | Chat, Conversations |
 
 The other components are React-only for now; the docs site shows the support of every component.
 `euiComponent(name, tag, Element, config)` builds a Vue component for an element of your own.

@@ -1,6 +1,6 @@
 /*
  * QR Code encoder (byte mode, UTF-8, versions 1-40, error correction L / M / Q / H), written from
- * the QR Code specification. Kept free of React so tests/qrcode.test.js can run it.
+ * the QR Code specification. Kept free of React so tests/core/qrcode.test.js can run it.
  *
  * encodeQR(text, { errorLevel }) -> { version, size, mask, errorLevel, modules } where
  * modules[y][x] is true for a dark module.

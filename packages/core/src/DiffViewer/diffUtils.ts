@@ -1,5 +1,5 @@
 /*
- * Diff math for DiffViewer, kept free of React so tests/diff.test.js can run it.
+ * Diff math for DiffViewer, kept free of React so tests/core/diff.test.js can run it.
  */
 
 /** One step of an edit script (diffSeq). */

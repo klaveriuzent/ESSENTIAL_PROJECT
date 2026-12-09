@@ -1,4 +1,4 @@
-// Math and code generation for the theme builder guide (plain .js so tests/themeBuilder.test.js can run it).
+// Math and code generation for the theme builder guide (plain .js so tests/docs/themeBuilder.test.js can run it).
 
 /** '#0d6efd' / '#0df' -> { r, g, b } (0-255), or null. */
 export function hexToRgb(hex) {

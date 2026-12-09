@@ -1,5 +1,5 @@
 /*
- * Action handling for DocumentHeader, kept free of React so tests/documentHeader.test.js can run it.
+ * Action handling for DocumentHeader, kept free of React so tests/core/purchasing.test.js can run it.
  */
 
 /** The fields of a DocumentHeader action read here; other fields (label, onClick, ...) pass through untouched. */

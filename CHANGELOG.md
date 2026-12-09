@@ -6,53 +6,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-## [0.4.1]
-
-Not released yet: version number raised, the release (tag, packages) comes later.
-
-### Fixed
-- Badge counts (also inside Tabs, NotificationCenter and every framework layer): the digits now sit exactly in
-  the middle of the pill. Their text box is trimmed to the digits (cap height to baseline) and the size is tuned
-  so the browser's whole-pixel baseline rounding lands on the center at 100%, 125%, 150% and 200% screen scale
-  (before: up to half a pixel low). Digits have equal width.
-- SmartFilter: a query that names a select field without options (for example options still loading) no longer
-  throws.
-- VendorScorecard: a rise with decimals ("+1,5") keeps its plus sign in number locales that write a decimal comma.
-  The `change` text now gets the change as a number and, as a second argument, the formatted number:
-  `change(delta, text)`; texts written for one argument keep working.
-- FlowDiagram paste: a clip from outside (clipboard, hand-built) may leave out nodes, links, groups or notes, and
-  links or group members that point at steps outside the clip are left out instead of breaking the paste.
-- `<eui-card tools>`: a tool name that is a built-in object member (`"toString"`, `"constructor"`) is skipped like
-  any unknown name instead of breaking the card's render.
-- `<eui-range-picker required>`: when the end date is the empty one, the browser's "fill in this field" now
-  focuses the end date instead of the start date.
-- readXlsx: a sheet without a name in the workbook is called `Sheet1`, `Sheet2`, ... by its position instead of
-  `undefined`.
-- Scheduler: with a `title` that is an element, the grid's accessible name no longer reads "[object Object]".
-- Signature: a canvas without a 2D context (some test or locked-down browsers) no longer throws; it just does not draw.
-- Checkbox inside a Checkbox.Group without a `value` no longer adds `undefined` to the group's value.
-- AISummary sources: every source gets its own React key. Before, all text sources shared one key (`"false"`), and
-  two sources with the same title shared one too, so React could drop or mix them up when the list changed.
-- Dropdown.Button: `className` and `style` go on the whole button group. Before, they landed on the wrapper of the
-  arrow button only.
-- Statistic.Countdown no longer accepts `precision`, `groupSeparator` and `decimalSeparator` in its type: they never
-  changed anything, the countdown text comes from `format`.
-- Upload: the internal flag that Upload.Dragger sets is no longer part of the public `UploadProps` type.
-- ApprovalInbox no longer overflows its container on phones: its column may shrink below the width of the tab bar
-  and search box.
-- VendorScorecard.Compare: the visually hidden "best" texts stay inside the table's scroll box instead of widening
-  the page on phones.
-- Docs: VendorScorecard.Grade has its API table.
-- Docs API tables match the React props again: missing props added (for example Modal.confirm `okType` /
-  `okButtonProps` / `okCancel` / `afterClose`, NotificationCenter `title` / `maxHeight`, notification `type`, Upload
-  `method`, the Table locale texts, Form.Item `getValueFromEvent`, the `aria-label` of several fields), wrong rows
-  corrected (BottomSheet `getContainer` type, TimePicker.RangePicker steps, DiffViewer part names listed as props),
-  and old prop names (`destroyOnClose`, `dropdownRender`, Steps `type: 'default'`, Timeline `variant: 'default'`)
-  mentioned where their current name is. A new test (`tests/docsApi.test.js`) reads the props types with the
-  TypeScript compiler and fails when a table and the code disagree.
-- Docs: the Tabs `type` default is `'pills'` (the docs table said `'line'`).
+## [0.5.0] - 2026-12-09
 
 ### Added
+- Chat (React): a conversation window with message bubbles (yours on the right), day dividers, runs of one
+  sender, delivery state (sending, sent, delivered, read, failed with Retry), quoted replies, files and picture
+  previews, clickable links, "is typing", older messages on demand (`hasMore` / `onLoadMore`, the view keeps its
+  place), an "Unread messages" line (`unreadFrom`), a "new messages" button while reading further up, and a
+  composer (Enter sends, Shift + Enter for a new line, attach files, a rejected `onSend` Promise keeps the text).
+- Conversations (React): the list of chats beside a Chat, with last message, time, unread counter, pinned and
+  muted marks, online dot, search, and arrow-key moves.
+- Web Components: `<eui-chat>` (events `send` with `waitUntil`, `retry`, `load-more`) and `<eui-conversations>`
+  (events `change`, `search`).
+- Vue: `EuiChat` and `EuiConversations` (`v-model:activeKey`).
+- Blazor: `EuiChat` (`ChatMessage`, `ChatAttachment`, `ChatMessageStatus`; `OnSend`, `OnRetry`, `OnLoadMore`)
+  and `EuiConversations` (`ConversationItem`, `@bind-ActiveKey`, `OnSearch`).
+- Core: `Chat/chatUtils.js` with the logic of both (`groupMessages`, `dayLabel`, `clockTime`, `listTime`,
+  `matchConversations`, `pinnedFirst`, `linkSegments`, `countText`), and the classes React and the elements share
+  (`recipes/chat.js`, `recipes/avatar.js`: Avatar's gradients and initials now come from core).
+- Docs: a new "Chat" page in the business group, with four Chat examples and one Conversations example.
 - Page templates (docs, ready to copy): a new "Common pages" group with master data (list, Drawer form, deactivate,
   Excel import), an approval inbox for every document type, a report (grouped table with subtotals, chart, Excel
   export, print preview), users and permissions (role × module matrix), an audit log (before / after comparison),
@@ -69,6 +41,18 @@ Not released yet: version number raised, the release (tag, packages) comes later
   `LocalePack`, `Filter`, `FilterField`), for `import type { ... } from '@klaveriuzent/essential-ui-core'`.
 
 ### Changed
+- Project layout (no change for apps): every npm package has its own `build` script and keeps its build tools in
+  `packages/<package>/scripts/` (the Web Components Vite config moved to `packages/wc/vite.config.js`); the root
+  `npm run build:*` commands stay the same. The Node flags for reading the TypeScript sources live in one place
+  (`scripts/run-source.mjs`). Tests are grouped by what they test: `tests/core`, `tests/react` (with `render/`),
+  `tests/wc`, `tests/vue`, `tests/docs`, `tests/tooling` and `tests/types/<package>`.
+- React package entry: the font is now loaded by the CSS entries (`style.css` and `tailwind.css` @import it)
+  instead of the JavaScript entry. The JavaScript entry imports no CSS any more, so plain Node can import it
+  (server rendering with a bundler that leaves packages external, tests); apps that load one of the two CSS files
+  as documented see no difference.
+- React package: internal module paths (`@klaveriuzent/essential-ui/components/...`, `/lib/...`) are closed in the
+  exports map. They were never documented and had no types; the main entry and the per-component entries
+  (`@klaveriuzent/essential-ui/Button`) stay.
 - Repository layout: the React package moved from the repository root to `packages/react` (its own
   `package.json`, README and build), next to the core, Web Components, Vue and Blazor packages. The package name
   (`@klaveriuzent/essential-ui`), its import paths and CSS files stay the same, so apps change nothing. The root is
@@ -131,6 +115,64 @@ Not released yet: version number raised, the release (tag, packages) comes later
   or "component kit" in different places). General statements no longer speak of React alone: "over 90 components"
   (the React package has all of them, the others follow), the introduction's technology table lists every package
   platform, and React stays named only where a sentence is about the React package.
+
+### Fixed
+- Badge counts (also inside Tabs, NotificationCenter and every framework layer): the digits now sit exactly in
+  the middle of the pill. Their text box is trimmed to the digits (cap height to baseline) and the size is tuned
+  so the browser's whole-pixel baseline rounding lands on the center at 100%, 125%, 150% and 200% screen scale
+  (before: up to half a pixel low). Digits have equal width.
+- SmartFilter: a query that names a select field without options (for example options still loading) no longer
+  throws.
+- VendorScorecard: a rise with decimals ("+1,5") keeps its plus sign in number locales that write a decimal comma.
+  The `change` text now gets the change as a number and, as a second argument, the formatted number:
+  `change(delta, text)`; texts written for one argument keep working.
+- FlowDiagram paste: a clip from outside (clipboard, hand-built) may leave out nodes, links, groups or notes, and
+  links or group members that point at steps outside the clip are left out instead of breaking the paste.
+- `<eui-card tools>`: a tool name that is a built-in object member (`"toString"`, `"constructor"`) is skipped like
+  any unknown name instead of breaking the card's render.
+- `<eui-range-picker required>`: when the end date is the empty one, the browser's "fill in this field" now
+  focuses the end date instead of the start date.
+- readXlsx: a sheet without a name in the workbook is called `Sheet1`, `Sheet2`, ... by its position instead of
+  `undefined`.
+- Scheduler: with a `title` that is an element, the grid's accessible name no longer reads "[object Object]".
+- Signature: a canvas without a 2D context (some test or locked-down browsers) no longer throws; it just does not draw.
+- Checkbox inside a Checkbox.Group without a `value` no longer adds `undefined` to the group's value.
+- AISummary sources: every source gets its own React key. Before, all text sources shared one key (`"false"`), and
+  two sources with the same title shared one too, so React could drop or mix them up when the list changed.
+- Dropdown.Button: `className` and `style` go on the whole button group. Before, they landed on the wrapper of the
+  arrow button only.
+- Statistic.Countdown no longer accepts `precision`, `groupSeparator` and `decimalSeparator` in its type: they never
+  changed anything, the countdown text comes from `format`.
+- Upload: the internal flag that Upload.Dragger sets is no longer part of the public `UploadProps` type.
+- React package size: the built-in icons are marked pure, so an app's bundler drops every icon it does not use.
+  Before, any component pulled in all 247 icons: an app using only Button shipped 74 kB (minified), now 17 kB.
+  `npm run size` checks what typical imports cost (gzip budgets per case) and runs on CI.
+- New checks on every CI run: every docs demo is rendered on the server (no window / document) and inside React
+  StrictMode, where it must mount and unmount without errors and leave no listeners, timers, portals or scroll lock
+  behind; and `npm run smoke` packs the four npm packages, installs them in a throwaway app, and checks plain Node
+  imports, server rendering (React and Vue), strict TypeScript (bundler and nodenext), Vite builds with every CSS
+  entry and the package contents, also with the lowest supported React (19.0) and Vue (3.4).
+- The accessibility check of every demo (`npm run a11y`) now blocks CI on any error (it was report-only).
+- Dropdown with `trigger="hover"`: unmounting it within the open or close delay no longer throws from a leftover
+  timer.
+- Breakpoints (`useBreakpoint`, Grid, Space, Descriptions): the screen size listeners are removed when the last
+  component using them unmounts, instead of staying for the life of the page.
+- Web Components type declarations: a side-effect import between modules (`import './button.ts'`) is written as
+  `.js` like the others, so tools that do not map `.ts` to `.d.ts` read them.
+- Core and Web Components READMEs: the type declarations are in `lib/` (they said `types/`).
+- ApprovalInbox no longer overflows its container on phones: its column may shrink below the width of the tab bar
+  and search box.
+- VendorScorecard.Compare: the visually hidden "best" texts stay inside the table's scroll box instead of widening
+  the page on phones.
+- Docs: VendorScorecard.Grade has its API table.
+- Docs API tables match the React props again: missing props added (for example Modal.confirm `okType` /
+  `okButtonProps` / `okCancel` / `afterClose`, NotificationCenter `title` / `maxHeight`, notification `type`, Upload
+  `method`, the Table locale texts, Form.Item `getValueFromEvent`, the `aria-label` of several fields), wrong rows
+  corrected (BottomSheet `getContainer` type, TimePicker.RangePicker steps, DiffViewer part names listed as props),
+  and old prop names (`destroyOnClose`, `dropdownRender`, Steps `type: 'default'`, Timeline `variant: 'default'`)
+  mentioned where their current name is. A new test (`tests/docsApi.test.js`) reads the props types with the
+  TypeScript compiler and fails when a table and the code disagree.
+- Docs: the Tabs `type` default is `'pills'` (the docs table said `'line'`).
 
 ## [0.4.0] - 2026-12-07
 
@@ -358,8 +400,8 @@ assistants.
 ### Fixed
 - Priority 1–3 UI bugs from the component audit; keyboard and screen reader improvements.
 
-[Unreleased]: https://github.com/klaveriuzent/ESSENTIAL_PROJECT/compare/v0.4.0...HEAD
-[0.4.1]: https://github.com/klaveriuzent/ESSENTIAL_PROJECT/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/klaveriuzent/ESSENTIAL_PROJECT/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/klaveriuzent/ESSENTIAL_PROJECT/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/klaveriuzent/ESSENTIAL_PROJECT/releases/tag/v0.4.0
 [0.3.0]: https://github.com/klaveriuzent/ESSENTIAL_PROJECT/releases/tag/v0.3.0
 [0.2.0]: https://github.com/klaveriuzent/ESSENTIAL_PROJECT/releases/tag/v0.2.0

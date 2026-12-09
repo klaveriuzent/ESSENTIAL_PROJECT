@@ -1,5 +1,5 @@
 /*
- * Snap math for BottomSheet, kept free of React so tests/bottomSheet.test.js can run it.
+ * Snap math for BottomSheet, kept free of React so tests/core/mobile.test.js can run it.
  * Heights are measured from the bottom of the screen (how much of the sheet shows).
  */
 

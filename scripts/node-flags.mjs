@@ -4,8 +4,8 @@
 //                                            the flag is still needed on 22.13-22.17 and harmless after)
 //   --conditions=essential-ui-source         pick the "essential-ui-source" entries of packages/core exports
 //   --disable-warning=ExperimentalWarning    keep the output clean on Node versions that still warn
-// The npm scripts spell them out; scripts and tests that start another node process pass them on with
-// withSourceFlags().
+// The one place they are written down: npm scripts run node through scripts/run-source.mjs, which adds them;
+// scripts and tests that start another node process pass them on with withSourceFlags().
 export const SOURCE_FLAGS = ['--experimental-strip-types', '--conditions=essential-ui-source', '--disable-warning=ExperimentalWarning'];
 
 /** True when this process already runs with every source flag. */

@@ -1,5 +1,5 @@
 /*
- * Review state for ExtractReview, kept free of React so tests/extractReview.test.js can run it.
+ * Review state for ExtractReview, kept free of React so tests/core/extractReview.test.js can run it.
  * A decision per field key: { status: 'pending' | 'accepted' | 'edited' | 'rejected', value? }.
  */
 

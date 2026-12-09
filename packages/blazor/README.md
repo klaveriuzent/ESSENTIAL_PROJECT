@@ -61,6 +61,7 @@ In `App.razor` (or the host page), inside `<head>`:
 | Data display | `EuiTag`, `EuiCheckableTag`, `EuiBadge`, `EuiCard`, `EuiTabs` + `EuiTabPane`, `EuiTable<TItem>` |
 | Feedback | `EuiAlert`, `EuiModal`, `EuiDrawer` |
 | Data entry | `EuiInput`, `EuiInputPassword`, `EuiInputSearch`, `EuiTextarea`, `EuiSelect<TOption>`, `EuiDatePicker`, `EuiRangePicker` |
+| Business | `EuiChat`, `EuiConversations` |
 | Setup | `EuiConfigProvider` |
 
 Conventions, the same for every component:

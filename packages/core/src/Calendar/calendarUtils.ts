@@ -1,5 +1,5 @@
 /*
- * Date math for Calendar, kept free of React so tests/calendar.test.js can run it.
+ * Date math for Calendar, kept free of React so tests/core/calendar.test.js can run it.
  * Dates are local; values travel as 'YYYY-MM-DD' strings like DatePicker's.
  */
 import { addDays, addMonths, pad, parseISO, toISO } from '../DatePicker/dates.ts';

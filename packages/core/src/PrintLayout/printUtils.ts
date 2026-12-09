@@ -1,5 +1,5 @@
 /*
- * Print CSS for PrintLayout, kept free of React so tests/printLayout.test.js can run it.
+ * Print CSS for PrintLayout, kept free of React so tests/core/purchasing.test.js can run it.
  */
 
 /** Text as a CSS string literal: quotes and backslashes escaped, line breaks removed. */

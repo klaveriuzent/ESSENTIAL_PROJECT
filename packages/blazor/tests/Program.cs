@@ -325,6 +325,57 @@ Check("select: own option type through its type info, columns JSON",
     html.Contains($"options=\"{J("[{\"value\":\"chair\",\"label\":\"Office chairs\",\"unit\":\"pcs\"},{\"value\":\"toner\",\"label\":\"Printer toner\",\"unit\":\"box\"}]")}\"")
     && html.Contains($"columns=\"{J("[{\"dataIndex\":\"label\",\"title\":\"Item\",\"width\":200},{\"dataIndex\":\"unit\",\"title\":\"Unit\",\"align\":\"center\"}]")}\""), html);
 
+// ---------- EuiChat / EuiConversations
+html = await Render<EuiChat>(new()
+{
+    ["Title"] = "Rina Wati", ["CurrentUser"] = "Admin Demo", ["Attachment"] = true, ["Accept"] = "image/*", ["Typing"] = new[] { "Rina Wati" },
+    ["HasMore"] = true, ["UnreadFrom"] = "2", ["AllowReply"] = false, ["Height"] = "100%", ["HideAvatar"] = true,
+    ["Messages"] = new[]
+    {
+        new ChatMessage("1", "Rina Wati", "Hello") { Time = new DateTimeOffset(2026, 12, 9, 8, 30, 0, TimeSpan.Zero), AuthorAvatar = "/r.png" },
+        new ChatMessage("2", "Admin Demo", "Hi") { Status = ChatMessageStatus.Read, ReplyTo = "1", Attachments = [new ChatAttachment("po.pdf", "/po.pdf", "1 MB")] },
+        new ChatMessage("3", Content: "Rina joined") { System = true },
+    },
+    ["Extra"] = Text("call"),
+});
+Check("chat: messages, people, flags and the extra slot",
+    html.StartsWith("<eui-chat ") && html.Contains("current-user=\"" + J("\"Admin Demo\"") + "\"") && html.Contains("title=\"Rina Wati\"")
+    && html.Contains(J("{\"key\":\"1\",\"author\":{\"name\":\"Rina Wati\",\"src\":\"/r.png\"},\"content\":\"Hello\",\"time\":\"2026-12-09T08:30:00.0000000"))
+    && html.Contains(J("{\"key\":\"2\",\"author\":\"Admin Demo\",\"content\":\"Hi\",\"status\":\"read\",\"replyTo\":\"1\",\"attachments\":[{\"name\":\"po.pdf\",\"url\":\"/po.pdf\",\"size\":\"1 MB\"}]}"))
+    && html.Contains(J("{\"key\":\"3\",\"type\":\"system\",\"content\":\"Rina joined\"}"))
+    && html.Contains("attachment=\"" + J("{\"accept\":\"image/*\"}") + "\"") && html.Contains("typing=\"" + J("[\"Rina Wati\"]") + "\"")
+    && html.Contains(" has-more") && html.Contains("unread-from=\"2\"") && html.Contains("allow-reply=\"false\"") && html.Contains("height=\"" + J("\"100%\"") + "\"")
+    && html.Contains("avatar=\"false\"") && html.Contains("<span slot=\"extra\">call</span>"), html);
+
+html = await Render<EuiConversations>(new()
+{
+    ["Items"] = new[] { new ConversationItem("rina", "Rina Wati") { Description = "Quote", Unread = 2, Pinned = true, Online = true } },
+    ["ActiveKey"] = "rina", ["ShowSearch"] = true, ["Title"] = "Chats",
+});
+Check("conversations: items, active key, search",
+    html.StartsWith("<eui-conversations ") && html.Contains(J("[{\"key\":\"rina\",\"title\":\"Rina Wati\",\"description\":\"Quote\",\"unread\":2,\"pinned\":true,\"online\":true}]"))
+    && html.Contains("active-key=\"rina\"") && html.Contains(" show-search") && html.Contains("title=\"Chats\""), html);
+
+{
+    var r = new CaptureRenderer();
+    ChatSendEventArgs? sent = null; string? retried = null; var more = 0;
+    await r.Render<EuiChat>(new() { ["OnSend"] = Cb<ChatSendEventArgs>(v => sent = v), ["OnRetry"] = Cb<string>(v => retried = v), ["OnLoadMore"] = CbNone(() => more++) });
+    await r.Fire("oneuisend", "{\"text\":\"Hello\",\"replyTo\":\"1\",\"fileNames\":[\"a.pdf\",\"b.png\"],\"files\":[{}]}");
+    await r.Fire("oneuiretry", "{\"key\":\"7\",\"message\":{}}");
+    await r.Fire("oneuiloadmore", "{}");
+    Check("events: chat OnSend (text, reply, file names), OnRetry, OnLoadMore",
+        sent is { Text: "Hello", ReplyTo: "1", FileNames: ["a.pdf", "b.png"] } && retried == "7" && more == 1, $"{sent} {retried} {more}");
+    r.Dispose();
+
+    r = new CaptureRenderer();
+    string? picked = null; string? query = null;
+    await r.Render<EuiConversations>(new() { ["Items"] = Array.Empty<ConversationItem>(), ["ActiveKeyChanged"] = Cb<string>(v => picked = v), ["OnSearch"] = Cb<string>(v => query = v) });
+    await r.Fire("oneuichange", "{\"activeKey\":\"rina\",\"item\":{}}");
+    await r.Fire("oneuisearch", "{\"value\":\"ri\"}");
+    Check("events: conversations ActiveKeyChanged, OnSearch", picked == "rina" && query == "ri", $"{picked} {query}");
+    r.Dispose();
+}
+
 // ---------- interactive: events, binding, prevent-default, stop-propagation
 {
     var r = new CaptureRenderer();

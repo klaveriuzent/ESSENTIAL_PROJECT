@@ -454,6 +454,8 @@ export default function Dropdown(props: DropdownProps) {
     clearTimeout(hoverTimer.current);
     hoverTimer.current = setTimeout(hide, 150);
   };
+  // a hover timer still pending when the trigger goes away would open a menu that has no trigger
+  useEffect(() => () => clearTimeout(hoverTimer.current), []);
 
   const pick: PickHandler = (item, keyPath, domEvent) => {
     item.onClick?.({ key: item.key, keyPath, domEvent });

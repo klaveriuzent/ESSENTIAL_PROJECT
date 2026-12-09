@@ -1,6 +1,6 @@
 /*
  * Option and text-match helpers for AutoComplete (also used by Cascader search), free of React so
- * tests/autocomplete.test.js can run them.
+ * tests/core/autocomplete.test.js can run them.
  */
 import { textOf } from '../Select/textOf.ts';
 

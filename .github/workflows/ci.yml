@@ -32,6 +32,11 @@ jobs:
       - run: npm run build
       - run: npm run build:lib
       - run: npm run build:vue
+      # what the packages cost an app (gzip budgets per case; fails when tree-shaking breaks)
+      - run: npm run size
+      # the packed packages as an app installs them: contents, Node imports, server rendering, strict types,
+      # Vite builds, and the lowest React / Vue versions the peer ranges allow (needs the npm registry)
+      - run: npm run smoke
 
   blazor:
     name: Blazor components (.NET 8 and 10)
@@ -57,9 +62,7 @@ jobs:
   a11y:
     name: Accessibility (demos)
     runs-on: ubuntu-latest
-    # Report-only for now: the check is new and may still flag demos, so it must not block merges
-    # yet. Remove continue-on-error once it passes reliably on main.
-    continue-on-error: true
+    # Blocking: every demo passes (0 errors). Warnings are listed in the report artifact.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

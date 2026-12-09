@@ -1,5 +1,5 @@
 /*
- * Value math for Rate, kept free of React so tests/rate.test.js can run it.
+ * Value math for Rate, kept free of React so tests/core/rate.test.js can run it.
  */
 
 /**

@@ -1,5 +1,5 @@
 /*
- * Pull math for PullToRefresh, kept free of React so tests/pullToRefresh.test.js can run it.
+ * Pull math for PullToRefresh, kept free of React so tests/core/mobile.test.js can run it.
  */
 
 /**

@@ -52,7 +52,7 @@ const notifications = [
 export default function Demo() {
   const [selectedKey, setSelectedKey] = useState('dashboard');
   // light / dark: AppHeader shows the button, AdminLayout applies it to the whole page
-  const [theme, setTheme] = useState(() => (document.documentElement.classList.contains('dark') ? 'dark' : 'light'));
+  const [theme, setTheme] = useState(() => (typeof document !== 'undefined' && document.documentElement.classList.contains('dark') ? 'dark' : 'light'));
   const current = findItem(menu, selectedKey);
   const parent = findParentKeys(menu, selectedKey).map((k) => findItem(menu, k).label);
   const Page = PAGES[selectedKey];

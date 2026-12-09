@@ -1,5 +1,5 @@
 /*
- * Budget math for BudgetMeter, kept free of React so tests/budgetMeter.test.js can run it.
+ * Budget math for BudgetMeter, kept free of React so tests/core/purchasing.test.js can run it.
  */
 
 const num = (v: unknown): number => (Number.isFinite(v) ? (v as number) : 0);

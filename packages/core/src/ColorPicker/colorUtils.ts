@@ -1,5 +1,5 @@
 /*
- * Color math for ColorPicker, kept free of React so tests/color.test.js can run it.
+ * Color math for ColorPicker, kept free of React so tests/core/color.test.js can run it.
  * Inside the picker a color is HSV + alpha: { h: 0..360, s: 0..100, v: 0..100, a: 0..1 }.
  */
 

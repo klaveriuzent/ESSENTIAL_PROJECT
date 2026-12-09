@@ -44,6 +44,8 @@ jobs:
       - run: npm run build:lib
       - run: npm run build:vue
       - run: npm run test:blazor
+      # the packed packages as an app installs them (see RELEASING.md), before the real packing below
+      - run: npm run smoke
       - name: Tag matches every package version
         run: |
           version="$(node -p "require('./package.json').version")"

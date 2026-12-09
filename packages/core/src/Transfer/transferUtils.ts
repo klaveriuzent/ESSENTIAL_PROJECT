@@ -1,5 +1,5 @@
 /*
- * List math for Transfer, kept free of React so tests/transfer.test.js can run it.
+ * List math for Transfer, kept free of React so tests/core/transfer.test.js can run it.
  */
 
 /** Key of a Transfer item. */

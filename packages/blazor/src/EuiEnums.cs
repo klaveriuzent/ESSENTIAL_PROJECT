@@ -393,6 +393,21 @@ public enum TabsEditAction
     Remove,
 }
 
+/// <summary>Delivery state of one of your messages in <see cref="EuiChat"/>.</summary>
+public enum ChatMessageStatus
+{
+    /// <summary>On its way (a clock).</summary>
+    Sending,
+    /// <summary>The server has it (one tick).</summary>
+    Sent,
+    /// <summary>It reached the other side (two ticks).</summary>
+    Delivered,
+    /// <summary>The other side read it (two colored ticks).</summary>
+    Read,
+    /// <summary>Not sent: shows Retry.</summary>
+    Failed,
+}
+
 /// <summary>When a text field updates its bound <c>Value</c>.</summary>
 public enum FieldBindEvent
 {
@@ -456,6 +471,7 @@ public static class EuiEnum
         DrawerCloseTrigger t => t switch { DrawerCloseTrigger.Mask => "mask", DrawerCloseTrigger.Escape => "escape", _ => "close" },
         TabsEditAction a => a switch { TabsEditAction.Remove => "remove", _ => "add" },
         FieldBindEvent e => e switch { FieldBindEvent.Change => "change", _ => "input" },
+        ChatMessageStatus c => c switch { ChatMessageStatus.Sending => "sending", ChatMessageStatus.Delivered => "delivered", ChatMessageStatus.Read => "read", ChatMessageStatus.Failed => "failed", _ => "sent" },
         _ => throw new ArgumentOutOfRangeException(nameof(value), value, "Unknown ESSENTIAL UI enum"),
     };
 

@@ -47,7 +47,7 @@ export interface PropDef {
   consume?: boolean;
   /**
    * the prop's TypeScript type, when it is narrower than `type` gives (a union of strings, an object
-   * shape); the class declares the prop with this type and scripts/wc-types.mjs checks that it does.
+   * shape); the class declares the prop with this type and scripts/element-types.mjs checks that it does.
    * Global types only (string, Node, Date, Record<...>): it is checked against the built declarations.
    */
   tsType?: string;
@@ -59,7 +59,7 @@ export type PropDefs = Record<string, PropDef>;
 /**
  * The `static events` of an element: { 'event-name': TypeScript type of its `detail` }, as a type
  * string like a prop's tsType ('{ open: boolean }', "import('./select.js').SelectChangeDetail",
- * 'null' for an event fired without a detail). Metadata only: scripts/wc-types.mjs checks it against
+ * 'null' for an event fired without a detail). Metadata only: scripts/element-types.mjs checks it against
  * the element's emit() calls, and the Vue package types its event handlers with it.
  * Write it with `satisfies EventDefs`.
  */

@@ -1,5 +1,5 @@
 /*
- * Tree math for Tree and TreeSelect, kept free of React so tests/tree.test.js can run it.
+ * Tree math for Tree and TreeSelect, kept free of React so tests/core/tree.test.js can run it.
  * A node: { key, title, children?, disabled?, disableCheckbox?, selectable?, checkable?, isLeaf?, icon? }.
  */
 

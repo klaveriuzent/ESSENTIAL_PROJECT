@@ -46,7 +46,7 @@ export class EuiButton extends EuiElement {
   // its tsType, else boolean / string / number (json: give a tsType), plus `| undefined` when the
   // entry has no default. Entries that are HTMLElement members (title, lang, dir, id, slot, hidden,
   // translate, accessKey, inputMode, nonce) keep the DOM's declaration and are not listed.
-  // classNames / styles come from EuiElement. scripts/wc-types.mjs (npm run build:wc) checks this list.
+  // classNames / styles come from EuiElement. scripts/element-types.mjs (npm run build:wc) checks this list.
   declare type: 'primary' | 'default' | 'dashed' | 'text' | 'link';
   declare danger: boolean;
   declare variant: 'solid' | 'outlined' | 'dashed' | 'filled' | 'text' | 'link' | undefined;

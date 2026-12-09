@@ -1,6 +1,6 @@
 /*
  * Code 128 barcode encoder (code sets B and C, switching to C for runs of digits).
- * Kept free of React so tests/barcode.test.js can run it.
+ * Kept free of React so tests/core/barcode.test.js can run it.
  */
 
 // Bar / space widths of symbols 0..106 (bar first; 106 = stop, 7 elements).

@@ -8,9 +8,9 @@ publishes it to GitHub Packages.
 
 | Workflow | When | What |
 |---|---|---|
-| [CI](.github/workflows/ci.yml) | push and pull request to `main` | `npm ci`, lint, unit tests, docs build, library build. A second job runs `npm run a11y` in headless Chrome; it is report-only (`continue-on-error`) until it has proven stable on CI, then make it required. |
+| [CI](.github/workflows/ci.yml) | push and pull request to `main` | `npm ci`, lint, unit and render tests (including server rendering and StrictMode of every demo), docs build, package builds, bundle size budgets (`npm run size`), package smoke test (`npm run smoke`). A second job runs `npm run a11y` in headless Chrome and fails on any accessibility error. |
 | [Docs site](.github/workflows/pages.yml) | push to `main`, or by hand | builds the docs with `DOCS_BASE=/ESSENTIAL_PROJECT/` and deploys to GitHub Pages: https://klaveriuzent.github.io/ESSENTIAL_PROJECT/ |
-| [Release](.github/workflows/release.yml) | a pushed tag `v*` | lint, tests, package builds, checks the tag equals every package version, publishes `@klaveriuzent/essential-ui-core`, `@klaveriuzent/essential-ui-wc`, `@klaveriuzent/essential-ui-vue`, `@klaveriuzent/essential-ui` (React, from `packages/react`) and `Klaveriuzent.EssentialUI.Blazor` to GitHub Packages, creates the GitHub Release page from `CHANGELOG.md` |
+| [Release](.github/workflows/release.yml) | a pushed tag `v*` | lint, tests, package builds, package smoke test, checks the tag equals every package version, publishes `@klaveriuzent/essential-ui-core`, `@klaveriuzent/essential-ui-wc`, `@klaveriuzent/essential-ui-vue`, `@klaveriuzent/essential-ui` (React, from `packages/react`) and `Klaveriuzent.EssentialUI.Blazor` to GitHub Packages, creates the GitHub Release page from `CHANGELOG.md` |
 
 The screenshot check (`npm run visual`) does not run on CI: its baselines in `tests/visual/` are
 not in the repository, and screenshots from a Linux runner would differ from local ones in fonts
@@ -92,7 +92,7 @@ the docs and the changelog under **Deprecated**, then remove it in the next majo
    the React and Web Components packages, `@klaveriuzent/essential-ui-wc` in the Vue package) and `<Version>`
    in `packages/blazor/src/EssentialUI.Blazor.csproj`, run `npm install` to update `package-lock.json`,
    and commit everything with `CHANGELOG.md`: `chore: release vX.Y.Z`. All packages always share one version
-   (`tests/releaseNotes.test.js` checks it).
+   (`tests/tooling/releaseNotes.test.js` checks it).
 5. **Package check:**
    ```bash
    npm run pack:lib     # builds packages/react and creates klaveriuzent-essential-ui-X.Y.Z.tgz
@@ -102,8 +102,10 @@ the docs and the changelog under **Deprecated**, then remove it in the next majo
    `package/THIRD_PARTY_NOTICES.md`, `package/types/**` and `package/lib/**` (`essential-ui.js`, one
    module per component, `style.css`, `tailwind.css`, `theme.css`). No source maps, `src/`, `tests/`,
    `node_modules/` or `.env`.
-   Try it in a scratch app: `npm install ../path/to/klaveriuzent-essential-ui-X.Y.Z.tgz`, import a few
-   components and the CSS, and run it.
+   Then `npm run smoke` (after `npm run build:lib` and `npm run build:vue`; needs the npm registry): it packs
+   the four npm packages, installs them in a scratch app and checks the contents, Node imports, server
+   rendering, strict types, Vite builds with the CSS, and React 19.0 / Vue 3.4. `npm run smoke -- --keep`
+   keeps the scratch app.
 6. **Tag:** `git tag vX.Y.Z && git push origin main --tags`.
 7. **Publish:** pushing the tag starts the Release workflow, which publishes the core package, then the
    Web Components, Vue and React packages to GitHub Packages, the Blazor package to NuGet, and creates the

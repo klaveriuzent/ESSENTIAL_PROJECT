@@ -1,5 +1,5 @@
 /*
- * Path helpers for Cascader, free of React so tests/cascader.test.js can run them.
+ * Path helpers for Cascader, free of React so tests/core/cascader.test.js can run them.
  */
 import { textOf } from '../Select/textOf.ts';
 

@@ -2,6 +2,7 @@ import { Children, cloneElement, isValidElement, useState } from 'react';
 import Popover from '../Popover/Popover.tsx';
 import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { SOLID_COLORS } from '@klaveriuzent/essential-ui-core/colors.js';
+import { AVATAR_GRADIENTS, initialsOf as coreInitials, pickGradient } from '@klaveriuzent/essential-ui-core/recipes/avatar.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.ts';
 import type { PartProps } from '../ConfigProvider/componentProps.ts';
 import type { PopoverProps } from '../Popover/Popover.tsx';
@@ -20,7 +21,8 @@ export type AvatarSize = 'large' | 'default' | 'small' | number;
 export type AvatarShape = 'circle' | 'square';
 
 /** Name of a built-in gradient (AVATAR_GRADIENTS). */
-export type AvatarGradientName = 'ocean' | 'sunset' | 'forest' | 'grape' | 'fire' | 'lagoon' | 'berry' | 'slate';
+export type { AvatarGradientName } from '@klaveriuzent/essential-ui-core/recipes/avatar.js';
+import type { AvatarGradientName } from '@klaveriuzent/essential-ui-core/recipes/avatar.js';
 
 export interface AvatarProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'className' | 'style' | 'children' | 'color' | 'onError'>, PartProps<AvatarPart> {
   /** Image URL */
@@ -76,29 +78,10 @@ const SIZES: Partial<Record<string, string>> = {
   large: 'size-10 text-base [&_svg]:size-5',
 };
 
-/** Gradient pairs for variant="gradient" (light enough that white initials stay readable). */
-export const AVATAR_GRADIENTS: Record<AvatarGradientName, [string, string]> = {
-  ocean: ['#0ea5e9', '#4f46e5'],
-  sunset: ['#f97316', '#db2777'],
-  forest: ['#10b981', '#0f766e'],
-  grape: ['#8b5cf6', '#c026d3'],
-  fire: ['#f59e0b', '#dc2626'],
-  lagoon: ['#06b6d4', '#2563eb'],
-  berry: ['#ec4899', '#7c3aed'],
-  slate: ['#64748b', '#1e293b'],
-};
-const GRADIENT_NAMES = Object.keys(AVATAR_GRADIENTS) as AvatarGradientName[];
+export { AVATAR_GRADIENTS } from '@klaveriuzent/essential-ui-core/recipes/avatar.js';
 // the tables looked up by any name (an unknown one gives undefined)
 const GRADIENT_BY_NAME: Partial<Record<string, [string, string]>> = AVATAR_GRADIENTS;
 const SOLID_BY_NAME: Partial<Record<string, string>> = SOLID_COLORS;
-
-/** The same text always gets the same gradient, so a person keeps their color everywhere. */
-function pickGradient(seed: unknown): [string, string] {
-  const text = String(seed ?? '');
-  let h = 0;
-  for (const ch of text) h = (h * 31 + (ch.codePointAt(0) ?? 0)) >>> 0;
-  return AVATAR_GRADIENTS[GRADIENT_NAMES[h % GRADIENT_NAMES.length]];
-}
 
 /**
  * User picture, icon, or text.
@@ -229,11 +212,4 @@ function AvatarGroup(props: AvatarGroupProps) {
 Avatar.Group = AvatarGroup;
 
 /** Up to two initials from a name: "Admin Demo" -> "AD". */
-export const initialsOf = (name = ''): string =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase();
+export const initialsOf = coreInitials;

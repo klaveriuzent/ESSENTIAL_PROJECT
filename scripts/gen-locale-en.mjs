@@ -1,8 +1,9 @@
 // Regenerates packages/core/src/locale/en_US.ts from the English defaults in the component sources.
-// Run after adding or changing a component's DEFAULT_LOCALE:  node scripts/gen-locale-en.mjs
-// (then add the Indonesian texts to packages/core/src/locale/id_ID.ts; tests/locale.test.js checks both).
+// Run after adding or changing a component's DEFAULT_LOCALE:  npm run gen:locale
+// (then add the Indonesian texts to packages/core/src/locale/id_ID.ts; tests/core/locale.test.js checks both).
+// It reads the React components to write a file of the core package, so it stays in the root scripts/ folder.
 import { writeFileSync } from 'node:fs';
-import { componentDefaults } from '../tests/localeSource.js';
+import { componentDefaults } from '../tests/core/localeSource.js';
 
 const defaults = componentDefaults();
 // texts read outside a component's render (no hook): kept here by hand

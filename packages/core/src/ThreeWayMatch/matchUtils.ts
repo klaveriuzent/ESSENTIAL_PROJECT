@@ -1,6 +1,6 @@
 /*
  * Three-way match math (purchase order vs goods receipt vs invoice), kept free of React so
- * tests/threeWayMatch.test.js can run it.
+ * tests/core/threeWayMatch.test.js can run it.
  *
  * A line: { key, item, uom?, po: { qty, price }, gr?: { qty } | null, invoice?: { qty, price } | null }
  * The goods receipt only counts quantities; it is valued at the PO price.

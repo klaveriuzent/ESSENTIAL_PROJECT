@@ -1,7 +1,7 @@
 /*
  * Rule-based reading of a natural-language search ("PO di atas 100 juta bulan ini status menunggu")
  * into FilterBar filters ({ field, op, value }). Indonesian and English. Pure functions, no React,
- * so tests/smartFilter.test.js can run them. Apps can plug in their own parser (e.g. a language
+ * so tests/core/smartFilter.test.js can run them. Apps can plug in their own parser (e.g. a language
  * model behind their API) through SmartFilter's `parse` prop; this one needs no network.
  */
 

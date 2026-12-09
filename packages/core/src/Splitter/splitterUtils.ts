@@ -1,5 +1,5 @@
 /*
- * Size math for Splitter, kept free of React so tests/splitter.test.js can run it.
+ * Size math for Splitter, kept free of React so tests/core/splitter.test.js can run it.
  * All sizes here are pixels along the splitter's direction.
  */
 

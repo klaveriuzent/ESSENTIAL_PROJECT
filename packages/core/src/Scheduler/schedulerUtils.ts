@@ -1,5 +1,5 @@
 /*
- * Time math for Scheduler, kept free of React so tests/scheduler.test.js can run it.
+ * Time math for Scheduler, kept free of React so tests/core/scheduler.test.js can run it.
  * Everything is local time. Days travel as 'YYYY-MM-DD', moments as 'YYYY-MM-DDTHH:mm' (or Date).
  */
 

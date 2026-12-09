@@ -27,11 +27,13 @@ export { default as Calendar } from './Calendar/Calendar.tsx';
 export { default as Card } from './Card/Card.tsx';
 export { default as Carousel } from './Carousel/Carousel.tsx';
 export { default as Cascader } from './Cascader/Cascader.tsx';
+export { default as Chat } from './Chat/Chat.tsx';
 export { default as Checkbox } from './Checkbox/Checkbox.tsx';
 export { default as Collapse } from './Collapse/Collapse.tsx';
 export { default as ColorPicker } from './ColorPicker/ColorPicker.tsx';
 export { default as CommentThread } from './CommentThread/CommentThread.tsx';
 export { default as Column } from './Chart/Column.tsx';
+export { default as Conversations } from './Conversations/Conversations.tsx';
 export { default as ConfigProvider, themeVars } from './ConfigProvider/ConfigProvider.tsx';
 export { useComponentLocale, useConfig, useFormatLocale } from './ConfigProvider/context.ts';
 export { useIcons } from './ConfigProvider/icons.ts';
@@ -375,7 +377,7 @@ export {
   ZoomOutIcon,
 } from '../lib/icons.tsx';
 
-// ---- Types (written by scripts/react-type-exports.mjs; do not edit by hand) ----
+// ---- Types (written by packages/react/scripts/type-exports.mjs; do not edit by hand) ----
 export type { AdminLayoutContextValue, AdminLayoutPart, AdminLayoutProps } from './AdminLayout/AdminLayout.tsx';
 export type { AISuggestionGroupPart, AISuggestionGroupProps, AISuggestionItem, AISuggestionPart, AISuggestionProps } from './AISuggestion/AISuggestion.tsx';
 export type { AISummaryPart, AISummaryProps, AISummaryResult, AISummarySource } from './AISummary/AISummary.tsx';
@@ -401,11 +403,13 @@ export type { CalendarCellInfo, CalendarEvent, CalendarHeaderInfo, CalendarMode,
 export type { CardColor, CardPart, CardProps, CardTool, CardVariant } from './Card/Card.tsx';
 export type { CarouselPart, CarouselProps, CarouselRef } from './Carousel/Carousel.tsx';
 export type { CascaderOptionType, CascaderPart, CascaderProps, CascaderShowSearch, CascaderValue } from './Cascader/Cascader.tsx';
+export type { ChatAttachment, ChatMessage, ChatMessageRenderInfo, ChatMessageStatus, ChatPart, ChatPerson, ChatProps, ChatSendInfo } from './Chat/Chat.tsx';
 export type { CheckboxGroupPart, CheckboxGroupProps, CheckboxOptionType, CheckboxPart, CheckboxProps, CheckboxValueType } from './Checkbox/Checkbox.tsx';
 export type { CollapseItem, CollapseItemPart, CollapsePart, CollapseProps, CollapsibleType } from './Collapse/Collapse.tsx';
 export type { ColorPickerColor, ColorPickerFormat, ColorPickerPart, ColorPickerPreset, ColorPickerProps } from './ColorPicker/ColorPicker.tsx';
 export type { CommentAttachment, CommentPerson, CommentSubmitInfo, CommentThreadItem, CommentThreadPart, CommentThreadProps } from './CommentThread/CommentThread.tsx';
 export type { ColumnChartProps, ColumnPart } from './Chart/Column.tsx';
+export type { ConversationItem, ConversationKey, ConversationsPart, ConversationsProps } from './Conversations/Conversations.tsx';
 export type { ComponentLocale, ComponentLocaleProp, ComponentPresetName, ComponentSize, ComponentsConfig, ConfigProviderProps, ConfigValue, FieldStatus, FieldVariant, IconsConfig, Locale, LocaleComponentName, LocaleGlobal, ThemeConfig, ThemeVars } from './ConfigProvider/ConfigProvider.tsx';
 export type { IconSet } from './ConfigProvider/icons.ts';
 export type { CurrencyInputPart, CurrencyInputProps } from './CurrencyInput/CurrencyInput.tsx';

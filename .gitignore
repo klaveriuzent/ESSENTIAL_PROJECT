@@ -4,7 +4,7 @@ node_modules/
 # Build output (npm run build)
 dist/
 
-# React package build (npm run build:lib) and its tarball (npm run pack:lib); types/ is written by scripts/build-react-types.mjs
+# React package build (npm run build:lib) and its tarball (npm run pack:lib); types/ is written by packages/react/scripts/build-types.mjs
 /packages/react/lib/
 /packages/react/types/
 *.tgz

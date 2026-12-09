@@ -1,5 +1,5 @@
 /*
- * Slide math for Carousel, kept free of React so tests/carousel.test.js can run it.
+ * Slide math for Carousel, kept free of React so tests/core/carousel.test.js can run it.
  *
  * With `infinite` the scrolling track holds a copy of the last slide before the first and a copy of
  * the first after the last: [last', 0, 1, ..., n-1, first']. Going past an end slides onto the copy,

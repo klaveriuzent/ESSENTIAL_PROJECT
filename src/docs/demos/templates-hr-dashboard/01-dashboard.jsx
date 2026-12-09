@@ -51,7 +51,7 @@ const LEGEND = [
 
 /** True from the sm breakpoint up: the calendar shows names there, dots on phones. */
 function useWide(query = '(min-width: 640px)') {
-  const [wide, setWide] = useState(() => window.matchMedia(query).matches);
+  const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches);
   useEffect(() => {
     const mq = window.matchMedia(query);
     const on = () => setWide(mq.matches);

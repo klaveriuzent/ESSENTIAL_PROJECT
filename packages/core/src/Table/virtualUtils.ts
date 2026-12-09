@@ -1,6 +1,6 @@
 /*
  * Row windowing for Table `virtual`: which rows to render for a scroll position. Pure, so
- * tests/tableVirtual.test.js can run it.
+ * tests/core/tableVirtual.test.js can run it.
  */
 
 /** Running offsets: offsets[i] = top of item i, offsets[n] = total height. */

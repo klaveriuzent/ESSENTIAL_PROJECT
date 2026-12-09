@@ -57,7 +57,7 @@ const NOTIFICATIONS = [
 const USER = { name: 'Rina Kartika', description: 'Staf Purchasing' };
 
 export function Shell({ active, title, breadcrumb = [], app = 'E-Procurement', menu = MENU, user = USER, notifications = NOTIFICATIONS, children }) {
-  const [theme, setTheme] = useState(() => (document.documentElement.classList.contains('dark') ? 'dark' : 'light'));
+  const [theme, setTheme] = useState(() => (typeof document !== 'undefined' && document.documentElement.classList.contains('dark') ? 'dark' : 'light'));
   // Indonesian component texts (field labels, amount in words, ...) for every page in the frame
   return (
     <ConfigProvider locale={idID}>

@@ -1,5 +1,5 @@
 /*
- * Token helpers for TagInput, free of React so tests/taginput.test.js can run them.
+ * Token helpers for TagInput, free of React so tests/core/taginput.test.js can run them.
  */
 
 const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

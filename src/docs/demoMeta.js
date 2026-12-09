@@ -1,6 +1,6 @@
 /*
  * Reads the metadata comment at the top of a demo file (title, description, iframe, control).
- * Kept apart from demos.js (which uses Vite's import.meta.glob) so tests/demoMeta.test.js can run it.
+ * Kept apart from demos.js (which uses Vite's import.meta.glob) so tests/docs/demoMeta.test.js can run it.
  */
 export function parse(raw) {
   const match = raw.match(/^\/\*\*([\s\S]*?)\*\/\s*/);

@@ -144,7 +144,9 @@ git --version`}</CodeBlock>
 mcp/                   ← MCP server for AI assistants (see Using with AI)
 packages/core/src/     ← framework-free core package: theme.css, tw / cx, icon shapes,
                          locales, business logic (@klaveriuzent/essential-ui-core)
-tests/                 ← tests for plain logic (*.test.js), run with npm test`}</CodeBlock>
+scripts/               ← shared tools: TypeScript build, accessibility check, package smoke test, etc.
+tests/                 ← core/, react/, wc/, vue/, docs/, tooling/ (tests per part) and types/;
+                         run with npm test`}</CodeBlock>
 
       <H2>Basic usage</H2>
       <P>
@@ -264,7 +266,7 @@ export default function Dashboard() {
         <li>
           <b>Logic worth testing:</b> put it in the core package, a <C>.ts</C> file without JSX (e.g.{' '}
           <C>packages/core/src/Form/rules.ts</C>, <C>packages/core/src/Table/tableUtils.ts</C>), then add{' '}
-          <C>tests/&lt;name&gt;.test.js</C>. Node's test runner reads <C>.ts</C>, but not <C>.tsx</C>.
+          <C>tests/core/&lt;name&gt;.test.js</C>. Node's test runner reads <C>.ts</C>, but not <C>.tsx</C>.
         </li>
       </UL>
 

@@ -1,5 +1,5 @@
 /*
- * Zoom / pan math for the Image preview, kept free of React so tests/image.test.js can run it.
+ * Zoom / pan math for the Image preview, kept free of React so tests/core/image.test.js can run it.
  * Offsets are measured from the center of the viewport, in screen pixels.
  */
 

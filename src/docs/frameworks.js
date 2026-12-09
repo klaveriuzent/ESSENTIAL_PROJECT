@@ -4,7 +4,7 @@
  * Plain data, no JSX: the docs site (the "Frameworks & Packages" guide and the "Use in other frameworks"
  * block on component pages) and the MCP server (mcp/frameworks.js) both read this file.
  *
- * Kept accurate by tests/frameworks.test.js:
+ * Kept accurate by tests/docs/frameworks.test.js:
  * - WC_ELEMENTS lists exactly the elements defined in packages/wc/src (`X.define('eui-...')`), each with
  *   the file that defines it;
  * - BLAZOR_COMPONENTS lists exactly the public components in packages/blazor/src/Components;
@@ -34,7 +34,7 @@ export const PACKAGES = [
     name: '@klaveriuzent/essential-ui',
     label: 'React',
     registry: 'npm (GitHub Packages)',
-    version: '0.4.1',
+    version: '0.5.0',
     status: 'stable',
     file: 'packages/react/package.json',
     what: { id: 'Semua komponen sebagai komponen React.', en: 'Every component as a React component.' },
@@ -44,7 +44,7 @@ export const PACKAGES = [
     name: '@klaveriuzent/essential-ui-core',
     label: 'Core',
     registry: 'npm (GitHub Packages)',
-    version: '0.4.1',
+    version: '0.5.0',
     status: 'stable',
     file: 'packages/core/package.json',
     what: {
@@ -57,7 +57,7 @@ export const PACKAGES = [
     name: '@klaveriuzent/essential-ui-wc',
     label: 'Web Components',
     registry: 'npm (GitHub Packages)',
-    version: '0.4.1',
+    version: '0.5.0',
     status: 'new',
     file: 'packages/wc/package.json',
     what: {
@@ -70,7 +70,7 @@ export const PACKAGES = [
     name: 'Klaveriuzent.EssentialUI.Blazor',
     label: 'Blazor',
     registry: 'NuGet (GitHub Packages)',
-    version: '0.4.1',
+    version: '0.5.0',
     status: 'new',
     file: 'packages/blazor/src/EssentialUI.Blazor.csproj',
     what: {
@@ -83,7 +83,7 @@ export const PACKAGES = [
     name: '@klaveriuzent/essential-ui-vue',
     label: 'Vue 3',
     registry: 'npm (GitHub Packages)',
-    version: '0.4.1',
+    version: '0.5.0',
     status: 'new',
     file: 'packages/vue/package.json',
     what: {
@@ -135,6 +135,8 @@ export const WC_ELEMENTS = [
   { tag: 'eui-modal', file: 'modal.ts', component: 'modal' },
   { tag: 'eui-drawer', file: 'drawer.ts', component: 'drawer' },
   { tag: 'eui-config-provider', file: 'config-provider.ts', component: 'configprovider' },
+  { tag: 'eui-chat', file: 'chat.ts', component: 'chat' },
+  { tag: 'eui-conversations', file: 'conversations.ts', component: 'conversations' },
 ];
 
 /** Every public Blazor component, its file in packages/blazor/src/Components, and its docs component. */
@@ -158,6 +160,8 @@ export const BLAZOR_COMPONENTS = [
   { name: 'EuiModal', file: 'EuiModal.cs', component: 'modal' },
   { name: 'EuiDrawer', file: 'EuiDrawer.cs', component: 'drawer' },
   { name: 'EuiConfigProvider', file: 'EuiConfigProvider.cs', component: 'configprovider' },
+  { name: 'EuiChat', file: 'EuiChat.cs', component: 'chat' },
+  { name: 'EuiConversations', file: 'EuiConversations.cs', component: 'conversations' },
 ];
 
 /** Every Vue component exported by packages/vue/src/index.ts (`components`), the element it renders, and its docs component. */
@@ -180,6 +184,8 @@ export const VUE_COMPONENTS = [
   { name: 'EuiModal', tag: 'eui-modal', component: 'modal' },
   { name: 'EuiDrawer', tag: 'eui-drawer', component: 'drawer' },
   { name: 'EuiConfigProvider', tag: 'eui-config-provider', component: 'configprovider' },
+  { name: 'EuiChat', tag: 'eui-chat', component: 'chat' },
+  { name: 'EuiConversations', tag: 'eui-conversations', component: 'conversations' },
 ];
 
 /** The elements / Blazor components / Vue components of a docs component id. */
@@ -601,6 +607,69 @@ configure({ theme: { primary: '#7c3aed' }, locale: idID, componentSize: 'small' 
 
 @code {
     EuiTheme theme = new() { Primary = "#7c3aed", BorderRadius = 8 };
+}`,
+  },
+  chat: {
+    html: `<eui-chat title="Rina Wati" description="Online" current-user='"Admin Demo"' attachment
+  messages='[{"key":"1","author":"Rina Wati","content":"Is the quotation ready?","time":"2026-12-09T08:30:00"}]'>
+  <eui-button slot="extra" type="text" icon="phone" aria-label="Call"></eui-button>
+</eui-chat>`,
+    js: `const chat = document.querySelector('eui-chat');
+chat.addEventListener('send', (e) => {
+  const { text, replyTo, files } = e.detail; // the composer is already empty
+  const key = crypto.randomUUID();
+  chat.messages = [...chat.messages, { key, author: 'Admin Demo', content: text, replyTo, time: new Date().toISOString(), status: 'sending' }];
+  e.detail.waitUntil(api.send(text, files).then(() => {
+    chat.messages = chat.messages.map((m) => (m.key === key ? { ...m, status: 'sent' } : m));
+  }));
+});
+chat.addEventListener('retry', (e) => resend(e.detail.key));`,
+    vue: `<EuiChat title="Rina Wati" description="Online" current-user="Admin Demo" :messages="messages" attachment @send="send">
+  <template #extra><EuiButton type="text" icon="phone" aria-label="Call" /></template>
+</EuiChat>
+
+<script setup>
+import { ref } from 'vue';
+const messages = ref([{ key: '1', author: 'Rina Wati', content: 'Is the quotation ready?', time: '2026-12-09T08:30:00' }]);
+const send = ({ text, replyTo }) => {
+  messages.value = [...messages.value, { key: crypto.randomUUID(), author: 'Admin Demo', content: text, replyTo, time: new Date().toISOString(), status: 'sent' }];
+};
+</script>`,
+    blazor: `<EuiChat Title="Rina Wati" Description="Online" CurrentUser="Admin Demo" Messages="messages" Attachment OnSend="Send">
+    <Extra><EuiButton Type="ButtonType.Text" Icon="phone" aria-label="Call" /></Extra>
+</EuiChat>
+
+@code {
+    List<ChatMessage> messages = [new("1", "Rina Wati", "Is the quotation ready?") { Time = DateTimeOffset.Now }];
+
+    void Send(ChatSendEventArgs e) =>
+        messages = [.. messages, new(Guid.NewGuid().ToString(), "Admin Demo", e.Text) { ReplyTo = e.ReplyTo, Time = DateTimeOffset.Now, Status = ChatMessageStatus.Sent }];
+}`,
+  },
+  conversations: {
+    html: `<eui-conversations title="Chats" show-search active-key="rina"
+  items='[{"key":"rina","title":"Rina Wati","description":"Quotation attached","unread":2,"online":true},{"key":"po","title":"PO-2026-0142","description":"Goods received","pinned":true}]'>
+</eui-conversations>`,
+    js: `document.querySelector('eui-conversations').addEventListener('change', (e) => openChat(e.detail.activeKey));`,
+    vue: `<EuiConversations title="Chats" show-search :items="chats" v-model:activeKey="active" />
+
+<script setup>
+import { ref } from 'vue';
+const active = ref('rina');
+const chats = [
+  { key: 'rina', title: 'Rina Wati', description: 'Quotation attached', unread: 2, online: true },
+  { key: 'po', title: 'PO-2026-0142', description: 'Goods received', pinned: true },
+];
+</script>`,
+    blazor: `<EuiConversations Title="Chats" ShowSearch Items="chats" @bind-ActiveKey="active" />
+
+@code {
+    string active = "rina";
+    ConversationItem[] chats =
+    [
+        new("rina", "Rina Wati") { Description = "Quotation attached", Unread = 2, Online = true },
+        new("po", "PO-2026-0142") { Description = "Goods received", Pinned = true },
+    ];
 }`,
   },
 };

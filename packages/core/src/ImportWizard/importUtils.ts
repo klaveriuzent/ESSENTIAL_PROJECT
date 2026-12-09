@@ -1,5 +1,5 @@
 /*
- * Logic of ImportWizard, kept free of React so tests/importWizard.test.js can run it:
+ * Logic of ImportWizard, kept free of React so tests/core/importWizard.test.js can run it:
  * header row detection, automatic column mapping, row building and checking, the template sheet.
  */
 import { ID_NUMBERS, isBlankRow, parseCell, validateCell } from '../EditableGrid/editableGridUtils.ts';

@@ -1,5 +1,5 @@
 /*
- * Geometry for Tour, kept free of React so tests/tour.test.js can run it.
+ * Geometry for Tour, kept free of React so tests/core/tour.test.js can run it.
  */
 
 /** A box with edges, like a DOMRect. */

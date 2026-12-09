@@ -1,7 +1,10 @@
 // node scripts/build-ts.mjs <core|wc|vue> [--force]  ->  packages/<name>/lib: the package's JavaScript and type
-// declarations, compiled from its TypeScript source (npm run build:core / build:wc / build:vue).
+// declarations, compiled from its TypeScript source (npm run build in packages/core, wc and vue; at the root
+// npm run build:core / build:wc / build:vue). Shared by those three packages and run by the tests, so it
+// stays in the root scripts/ folder.
 // tsc rewrites './x.ts' to './x.js' in the JavaScript (rewriteRelativeImportExtensions) but leaves the
-// declarations as written; they get the same rewrite here, so older TypeScript versions read them too.
+// declarations as written; they get the same rewrite here (side-effect imports `import './x.ts'` too), so
+// older TypeScript versions read them too.
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -63,7 +66,7 @@ rmSync(lib, { recursive: true, force: true });
 const tsc = spawnSync(process.execPath, [join(root, 'node_modules/typescript/bin/tsc'), '-p', `packages/${name}`], { cwd: root, stdio: 'inherit' });
 if (tsc.status !== 0) process.exit(tsc.status ?? 1);
 
-const SPEC = /(\bfrom\s*|\bimport\s*\(\s*)(['"])(\.{1,2}\/[^'"]+)\.ts\2/g;
+const SPEC = /(\bfrom\s*|\bimport\s*\(\s*|\bimport\s*)(['"])(\.{1,2}\/[^'"]+)\.ts\2/g;
 for (const file of readdirSync(lib, { recursive: true }).map(String)) {
   if (!file.endsWith('.d.ts')) continue;
   const path = join(lib, file);
