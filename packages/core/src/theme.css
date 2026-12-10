@@ -164,6 +164,83 @@
 }
 
 /*
+ * Background animated: gradient and mesh drift slowly, aurora's blurred spots sway. The duration is set
+ * inline (speed). The reduce-motion rule above stops both.
+ */
+@layer components {
+  .background-pan {
+    background-size: 200% 200%;
+    animation: background-pan 16s ease-in-out infinite alternate;
+  }
+  .background-aurora {
+    animation: background-aurora 20s ease-in-out infinite alternate;
+  }
+  /* spotlight animated: the glow breathes from the top */
+  .background-breathe {
+    transform-origin: 50% 0;
+    animation: background-breathe 8s ease-in-out infinite alternate;
+  }
+  /* stars: two fixed star sets (set inline as variables) that twinkle in turn when animated */
+  .background-stars::before,
+  .background-stars::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-size: var(--background-stars-size);
+  }
+  .background-stars::before {
+    background-image: var(--background-stars-a);
+  }
+  .background-stars::after {
+    background-image: var(--background-stars-b);
+  }
+  .background-twinkle::before,
+  .background-twinkle::after {
+    animation: background-twinkle var(--background-twinkle, 4s) ease-in-out infinite alternate;
+  }
+  .background-twinkle::after {
+    animation-delay: calc(var(--background-twinkle, 4s) / -2);
+  }
+  @keyframes background-breathe {
+    from {
+      opacity: 0.75;
+      transform: scale(1);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1.08);
+    }
+  }
+  @keyframes background-twinkle {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0.2;
+    }
+  }
+  @keyframes background-pan {
+    from {
+      background-position: 0% 50%;
+    }
+    to {
+      background-position: 100% 50%;
+    }
+  }
+  @keyframes background-aurora {
+    0% {
+      transform: translate3d(-6%, -4%, 0) rotate(0deg) scale(1);
+    }
+    50% {
+      transform: translate3d(5%, 3%, 0) rotate(8deg) scale(1.08);
+    }
+    100% {
+      transform: translate3d(-2%, 6%, 0) rotate(-6deg) scale(1.02);
+    }
+  }
+}
+
+/*
  * Chart series colors (Column, Line, Pie), assigned in this order. The order is part of the design:
  * neighbours stay distinguishable for color-blind readers, checked against the light surface and the
  * dark surface (#212529). Dark mode uses its own steps of the same hues, not an automatic flip.

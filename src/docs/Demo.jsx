@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, CheckIcon, CodeIcon, CopyIcon, ExternalLinkIcon, MonitorIcon, Radio, RotateCcwIcon, SmartphoneIcon, Switch } from '@/components';
+import { Button, CheckIcon, CodeBlock, CodeIcon, CopyIcon, ExternalLinkIcon, MonitorIcon, Radio, RotateCcwIcon, SmartphoneIcon, Switch } from '@/components';
 import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import { useLang } from './i18n.jsx';
 
@@ -13,6 +13,9 @@ const UI = {
   files: { id: 'File kode', en: 'Source files' },
   hideCode: { id: 'Sembunyikan kode', en: 'Hide code' },
 };
+
+/** Language of a demo source file from its name. */
+const fileLanguage = (name = '') => (/\.(?:tsx?|jsx?|mjs)$/.test(name) ? name.split('.').pop().replace('mjs', 'js') : /\.css$/.test(name) ? 'css' : /\.json$/.test(name) ? 'json' : 'jsx');
 
 const toolClass = (active) =>
   cx(
@@ -154,28 +157,18 @@ export default function Demo({ demo }) {
 
       {showCode && (
         <div className="border-t border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/5">
-          {demo.files.length > 1 && (
-            <div role="tablist" aria-label={t(UI.files)} className="flex flex-wrap gap-1 border-b border-gray-200 dark:border-white/10 px-3 pt-2">
-              {demo.files.map((f, i) => (
-                <button
-                  key={f.name}
-                  type="button"
-                  role="tab"
-                  aria-selected={f === file}
-                  onClick={() => setFileIndex(i)}
-                  className={cx(
-                    '-mb-px cursor-pointer rounded-t border px-3 py-1 font-mono text-xs',
-                    f === file ? 'border-gray-200 dark:border-white/10 border-b-gray-50 bg-gray-50 dark:bg-white/5 text-gray-900 dark:text-gray-100' : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200'
-                  )}
-                >
-                  {f.name}
-                </button>
-              ))}
-            </div>
-          )}
-          <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-gray-800 dark:text-gray-200">
-            <code>{file.code}</code>
-          </pre>
+          {/* the toolbar's copy button copies the open file, so the block has none of its own */}
+          <CodeBlock
+            variant="light"
+            copyable={false}
+            className="rounded-none border-0 bg-transparent dark:bg-transparent"
+            items={demo.files.length > 1 ? demo.files.map((f, i) => ({ key: String(i), label: f.name, language: fileLanguage(f.name), code: f.code })) : undefined}
+            code={file.code}
+            language={fileLanguage(file.name)}
+            activeKey={String(demo.files.indexOf(file))}
+            onChange={(key) => setFileIndex(Number(key))}
+            locale={{ tabs: t(UI.files) }}
+          />
         </div>
       )}
     </section>

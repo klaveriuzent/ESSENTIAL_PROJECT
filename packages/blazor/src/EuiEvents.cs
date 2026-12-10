@@ -40,6 +40,8 @@ public class EuiEventArgs : EventArgs
 [EventHandler("oneuisend", typeof(EuiEventArgs), enableStopPropagation: true, enablePreventDefault: true)]
 [EventHandler("oneuiretry", typeof(EuiEventArgs), enableStopPropagation: true, enablePreventDefault: true)]
 [EventHandler("oneuiloadmore", typeof(EuiEventArgs), enableStopPropagation: true, enablePreventDefault: true)]
+[EventHandler("oneuicopied", typeof(EuiEventArgs), enableStopPropagation: true, enablePreventDefault: true)]
+[EventHandler("oneuinavigate", typeof(EuiEventArgs), enableStopPropagation: true, enablePreventDefault: true)]
 public static class EventHandlers
 {
 }

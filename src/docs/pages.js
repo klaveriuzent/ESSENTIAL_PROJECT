@@ -813,6 +813,27 @@ const entries = [
     ],
   },
   {
+    id: 'ribbon',
+    group: 'dataDisplay',
+    title: 'Badge.Ribbon',
+    description: {
+      id: 'Pita di pojok atas kartu yang menjorok keluar dengan lipatan kecil: "Baru", "Promo", nomor versi, atau status. Juga tersedia sebagai Ribbon.',
+      en: 'A ribbon on the top corner of a card that sticks out with a small fold: "New", "Promo", a version number, or a status. Also available as Ribbon.',
+    },
+    api: [
+      {
+        name: 'Badge.Ribbon',
+        props: [
+          ['text', { id: 'Teks pita', en: 'Ribbon text' }, 'ReactNode', '-'],
+          ['color', { id: 'Nama tema, nama preset, atau warna CSS biasa; nilai lain kembali ke primary', en: 'Theme name, preset name, or a plain CSS color; other values fall back to primary' }, 'string', "'primary'"],
+          ['placement', { id: 'Pojok tempat pita: end (kanan) atau start (kiri)', en: 'Corner of the ribbon: end (right) or start (left)' }, "'start' | 'end'", "'end'"],
+          ['children', { id: 'Yang ditempeli pita, biasanya Card', en: 'What the ribbon sits on, usually a Card' }, 'ReactNode', '-'],
+          ...custom('ribbon', ['ribbon', 'text', 'corner']),
+        ],
+      },
+    ],
+  },
+  {
     id: 'badge',
     group: 'dataDisplay',
     title: 'Badge',
@@ -1085,6 +1106,33 @@ const entries = [
           ['areaOpacity', { id: 'Kepekatan bidang (0.2 bila ditumpuk, selain itu 0.12)', en: 'Fill opacity (0.2 when stacked, else 0.12)' }, 'number', '0.2 / 0.12'],
           CHART_Y_AXIS,
           ...CHART_COMMON,
+        ],
+      },
+    ],
+  },
+  {
+    id: 'radar',
+    group: 'dataDisplay',
+    title: 'Radar',
+    description: {
+      id: 'Grafik radar (jaring laba-laba) untuk membandingkan beberapa ukuran sekaligus, mis. skor vendor untuk harga, mutu, ketepatan kirim, dan layanan, atau kinerja beberapa tim. Satu jari-jari per kategori, satu bentuk per seri.',
+      en: 'A radar (spider) chart for comparing several measures at once, e.g. vendor scores for price, quality, on-time delivery and service, or the performance of several teams. One spoke per category, one shape per series.',
+    },
+    api: [
+      {
+        name: 'Radar',
+        props: [
+          ['data', { id: 'Baris data', en: 'Data rows' }, 'object[]', '[]'],
+          ['xField', { id: 'Field kategori: satu jari-jari per nilai, searah jarum jam dari atas', en: 'Category field: one spoke per value, clockwise from the top' }, 'string', '-'],
+          ['yField', { id: 'Field nilai', en: 'Value field' }, 'string', '-'],
+          ['colorField', { id: 'Satu bentuk per nilai field ini (mis. vendor); seriesField juga diterima', en: 'One shape per value of this field (e.g. vendor); seriesField is accepted too' }, 'string', '-'],
+          ['smooth', { id: 'Kurva tertutup yang halus, bukan sisi lurus', en: 'Smooth closed curves instead of straight edges' }, 'boolean', 'false'],
+          ['area', { id: 'Isi warna di dalam bentuk', en: 'Fill inside each shape' }, 'boolean', 'true'],
+          ['areaOpacity', { id: 'Kepekatan isi', en: 'Fill opacity' }, 'number', '0.25'],
+          ['point', { id: 'Titik di setiap nilai (jari-jari yang disorot selalu menampilkannya)', en: 'Dot on every value (the hovered spoke always shows them)' }, 'boolean', 'false'],
+          ['gridShape', { id: 'Bentuk cincin grid: poligon atau lingkaran', en: 'Grid ring shape: polygon or circle' }, "'polygon' | 'circle'", "'polygon'"],
+          ['yAxis', { id: 'Rentang nilai dari tengah (min) ke tepi (max); nilai di luar digambar di tepi', en: 'Value range from the center (min) to the edge (max); values outside are drawn at the edge' }, '{ min?, max?, zero?, nice? }', '{ zero: true, nice: true }'],
+          ...CHART_COMMON.map((row) => (row[0] === 'height' ? [row[0], row[1], row[2], '360'] : row)),
         ],
       },
     ],
@@ -2124,6 +2172,44 @@ const entries = [
           ['disabled', { id: 'Tidak bisa diklik', en: 'Cannot be clicked' }, 'boolean', 'false'],
           ['type', { id: "'divider' untuk garis pemisah, 'group' untuk grup berjudul", en: "'divider' for a separator line, 'group' for a titled group" }, "'divider' | 'group'", '-'],
           ['onClick', { id: 'Dipanggil saat item ini diklik', en: 'Called when this item is clicked' }, '({ key, keyPath, domEvent }) => void', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'anchor',
+    group: 'navigation',
+    title: 'Anchor',
+    description: {
+      id: 'Daftar link ke bagian-bagian halaman yang panjang ("Di halaman ini"): bagian yang sedang dibaca ditandai saat halaman digulir, dan klik link menggulir ke bagiannya dengan halus. Untuk form panjang, halaman detail, kebijakan, atau halaman bantuan. Vertikal di samping isi atau horizontal di atasnya.',
+      en: 'Links to the sections of a long page ("On this page"): the section being read is marked while the page scrolls, and a click scrolls smoothly to its section. For long forms, detail pages, policies, or help pages. Vertical beside the content or horizontal above it.',
+    },
+    api: [
+      {
+        name: 'Anchor',
+        props: [
+          ['items', { id: 'Link: href "#id" bagian di halaman ini, title, children untuk sub-link. Href lain (mis. "/bantuan") tetap jadi link biasa', en: 'Links: href "#id" of a section on this page, title, children for sub-links. Other hrefs (e.g. "/help") stay plain links' }, '{ key?, href, title, children? }[]', '-'],
+          ['direction', { id: 'vertical = daftar dengan garis di kiri, di samping isi; horizontal = satu baris di atas isi (tanpa sub-link)', en: 'vertical = a list with a rail on the left, beside the content; horizontal = one row above the content (no sub-links)' }, "'vertical' | 'horizontal'", "'vertical'"],
+          ['affix', { id: 'Tetap terlihat saat halaman digulir (position: sticky)', en: 'Stays in view while the page scrolls (position: sticky)' }, 'boolean', 'true'],
+          [
+            'offsetTop',
+            {
+              id: 'Jarak dari atas saat menempel, mis. tinggi header yang menempel (px). Di Web Components, Vue, dan Blazor namanya affixTop / affix-top, karena offsetTop adalah properti bawaan elemen',
+              en: 'Distance from the top while affixed, e.g. the height of a sticky header (px). In Web Components, Vue and Blazor it is affixTop / affix-top, because offsetTop is a built-in element property',
+            },
+            'number',
+            '0',
+          ],
+          ['targetOffset', { id: 'Ruang di atas bagian setelah diklik, dan batas sebuah bagian dianggap sudah dibaca (px)', en: 'Room above a section after a click, and where a section counts as reached (px)' }, 'number', 'offsetTop'],
+          ['bounds', { id: 'Kelonggaran tambahan untuk batas itu (px)', en: 'Extra margin for that line (px)' }, 'number', '5'],
+          ['getContainer', { id: 'Area gulir yang berisi bagian-bagiannya. Di Web Components, Vue, dan Blazor: container berisi selector CSS', en: 'The scroll area holding the sections. In Web Components, Vue and Blazor: container holds a CSS selector' }, '() => HTMLElement | Window', '() => window'],
+          ['getCurrentAnchor', { id: 'Mengubah link yang aktif, mis. agar selalu ada yang ditandai', en: 'Change the active link, e.g. so one is always marked' }, '(activeHref) => string', '-'],
+          ['onClick', { id: 'Link diklik; e.preventDefault() membatalkan guliran (Web Components: event navigate yang bisa dibatalkan)', en: 'A link was clicked; e.preventDefault() stops the scroll (Web Components: the cancelable navigate event)' }, '(e, { href, title }) => void', '-'],
+          ['onChange', { id: 'Link yang aktif berubah', en: 'The active link changed' }, '(activeHref) => void', '-'],
+          ['replace', { id: 'Mengganti entri riwayat browser, bukan menambah', en: 'Replace the browser history entry instead of adding one' }, 'boolean', 'false'],
+          ['updateHash', { id: 'Menulis link ke alamat halaman. Matikan untuk aplikasi yang router-nya memakai hash (#/halaman)', en: 'Write the link to the address bar. Turn off for apps whose router uses the hash (#/page)' }, 'boolean', 'true'],
+          ['locale', { id: 'Teks: label (nama navigasi untuk pembaca layar)', en: 'Texts: label (the navigation name for screen readers)' }, 'object', '-'],
+          ...custom('anchor', ['list', 'item', 'link']),
         ],
       },
     ],
@@ -3832,6 +3918,99 @@ const entries = [
           ['disabled / status', { id: 'Nonaktif / status validasi; bisa diatur dari Form', en: 'Disabled / validation status; can come from Form' }, 'boolean / string', '-'],
           ['locale', { id: 'Teks: items(n), selected(n, total), searchPlaceholder, notFound, selectAll, moveRight, moveLeft, remove(title)', en: 'Texts: items(n), selected(n, total), searchPlaceholder, notFound, selectAll, moveRight, moveLeft, remove(title)' }, 'object', '-'],
           ...custom('transfer', ['list', 'list-header', 'list-title', 'search', 'list-body', 'item', 'list-footer', 'operation']),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'background',
+    group: 'layout',
+    title: 'Background',
+    description: {
+      id: 'Latar dekoratif di belakang isi: pola titik, kotak, garis, tanda plus, atau gelombang, bintang, gradasi, cahaya dari atas (spotlight), bercak warna lembut (mesh), atau bercak buram yang bergerak pelan (aurora), untuk halaman login, hero, kartu ringkasan, atau halaman kosong. Murni CSS: tidak memuat file apa pun, tidak menghalangi klik, dan berhenti bergerak bila sistem meminta gerakan dikurangi.',
+      en: 'A decorative background behind content: a dot, grid, line, plus or wave pattern, stars, a gradient, a glow from the top (spotlight), soft color spots (mesh), or slowly moving blurred spots (aurora), for login pages, heroes, summary cards, or empty pages. Plain CSS: it loads no files, does not block clicks, and stops moving when the system asks for reduced motion.',
+    },
+    api: [
+      {
+        name: 'Background',
+        props: [
+          ['variant', { id: 'Jenis latar', en: 'Kind of background' }, "'dots' | 'grid' | 'lines' | 'plus' | 'waves' | 'stars' | 'gradient' | 'spotlight' | 'mesh' | 'aurora'", "'dots'"],
+          [
+            'colors',
+            {
+              id: 'Warna: nama tema (primary, info, ...), nama preset (blue, purple, ...), atau warna CSS. Nilai yang bukan warna (url(), tanda kutip, ...) diabaikan',
+              en: 'Colors: theme names (primary, info, ...), preset names (blue, purple, ...) or CSS colors. Values that are not colors (url(), quotes, ...) are ignored',
+            },
+            'string[]',
+            { id: 'pola dan stars: warna tinta tipis; gradient: primary → info; spotlight: primary; mesh / aurora: beberapa warna tema', en: 'patterns and stars: a faint ink color; gradient: primary → info; spotlight: primary; mesh / aurora: several theme colors' },
+          ],
+          ['size', { id: 'Jarak pola dots, grid, lines, plus, waves, dan stars (px)', en: 'Pattern spacing of dots, grid, lines, plus, waves and stars (px)' }, 'number', { id: '20 (lines 12, plus 24, stars 240)', en: '20 (lines 12, plus 24, stars 240)' }],
+          ['opacity', { id: 'Kekuatan latar, 0 sampai 1', en: 'Strength of the background, 0 to 1' }, 'number', { id: '1; pola berwarna 0.5; spotlight 0.45; mesh 0.6; aurora 0.5', en: '1; a colored pattern 0.5; spotlight 0.45; mesh 0.6; aurora 0.5' }],
+          ['fade', { id: 'Arah latar memudar', en: 'Where the background fades out' }, "'none' | 'top' | 'bottom' | 'edges' | 'center'", "'none'"],
+          ['grain', { id: 'Tekstur bintik halus di atas warna: true, atau kekuatan 0 sampai 1', en: 'Fine noise over the colors: true, or a strength 0 to 1' }, 'boolean | number', 'false'],
+          ['animated', { id: 'Gerakan pelan (stars berkelip, gradient, spotlight, mesh, aurora); berhenti bila sistem meminta gerakan dikurangi', en: 'Slow movement (stars twinkle, gradient, spotlight, mesh, aurora); stops when the system asks for reduced motion' }, 'boolean', 'false'],
+          ['speed', { id: 'Kecepatan gerakan; 2 = dua kali lebih cepat', en: 'Speed of the movement; 2 = twice as fast' }, 'number', '1'],
+          ['angle', { id: 'Arah dalam derajat (gradient, lines)', en: 'Direction in degrees (gradient, lines)' }, 'number', { id: '135 (lines 45)', en: '135 (lines 45)' }],
+          ['children', { id: 'Isi yang tampil di atas latar', en: 'Content shown above the background' }, 'ReactNode', '-'],
+          ...custom('background', ['layer', 'paint', 'grain']),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'compare',
+    group: 'dataDisplay',
+    title: 'Compare',
+    description: {
+      id: 'Dua versi dari tampilan yang sama ditumpuk, dengan garis pembatas yang digeser untuk membandingkan sebelum dan sesudah: peta atau foto udara blok kebun, video sebelum dan sesudah diedit, revisi gambar kerja, perubahan desain. Kedua lapisan selalu sama ukuran dan posisinya sehingga tepat berimpit. Berbeda dengan Splitter: Splitter membagi ruang untuk panel yang berbeda isinya, Compare menumpuk dua isi yang setara.',
+      en: 'Two versions of the same view stacked, with a divider you slide to compare before and after: a map or aerial photo of an estate block, a video before and after editing, a revised drawing, a design change. Both layers always keep the same size and position, so they line up exactly. Unlike Splitter: Splitter shares space between panels with different content, Compare stacks two matching views.',
+    },
+    api: [
+      {
+        name: 'Compare',
+        props: [
+          ['before', { id: 'Keadaan sebelum: gambar, peta, video, atau konten apa saja. Tampil di sisi kiri / atas pembatas', en: 'The earlier state: an image, map, video or any content. Shown left of / above the divider' }, 'ReactNode', '-'],
+          ['after', { id: 'Keadaan sesudah, ukurannya sama dengan before. Tampil di sisi kanan / bawah; tingginya menentukan tinggi area bila height kosong', en: 'The later state, the same size as before. Shown right of / below the divider; its height sets the height of the area when height is empty' }, 'ReactNode', '-'],
+          ['value / defaultValue', { id: 'Posisi pembatas dalam persen, 0-100 (terkendali) / posisi awal', en: 'Divider position in percent, 0-100 (controlled) / the position at first' }, 'number', '50'],
+          ['onChange', { id: 'Pembatas digeser (seret, panah, PageUp/PageDown, Home, End, atau arahkan kursor pada trigger hover)', en: 'The divider moved (drag, arrows, PageUp/PageDown, Home, End, or pointing with trigger hover)' }, '(value: number) => void', '-'],
+          ['layout', { id: 'horizontal: sebelum di kiri, sesudah di kanan; vertical: sebelum di atas', en: 'horizontal: before on the left, after on the right; vertical: before on top' }, "'horizontal' | 'vertical'", "'horizontal'"],
+          ['trigger', { id: 'drag: pembatas digeser lewat pegangannya, isi tetap bisa dipakai (mis. peta yang bisa di-zoom); hover: pembatas mengikuti kursor', en: 'drag: the divider moves by its handle and the content stays usable (e.g. a zoomable map); hover: the divider follows the pointer' }, "'drag' | 'hover'", "'drag'"],
+          ['step', { id: 'Langkah tombol panah, dalam persen (PageUp/PageDown 10 kali lipat)', en: 'Step of the arrow keys, in percent (PageUp/PageDown ten times as much)' }, 'number', '1'],
+          ['beforeLabel / afterLabel', { id: 'Label di pojok tiap sisi, mis. "2024" dan "2026"; memudar saat pembatas hampir menutupinya', en: 'A label in the corner of each side, e.g. "2024" and "2026"; it fades when the divider is about to cover it' }, 'ReactNode', '-'],
+          ['height', { id: 'Tinggi area (angka = px); isi gambar/video diregangkan memenuhi area (object-fit cover)', en: 'Height of the area (number = px); image / video content fills it (object-fit cover)' }, 'number | string', { id: 'tinggi isi after', en: 'the height of after' }],
+          ['locale', { id: 'Teks: label (nama slider untuk pembaca layar)', en: 'Texts: label (the slider name for screen readers)' }, 'object', '-'],
+          ...custom('compare', ['before', 'after', 'divider', 'handle', 'label']),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'codeblock',
+    group: 'dataDisplay',
+    title: 'CodeBlock',
+    description: {
+      id: 'Kotak kode dengan warna sintaks dan tombol salin; beberapa versi kode (mis. React, HTML, Vue, Blazor) bisa dipisah dalam tab. Untuk halaman bantuan, contoh integrasi API, atau kode konfigurasi yang perlu disalin user. Kode selalu tampil sebagai teks, tidak ada yang dijalankan. Pewarnanya kecil dan bawaan, tanpa library tambahan: js, ts, jsx, tsx, html, xml, vue, razor, css, json, csharp, bash.',
+      en: 'A code box with syntax colors and a copy button; several versions of the code (e.g. React, HTML, Vue, Blazor) can go in tabs. For help pages, API integration samples, or configuration a user needs to copy. The code is always shown as text; nothing in it runs. The highlighter is small and built in, with no extra library: js, ts, jsx, tsx, html, xml, vue, razor, css, json, csharp, bash.',
+    },
+    api: [
+      {
+        name: 'CodeBlock',
+        props: [
+          ['code', { id: 'Kode (satu bahasa). Diabaikan bila items diisi', en: 'The code (one language). Ignored when items is given' }, 'string', '-'],
+          ['language', { id: 'Bahasa untuk warna; nama lain seperti typescript, c#, cshtml, shell juga dikenali', en: 'Language for the colors; other names such as typescript, c#, cshtml, shell are known too' }, 'string', "'text'"],
+          ['title', { id: 'Teks di kepala kotak, mis. nama file', en: 'Text in the header, e.g. a file name' }, 'ReactNode', '-'],
+          ['items', { id: 'Beberapa versi kode, satu tab per item; language per item, bawaannya language CodeBlock', en: "Several versions of the code, one tab each; language per item, by default the CodeBlock's language" }, '{ key, label, code, language? }[]', '-'],
+          ['activeKey / defaultActiveKey', { id: 'Tab yang terbuka (terkendali) / tab pertama yang terbuka', en: 'The open tab (controlled) / the tab open at first' }, 'string', { id: 'item pertama', en: 'the first item' }],
+          ['onChange', { id: 'Tab dipilih (klik, panah kiri/kanan, Home, End)', en: 'A tab was picked (click, left/right arrows, Home, End)' }, '(key) => void', '-'],
+          ['copyable', { id: 'Tombol salin di kanan atas', en: 'Copy button at the top right' }, 'boolean', 'true'],
+          ['onCopied', { id: 'Kode berhasil disalin', en: 'The code was copied' }, '(text, key) => void', '-'],
+          ['lineNumbers', { id: 'Nomor baris: true, atau nomor baris pertama', en: 'Line numbers: true, or the number of the first line' }, 'boolean | number', 'false'],
+          ['highlightLines', { id: "Baris yang disorot (mulai dari 1): [2, 5] atau '2, 4-6'", en: "Lines to highlight (from 1): [2, 5] or '2, 4-6'" }, "number[] | string", '-'],
+          ['wrap', { id: 'Baris panjang turun ke bawah, bukan digeser ke samping', en: 'Long lines wrap instead of scrolling sideways' }, 'boolean', 'false'],
+          ['maxHeight', { id: 'Batas tinggi; kode yang lebih panjang bisa digulir', en: 'Height limit; longer code scrolls' }, 'number | string', '-'],
+          ['variant', { id: 'dark = panel gelap di kedua mode; light = ikut permukaan halaman (gelap di mode gelap)', en: 'dark = a dark panel in both modes; light = the page surface (dark in dark mode)' }, "'dark' | 'light'", "'dark'"],
+          ['locale', { id: 'Teks: copy, copied, copyFailed, tabs', en: 'Texts: copy, copied, copyFailed, tabs' }, 'object', '-'],
+          ...custom('code-block', ['header', 'title', 'tabs', 'tab', 'copy', 'body', 'line', 'lineNumber']),
         ],
       },
     ],
@@ -5868,6 +6047,16 @@ export const pages = [
     },
     ['grid', 'space', 'splitter']
   ),
+  page(
+    'background',
+    'layout',
+    'Background',
+    {
+      id: 'Latar dekoratif untuk halaman login, hero, kartu ringkasan, atau halaman kosong: pola, bintang, gradasi, spotlight, mesh, dan aurora, murni CSS untuk keempat library.',
+      en: 'A decorative background for login pages, heroes, summary cards, or empty pages: patterns, stars, gradients, spotlight, mesh and aurora, plain CSS in all four libraries.',
+    },
+    ['background']
+  ),
 
   page(
     'tabs-menu',
@@ -5889,6 +6078,13 @@ export const pages = [
       en: 'Showing where the user is: Breadcrumb for the page location, Pagination for moving through data pages, Steps for process stages.',
     },
     ['breadcrumb', 'pagination', 'steps']
+  ),
+  page(
+    'anchor',
+    'navigation',
+    'Anchor',
+    byId.anchor.description,
+    ['anchor']
   ),
 
   page(
@@ -5967,10 +6163,10 @@ export const pages = [
     'dataDisplay',
     { id: 'Grafik', en: 'Charts' },
     {
-      id: 'Grafik tanpa library tambahan, digambar dengan SVG: Column dan Bar untuk perbandingan, Line dan Area untuk tren, DualAxes untuk dua ukuran yang berkaitan, Pie untuk komposisi, Funnel untuk tahapan proses, Waterfall untuk perubahan dari nilai awal ke akhir, Gauge untuk satu nilai terhadap batasnya, Heatmap untuk pola dua kategori atau harian, Tiny untuk grafik mini di kotak Statistic. Warna mengikuti tema dan mode gelap; arahkan kursor atau pakai tombol panah untuk melihat nilainya.',
-      en: 'Charts with no extra library, drawn with SVG: Column and Bar for comparisons, Line and Area for trends, DualAxes for two related measures, Pie for composition, Funnel for process stages, Waterfall for the steps from a start to an end amount, Gauge for one value against its limits, Heatmap for patterns over two categories or days, Tiny for small charts in Statistic tiles. Colors follow the theme and dark mode; hover or use the arrow keys to read the values.',
+      id: 'Grafik tanpa library tambahan, digambar dengan SVG: Column dan Bar untuk perbandingan, Line dan Area untuk tren, DualAxes untuk dua ukuran yang berkaitan, Pie untuk komposisi, Radar untuk membandingkan beberapa ukuran sekaligus, Funnel untuk tahapan proses, Waterfall untuk perubahan dari nilai awal ke akhir, Gauge untuk satu nilai terhadap batasnya, Heatmap untuk pola dua kategori atau harian, Tiny untuk grafik mini di kotak Statistic. Warna mengikuti tema dan mode gelap; arahkan kursor atau pakai tombol panah untuk melihat nilainya.',
+      en: 'Charts with no extra library, drawn with SVG: Column and Bar for comparisons, Line and Area for trends, DualAxes for two related measures, Pie for composition, Radar for comparing several measures at once, Funnel for process stages, Waterfall for the steps from a start to an end amount, Gauge for one value against its limits, Heatmap for patterns over two categories or days, Tiny for small charts in Statistic tiles. Colors follow the theme and dark mode; hover or use the arrow keys to read the values.',
     },
-    ['column', 'bar', 'line', 'area', 'dualaxes', 'pie', 'funnel', 'waterfall', 'gauge', 'heatmap', 'tiny']
+    ['column', 'bar', 'line', 'area', 'dualaxes', 'pie', 'radar', 'funnel', 'waterfall', 'gauge', 'heatmap', 'tiny']
   ),
   page(
     'descriptions-timeline',
@@ -6007,10 +6203,24 @@ export const pages = [
     'dataDisplay',
     'Avatar, Badge & Tag',
     {
-      id: 'Avatar menampilkan foto, ikon, atau inisial user; Badge memberi angka atau titik kecil di pojok elemen; Tag adalah label kecil untuk status atau kategori; SlaBadge menghitung mundur sisa waktu menuju batas layanan.',
-      en: "Avatar shows a user's photo, icon, or initials; Badge puts a small number or dot on an element's corner; Tag is a small label for a status or category; SlaBadge counts down the time left to a service level deadline.",
+      id: 'Avatar menampilkan foto, ikon, atau inisial user; Badge memberi angka atau titik kecil di pojok elemen; Badge.Ribbon memasang pita di pojok kartu; Tag adalah label kecil untuk status atau kategori; SlaBadge menghitung mundur sisa waktu menuju batas layanan.',
+      en: "Avatar shows a user's photo, icon, or initials; Badge puts a small number or dot on an element's corner; Badge.Ribbon puts a ribbon on a card's corner; Tag is a small label for a status or category; SlaBadge counts down the time left to a service level deadline.",
     },
-    ['avatar', 'badge', 'tag', 'slabadge']
+    ['avatar', 'badge', 'ribbon', 'tag', 'slabadge']
+  ),
+  page(
+    'codeblock',
+    'dataDisplay',
+    { id: 'Blok Kode', en: 'Code Block' },
+    byId.codeblock.description,
+    ['codeblock']
+  ),
+  page(
+    'compare',
+    'dataDisplay',
+    { id: 'Pembanding', en: 'Compare' },
+    byId.compare.description,
+    ['compare']
   ),
   page(
     'icon',

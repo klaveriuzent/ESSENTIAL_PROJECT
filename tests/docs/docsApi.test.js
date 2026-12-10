@@ -35,6 +35,7 @@ const TYPE_OF = {
   'adminlayout:useAdminLayout()': 'AdminLayoutContextValue',
   'appheader:userMenu.items[]': 'DropdownMenuEntry',
   'dropdown:menu.items[]': 'DropdownMenuEntry',
+  'ribbon:Badge.Ribbon': 'RibbonProps',
   'form:Rule': 'FormRuleItem',
   'form:FormInstance (Form.useForm)': 'FormInstance',
   'radio:Radio / Radio.Button': ['RadioProps', 'RadioButtonProps'],
@@ -112,6 +113,7 @@ const ALLOW = {
   '+bar:Bar.seriesField': 'other name, mentioned in the colorField row',
   '+line:Line.seriesField': 'other name, mentioned in the colorField row',
   '+area:Area.seriesField': 'other name, mentioned in the "data / xField / yField / colorField" row',
+  '+radar:Radar.seriesField': 'other name, mentioned in the colorField row',
   '+heatmap:Heatmap.colorField': 'other name, mentioned in the valueField row',
 };
 

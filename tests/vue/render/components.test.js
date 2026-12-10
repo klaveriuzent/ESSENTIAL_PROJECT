@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { createApp, createSSRApp, defineComponent, h, nextTick, ref } from 'vue';
 import { renderToString } from 'vue/server-renderer';
-import EssentialUI, { EuiButton, EuiCard, EuiChat, EuiConversations, EuiInput, EuiModal, EuiSelect, EuiTabs, EuiCheckableTag, configure } from '@klaveriuzent/essential-ui-vue';
+import EssentialUI, { EuiAnchor, EuiCompare, EuiRibbon, EuiBackground, EuiButton, EuiCodeBlock, EuiCard, EuiChat, EuiConversations, EuiInput, EuiModal, EuiSelect, EuiTabs, EuiCheckableTag, configure } from '@klaveriuzent/essential-ui-vue';
 
 const settle = async () => {
   await nextTick();
@@ -139,6 +139,72 @@ describe('Vue components', () => {
     expect(html).toContain('type="primary"');
     expect(html).toMatch(/ disabled[ >=]/); // a boolean attribute, with or without =""
     expect(html).toContain('Save');
+  });
+
+  it('EuiBackground: props as properties, children above the layer', async () => {
+    const root = mount(() => h(EuiBackground, { variant: 'mesh', colors: ['primary', 'purple'], fade: 'bottom' }, () => h('h2', 'Portal')));
+    await settle();
+    const host = root.querySelector('eui-background');
+    expect(host.querySelector('[data-slot="background-paint"]').style.backgroundImage).toContain('var(--color-primary)');
+    expect(host.querySelector('[data-slot="background-layer"]').getAttribute('aria-hidden')).toBe('true');
+    expect(host.querySelector('[data-slot="background"] h2').textContent).toBe('Portal');
+  });
+
+  it('EuiRibbon: text and color, the default slot wrapped', async () => {
+    const root = mount(() => h(EuiRibbon, { text: 'Baru', color: 'purple' }, () => h('p', 'Kartu')));
+    await settle();
+    const host = root.querySelector('eui-ribbon');
+    expect(host.querySelector('[data-slot="ribbon-text"]').textContent).toBe('Baru');
+    expect(host.querySelector('[data-slot="ribbon-ribbon"]').className).toContain('bg-purple-600');
+    expect(host.querySelector('[data-slot="ribbon"] p').textContent).toBe('Kartu');
+  });
+
+  it('EuiCompare: slots, v-model on the position', async () => {
+    const pos = ref(40);
+    const root = mount(() =>
+      h(EuiCompare, { modelValue: pos.value, 'onUpdate:modelValue': (v) => (pos.value = v), beforeLabel: '2024' }, { before: () => h('p', { slot: 'before' }, 'Lama'), after: () => h('p', { slot: 'after' }, 'Baru') })
+    );
+    await settle();
+    const host = root.querySelector('eui-compare');
+    expect(host.querySelector('[data-slot="compare-before"]').textContent).toBe('Lama');
+    expect(host.querySelector('[data-slot="compare-after"]').textContent).toBe('Baru');
+    const slider = host.querySelector('[role="slider"]');
+    expect(slider.getAttribute('aria-valuenow')).toBe('40');
+    slider.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+    await settle();
+    expect(pos.value).toBe(41);
+    expect(slider.getAttribute('aria-valuenow')).toBe('41');
+  });
+
+  it('EuiAnchor: items as a property, affix-top, @navigate', async () => {
+    const seen = [];
+    const root = mount(() =>
+      h(EuiAnchor, { items: [{ href: '#a', title: 'A', children: [{ href: '#b', title: 'B' }] }], affixTop: 48, onNavigate: (d) => seen.push(d.href) })
+    );
+    await settle();
+    const host = root.querySelector('eui-anchor');
+    expect(host.getAttribute('affix-top')).toBe('48');
+    expect(host.querySelector('nav').style.top).toBe('48px');
+    expect([...host.querySelectorAll('a')].map((a) => a.textContent)).toEqual(['A', 'B']);
+    host.querySelector('a').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    expect(seen).toEqual(['#a']);
+  });
+
+  it('EuiCodeBlock: items as a property, v-model:activeKey, code as text', async () => {
+    const key = ref('html');
+    const items = [
+      { key: 'html', label: 'HTML', language: 'html', code: '<b>x</b>' },
+      { key: 'vue', label: 'Vue', language: 'vue', code: '<EuiButton />' },
+    ];
+    const root = mount(() => h(EuiCodeBlock, { items, activeKey: key.value, 'onUpdate:activeKey': (v) => (key.value = v), lineNumbers: true }));
+    await settle();
+    const host = root.querySelector('eui-code-block');
+    expect(host.querySelector('b')).toBeNull();
+    expect(host.querySelector('[data-slot="code-block-lineNumber"]').textContent).toBe('1');
+    host.querySelectorAll('[role="tab"]')[1].click();
+    await settle();
+    expect(key.value).toBe('vue');
+    expect(host.querySelector('[role="tabpanel"]').textContent).toBe('1<EuiButton />');
   });
 
   it('EuiChat: messages as a property, slot extra, @send with the text', async () => {

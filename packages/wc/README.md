@@ -107,6 +107,11 @@ form behaviour.
 | `<eui-drawer>` | Drawer |
 | `<eui-config-provider>` (+ `configure()`) | ConfigProvider |
 | `<eui-chat>`, `<eui-conversations>` | Chat, Conversations |
+| `<eui-anchor>` | Anchor |
+| `<eui-ribbon>` | Badge.Ribbon |
+| `<eui-background>` | Background |
+| `<eui-code-block>` | CodeBlock |
+| `<eui-compare>` | Compare |
 
 The other components are React-only for now; the docs site shows the support of every component.
 

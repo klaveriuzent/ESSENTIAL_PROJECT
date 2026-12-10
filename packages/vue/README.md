@@ -306,6 +306,11 @@ import type { EuiSelectProps } from '@klaveriuzent/essential-ui-vue';
 | `EuiDrawer` | `<eui-drawer>` | Drawer |
 | `EuiConfigProvider` (+ `configure()`) | `<eui-config-provider>` | ConfigProvider |
 | `EuiChat`, `EuiConversations` | `<eui-chat>`, `<eui-conversations>` | Chat, Conversations |
+| `EuiAnchor` | `<eui-anchor>` | Anchor |
+| `EuiRibbon` | `<eui-ribbon>` | Badge.Ribbon |
+| `EuiBackground` | `<eui-background>` | Background |
+| `EuiCodeBlock` | `<eui-code-block>` | CodeBlock |
+| `EuiCompare` | `<eui-compare>` | Compare |
 
 The other components are React-only for now; the docs site shows the support of every component.
 `euiComponent(name, tag, Element, config)` builds a Vue component for an element of your own.

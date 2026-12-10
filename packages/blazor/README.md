@@ -58,10 +58,12 @@ In `App.razor` (or the host page), inside `<head>`:
 | Group | Components |
 | --- | --- |
 | Actions | `EuiButton` |
-| Data display | `EuiTag`, `EuiCheckableTag`, `EuiBadge`, `EuiCard`, `EuiTabs` + `EuiTabPane`, `EuiTable<TItem>` |
+| Navigation | `EuiAnchor` |
+| Data display | `EuiTag`, `EuiCheckableTag`, `EuiBadge`, `EuiRibbon`, `EuiCard`, `EuiTabs` + `EuiTabPane`, `EuiTable<TItem>`, `EuiCodeBlock`, `EuiCompare` |
 | Feedback | `EuiAlert`, `EuiModal`, `EuiDrawer` |
 | Data entry | `EuiInput`, `EuiInputPassword`, `EuiInputSearch`, `EuiTextarea`, `EuiSelect<TOption>`, `EuiDatePicker`, `EuiRangePicker` |
 | Business | `EuiChat`, `EuiConversations` |
+| Layout | `EuiBackground` |
 | Setup | `EuiConfigProvider` |
 
 Conventions, the same for every component:

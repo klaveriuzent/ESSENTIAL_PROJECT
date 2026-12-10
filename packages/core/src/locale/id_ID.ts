@@ -73,6 +73,7 @@ export const idID = {
     sources: 'Sumber',
   },
   Alert: { close: 'Tutup' },
+  Anchor: { label: 'Di halaman ini' },
   AmountInWords: { label: 'Terbilang' },
   AppHeader: { toggleSidebar: 'Buka/tutup menu samping', toggleFullscreen: 'Layar penuh' },
   ApprovalFlow: {
@@ -219,6 +220,8 @@ export const idID = {
     empty: 'Belum ada pesan. Mulai percakapan.',
     lang: 'id',
   },
+  Compare: { label: 'Posisi pembanding' },
+  CodeBlock: { copy: 'Salin kode', copied: 'Tersalin', copyFailed: 'Gagal menyalin', tabs: 'Bahasa' },
   ColorPicker: {
     picker: 'Pilih warna',
     area: 'Saturasi dan kecerahan',

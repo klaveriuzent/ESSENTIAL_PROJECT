@@ -1,0 +1,127 @@
+/*
+ * CodeBlock: the look shared by the React component and <eui-code-block>.
+ * Two variants: dark (a dark panel in both page themes, the usual look for code) and light (the page
+ * surface; it turns dark with dark mode). Token colors are checked for at least 4.5:1 on their panel.
+ */
+import { cx } from '../cx.ts';
+import type { CodeTokenType } from '../CodeBlock/highlight.ts';
+
+export type CodeBlockVariant = 'dark' | 'light';
+/** Parts (classNames / styles keys; data-slot="code-block-<part>"). */
+export type CodeBlockPart = 'root' | 'header' | 'title' | 'tabs' | 'tab' | 'copy' | 'body' | 'line' | 'lineNumber';
+
+const DARK_TOKENS: Record<CodeTokenType, string> = {
+  plain: '',
+  comment: 'text-slate-400 italic',
+  string: 'text-green-300',
+  keyword: 'text-violet-300',
+  number: 'text-orange-300',
+  tag: 'text-sky-300',
+  attr: 'text-amber-200',
+  function: 'text-blue-300',
+};
+
+const LIGHT_TOKENS: Record<CodeTokenType, string> = {
+  plain: '',
+  comment: 'text-gray-600 italic dark:text-slate-400',
+  string: 'text-green-700 dark:text-green-300',
+  keyword: 'text-violet-700 dark:text-violet-300',
+  number: 'text-orange-700 dark:text-orange-300',
+  tag: 'text-sky-700 dark:text-sky-300',
+  attr: 'text-yellow-800 dark:text-amber-200',
+  function: 'text-blue-700 dark:text-blue-300',
+};
+
+/** Class of a token. */
+export const codeTokenClass = (type: CodeTokenType, variant: CodeBlockVariant = 'dark'): string => (variant === 'light' ? LIGHT_TOKENS : DARK_TOKENS)[type] ?? '';
+
+export const codeBlockRootClass = (variant: CodeBlockVariant = 'dark'): string =>
+  cx(
+    'relative overflow-hidden rounded-lg border text-left',
+    variant === 'light' ? 'border-line bg-page text-ink dark:border-line-dark dark:bg-[#111827] dark:text-gray-100' : 'border-white/10 bg-[#111827] text-gray-100'
+  );
+
+export const codeBlockHeaderClass = (variant: CodeBlockVariant = 'dark'): string =>
+  cx('flex min-h-10 items-center gap-2 border-b pr-1 pl-2', variant === 'light' ? 'border-line dark:border-white/10' : 'border-white/10');
+
+export const codeBlockTitleClass = (variant: CodeBlockVariant = 'dark'): string =>
+  cx('min-w-0 truncate px-2 font-mono text-xs', variant === 'light' ? 'text-ink/75 dark:text-gray-300' : 'text-gray-300');
+
+export const CODE_BLOCK_TABS = 'flex min-w-0 flex-1 self-stretch overflow-x-auto';
+
+/** A language tab; the active one has a line under it. */
+export const codeBlockTabClass = ({ active, variant = 'dark' }: { active: boolean; variant?: CodeBlockVariant }): string =>
+  cx(
+    'relative flex shrink-0 cursor-pointer items-center px-3 text-xs font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset',
+    'after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full',
+    active
+      ? cx('after:bg-primary', variant === 'light' ? 'text-primary-strong dark:text-primary-light dark:after:bg-primary-light' : 'text-white after:bg-primary-light')
+      : variant === 'light'
+        ? 'text-ink/70 hover:text-ink dark:text-gray-400 dark:hover:text-gray-100'
+        : 'text-gray-400 hover:text-gray-100'
+  );
+
+/** The copy button: in the header, or in the top-right corner when there is no header. */
+export const codeBlockCopyClass = ({ floating, variant = 'dark' }: { floating: boolean; variant?: CodeBlockVariant }): string =>
+  cx(
+    'inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary [&_svg]:size-4',
+    floating ? 'absolute top-1.5 right-1.5 z-[1]' : 'ml-auto',
+    variant === 'light'
+      ? cx('text-ink/70 hover:bg-black/5 hover:text-ink dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-white', floating && 'bg-page/80 dark:bg-[#111827]/80')
+      : cx('text-gray-400 hover:bg-white/10 hover:text-white', floating && 'bg-[#111827]/80')
+  );
+
+/** The scrolling code area. `floating`: room on the right of the first line for the corner copy button. */
+export const codeBlockBodyClass = ({ wrap, floating }: { wrap: boolean; floating: boolean }): string =>
+  cx('m-0 overflow-auto py-3 font-mono text-[13px] leading-relaxed', wrap ? 'whitespace-pre-wrap break-words' : 'whitespace-pre', floating && 'pr-10');
+
+/** The block holding the lines: as wide as the longest line, so highlighted lines fill the width when scrolled. */
+export const codeBlockCodeClass = (wrap: boolean): string => cx('grid min-w-full', !wrap && 'w-max');
+
+/** One line; highlighted lines get a tinted background and a bar on the left. */
+export const codeBlockLineClass = ({ highlighted, variant = 'dark' }: { highlighted: boolean; variant?: CodeBlockVariant }): string =>
+  cx(
+    'flex min-h-[1lh] border-l-2 pr-4 pl-[14px]',
+    highlighted ? (variant === 'light' ? 'border-primary bg-primary/10 dark:border-primary-light dark:bg-white/10' : 'border-primary-light bg-white/10') : 'border-transparent'
+  );
+
+/** The line number: not selected with the code. */
+export const codeBlockLineNumberClass = (variant: CodeBlockVariant = 'dark'): string =>
+  cx('mr-4 shrink-0 text-right select-none', variant === 'light' ? 'text-gray-600 dark:text-gray-400' : 'text-gray-400');
+
+/** Width of the line-number column for the last number. */
+export const codeBlockNumberWidth = (last: number): string => `${Math.max(2, String(last).length)}ch`;
+
+/**
+ * Copies text to the clipboard. Uses the Clipboard API, or a hidden textarea where that is missing or
+ * refused (plain http, some embedded browsers). Resolves to whether it worked.
+ */
+export async function copyText(text: string): Promise<boolean> {
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // fall through to the textarea
+  }
+  if (typeof document === 'undefined') return false;
+  const area = document.createElement('textarea');
+  area.value = text;
+  area.setAttribute('readonly', '');
+  area.style.position = 'fixed';
+  area.style.top = '-1000px';
+  area.style.opacity = '0';
+  document.body.appendChild(area);
+  const focused = document.activeElement as HTMLElement | null;
+  area.select();
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch {
+    ok = false;
+  }
+  area.remove();
+  focused?.focus?.();
+  return ok;
+}

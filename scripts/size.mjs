@@ -21,7 +21,7 @@ const CASES = [
   { name: 'React: everything', code: "import * as all from '@klaveriuzent/essential-ui'; console.log(all);", budget: 370 },
   { name: 'Core: computeTax', code: "import { computeTax } from '@klaveriuzent/essential-ui-core'; console.log(computeTax);", budget: 2 },
 ];
-const FILES = [{ name: 'Web Components: dist bundle', path: 'packages/wc/dist/essential-ui-wc.js', budget: 95 }]; // 95 since 0.5.0: + eui-chat, eui-conversations
+const FILES = [{ name: 'Web Components: dist bundle', path: 'packages/wc/dist/essential-ui-wc.js', budget: 104 }]; // 104 since 0.6.0: + eui-background, eui-code-block (its highlighter), eui-anchor, eui-ribbon, eui-compare
 
 for (const need of ['packages/react/lib/essential-ui.js', 'packages/core/lib/index.js', ...FILES.map((f) => f.path)]) {
   if (!existsSync(join(root, need))) {

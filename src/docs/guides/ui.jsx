@@ -1,6 +1,5 @@
 // Simple text components for the guide pages (not part of the ESSENTIAL UI library).
-import { useState } from 'react';
-import { CheckIcon, CopyIcon } from '@/components';
+import { CodeBlock as EuiCodeBlock } from '@/components';
 import { useLang } from '../i18n.jsx';
 
 export const H2 = ({ children }) => <h2 className="mt-10 mb-3 text-2xl font-semibold text-gray-900 dark:text-gray-100">{children}</h2>;
@@ -28,29 +27,30 @@ export function Note({ type = 'info', title, children }) {
   );
 }
 
-/** Code block with a copy button. */
-export function CodeBlock({ children }) {
+/** Guess the language of a guide snippet (commands, JSON, TOML, code). */
+export function guessLanguage(code) {
+  const t = String(code ?? '').trim();
+  const first = t.split('\n')[0];
+  if (/^(?:npm|npx|node|git|claude|codex|dotnet|cd|mkdir|curl|winget|brew)\b/.test(first)) return 'bash';
+  if (/^\[[\w.-]+\]$/m.test(t)) return 'bash'; // TOML: comments and strings read alike
+  if (/^[{[]/.test(t)) return 'json';
+  if (/^<(?:[A-Z]|eui-|template|div|script)/.test(t)) return t.includes('@code') ? 'razor' : t.includes('<script setup') ? 'vue' : 'html';
+  if (/^(?:import|export|const|let|function)\b/m.test(t)) return 'jsx';
+  return 'text';
+}
+
+/** Code block with colors and a copy button: the library's CodeBlock. */
+export function CodeBlock({ children, language, title }) {
   const { t } = useLang();
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    await navigator.clipboard?.writeText(children).catch(() => {});
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
-  };
+  const code = String(children ?? '');
   return (
-    <div className="group relative mb-4">
-      <pre className="overflow-x-auto rounded-lg bg-gray-900 p-4 font-mono text-[13px] leading-relaxed text-gray-100">
-        <code>{children}</code>
-      </pre>
-      <button
-        type="button"
-        onClick={copy}
-        aria-label={t({ id: 'Salin', en: 'Copy' })}
-        className="absolute top-2 right-2 cursor-pointer rounded p-1.5 text-gray-400 dark:text-gray-500 opacity-0 transition group-hover:opacity-100 hover:bg-white/10 hover:text-white"
-      >
-        {copied ? <CheckIcon className="size-4 text-green-400" /> : <CopyIcon className="size-4" />}
-      </button>
-    </div>
+    <EuiCodeBlock
+      className="mb-4"
+      code={code}
+      language={language ?? guessLanguage(code)}
+      title={title}
+      locale={{ copy: t({ id: 'Salin kode', en: 'Copy code' }), copied: t({ id: 'Tersalin', en: 'Copied' }), copyFailed: t({ id: 'Gagal menyalin', en: 'Could not copy' }) }}
+    />
   );
 }
 

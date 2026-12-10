@@ -325,6 +325,80 @@ Check("select: own option type through its type info, columns JSON",
     html.Contains($"options=\"{J("[{\"value\":\"chair\",\"label\":\"Office chairs\",\"unit\":\"pcs\"},{\"value\":\"toner\",\"label\":\"Printer toner\",\"unit\":\"box\"}]")}\"")
     && html.Contains($"columns=\"{J("[{\"dataIndex\":\"label\",\"title\":\"Item\",\"width\":200},{\"dataIndex\":\"unit\",\"title\":\"Unit\",\"align\":\"center\"}]")}\""), html);
 
+// ---------- EuiBackground
+html = await Render<EuiBackground>(new()
+{
+    ["Variant"] = BackgroundVariant.Aurora, ["Colors"] = new[] { "primary", "#7c3aed" }, ["Fade"] = BackgroundFade.Edges,
+    ["Opacity"] = 0.4, ["Animated"] = true, ["Speed"] = 1.5, ["GrainStrength"] = 0.2, ["ChildContent"] = Text("Portal"),
+});
+Check("background: variant, colors, fade, numbers, grain strength, content",
+    html.StartsWith("<eui-background ") && html.Contains("variant=\"aurora\"") && html.Contains("colors=\"" + J("[\"primary\",\"#7c3aed\"]") + "\"")
+    && html.Contains("fade=\"edges\"") && html.Contains("opacity=\"0.4\"") && html.Contains(" animated") && html.Contains("speed=\"1.5\"")
+    && html.Contains("grain=\"0.2\"") && html.EndsWith(">Portal</eui-background>"), html);
+
+html = await Render<EuiBackground>(new() { ["Grain"] = true });
+Check("background: defaults stay out; a bare grain", html == "<eui-background grain></eui-background>", html);
+
+// ---------- EuiRibbon
+html = await Render<EuiRibbon>(new() { ["Text"] = "New", ["Color"] = "success", ["Placement"] = RibbonPlacement.Start, ["ChildContent"] = Text("Card") });
+Check("ribbon: text, color, placement, content", html == "<eui-ribbon text=\"New\" color=\"success\" placement=\"start\">Card</eui-ribbon>", html);
+
+html = await Render<EuiRibbon>(new() { ["TextContent"] = Text("v0.6.0") });
+Check("ribbon: text content in slot=text", html.Contains("<span slot=\"text\">v0.6.0</span>") && !html.Contains("placement"), html);
+
+// ---------- EuiCompare
+html = await Render<EuiCompare>(new()
+{
+    ["Value"] = 37.5, ["DefaultValue"] = 20.0, ["Layout"] = CompareLayout.Vertical, ["Trigger"] = CompareTrigger.Hover, ["Step"] = 5.0,
+    ["BeforeLabel"] = "2024", ["AfterLabel"] = "2026", ["Height"] = "360px",
+    ["BeforeContent"] = Text("Old"), ["AfterContent"] = Text("New"),
+});
+Check("compare: value, layout, trigger, step, labels, height, before/after slots",
+    html.StartsWith("<eui-compare ") && html.Contains("value=\"37.5\"") && html.Contains("default-value=\"20\"") && html.Contains("layout=\"vertical\"")
+    && html.Contains("trigger=\"hover\"") && html.Contains("step=\"5\"") && html.Contains("before-label=\"2024\"") && html.Contains("after-label=\"2026\"")
+    && html.Contains("height=") && html.Contains("<div slot=\"before\">Old</div>") && html.Contains("<div slot=\"after\">New</div>"), html);
+
+html = await Render<EuiCompare>(new());
+Check("compare: defaults stay out", html == "<eui-compare></eui-compare>", html);
+
+// ---------- EuiAnchor
+html = await Render<EuiAnchor>(new()
+{
+    ["Items"] = new[] { new AnchorItem("#vendor", "Vendor"), new AnchorItem("#items", "Items") { Children = [new AnchorItem("#tax", "Tax") { Key = "t" }] } },
+    ["Direction"] = AnchorDirection.Horizontal, ["Affix"] = false, ["AffixTop"] = 64, ["TargetOffset"] = 80, ["Bounds"] = 10,
+    ["Container"] = "#main", ["Replace"] = true, ["UpdateHash"] = false,
+});
+Check("anchor: items JSON with children, direction, affix, numbers, container, replace, update-hash",
+    html.StartsWith("<eui-anchor ") && html.Contains("items=\"" + J("[{\"href\":\"#vendor\",\"title\":\"Vendor\"},{\"href\":\"#items\",\"title\":\"Items\",\"children\":[{\"href\":\"#tax\",\"title\":\"Tax\",\"key\":\"t\"}]}]") + "\"")
+    && html.Contains("direction=\"horizontal\"") && html.Contains("affix=\"false\"") && html.Contains("affix-top=\"64\"") && html.Contains("target-offset=\"80\"")
+    && html.Contains("bounds=\"10\"") && html.Contains("container=\"#main\"") && html.Contains(" replace") && html.Contains("update-hash=\"false\""), html);
+
+html = await Render<EuiAnchor>(new());
+Check("anchor: defaults stay out", html == "<eui-anchor></eui-anchor>", html);
+
+// ---------- EuiCodeBlock
+html = await Render<EuiCodeBlock>(new()
+{
+    ["Language"] = "razor", ["Title"] = "Order.razor", ["Code"] = "<EuiButton>Save</EuiButton>", ["LineNumbers"] = true,
+    ["HighlightLines"] = "2, 4-5", ["Wrap"] = true, ["MaxHeight"] = "320px", ["Variant"] = CodeBlockVariant.Light, ["Copyable"] = false,
+});
+Check("code-block: code as an attribute (escaped), language, title, numbers, highlight, wrap, height, variant, no copy",
+    html.StartsWith("<eui-code-block ") && html.Contains("code=\"&lt;EuiButton&gt;Save&lt;/EuiButton&gt;\"") && html.Contains("language=\"razor\"")
+    && html.Contains("title=\"Order.razor\"") && html.Contains(" line-numbers") && html.Contains("highlight-lines=\"2, 4-5\"") && html.Contains(" wrap")
+    && html.Contains("max-height=\"" + J("\"320px\"") + "\"") && html.Contains("variant=\"light\"") && html.Contains("copyable=\"false\""), html);
+
+html = await Render<EuiCodeBlock>(new()
+{
+    ["Items"] = new[] { new CodeBlockItem("html", "HTML", "<b>x</b>") { Language = "html" }, new CodeBlockItem("cs", "Blazor", "var a = 1;") },
+    ["ActiveKey"] = "cs", ["FirstLineNumber"] = 10,
+});
+Check("code-block: items JSON, active key, first line number",
+    html.Contains("items=\"" + J("[{\"key\":\"html\",\"label\":\"HTML\",\"code\":\"\\u003Cb\\u003Ex\\u003C/b\\u003E\",\"language\":\"html\"},{\"key\":\"cs\",\"label\":\"Blazor\",\"code\":\"var a = 1;\"}]") + "\"")
+    && html.Contains("active-key=\"cs\"") && html.Contains("line-numbers=\"10\""), html);
+
+html = await Render<EuiCodeBlock>(new() { ["Code"] = "x" });
+Check("code-block: defaults stay out", html == "<eui-code-block code=\"x\"></eui-code-block>", html);
+
 // ---------- EuiChat / EuiConversations
 html = await Render<EuiChat>(new()
 {

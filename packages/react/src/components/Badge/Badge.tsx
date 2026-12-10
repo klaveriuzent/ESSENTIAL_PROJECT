@@ -1,6 +1,7 @@
 import { BADGE_PARTS, badgeCountText, badgeHidden, badgeIndicatorLook } from '@klaveriuzent/essential-ui-core/recipes/badge.js';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.ts';
 import type { PartProps } from '../ConfigProvider/componentProps.ts';
+import Ribbon from './Ribbon.tsx';
 import type { HTMLAttributes, ReactNode } from 'react';
 import type { NAMED_SOLID_COLORS, SOLID_COLORS } from '@klaveriuzent/essential-ui-core/colors.js';
 
@@ -85,3 +86,6 @@ export default function Badge(props: BadgeProps) {
     </span>
   );
 }
+
+/** A label on the top corner of a card (see Ribbon). */
+Badge.Ribbon = Ribbon;

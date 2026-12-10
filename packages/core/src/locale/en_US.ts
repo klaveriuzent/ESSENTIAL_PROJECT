@@ -4,7 +4,7 @@
  * hand. Use it as the list of keys a locale can set:
  *   <ConfigProvider locale={enUS}>  or  <ConfigProvider locale={{ ...enUS, Table: { emptyText: 'Nothing here' } }}>
  *
- * Components: AdminLayout, AISuggestion, AISummary, Alert, AmountInWords, AppHeader, ApprovalFlow, ApprovalInbox, ApprovalMatrix, AppSidebar, AutoComplete, Barcode, BottomSheet, Breadcrumb, BudgetMeter, Calendar, Card, Carousel, Cascader, Chat, ColorPicker, CommentThread, Conversations, DatePicker, DiffViewer, DocumentHeader, Drawer, Dropdown, EditableGrid, Empty, ExtractReview, FilterBar, FloatButton, FlowDiagram, Form, Funnel, Gantt, Gauge, Heatmap, Image, ImportWizard, Input, InputNumber, InputOTP, KanbanBoard, LineItems, Modal, Notification, NotificationCenter, Pagination, Popconfirm, PrintLayout, PullToRefresh, QRCode, RangePicker, ReasonModal, Scheduler, SchemaForm, Select, Signature, SlaBadge, SmartFilter, Spin, Splitter, SwipeAction, Switch, Table, Tabs, Tag, TagInput, TaxSummary, ThreeWayMatch, TimePicker, Tour, Transfer, Tree, TreeSelect, Upload, VendorScorecard, Waterfall.
+ * Components: AdminLayout, AISuggestion, AISummary, Alert, AmountInWords, Anchor, AppHeader, ApprovalFlow, ApprovalInbox, ApprovalMatrix, AppSidebar, AutoComplete, Barcode, BottomSheet, Breadcrumb, BudgetMeter, Calendar, Card, Carousel, Cascader, Chat, CodeBlock, ColorPicker, CommentThread, Compare, Conversations, DatePicker, DiffViewer, DocumentHeader, Drawer, Dropdown, EditableGrid, Empty, ExtractReview, FilterBar, FloatButton, FlowDiagram, Form, Funnel, Gantt, Gauge, Heatmap, Image, ImportWizard, Input, InputNumber, InputOTP, KanbanBoard, LineItems, Modal, Notification, NotificationCenter, Pagination, Popconfirm, PrintLayout, PullToRefresh, QRCode, RangePicker, ReasonModal, Scheduler, SchemaForm, Select, Signature, SlaBadge, SmartFilter, Spin, Splitter, SwipeAction, Switch, Table, Tabs, Tag, TagInput, TaxSummary, ThreeWayMatch, TimePicker, Tour, Transfer, Tree, TreeSelect, Upload, VendorScorecard, Waterfall.
  *
  * global: number and money format shared by all components. English texts do not change the money
  * format: amounts stay in rupiah (Rp, 1.250.000) unless global sets currencySymbol / separators.
@@ -54,6 +54,7 @@ export const enUS = {
   AmountInWords: {
     label: 'In words',
   },
+  Anchor: { label: 'On this page' },
   AppHeader: { toggleSidebar: 'Toggle sidebar', toggleFullscreen: 'Toggle fullscreen' },
   ApprovalFlow: { approved: 'Approved', rejected: 'Rejected', revision: 'Revision requested', pending: 'Waiting for approval', waiting: 'Not yet', skipped: 'Skipped' },
   ApprovalInbox: {
@@ -206,6 +207,12 @@ export const enUS = {
     empty: 'No messages yet. Say hello.',
     lang: 'en',
   },
+  CodeBlock: {
+    copy: 'Copy code',
+    copied: 'Copied',
+    copyFailed: 'Could not copy',
+    tabs: 'Languages',
+  },
   ColorPicker: {
     picker: 'Choose color',
     area: 'Saturation and brightness',
@@ -233,6 +240,7 @@ export const enUS = {
     empty: 'No comments yet. Start the conversation.',
     lang: 'en',
   },
+  Compare: { label: 'Comparison position' },
   Conversations: {
     search: 'Search conversations',
     empty: 'No conversations yet',

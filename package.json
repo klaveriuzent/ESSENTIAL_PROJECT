@@ -1,6 +1,6 @@
 {
   "name": "essential-ui-project",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "description": "ESSENTIAL UI, a UI library for business apps (purchasing, approvals) built on Tailwind CSS v4, for React, Web Components, Vue and Blazor. This is the project root (docs site, scripts, tests); the packages are in packages/.",
   "license": "MIT",
@@ -24,7 +24,7 @@
     "build:wc": "npm run build:core && npm run build -w packages/wc",
     "build:vue": "npm run build:wc && npm run build -w packages/vue",
     "build:blazor": "npm run build:wc && node packages/blazor/scripts/copy-assets.mjs && dotnet build packages/blazor/src -c Release -m:1",
-    "test:blazor": "npm run build:blazor && dotnet run --project packages/blazor/tests -c Release",
+    "test:blazor": "npm run build:blazor && dotnet build packages/blazor/tests -c Release -m:1 && dotnet run --project packages/blazor/tests -c Release --no-build",
     "pack:lib": "npm run build:lib && npm pack --workspace packages/react",
     "preview": "vite preview --open",
     "test": "npm run test:unit && npm run test:render",

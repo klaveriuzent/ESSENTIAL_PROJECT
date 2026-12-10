@@ -34,7 +34,7 @@ export const PACKAGES = [
     name: '@klaveriuzent/essential-ui',
     label: 'React',
     registry: 'npm (GitHub Packages)',
-    version: '0.5.0',
+    version: '0.6.0',
     status: 'stable',
     file: 'packages/react/package.json',
     what: { id: 'Semua komponen sebagai komponen React.', en: 'Every component as a React component.' },
@@ -44,7 +44,7 @@ export const PACKAGES = [
     name: '@klaveriuzent/essential-ui-core',
     label: 'Core',
     registry: 'npm (GitHub Packages)',
-    version: '0.5.0',
+    version: '0.6.0',
     status: 'stable',
     file: 'packages/core/package.json',
     what: {
@@ -57,7 +57,7 @@ export const PACKAGES = [
     name: '@klaveriuzent/essential-ui-wc',
     label: 'Web Components',
     registry: 'npm (GitHub Packages)',
-    version: '0.5.0',
+    version: '0.6.0',
     status: 'new',
     file: 'packages/wc/package.json',
     what: {
@@ -70,7 +70,7 @@ export const PACKAGES = [
     name: 'Klaveriuzent.EssentialUI.Blazor',
     label: 'Blazor',
     registry: 'NuGet (GitHub Packages)',
-    version: '0.5.0',
+    version: '0.6.0',
     status: 'new',
     file: 'packages/blazor/src/EssentialUI.Blazor.csproj',
     what: {
@@ -83,7 +83,7 @@ export const PACKAGES = [
     name: '@klaveriuzent/essential-ui-vue',
     label: 'Vue 3',
     registry: 'npm (GitHub Packages)',
-    version: '0.5.0',
+    version: '0.6.0',
     status: 'new',
     file: 'packages/vue/package.json',
     what: {
@@ -136,6 +136,11 @@ export const WC_ELEMENTS = [
   { tag: 'eui-drawer', file: 'drawer.ts', component: 'drawer' },
   { tag: 'eui-config-provider', file: 'config-provider.ts', component: 'configprovider' },
   { tag: 'eui-chat', file: 'chat.ts', component: 'chat' },
+  { tag: 'eui-anchor', file: 'anchor.ts', component: 'anchor' },
+  { tag: 'eui-ribbon', file: 'ribbon.ts', component: 'ribbon' },
+  { tag: 'eui-compare', file: 'compare.ts', component: 'compare' },
+  { tag: 'eui-background', file: 'background.ts', component: 'background' },
+  { tag: 'eui-code-block', file: 'code-block.ts', component: 'codeblock' },
   { tag: 'eui-conversations', file: 'conversations.ts', component: 'conversations' },
 ];
 
@@ -161,6 +166,11 @@ export const BLAZOR_COMPONENTS = [
   { name: 'EuiDrawer', file: 'EuiDrawer.cs', component: 'drawer' },
   { name: 'EuiConfigProvider', file: 'EuiConfigProvider.cs', component: 'configprovider' },
   { name: 'EuiChat', file: 'EuiChat.cs', component: 'chat' },
+  { name: 'EuiAnchor', file: 'EuiAnchor.cs', component: 'anchor' },
+  { name: 'EuiRibbon', file: 'EuiRibbon.cs', component: 'ribbon' },
+  { name: 'EuiCompare', file: 'EuiCompare.cs', component: 'compare' },
+  { name: 'EuiBackground', file: 'EuiBackground.cs', component: 'background' },
+  { name: 'EuiCodeBlock', file: 'EuiCodeBlock.cs', component: 'codeblock' },
   { name: 'EuiConversations', file: 'EuiConversations.cs', component: 'conversations' },
 ];
 
@@ -185,6 +195,11 @@ export const VUE_COMPONENTS = [
   { name: 'EuiDrawer', tag: 'eui-drawer', component: 'drawer' },
   { name: 'EuiConfigProvider', tag: 'eui-config-provider', component: 'configprovider' },
   { name: 'EuiChat', tag: 'eui-chat', component: 'chat' },
+  { name: 'EuiAnchor', tag: 'eui-anchor', component: 'anchor' },
+  { name: 'EuiRibbon', tag: 'eui-ribbon', component: 'ribbon' },
+  { name: 'EuiCompare', tag: 'eui-compare', component: 'compare' },
+  { name: 'EuiBackground', tag: 'eui-background', component: 'background' },
+  { name: 'EuiCodeBlock', tag: 'eui-code-block', component: 'codeblock' },
   { name: 'EuiConversations', tag: 'eui-conversations', component: 'conversations' },
 ];
 
@@ -607,6 +622,132 @@ configure({ theme: { primary: '#7c3aed' }, locale: idID, componentSize: 'small' 
 
 @code {
     EuiTheme theme = new() { Primary = "#7c3aed", BorderRadius = 8 };
+}`,
+  },
+  ribbon: {
+    html: `<eui-ribbon text="New" color="success">
+  <eui-card title="Purchasing portal">Request items and follow approvals in one place.</eui-card>
+</eui-ribbon>
+
+<eui-ribbon placement="start" color="#7c3aed">
+  <b slot="text">v0.6.0</b>
+  <eui-card title="Next release">...</eui-card>
+</eui-ribbon>`,
+    vue: `<EuiRibbon text="New" color="success">
+  <EuiCard title="Purchasing portal">Request items and follow approvals in one place.</EuiCard>
+</EuiRibbon>`,
+    blazor: `<EuiRibbon Text="New" Color="success" Placement="RibbonPlacement.Start">
+    <EuiCard Title="Purchasing portal">Request items and follow approvals in one place.</EuiCard>
+</EuiRibbon>`,
+  },
+  compare: {
+    html: `<eui-compare before-label="2024" after-label="2026">
+  <img slot="before" src="block-2024.jpg" alt="Block in 2024">
+  <img slot="after" src="block-2026.jpg" alt="Block in 2026">
+</eui-compare>
+
+<script>
+  document.querySelector('eui-compare').addEventListener('change', (e) => console.log(e.detail.value));
+</script>`,
+    vue: `<EuiCompare v-model="position" before-label="2024" after-label="2026">
+  <template #before><img src="block-2024.jpg" alt="Block in 2024"></template>
+  <template #after><img src="block-2026.jpg" alt="Block in 2026"></template>
+</EuiCompare>`,
+    blazor: `<EuiCompare @bind-Value="position" BeforeLabel="2024" AfterLabel="2026" Layout="CompareLayout.Horizontal">
+    <BeforeContent><img src="block-2024.jpg" alt="Block in 2024" /></BeforeContent>
+    <AfterContent><img src="block-2026.jpg" alt="Block in 2026" /></AfterContent>
+</EuiCompare>
+
+@code {
+    double position = 50;
+}`,
+  },
+  anchor: {
+    html: `<div class="flex gap-6">
+  <main class="flex-1">
+    <section id="vendor">...</section>
+    <section id="items">...</section>
+    <section id="tax">...</section>
+  </main>
+  <eui-anchor affix-top="64" class="w-48"
+    items='[{"href":"#vendor","title":"Vendor"},{"href":"#items","title":"Items","children":[{"href":"#tax","title":"Tax"}]}]'></eui-anchor>
+</div>`,
+    js: `const toc = document.querySelector('eui-anchor');
+toc.addEventListener('change', (e) => console.log('reading', e.detail.activeHref));
+// a router that uses the hash (#/page): leave the address alone
+toc.updateHash = false;`,
+    vue: `<EuiAnchor :items="links" :affix-top="64" @change="(d) => (current = d.activeHref)" />
+
+<!-- links = [{ href: '#vendor', title: 'Vendor' }, { href: '#items', title: 'Items', children: [{ href: '#tax', title: 'Tax' }] }] -->`,
+    blazor: `<EuiAnchor Items="links" AffixTop="64" OnChange="(href) => current = href" />
+
+@code {
+    string current = "";
+    AnchorItem[] links =
+    [
+        new("#vendor", "Vendor"),
+        new("#items", "Items") { Children = [new("#tax", "Tax")] },
+    ];
+}`,
+  },
+  background: {
+    html: `<eui-background variant="grid" fade="edges" class="block rounded-lg">
+  <div class="p-8 text-center">
+    <h2>Purchasing portal</h2>
+    <eui-button type="primary">New request</eui-button>
+  </div>
+</eui-background>
+
+<eui-background variant="aurora" animated grain colors='["primary","purple","#22d3ee"]' class="block min-h-64"></eui-background>`,
+    vue: `<EuiBackground variant="grid" fade="edges" class="block rounded-lg">
+  <div class="p-8 text-center">
+    <h2>Purchasing portal</h2>
+    <EuiButton type="primary">New request</EuiButton>
+  </div>
+</EuiBackground>
+
+<EuiBackground variant="aurora" animated grain :colors="['primary', 'purple', '#22d3ee']" class="block min-h-64" />`,
+    blazor: `<EuiBackground Variant="BackgroundVariant.Grid" Fade="BackgroundFade.Edges" class="block rounded-lg">
+    <div class="p-8 text-center">
+        <h2>Purchasing portal</h2>
+        <EuiButton Type="ButtonType.Primary">New request</EuiButton>
+    </div>
+</EuiBackground>
+
+<EuiBackground Variant="BackgroundVariant.Aurora" Animated Grain Colors="colors" class="block min-h-64" />
+
+@code {
+    string[] colors = ["primary", "purple", "#22d3ee"];
+}`,
+  },
+  codeblock: {
+    html: `<eui-code-block language="ts" title="orders.ts" line-numbers highlight-lines="2">
+  <template>
+    const res = await api.get('/purchase-orders');
+    return res.data.items;
+  </template>
+</eui-code-block>
+
+<eui-code-block items='[{"key":"html","label":"HTML","language":"html","code":"<eui-button>Save</eui-button>"},{"key":"npm","label":"npm","language":"bash","code":"npm install @klaveriuzent/essential-ui-wc"}]'></eui-code-block>`,
+    js: `const block = document.querySelector('eui-code-block');
+block.code = await fetch('/samples/order.json').then((r) => r.text()); // always shown as text
+block.addEventListener('copied', (e) => console.log('copied', e.detail.key));`,
+    vue: `<EuiCodeBlock language="ts" title="orders.ts" :code="code" line-numbers highlight-lines="2" />
+
+<EuiCodeBlock :items="samples" v-model:active-key="tab" @copied="onCopied" />`,
+    blazor: `<EuiCodeBlock Language="ts" Title="orders.ts" Code="@snippet" LineNumbers HighlightLines="2" />
+
+<EuiCodeBlock Items="samples" @bind-ActiveKey="tab" OnCopied="Copied" />
+
+@code {
+    string snippet = "const res = await api.get('/purchase-orders');";
+    string tab = "html";
+    CodeBlockItem[] samples =
+    [
+        new("html", "HTML", "<eui-button>Save</eui-button>") { Language = "html" },
+        new("blazor", "Blazor", "<EuiButton>Save</EuiButton>") { Language = "razor" },
+    ];
+    void Copied(CodeBlockCopiedEventArgs e) { }
 }`,
   },
   chat: {

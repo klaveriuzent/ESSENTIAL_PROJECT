@@ -393,6 +393,91 @@ public enum TabsEditAction
     Remove,
 }
 
+/// <summary>Corner of <see cref="EuiRibbon"/>.</summary>
+public enum RibbonPlacement
+{
+    /// <summary>The end corner (right in left-to-right pages).</summary>
+    End,
+    /// <summary>The start corner (left in left-to-right pages).</summary>
+    Start,
+}
+
+/// <summary>Layout of <see cref="EuiCompare"/>.</summary>
+public enum CompareLayout
+{
+    /// <summary>Before on the left, after on the right; the divider moves sideways.</summary>
+    Horizontal,
+    /// <summary>Before on top, after below; the divider moves up and down.</summary>
+    Vertical,
+}
+
+/// <summary>How the divider of <see cref="EuiCompare"/> moves.</summary>
+public enum CompareTrigger
+{
+    /// <summary>By dragging its handle (or the keyboard); the content stays usable.</summary>
+    Drag,
+    /// <summary>It follows the pointer over the area.</summary>
+    Hover,
+}
+
+/// <summary>Layout of <see cref="EuiAnchor"/>.</summary>
+public enum AnchorDirection
+{
+    /// <summary>A list with a rail on the left, beside the content.</summary>
+    Vertical,
+    /// <summary>A row of links above the content.</summary>
+    Horizontal,
+}
+
+/// <summary>Look of <see cref="EuiCodeBlock"/>.</summary>
+public enum CodeBlockVariant
+{
+    /// <summary>A dark panel in both page themes.</summary>
+    Dark,
+    /// <summary>The page surface; dark in dark mode.</summary>
+    Light,
+}
+
+/// <summary>Kind of <see cref="EuiBackground"/>.</summary>
+public enum BackgroundVariant
+{
+    /// <summary>A dot pattern.</summary>
+    Dots,
+    /// <summary>Grid lines.</summary>
+    Grid,
+    /// <summary>Thin diagonal lines.</summary>
+    Lines,
+    /// <summary>Small plus signs, like blueprint paper.</summary>
+    Plus,
+    /// <summary>Soft wavy lines.</summary>
+    Waves,
+    /// <summary>Small stars (twinkle when animated).</summary>
+    Stars,
+    /// <summary>A linear gradient of the colors.</summary>
+    Gradient,
+    /// <summary>A wide glow from the top (breathes when animated).</summary>
+    Spotlight,
+    /// <summary>Soft color spots.</summary>
+    Mesh,
+    /// <summary>Blurred color spots (sway when animated).</summary>
+    Aurora,
+}
+
+/// <summary>Where an <see cref="EuiBackground"/> fades out.</summary>
+public enum BackgroundFade
+{
+    /// <summary>No fade.</summary>
+    None,
+    /// <summary>Fades out toward the top.</summary>
+    Top,
+    /// <summary>Fades out toward the bottom.</summary>
+    Bottom,
+    /// <summary>Visible in the middle, fading out to the edges.</summary>
+    Edges,
+    /// <summary>Clear in the middle (behind the content), visible at the edges.</summary>
+    Center,
+}
+
 /// <summary>Delivery state of one of your messages in <see cref="EuiChat"/>.</summary>
 public enum ChatMessageStatus
 {
@@ -471,6 +556,13 @@ public static class EuiEnum
         DrawerCloseTrigger t => t switch { DrawerCloseTrigger.Mask => "mask", DrawerCloseTrigger.Escape => "escape", _ => "close" },
         TabsEditAction a => a switch { TabsEditAction.Remove => "remove", _ => "add" },
         FieldBindEvent e => e switch { FieldBindEvent.Change => "change", _ => "input" },
+        RibbonPlacement r => r switch { RibbonPlacement.Start => "start", _ => "end" },
+        CompareLayout l => l switch { CompareLayout.Vertical => "vertical", _ => "horizontal" },
+        CompareTrigger t => t switch { CompareTrigger.Hover => "hover", _ => "drag" },
+        AnchorDirection d => d switch { AnchorDirection.Horizontal => "horizontal", _ => "vertical" },
+        CodeBlockVariant v => v switch { CodeBlockVariant.Light => "light", _ => "dark" },
+        BackgroundVariant v => v switch { BackgroundVariant.Grid => "grid", BackgroundVariant.Lines => "lines", BackgroundVariant.Plus => "plus", BackgroundVariant.Waves => "waves", BackgroundVariant.Stars => "stars", BackgroundVariant.Gradient => "gradient", BackgroundVariant.Spotlight => "spotlight", BackgroundVariant.Mesh => "mesh", BackgroundVariant.Aurora => "aurora", _ => "dots" },
+        BackgroundFade f => f switch { BackgroundFade.Top => "top", BackgroundFade.Bottom => "bottom", BackgroundFade.Edges => "edges", BackgroundFade.Center => "center", _ => "none" },
         ChatMessageStatus c => c switch { ChatMessageStatus.Sending => "sending", ChatMessageStatus.Delivered => "delivered", ChatMessageStatus.Read => "read", ChatMessageStatus.Failed => "failed", _ => "sent" },
         _ => throw new ArgumentOutOfRangeException(nameof(value), value, "Unknown ESSENTIAL UI enum"),
     };

@@ -1,9 +1,8 @@
 // "Use in other frameworks" block on a component page: the same component as Web Components (HTML), Vue
 // and Blazor, from the snippets in frameworks.js. Renders nothing for components without such a version.
 import { useState } from 'react';
-import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
+import { CodeBlock } from '@/components';
 import { SNIPPETS, blazorOf, elementsOf, vueOf } from './frameworks.js';
-import { CodeBlock } from './guides/ui.jsx';
 import { useLang } from './i18n.jsx';
 
 const UI = {
@@ -26,7 +25,14 @@ export default function FrameworkUsage({ id }) {
     { key: 'vue', label: `Vue (${vueOf(id).join(', ')})` },
     { key: 'blazor', label: `Blazor (${blazorOf(id).join(', ')})` },
   ].filter((x) => ({ html: elementsOf, vue: vueOf, blazor: blazorOf })[x.key](id).length && (x.key !== 'vue' || s.vue));
-  const active = tabs.some((x) => x.key === tab) ? tab : tabs[0].key;
+  // one tab per library; the JavaScript part of the HTML version gets its own tab
+  const code = { html: s.html, js: s.js, vue: s.vue, blazor: s.blazor };
+  const language = { html: 'html', js: 'js', vue: 'vue', blazor: 'razor' };
+  const items = tabs.flatMap((x) => [
+    { key: x.key, label: x.label, language: language[x.key], code: code[x.key] },
+    ...(x.key === 'html' && s.js ? [{ key: 'js', label: 'JavaScript', language: 'js', code: s.js }] : []),
+  ]);
+  const active = items.some((x) => x.key === tab) ? tab : items[0].key;
 
   return (
     <div className="mt-8">
@@ -38,33 +44,12 @@ export default function FrameworkUsage({ id }) {
         </a>
         .
       </p>
-      <div role="tablist" aria-label={t(UI.tabs)} className="mb-2 flex flex-wrap gap-1 border-b border-gray-200 dark:border-white/10">
-        {tabs.map((x) => (
-          <button
-            key={x.key}
-            type="button"
-            role="tab"
-            aria-selected={x.key === active}
-            onClick={() => setTab(x.key)}
-            className={cx(
-              '-mb-px cursor-pointer border-b-2 px-3 py-1.5 font-mono text-xs',
-              x.key === active ? 'border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400' : 'border-transparent text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200'
-            )}
-          >
-            {x.label}
-          </button>
-        ))}
-      </div>
-      <div role="tabpanel">
-        {active === 'html' ? (
-          <>
-            <CodeBlock>{s.html}</CodeBlock>
-            {s.js && <CodeBlock>{`// JavaScript\n${s.js}`}</CodeBlock>}
-          </>
-        ) : (
-          <CodeBlock>{active === 'vue' ? s.vue : s.blazor}</CodeBlock>
-        )}
-      </div>
+      <CodeBlock
+        items={items}
+        activeKey={active}
+        onChange={setTab}
+        locale={{ tabs: t(UI.tabs), copy: t({ id: 'Salin kode', en: 'Copy code' }), copied: t({ id: 'Tersalin', en: 'Copied' }), copyFailed: t({ id: 'Gagal menyalin', en: 'Could not copy' }) }}
+      />
     </div>
   );
 }

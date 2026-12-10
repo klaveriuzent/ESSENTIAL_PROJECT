@@ -294,17 +294,21 @@ export default function Splitter(props: SplitterProps) {
         onDoubleClick={(e) => e.stopPropagation()}
         onClick={() => toggleCollapse(i, neighbour)}
         {...slot('collapse', cx(
-          'flex cursor-pointer items-center justify-center rounded-full border border-line bg-surface text-ink/65 shadow-sm transition-[opacity,color] hover:text-primary dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark/65',
-          vertical ? 'h-4 w-6' : 'h-6 w-4',
-          // hidden ones let the pointer through, so a drag can start anywhere on the divider
+          'relative flex cursor-pointer items-center justify-center rounded-full border border-line bg-surface text-ink/65 shadow-sm transition-[opacity,color] hover:text-primary dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark/65',
+          // a wider invisible target around the button, so a click a little off it still collapses
+          // instead of landing on the divider and starting a drag
+          "before:absolute before:-inset-1.5 before:content-['']",
+          vertical ? 'h-5 w-7' : 'h-7 w-5',
+          // hidden ones let the pointer through, so a drag can start anywhere on the divider;
+          // touch screens have no hover, so there they always show
           isCollapsed
             ? 'opacity-100'
-            : 'pointer-events-none opacity-0 group-hover/divider:pointer-events-auto group-hover/divider:opacity-100 group-focus-visible/divider:opacity-100',
+            : 'pointer-events-none opacity-0 group-hover/divider:pointer-events-auto group-hover/divider:opacity-100 group-focus-visible/divider:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100',
           // a collapsed panel at either end leaves the divider on the edge: move the button inside
-          isCollapsed && (i === 0 ? (vertical ? 'translate-y-2.5' : 'translate-x-2.5') : i === n - 1 ? (vertical ? '-translate-y-2.5' : '-translate-x-2.5') : '')
+          isCollapsed && (i === 0 ? (vertical ? 'translate-y-3' : 'translate-x-3') : i === n - 1 ? (vertical ? '-translate-y-3' : '-translate-x-3') : '')
         ))}
       >
-        <Icon className="size-3" strokeWidth={2.5} />
+        <Icon className="size-3.5" strokeWidth={2.5} />
       </button>
     );
   };
@@ -353,7 +357,8 @@ export default function Splitter(props: SplitterProps) {
           drag === d ? 'bg-primary' : 'bg-line hover:bg-primary/60 focus-visible:bg-primary dark:bg-line-dark'
         ))}
       >
-        <span className={cx('flex items-center gap-1', vertical ? 'flex-row' : 'flex-col')}>
+        {/* the collapse buttons sit well apart from the grip so a click on one is not taken for a drag */}
+        <span className={cx('flex items-center gap-3', vertical ? 'flex-row' : 'flex-col')}>
           {p.collapsible && collapseButton(d, d + 1, true)}
           {resizable &&
             (handleRender ? (

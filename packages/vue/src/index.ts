@@ -13,9 +13,14 @@
 import { configure } from '@klaveriuzent/essential-ui-wc/config.js';
 import { EuiAlert as AlertElement } from '@klaveriuzent/essential-ui-wc/alert.js';
 import { EuiBadge as BadgeElement } from '@klaveriuzent/essential-ui-wc/badge.js';
+import { EuiRibbon as RibbonElement } from '@klaveriuzent/essential-ui-wc/ribbon.js';
 import { EuiButton as ButtonElement } from '@klaveriuzent/essential-ui-wc/button.js';
 import { EuiCard as CardElement } from '@klaveriuzent/essential-ui-wc/card.js';
+import { EuiAnchor as AnchorElement } from '@klaveriuzent/essential-ui-wc/anchor.js';
+import { EuiBackground as BackgroundElement } from '@klaveriuzent/essential-ui-wc/background.js';
 import { EuiChat as ChatElement } from '@klaveriuzent/essential-ui-wc/chat.js';
+import { EuiCodeBlock as CodeBlockElement } from '@klaveriuzent/essential-ui-wc/code-block.js';
+import { EuiCompare as CompareElement } from '@klaveriuzent/essential-ui-wc/compare.js';
 import { EuiConfigProvider as ConfigProviderElement } from '@klaveriuzent/essential-ui-wc/config-provider.js';
 import { EuiConversations as ConversationsElement } from '@klaveriuzent/essential-ui-wc/conversations.js';
 import { EuiDatePicker as DatePickerElement } from '@klaveriuzent/essential-ui-wc/date-picker.js';
@@ -68,6 +73,7 @@ export const EuiCheckableTag = euiComponent('EuiCheckableTag', 'eui-checkable-ta
   models: [{ prop: 'checked', element: 'checked', event: 'change', read: (d) => d?.checked, controlled: true, tsType: 'boolean' }],
 });
 export const EuiBadge = euiComponent('EuiBadge', 'eui-badge', BadgeElement);
+export const EuiRibbon = euiComponent('EuiRibbon', 'eui-ribbon', RibbonElement);
 export const EuiAlert = euiComponent('EuiAlert', 'eui-alert', AlertElement, { events: ['close', 'after-close'] });
 export const EuiCard = euiComponent('EuiCard', 'eui-card', CardElement, {
   events: ['collapse', 'reload', 'close'],
@@ -91,7 +97,17 @@ export const EuiTable = euiComponent('EuiTable', 'eui-table', TableElement, {
   mapProps: ({ selectedRowKeys, ...rest }) =>
     selectedRowKeys === undefined ? rest : { ...rest, rowSelection: { ...((rest.rowSelection as Record<string, unknown> | undefined) ?? {}), selectedRowKeys } },
 });
+export const EuiAnchor = euiComponent('EuiAnchor', 'eui-anchor', AnchorElement, { events: ['change', 'navigate'] });
+export const EuiBackground = euiComponent('EuiBackground', 'eui-background', BackgroundElement);
 export const EuiChat = euiComponent('EuiChat', 'eui-chat', ChatElement, { events: ['send', 'retry', 'load-more'] });
+export const EuiCodeBlock = euiComponent('EuiCodeBlock', 'eui-code-block', CodeBlockElement, {
+  events: ['change', 'copied'],
+  models: [{ prop: 'activeKey', element: 'activeKey', event: 'change', read: (d) => d?.activeKey, tsType: 'string' }],
+});
+export const EuiCompare = euiComponent('EuiCompare', 'eui-compare', CompareElement, {
+  events: ['change'],
+  models: [{ prop: 'modelValue', element: 'value', event: 'change', read: (d) => d?.value, tsType: 'number' }],
+});
 export const EuiConversations = euiComponent('EuiConversations', 'eui-conversations', ConversationsElement, {
   events: ['change', 'search'],
   models: [{ prop: 'activeKey', element: 'activeKey', event: 'change', read: (d) => d?.activeKey, tsType: 'string' }],
@@ -120,10 +136,15 @@ export const EuiConfigProvider = euiComponent('EuiConfigProvider', 'eui-config-p
 /** Every component, by name. */
 export const components = {
   EuiAlert,
+  EuiAnchor,
   EuiBadge,
+  EuiRibbon,
   EuiButton,
   EuiCard,
+  EuiBackground,
   EuiChat,
+  EuiCodeBlock,
+  EuiCompare,
   EuiCheckableTag,
   EuiConfigProvider,
   EuiConversations,

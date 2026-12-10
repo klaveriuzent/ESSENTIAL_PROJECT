@@ -6,6 +6,67 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-10
+
+### Added
+- Background (React, Web Components `<eui-background>`, Vue `EuiBackground`, Blazor `EuiBackground`): a
+  decorative background behind its children. Patterns (`dots`, `grid`, `lines`, `plus`, `waves`), twinkling
+  `stars`, a `gradient`, a glow from the top (`spotlight`), soft color spots (`mesh`) or blurred, slowly swaying
+  spots (`aurora`); `colors` (theme names, preset names or CSS
+  colors), `size`, `opacity`, `fade` (top, bottom, edges, center), `grain`, `animated`, `speed`, `angle`.
+  Plain CSS: nothing is loaded, the layers ignore the mouse and screen readers, movement stops when the OS
+  asks for reduced motion, and a color that is not a plain color (`url()`, quotes, `;`) is ignored.
+- Core: `recipes/background.js` (`backgroundLook`, `backgroundColor`).
+- Docs: a "Background" page in the layout group with four examples.
+- CodeBlock (React, Web Components `<eui-code-block>`, Vue `EuiCodeBlock`, Blazor `EuiCodeBlock`): code with
+  syntax colors and a copy button; `items` puts several versions in tabs (arrow keys, Home, End), `title`,
+  `lineNumbers` (or the first line's number), `highlightLines` (`[2, 5]` or `'2, 4-6'`), `wrap`, `maxHeight`,
+  `variant` (`dark`, `light`), `onCopied`, `locale` (id_ID: "Salin kode", "Tersalin"). The code is always shown as
+  text; the small built-in highlighter knows js, ts, jsx, tsx, html, xml, vue, razor, css, json, csharp and bash.
+- Core: `CodeBlock/highlight.js` (`highlightCode`, `codeLines`, `codeLanguage`, `lineSet`, `dedentCode`) and
+  `recipes/code-block.js` (classes, `copyText`).
+- Docs: a "Code Block" page in the data display group with four examples.
+- Anchor (React, Web Components `<eui-anchor>`, Vue `EuiAnchor`, Blazor `EuiAnchor`): links to the sections of a
+  long page. The section being read is marked while the page (or `getContainer` / `container`) scrolls, and a
+  click scrolls there smoothly (instantly with reduced motion); `direction` (`vertical` with sub-links,
+  `horizontal`), `affix` (sticky), `offsetTop` (`affix-top` in the elements: `offsetTop` is a built-in DOM
+  property), `targetOffset`, `bounds`, `getCurrentAnchor`, `onClick` / `navigate` (cancelable), `onChange`,
+  `replace`, `updateHash` (off for hash routers), `locale` (id_ID: "Di halaman ini"). Only same-page `#id`
+  links are taken over; other links stay plain links.
+- Badge.Ribbon (React `Badge.Ribbon` / `Ribbon`, Web Components `<eui-ribbon>`, Vue `EuiRibbon`, Blazor
+  `EuiRibbon`): a label on the top corner of a card that sticks out past its edge with a folded corner;
+  `text` (or `slot="text"` content), `color` (theme, preset or plain CSS color; anything else falls back to
+  primary; the text color keeps 4.5:1), `placement` (`end`, `start`). Core: `recipes/ribbon.js`. Docs: on the
+  "Avatar, Badge & Tag" page with two examples.
+- Radar chart (React): several measures side by side, one spoke per category (`xField`), one shape per series
+  (`colorField` / `seriesField`); `smooth` closed curves, `area` / `areaOpacity`, `point`, `gridShape`
+  (`polygon`, `circle`), `yAxis`, and the shared chart props (legend toggling, `meta`, colors, loading). Hover or
+  the arrow keys read a spoke's values; the data is also a hidden table for screen readers. Core:
+  `Chart/chartRadar.js`. Docs: on the "Charts" page with two examples.
+- Compare (React, Web Components `<eui-compare>`, Vue `EuiCompare`, Blazor `EuiCompare`): two versions of the
+  same view stacked (a map or aerial photo, a video, a revised document before and after) with a divider to
+  slide between them; both layers keep the same size and position so they line up exactly. `before` / `after`
+  (slots `before` / `after`, Blazor `BeforeContent` / `AfterContent`), `value` / `defaultValue` / `onChange`
+  (Vue `v-model`, Blazor `@bind-Value`), `layout` (`horizontal`, `vertical`), `trigger` (`drag` by the handle,
+  `hover` follows the pointer), `step`, `beforeLabel` / `afterLabel` (fade when the divider covers them),
+  `height`, `locale` (id_ID: "Posisi pembanding"). The handle is a slider for the keyboard (arrows, PageUp /
+  PageDown, Home, End) and screen readers. Splitter is unchanged: it shares space between different panels.
+  Core: `Compare/compare.js` and `recipes/compare.js`. Docs: a "Compare" page in the data display group with
+  three examples.
+- Core: `Anchor/anchor.js` (`anchorId`, `flatAnchors`, `activeAnchor`, `scrollToAnchor`, `writeHash`) and
+  `recipes/anchor.js`.
+- Docs: an "Anchor" page in the navigation group with three examples. The docs pages now show their code in
+  the CodeBlock component (guides, "Use in other frameworks", "Show code").
+
+### Fixed
+- Splitter: the collapse arrows on a divider were hard to hit; a click a little off them landed on the drag
+  grip and started a resize instead. The arrows are larger (with a wider invisible target), sit 12px from the
+  grip, and always show on touch screens (no hover there).
+
+### Security
+- Blazor (.NET 10): `Microsoft.AspNetCore.Components.Web` 10.0.16, which brings the fixed
+  `Microsoft.Extensions.Validation` (ASP.NET Core denial-of-service advisory GHSA-rqwp-67g9-2w53).
+
 ## [0.5.0] - 2026-12-09
 
 ### Added
@@ -400,7 +461,8 @@ assistants.
 ### Fixed
 - Priority 1–3 UI bugs from the component audit; keyboard and screen reader improvements.
 
-[Unreleased]: https://github.com/klaveriuzent/ESSENTIAL_UI/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/klaveriuzent/ESSENTIAL_UI/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/klaveriuzent/ESSENTIAL_UI/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/klaveriuzent/ESSENTIAL_UI/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/klaveriuzent/ESSENTIAL_UI/releases/tag/v0.4.0
 [0.3.0]: https://github.com/klaveriuzent/ESSENTIAL_UI/releases/tag/v0.3.0
