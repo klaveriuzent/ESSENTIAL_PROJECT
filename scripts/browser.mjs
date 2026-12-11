@@ -208,29 +208,46 @@ export async function launchBrowser({ port = 9357, width = 1024, height = 768 } 
       '--disable-renderer-backgrounding',
       '--disable-backgrounding-occluded-windows',
       '--font-render-hinting=none',
-      // CI runners (Ubuntu 24.04) block the user namespaces Chrome's sandbox needs
-      ...(process.env.CI ? ['--no-sandbox'] : []),
+      // no system keyring or D-Bus wait on a bare runner: either can hold the start up for a long time
+      '--password-store=basic',
+      '--use-mock-keychain',
+      // CI runners (Ubuntu 24.04 and later) block the user namespaces Chrome's sandbox needs, and give /dev/shm little room
+      ...(process.env.CI ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
       `--remote-debugging-port=${port}`,
       `--user-data-dir=${profile}`,
       `--window-size=${width},${height}`,
       'about:blank',
     ],
-    { stdio: 'ignore' }
+    { stdio: ['ignore', 'ignore', 'pipe'] }
   );
-  let version;
-  const end = Date.now() + 20000;
-  while (!version && Date.now() < end) {
+  // Chrome names its debugging address on stderr ("DevTools listening on ws://..."); that also covers a port
+  // bound on another loopback address. Asking /json/version stays as the second way in.
+  let log = '';
+  let wsUrl = null;
+  let exited = null;
+  chrome.stderr.setEncoding('utf8');
+  chrome.stderr.on('data', (chunk) => {
+    log = (log + chunk).slice(-4000);
+    wsUrl ??= /DevTools listening on (ws:\/\/\S+)/.exec(log)?.[1] ?? null;
+  });
+  chrome.on('exit', (code, signal) => (exited = signal ?? code));
+  chrome.on('error', (e) => (exited = e.message)); // e.g. no Chrome at that path
+  const end = Date.now() + (process.env.CI ? 60000 : 20000); // a cold runner starts Chrome slowly
+  while (!wsUrl && exited === null && Date.now() < end) {
     try {
-      version = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json();
+      wsUrl = (await (await fetch(`http://127.0.0.1:${port}/json/version`)).json()).webSocketDebuggerUrl;
     } catch {
-      await sleep(200);
+      await sleep(250);
     }
   }
-  if (!version) {
+  if (!wsUrl) {
     chrome.kill();
-    throw new Error(`Chrome did not open its debugging port ${port}`);
+    const why = exited !== null ? `Chrome closed (${exited})` : `Chrome did not open its debugging port ${port}`;
+    const tail = log.trim().split('\n').slice(-15).join('\n');
+    throw new Error(`${why}${tail ? `. Its last messages:\n${tail}` : ''}`);
   }
-  const browser = await Connection.open(version.webSocketDebuggerUrl);
+  chrome.stderr.resume(); // keep draining it so Chrome never blocks on a full pipe
+  const browser = await Connection.open(wsUrl);
 
   return {
     async newPage() {
