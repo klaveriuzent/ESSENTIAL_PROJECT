@@ -159,9 +159,11 @@ export default function Splitter(props: SplitterProps) {
   const lastAvail = useRef(0);
   useLayoutEffect(() => {
     if (!avail) return;
+    // read now: the updater below runs later, after lastAvail has already moved on
+    const before = lastAvail.current;
     setInner((prev) => {
       if (!prev || prev.length !== n) return initialSizes(panels, avail);
-      if (lastAvail.current === avail) return prev;
+      if (before === avail) return prev;
       return rescale(prev, avail, limitsOf(panels, avail).min, limitsOf(panels, avail).max, locked);
     });
     lastAvail.current = avail;

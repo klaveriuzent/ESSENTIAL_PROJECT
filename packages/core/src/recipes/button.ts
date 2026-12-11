@@ -97,7 +97,8 @@ const SIZES: Record<ButtonSize, { box: string; px: string; square: string; icon:
 export const BUTTON_PARTS = {
   spinner: 'inline-flex shrink-0 animate-spin',
   icon: 'inline-flex shrink-0 items-center',
-  label: '',
+  // an icon next to the text ("Sort <ChevronDownIcon />") sits on the same line, centered, with the button's own gap
+  label: 'inline-flex items-center gap-[inherit]',
 };
 
 // LOOKS looked up by any color name (an unknown one gives undefined)

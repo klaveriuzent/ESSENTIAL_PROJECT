@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react';
-import { textOn } from '@klaveriuzent/essential-ui-core/colors.js';
-import { ChartFrame, ChartTooltip, DataTable, Legend, fieldMeta, legendPosition, useHidden } from './ChartFrame.tsx';
+import { ChartFrame, ChartTooltip, DataTable, Legend, fieldMeta, inkOn, legendPosition, useHidden } from './ChartFrame.tsx';
 import { useComponentProps } from '../ConfigProvider/componentProps.ts';
-import { CHART_COLORS, arcPath, colorAt, formatNumber, groupSeries, midPoint, pieSlices, textWidth } from '@klaveriuzent/essential-ui-core/Chart/chartUtils.js';
+import { arcPath, colorAt, formatNumber, groupSeries, midPoint, pieSlices, textWidth } from '@klaveriuzent/essential-ui-core/Chart/chartUtils.js';
 import type { ChartCommonProps, ChartField, ChartPartName } from './ChartFrame.tsx';
 import type { ReactNode } from 'react';
 
@@ -30,11 +29,6 @@ export interface PieProps<T extends object = Record<string, unknown>> extends Ch
 
 const percentText = (p: number): string => `${Math.round(p * 1000) / 10}%`;
 
-/** Text color inside a slice: near-black on the light yellow palette slot, else measured from the color. */
-function inkOn(fill: string, i: number, color: string | string[] | undefined): string {
-  if (!color) return i % CHART_COLORS.length === 3 ? '#0b0b0b' : '#fff';
-  return textOn(fill);
-}
 
 /**
  * Pie or donut chart. Best for a few parts of one whole

@@ -614,11 +614,18 @@ describe('PrintLayout', () => {
     expect(page.className).toContain('shadow-none');
     expect(page.className).not.toContain('shadow-md');
     expect(page.style.padding).toBe('14mm');
+    expect(page.className).toContain('eui-light'); // the components on the paper keep the light look in dark mode
     expect(part(container, 'print-layout-header').className).not.toContain('border-b-2');
     expect(part(container, 'print-layout-body').className).toContain('pt-2');
     expect(part(container, 'print-layout-signature').className).toContain('items-start');
     expect(part(container, 'print-layout-footer').style.color).toBe('red');
     for (const p of ['toolbar', 'company', 'meta', 'signatures']) expect(part(container, `print-layout-${p}`)).toBeTruthy();
+  });
+
+  it('A3 landscape sheet', () => {
+    const { container } = render(<PrintLayout size="A3" orientation="landscape">x</PrintLayout>);
+    expect(part(container, 'print-layout-page').style.width).toBe('420mm');
+    expect(container.querySelector('style').textContent).toContain('size: A3 landscape');
   });
 
   it('takes presets; PrintLayout.Table parts', () => {

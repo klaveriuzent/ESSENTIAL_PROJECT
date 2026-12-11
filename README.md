@@ -214,6 +214,17 @@ Pasang `@klaveriuzent/essential-ui-wc`, izinkan custom element (Angular: `CUSTOM
 - **Perilaku komponen di core** (keyboard, popup, state field), supaya setiap framework memakai logika yang sama.
 - **Pemanggilan API**: fungsi bawaan untuk memanggil endpoint, termasuk token login, error, timeout, dan
   pembatalan permintaan, tanpa paket HTTP tersendiri.
+- **Komponen baru ke paket lain.** Divider, Typography, Flex, Segmented, List, Affix, SelectionBar,
+  CommandPalette, draft Form, DocumentViewer, grafik Scatter / Treemap / Sankey, SCurve, SCurveSchedule, dan
+  `subHeader` AppHeader baru ada di React; Web Components, Vue, dan Blazor menyusul, dimulai dari komponen
+  tata letak yang ringan (Divider, Typography, Flex, Segmented, List).
+- **Jadwal proyek (SCurveSchedule) yang memungkinkan berikutnya:**
+  - gambar kurva S ikut di file Excel (grafik bawaan spreadsheet), bukan hanya angkanya;
+  - menambah, menghapus, dan memindah urutan pekerjaan langsung di tabel, dengan urungkan / ulangi (undo / redo);
+  - mengisi realisasi dengan menyeret sel oranye, dan menyeimbangkan bobot ke 100% otomatis;
+  - membaca kembali jadwal dari file Excel yang sudah diisi (impor);
+  - keterkaitan antarpekerjaan (selesai → mulai) yang sama dengan Gantt, sehingga menggeser satu pekerjaan ikut
+    menggeser pekerjaan sesudahnya.
 
 ## Mengembangkan proyek ini
 

@@ -1,0 +1,347 @@
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { documentKind, fileNameOf, formatFileSize, nextZoom, previewable } from '@klaveriuzent/essential-ui-core/DocumentViewer/viewer.js';
+import type { DocumentKind } from '@klaveriuzent/essential-ui-core/DocumentViewer/viewer.js';
+import {
+  DOCUMENT_VIEWER_ACTIONS,
+  DOCUMENT_VIEWER_BODY,
+  DOCUMENT_VIEWER_EMPTY,
+  DOCUMENT_VIEWER_FALLBACK,
+  DOCUMENT_VIEWER_FALLBACK_ICON,
+  DOCUMENT_VIEWER_FALLBACK_NAME,
+  DOCUMENT_VIEWER_FALLBACK_TEXT,
+  DOCUMENT_VIEWER_FRAME,
+  DOCUMENT_VIEWER_IMAGE,
+  DOCUMENT_VIEWER_META,
+  DOCUMENT_VIEWER_NAME,
+  DOCUMENT_VIEWER_SEP,
+  DOCUMENT_VIEWER_STAGE,
+  DOCUMENT_VIEWER_TABS,
+  DOCUMENT_VIEWER_TAB_NAME,
+  DOCUMENT_VIEWER_TITLE,
+  DOCUMENT_VIEWER_TOOLBAR,
+  DOCUMENT_VIEWER_ZOOM,
+  documentViewerRootClass,
+  documentViewerTabClass,
+} from '@klaveriuzent/essential-ui-core/recipes/document-viewer.js';
+import type { DocumentViewerPart } from '@klaveriuzent/essential-ui-core/recipes/document-viewer.js';
+import { isUnsafeUrl, safeUrl } from '@klaveriuzent/essential-ui-core/url.js';
+import { ChevronLeft, ChevronRight, Download, ExternalLink, File, FileText, Image as ImageIcon, Maximize, Minimize, RotateCw, ZoomIn, ZoomOut } from '../../lib/icons.tsx';
+import { useIcons } from '../ConfigProvider/icons.ts';
+import { slots, useComponentProps } from '../ConfigProvider/componentProps.ts';
+import type { PartProps } from '../ConfigProvider/componentProps.ts';
+import { useComponentLocale } from '../ConfigProvider/context.ts';
+import Button from '../Button/Button.tsx';
+import Tooltip from '../Tooltip/Tooltip.tsx';
+import type { CSSProperties, HTMLAttributes, KeyboardEvent, ReactNode } from 'react';
+
+export type { DocumentKind, DocumentViewerPart };
+
+/** One file of a DocumentViewer. */
+export interface DocumentViewerFile {
+  /** Unique key. @default the url */
+  key?: string;
+  /** Address of the file (http(s), a blob: URL from URL.createObjectURL, or a data: URL of a picture / PDF). */
+  url: string;
+  /** Name shown in the toolbar and used when downloading. @default the last part of the url */
+  name?: string;
+  /** How to preview it: pdf, image, text, other, or a MIME type. @default from the name / url */
+  type?: DocumentKind | string;
+  /** Size in bytes, shown next to the name. */
+  size?: number;
+}
+
+export interface DocumentViewerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'className' | 'style' | 'onChange'>, PartProps<DocumentViewerPart> {
+  /** The files to preview; several files get a strip of tabs. */
+  files?: DocumentViewerFile[];
+  /** Key of the file shown (controlled). */
+  activeKey?: string;
+  /** Key of the file shown at first. @default the first file */
+  defaultActiveKey?: string;
+  /** Called when another file is chosen. */
+  onChange?: (key: string, file: DocumentViewerFile) => void;
+  /** Height of the viewer. @default 480 */
+  height?: number | string;
+  /** A border around it. @default true */
+  bordered?: boolean;
+  /** Toolbar buttons to show; false hides the toolbar. @default all */
+  toolbar?: boolean | { download?: boolean; open?: boolean; fullscreen?: boolean; zoom?: boolean; rotate?: boolean };
+  /** Own content at the end of the toolbar (e.g. an Approve button). */
+  extra?: ReactNode;
+  /** Texts. */
+  locale?: Partial<typeof DEFAULT_LOCALE>;
+}
+
+const DEFAULT_LOCALE = {
+  label: 'Document preview',
+  files: 'Files',
+  previous: 'Previous file',
+  next: 'Next file',
+  zoomIn: 'Zoom in',
+  zoomOut: 'Zoom out',
+  fit: 'Fit to view',
+  rotate: 'Rotate',
+  download: 'Download',
+  open: 'Open in new tab',
+  fullscreen: 'Full screen',
+  exitFullscreen: 'Exit full screen',
+  noPreview: 'No preview for this file type. Download it to open it.',
+  loadError: 'The file could not be shown.',
+  blocked: 'This address cannot be shown.',
+  empty: 'No file',
+  position: (n: number, total: number) => `${n} of ${total}`,
+};
+
+const ICONS = { ChevronLeft, ChevronRight, Download, ExternalLink, File, FileText, Image: ImageIcon, Maximize, Minimize, RotateCw, ZoomIn, ZoomOut };
+
+const keyOf = (f: DocumentViewerFile) => f.key ?? f.url;
+
+/**
+ * Previews attachments (PDF, pictures, text) inside the page, e.g. next to an approval form, so they need
+ * not be downloaded first. PDFs open in the browser's own viewer; pictures can be zoomed and rotated;
+ * other files show a download button. Defaults can come from <ConfigProvider components={{ DocumentViewer: {...} }}>.
+ */
+export default function DocumentViewer(props: DocumentViewerProps): ReactNode {
+  const {
+    files = [],
+    activeKey,
+    defaultActiveKey,
+    onChange,
+    height = 480,
+    bordered = true,
+    toolbar = true,
+    extra,
+    locale: localeProp,
+    className,
+    style,
+    classNames,
+    styles,
+    ...rest // id, aria-*, data-* reach the root element
+  } = useComponentProps('DocumentViewer', props);
+  const locale = useComponentLocale('DocumentViewer', DEFAULT_LOCALE, localeProp);
+  const icons = useIcons(ICONS);
+  const slot = slots('document-viewer', { className, style, classNames, styles });
+  const id = useId();
+
+  const [ownKey, setOwnKey] = useState(defaultActiveKey);
+  const wanted = activeKey ?? ownKey;
+  const index = Math.max(0, files.findIndex((f) => keyOf(f) === wanted));
+  const file: DocumentViewerFile | undefined = files[index];
+  const choose = (i: number) => {
+    const f = files[i];
+    if (!f || i === index) return;
+    if (activeKey === undefined) setOwnKey(keyOf(f));
+    onChange?.(keyOf(f), f);
+  };
+
+  const kind: DocumentKind = file ? documentKind({ type: file.type, name: file.name, url: file.url }) : 'other';
+  const name = file ? file.name || fileNameOf(file.url) : '';
+  const allowed = !!file && previewable(file.url, kind);
+  const src = file ? String(safeUrl(file.url, 'resource')) : undefined;
+  // download / open-in-tab links: not for data: URLs (browsers refuse to navigate to them)
+  const linkable = allowed && !isUnsafeUrl(file.url, 'link');
+
+  // picture view: zoom (null = fit), rotation, load error; reset for every file
+  const [zoom, setZoom] = useState<number | null>(null);
+  const [turn, setTurn] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const [natural, setNatural] = useState<{ w: number; h: number } | null>(null);
+  const fileKey = file ? keyOf(file) : '';
+  useEffect(() => {
+    setZoom(null);
+    setTurn(0);
+    setFailed(false);
+    setNatural(null);
+  }, [fileKey]);
+
+  // the size of the view, for "fit"
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const [view, setView] = useState({ w: 0, h: 0 });
+  useLayoutEffect(() => {
+    const el = bodyRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const measure = () => setView({ w: el.clientWidth, h: el.clientHeight });
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const sideways = turn % 180 !== 0;
+  const boxW = natural ? (sideways ? natural.h : natural.w) : 0;
+  const boxH = natural ? (sideways ? natural.w : natural.h) : 0;
+  const fit = natural && view.w > 0 && view.h > 0 ? Math.min(1, (view.w - 32) / boxW, (view.h - 32) / boxH) : 1;
+  const scale = zoom ?? Math.max(0.05, fit);
+
+  // full screen
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    const on = () => setFull(typeof document !== 'undefined' && document.fullscreenElement === rootRef.current);
+    document.addEventListener('fullscreenchange', on);
+    return () => document.removeEventListener('fullscreenchange', on);
+  }, []);
+  const canFull = typeof document !== 'undefined' && !!document.fullscreenEnabled;
+  const toggleFull = () => {
+    if (full) void document.exitFullscreen?.();
+    else void rootRef.current?.requestFullscreen?.();
+  };
+
+  const show = toolbar === false ? null : { download: true, open: true, fullscreen: true, zoom: true, rotate: true, ...(toolbar === true ? {} : toolbar) };
+  const isImage = kind === 'image' && allowed && !failed;
+
+  const tool = (label: string, icon: ReactNode, onClick: () => void, disabled = false) => (
+    <Tooltip title={label}>
+      <Button type="text" size="small" icon={icon} aria-label={label} disabled={disabled} onClick={onClick} />
+    </Tooltip>
+  );
+
+  // the tab strip: arrow keys move between files
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const onTabsKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    const to = e.key === 'Home' ? 0 : e.key === 'End' ? files.length - 1 : step ? (index + step + files.length) % files.length : -1;
+    if (to < 0) return;
+    e.preventDefault();
+    choose(to);
+    tabRefs.current[to]?.focus();
+  };
+
+  const kindIcon = (k: DocumentKind, size: number) =>
+    k === 'image' ? <icons.Image size={size} aria-hidden="true" /> : k === 'pdf' || k === 'text' ? <icons.FileText size={size} aria-hidden="true" /> : <icons.File size={size} aria-hidden="true" />;
+
+  const fallback = (text: string) => (
+    <div {...slot('fallback', DOCUMENT_VIEWER_FALLBACK)}>
+      <span className={DOCUMENT_VIEWER_FALLBACK_ICON}>{kindIcon(kind, 28)}</span>
+      <span className={DOCUMENT_VIEWER_FALLBACK_NAME}>{name}</span>
+      <span className={DOCUMENT_VIEWER_FALLBACK_TEXT}>{text}</span>
+      {linkable && (
+        <Button size="small" icon={<icons.Download aria-hidden="true" />} href={file?.url} download={name} className="mt-2">
+          {locale.download}
+        </Button>
+      )}
+    </div>
+  );
+
+  let content: ReactNode;
+  if (!file) content = <div className={DOCUMENT_VIEWER_EMPTY}>{locale.empty}</div>;
+  else if (!allowed) content = fallback(locale.blocked);
+  else if (failed) content = fallback(locale.loadError);
+  else if (kind === 'image') {
+    const imgStyle: CSSProperties = natural
+      ? { width: natural.w * scale, height: natural.h * scale, transform: turn ? `rotate(${turn}deg)` : undefined }
+      : { maxWidth: '100%', visibility: 'hidden' };
+    content = (
+      <div className={DOCUMENT_VIEWER_STAGE}>
+        <div className="flex shrink-0 items-center justify-center" style={natural ? { width: boxW * scale, height: boxH * scale } : undefined}>
+          <img
+            key={fileKey}
+            src={src}
+            alt={name}
+            draggable={false}
+            onLoad={(e) => setNatural({ w: e.currentTarget.naturalWidth || 1, h: e.currentTarget.naturalHeight || 1 })}
+            onError={() => setFailed(true)}
+            {...slot('image', DOCUMENT_VIEWER_IMAGE, imgStyle)}
+          />
+        </div>
+      </div>
+    );
+  } else if (kind === 'pdf' || kind === 'text') {
+    content = <iframe key={fileKey} src={src} title={name} {...slot('frame', DOCUMENT_VIEWER_FRAME)} />;
+  } else content = fallback(locale.noPreview);
+
+  const many = files.length > 1;
+  const size = file?.size !== undefined ? formatFileSize(file.size) : '';
+
+  return (
+    <div
+      ref={rootRef}
+      role="region"
+      aria-label={locale.label}
+      {...rest}
+      {...slot('root', documentViewerRootClass(bordered && !full), { height: full ? '100%' : height })}
+    >
+      {show && (
+        <div {...slot('toolbar', DOCUMENT_VIEWER_TOOLBAR)}>
+          {many && (
+            <>
+              {tool(locale.previous, <icons.ChevronLeft aria-hidden="true" />, () => choose(index - 1), index === 0)}
+              <span className={DOCUMENT_VIEWER_META} aria-live="polite">
+                {locale.position(index + 1, files.length)}
+              </span>
+              {tool(locale.next, <icons.ChevronRight aria-hidden="true" />, () => choose(index + 1), index === files.length - 1)}
+            </>
+          )}
+          <div {...slot('title', DOCUMENT_VIEWER_TITLE)}>
+            {file && <span className="shrink-0 text-ink/55 dark:text-ink-dark/60">{kindIcon(kind, 16)}</span>}
+            <span className={DOCUMENT_VIEWER_NAME} title={name}>
+              {name}
+            </span>
+            {size && <span className={DOCUMENT_VIEWER_META}>{size}</span>}
+          </div>
+          <div {...slot('actions', DOCUMENT_VIEWER_ACTIONS)}>
+            {isImage && show.zoom && (
+              <>
+                {tool(locale.zoomOut, <icons.ZoomOut aria-hidden="true" />, () => setZoom(nextZoom(scale, -1)), scale <= 0.25 + 1e-6)}
+                <button type="button" className={`${DOCUMENT_VIEWER_ZOOM} cursor-pointer rounded-sm hover:text-ink focus-visible:outline-2 focus-visible:outline-primary dark:hover:text-ink-dark`} onClick={() => setZoom(null)} aria-label={locale.fit}>
+                  {Math.round(scale * 100)}%
+                </button>
+                {tool(locale.zoomIn, <icons.ZoomIn aria-hidden="true" />, () => setZoom(nextZoom(scale, 1)), scale >= 4 - 1e-6)}
+              </>
+            )}
+            {isImage && show.rotate && tool(locale.rotate, <icons.RotateCw aria-hidden="true" />, () => setTurn((t) => (t + 90) % 360))}
+            {isImage && (show.zoom || show.rotate) && <span className={DOCUMENT_VIEWER_SEP} aria-hidden="true" />}
+            {file && linkable && show.download && (
+              <Tooltip title={locale.download}>
+                <Button type="text" size="small" icon={<icons.Download aria-hidden="true" />} aria-label={locale.download} href={file.url} download={name} />
+              </Tooltip>
+            )}
+            {file && linkable && show.open && (
+              <Tooltip title={locale.open}>
+                <Button type="text" size="small" icon={<icons.ExternalLink aria-hidden="true" />} aria-label={locale.open} href={file.url} target="_blank" rel="noopener noreferrer" />
+              </Tooltip>
+            )}
+            {canFull && show.fullscreen && tool(full ? locale.exitFullscreen : locale.fullscreen, full ? <icons.Minimize aria-hidden="true" /> : <icons.Maximize aria-hidden="true" />, toggleFull)}
+            {extra}
+          </div>
+        </div>
+      )}
+      {many && (
+        <div role="tablist" aria-label={locale.files} onKeyDown={onTabsKey} {...slot('tabs', DOCUMENT_VIEWER_TABS)}>
+          {files.map((f, i) => {
+            const k = documentKind({ type: f.type, name: f.name, url: f.url });
+            const active = i === index;
+            return (
+              <button
+                key={keyOf(f)}
+                ref={(el) => {
+                  tabRefs.current[i] = el;
+                }}
+                type="button"
+                role="tab"
+                id={`${id}-tab-${i}`}
+                aria-selected={active}
+                aria-controls={`${id}-panel`}
+                tabIndex={active ? 0 : -1}
+                onClick={() => choose(i)}
+                {...slot('tab', documentViewerTabClass(active))}
+              >
+                <span className="shrink-0 opacity-70">{kindIcon(k, 14)}</span>
+                <span className={DOCUMENT_VIEWER_TAB_NAME}>{f.name || fileNameOf(f.url)}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <div
+        ref={bodyRef}
+        id={`${id}-panel`}
+        role={many ? 'tabpanel' : undefined}
+        aria-labelledby={many ? `${id}-tab-${index}` : undefined}
+        tabIndex={isImage ? 0 : undefined}
+        {...slot('body', DOCUMENT_VIEWER_BODY)}
+      >
+        {content}
+      </div>
+    </div>
+  );
+}

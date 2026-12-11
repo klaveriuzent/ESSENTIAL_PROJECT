@@ -4,6 +4,8 @@ import { FormConfigContext, FormItemContext } from './context.ts';
 import { RULE_MESSAGES, runRules } from '@klaveriuzent/essential-ui-core/Form/rules.js';
 import { useComponentLocale } from '../ConfigProvider/context.ts';
 import { mergeProps, slots, useComponentProps } from '../ConfigProvider/componentProps.ts';
+import { FormDraftStatus, useFormDraft } from './FormDraft.tsx';
+import type { DraftStorage, FormDraftConfig, FormDraftStatusProps } from './FormDraft.tsx';
 import type { CSSVarStyle, PartProps } from '../ConfigProvider/componentProps.ts';
 import type { ComponentLocaleProp } from '../ConfigProvider/context.ts';
 import type { ComponentSize, FieldStatus, FieldVariant } from './context.ts';
@@ -11,6 +13,7 @@ import type { FormRule, FormRuleItem, RuleMessages } from '@klaveriuzent/essenti
 import type { FormHTMLAttributes, ReactElement, ReactNode } from 'react';
 
 export type { FormRule, FormRuleItem };
+export type { DraftStorage, FormDraftConfig, FormDraftStatusProps };
 
 /*
  * Form:
@@ -257,6 +260,11 @@ export interface FormProps<V extends object = FormValues>
   itemStyles?: PartProps<FormItemPart>['styles'];
   /** Validation message texts */
   locale?: ComponentLocaleProp<'Form'>;
+  /**
+   * Keep unsent values in the browser: the name of the draft, or settings. Saved a short while after each
+   * change, offered back when the form opens again, cleared after a successful submit or a reset.
+   */
+  draft?: string | FormDraftConfig;
   children?: ReactNode;
 }
 
@@ -306,6 +314,7 @@ function Form<V extends object = FormValues>(props: FormProps<V>) {
   itemClassNames,
   itemStyles,
   locale: localeProp,
+  draft,
   className,
   style,
   classNames,
@@ -328,8 +337,23 @@ function Form<V extends object = FormValues>(props: FormProps<V>) {
     store.values = { ...initialValues };
     store.initialized = true;
   }
+  const drafts = useFormDraft(draft, {
+    getValues: () => store.getFieldsValue(),
+    setValues: (v) => store.setFieldsValue(v),
+    initialValues: store.initialValues,
+  });
   // the store works on plain name -> value records; the app's callbacks are typed with V
-  store.callbacks = { onFinish, onFinishFailed, onValuesChange } as FormCallbacks;
+  store.callbacks = {
+    onFinish: (values: FormValues) => {
+      drafts.clear();
+      (onFinish as FormCallbacks['onFinish'])?.(values);
+    },
+    onFinishFailed,
+    onValuesChange: (changed: FormValues, all: FormValues) => {
+      (onValuesChange as FormCallbacks['onValuesChange'])?.(changed, all);
+      drafts.changed(all);
+    },
+  } as FormCallbacks;
 
   useEffect(() => store.subscribe(rerender), [store]);
 
@@ -348,10 +372,12 @@ function Form<V extends object = FormValues>(props: FormProps<V>) {
           onReset={(e) => {
             e.preventDefault();
             store.resetFields();
+            drafts.clear();
           }}
           {...slot('root', cx(layout === 'inline' && 'flex flex-wrap items-start gap-x-4'))}
         >
-          {children}
+          {drafts.notice}
+          {drafts.provide(children)}
         </form>
       </FormContext.Provider>
     </FormConfigContext.Provider>
@@ -572,6 +598,7 @@ function Item(props: FormItemProps) {
 }
 
 Form.Item = Item;
+Form.DraftStatus = FormDraftStatus;
 Form.useForm = useForm;
 
 export default Form;

@@ -210,5 +210,7 @@ describe('print css', () => {
     assert.deepEqual(sheetSize('A4'), [210, 297]);
     assert.deepEqual(sheetSize('A4', 'landscape'), [297, 210]);
     assert.deepEqual(sheetSize('A5'), [148, 210]);
+    assert.deepEqual(sheetSize('A3', 'landscape'), [420, 297]);
+    assert.match(printCss({ size: 'A3', orientation: 'landscape' }), /size: A3 landscape/);
   });
 });

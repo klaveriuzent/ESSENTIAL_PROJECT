@@ -1,0 +1,317 @@
+import { useContext, useId, useMemo, useState } from 'react';
+import { ChartFrame, ChartParts, ChartTooltip, DataTable, Legend, PlotClip, fieldMeta, legendPosition, useHidden } from './ChartFrame.tsx';
+import { useComponentProps } from '../ConfigProvider/componentProps.ts';
+import { scaleOf, valueAxis } from '@klaveriuzent/essential-ui-core/Chart/chartAxis.js';
+import { bubbleRadius, nearestPoint } from '@klaveriuzent/essential-ui-core/Chart/chartShapes.js';
+import { colorAt, extent, formatNumber, textWidth, toNumber } from '@klaveriuzent/essential-ui-core/Chart/chartUtils.js';
+import type { ChartAxisRange, ChartCommonProps, ChartField, ChartPartName } from './ChartFrame.tsx';
+import type { KeyboardEvent, ReactNode } from 'react';
+
+/** Parts of a Scatter chart (classNames / styles keys; data-slot="chart-<part>"). */
+export type ScatterPart = ChartPartName;
+
+export interface ScatterProps<T extends object = Record<string, unknown>> extends ChartCommonProps {
+  /** Data rows, one point each. @default [] */
+  data?: readonly T[];
+  /** Field of the horizontal value */
+  xField: ChartField<T>;
+  /** Field of the vertical value */
+  yField: ChartField<T>;
+  /** One color (and legend item) per value of this field */
+  colorField?: ChartField<T>;
+  /** Bubble size from this field: the area follows the value */
+  sizeField?: ChartField<T>;
+  /** Field naming each point in the tooltip (e.g. the vendor) */
+  labelField?: ChartField<T>;
+  /** Dot radius, or [smallest, largest] bubble radius with sizeField. @default 5 / [4, 24] */
+  size?: number | [number, number];
+  /** Horizontal axis range. @default { zero: false, nice: true } */
+  xAxis?: ChartAxisRange;
+  /** Vertical axis range. @default { zero: false, nice: true } */
+  yAxis?: ChartAxisRange;
+  /** Dashed lines splitting the plot into four quadrants, e.g. at the averages */
+  quadrant?: { x?: number; y?: number };
+  /** Chart height (px); the width follows the container. @default 320 */
+  height?: number;
+}
+
+interface Pt {
+  row: number;
+  x: number;
+  y: number;
+  size: number | null;
+  series: string;
+  label: string;
+}
+
+/**
+ * Scatter (and bubble) chart: one point per row against two values, e.g. vendors by price and delivery
+ * time. sizeField turns the points into bubbles; colorField groups them into series.
+ */
+export default function Scatter<T extends object = Record<string, unknown>>(props: ScatterProps<T>): ReactNode {
+  const {
+    data = [],
+    xField,
+    yField,
+    colorField,
+    sizeField,
+    labelField,
+    size,
+    xAxis,
+    yAxis,
+    quadrant,
+    height = 320,
+    color,
+    legend,
+    meta,
+    loading = false,
+    className,
+    style,
+    classNames,
+    styles,
+    'aria-label': ariaLabel = 'Scatter chart',
+    ...rest // id, data-* reach the root element
+  } = useComponentProps('Scatter', props);
+  const [hidden, toggle] = useHidden();
+  const [active, setActive] = useState<number | null>(null);
+  const clipId = `chart-clip${useId().replace(/[^\w-]/g, '')}`;
+
+  const { points, names } = useMemo(() => {
+    const pts: Pt[] = [];
+    const seen: string[] = [];
+    data.forEach((d, row) => {
+      const r = d as Record<string, unknown>;
+      const x = toNumber(r[xField]);
+      const y = toNumber(r[yField]);
+      if (x === null || y === null) return;
+      const series = colorField ? String(r[colorField] ?? '') : '';
+      if (!seen.includes(series)) seen.push(series);
+      pts.push({ row, x, y, size: sizeField ? toNumber(r[sizeField]) : null, series, label: labelField ? String(r[labelField] ?? '') : '' });
+    });
+    return { points: pts, names: seen };
+  }, [data, xField, yField, colorField, sizeField, labelField]);
+
+  const xm = fieldMeta(meta, xField);
+  const ym = fieldMeta(meta, yField);
+  const sm = fieldMeta(meta, sizeField);
+  const cm = fieldMeta(meta, colorField);
+  const fx = (v: number): ReactNode => (xm.format ? xm.format(v) : formatNumber(v));
+  const fy = (v: number): ReactNode => (ym.format ? ym.format(v) : formatNumber(v));
+  const fs = (v: number): ReactNode => (sm.format ? sm.format(v) : formatNumber(v));
+
+  const all = names.map((name, i) => ({ name: colorField ? name : ym.name, color: colorAt(i, color) }));
+  const colorOf = (series: string) => all[names.indexOf(series)]?.color ?? colorAt(0, color);
+  const visible = points.filter((p) => !hidden.has(colorField ? p.series : ym.name));
+  // the axes keep their range when a series is hidden, so the other points do not jump
+  const ax = valueAxis(points.map((p) => p.x), { zero: false, ...xAxis });
+  const ay = valueAxis(points.map((p) => p.y), { zero: false, ...yAxis });
+  const [sMin, sMax] = extent(points.map((p) => p.size));
+  const [rMin, rMax] = Array.isArray(size) ? size : sizeField ? [4, 24] : [size ?? 5, size ?? 5];
+  const radius = (p: Pt) => (sizeField ? bubbleRadius(p.size, sMin, sMax, rMin, rMax) : rMin);
+
+  // keyboard order: left to right
+  const order = visible.map((_, i) => i).sort((a, b) => visible[a].x - visible[b].x || visible[a].y - visible[b].y);
+  const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
+    if (!order.length) return;
+    const at = active === null ? -1 : order.indexOf(active);
+    let to: number | null;
+    if (e.key === 'ArrowRight') to = order[Math.min(order.length - 1, at + 1)];
+    else if (e.key === 'ArrowLeft') to = order[Math.max(0, at - 1)];
+    else if (e.key === 'Home') to = order[0];
+    else if (e.key === 'End') to = order[order.length - 1];
+    else if (e.key === 'Escape') to = null;
+    else return;
+    e.preventDefault();
+    setActive(to);
+  };
+
+  const position = colorField && all.length > 1 ? legendPosition(legend) : null;
+  const legendNode = position && <Legend items={all} hidden={hidden} onToggle={toggle} className={position === 'top' ? 'mb-3' : 'mt-3'} />;
+
+  const render = (width: number) => {
+    const compactY = Math.max(...ay.ticks.map(Math.abs)) >= 10000;
+    const compactX = Math.max(...ax.ticks.map(Math.abs)) >= 10000;
+    const yText = (v: number) => (ym.format ? String(ym.format(v)) : formatNumber(v, compactY));
+    const xText = (v: number) => (xm.format ? String(xm.format(v)) : formatNumber(v, compactX));
+    const left = Math.ceil(Math.max(...ay.ticks.map((t) => textWidth(yText(t))))) + 12;
+    const right = 16;
+    const top = 12;
+    const bottom = 28;
+    const plotW = Math.max(0, width - left - right);
+    const plotH = Math.max(0, height - top - bottom);
+    const px = scaleOf(ax, left, left + plotW);
+    const py = scaleOf(ay, top + plotH, top);
+    const xy = visible.map((p) => ({ x: px(p.x), y: py(p.y) }));
+    // fewer x labels when they would touch
+    const widest = Math.max(...ax.ticks.map((t) => textWidth(xText(t)))) + 12;
+    const every = Math.max(1, Math.ceil((ax.ticks.length * widest) / Math.max(1, plotW)));
+
+    const p = active !== null && active < visible.length ? visible[active] : null;
+    const tip = p
+      ? {
+          x: xy[active!].x,
+          y: xy[active!].y,
+          title: p.label || (colorField ? p.series : undefined),
+          rows: [
+            { name: xm.name, color: colorOf(p.series), value: fx(p.x) },
+            { name: ym.name, color: colorOf(p.series), value: fy(p.y) },
+            ...(sizeField && p.size !== null ? [{ name: sm.name, color: colorOf(p.series), value: fs(p.size) }] : []),
+            ...(colorField && p.label ? [{ name: cm.name, color: colorOf(p.series), value: p.series }] : []),
+          ],
+        }
+      : null;
+
+    // bigger bubbles first, so small ones stay on top and reachable
+    const paint = visible.map((_, i) => i).sort((a, b) => radius(visible[b]) - radius(visible[a]));
+
+    return (
+      <>
+        <svg
+          width={width}
+          height={height}
+          className="block"
+          aria-hidden="true"
+          onPointerMove={(e) => {
+            const box = e.currentTarget.getBoundingClientRect();
+            const i = nearestPoint(xy, e.clientX - box.left, e.clientY - box.top, 32);
+            setActive(i < 0 ? null : i);
+          }}
+        >
+          <ChartAxesXY
+            xTicks={ax.ticks}
+            yTicks={ay.ticks}
+            px={px}
+            py={py}
+            left={left}
+            top={top}
+            plotW={plotW}
+            plotH={plotH}
+            xText={xText}
+            yText={yText}
+            every={every}
+          />
+          {quadrant && (
+            <g aria-hidden="true" className="stroke-ink/40 dark:stroke-ink-dark/40" strokeDasharray="4 4" strokeWidth={1}>
+              {quadrant.x !== undefined && quadrant.x >= ax.min && quadrant.x <= ax.max && <line x1={px(quadrant.x)} x2={px(quadrant.x)} y1={top} y2={top + plotH} />}
+              {quadrant.y !== undefined && quadrant.y >= ay.min && quadrant.y <= ay.max && <line x1={left} x2={left + plotW} y1={py(quadrant.y)} y2={py(quadrant.y)} />}
+            </g>
+          )}
+          <PlotClip id={clipId} width={width} top={top} plotH={plotH} pad={rMax} />
+          <g clipPath={`url(#${clipId})`}>
+            {paint.map((i) => {
+              const q = visible[i];
+              const c = colorOf(q.series);
+              const on = i === active;
+              return (
+                <circle
+                  key={q.row}
+                  cx={xy[i].x}
+                  cy={xy[i].y}
+                  r={radius(q) + (on ? 2 : 0)}
+                  style={{ fill: c, stroke: on ? undefined : c }}
+                  fillOpacity={sizeField ? 0.55 : 0.8}
+                  strokeWidth={on ? 2 : 1}
+                  className={on ? 'stroke-surface dark:stroke-surface-dark' : undefined}
+                />
+              );
+            })}
+          </g>
+        </svg>
+        {tip && <ChartTooltip {...tip} width={width} height={height} />}
+      </>
+    );
+  };
+
+  return (
+    <ChartFrame
+      className={className}
+      style={style}
+      classNames={classNames}
+      styles={styles}
+      rootProps={rest}
+      height={height}
+      loading={loading}
+      empty={!points.length}
+      legend={position && { position, node: legendNode }}
+      frameProps={{
+        role: 'group',
+        'aria-label': ariaLabel,
+        'aria-roledescription': 'chart',
+        tabIndex: 0,
+        className: 'relative rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+        onPointerLeave: () => setActive(null),
+        onFocus: (e) => e.target === e.currentTarget && active === null && order.length && setActive(order[0]),
+        onBlur: () => setActive(null),
+        onKeyDown,
+      }}
+      table={
+        <DataTable
+          caption={ariaLabel}
+          head={[labelField ? fieldMeta(meta, labelField).name : '#', ...(colorField ? [cm.name] : []), xm.name, ym.name, ...(sizeField ? [sm.name] : [])]}
+          rows={points.map((q, i) => [
+            q.label || String(i + 1),
+            ...(colorField ? [q.series] : []),
+            fx(q.x),
+            fy(q.y),
+            ...(sizeField ? [q.size === null ? '' : fs(q.size)] : []),
+          ])}
+        />
+      }
+    >
+      {render}
+    </ChartFrame>
+  );
+}
+
+/** Grid lines and tick labels of a chart with two value axes. */
+function ChartAxesXY({
+  xTicks,
+  yTicks,
+  px,
+  py,
+  left,
+  top,
+  plotW,
+  plotH,
+  xText,
+  yText,
+  every,
+}: {
+  xTicks: number[];
+  yTicks: number[];
+  px: (v: number) => number;
+  py: (v: number) => number;
+  left: number;
+  top: number;
+  plotW: number;
+  plotH: number;
+  xText: (v: number) => string;
+  yText: (v: number) => string;
+  every: number;
+}) {
+  const slot = useContext(ChartParts);
+  const grid = 'stroke-line dark:stroke-line-dark';
+  const label = 'fill-ink/60 tabular-nums dark:fill-ink-dark/60';
+  return (
+    <g aria-hidden="true" {...slot('axis', 'text-[12px]')}>
+      {yTicks.map((t) => (
+        <g key={`y${t}`}>
+          <line x1={left} x2={left + plotW} y1={py(t)} y2={py(t)} className={grid} strokeWidth={1} shapeRendering="crispEdges" />
+          <text x={left - 8} y={py(t)} dy="0.32em" textAnchor="end" className={label}>
+            {yText(t)}
+          </text>
+        </g>
+      ))}
+      {xTicks.map((t, i) => (
+        <g key={`x${t}`}>
+          <line x1={px(t)} x2={px(t)} y1={top} y2={top + plotH} className={grid} strokeWidth={1} shapeRendering="crispEdges" />
+          {i % every === 0 && (
+            <text x={px(t)} y={top + plotH + 18} textAnchor="middle" className={label}>
+              {xText(t)}
+            </text>
+          )}
+        </g>
+      ))}
+    </g>
+  );
+}

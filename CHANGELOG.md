@@ -6,6 +6,97 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- React only for now (Web Components, Vue and Blazor later):
+  - Divider: a line between content, with an optional title (`orientation` / `titlePlacement`,
+    `orientationMargin`), `type="vertical"` between inline items, `variant` (`solid`, `dashed`, `dotted`),
+    `plain`, `size`.
+  - Typography (`Typography.Text`, `.Paragraph`, `.Title`, `.Link`): text with `type` (secondary, success,
+    warning, danger), `strong`, `italic`, `underline`, `delete`, `mark`, `code`, `keyboard`, `disabled`;
+    `copyable` (copy button with its own text, icons, tooltips), `ellipsis` (rows, `expandable` /
+    `collapsible`, `suffix`, a tooltip with the whole text), `level` 1–5 for Title.
+  - Segmented: a row of options with a sliding marker (`options` as text or `{ label, value, icon, disabled }`,
+    `block`, `vertical`, `size`, `shape`); native radios inside, so arrow keys and forms work.
+  - Flex: a flex box with `vertical`, `wrap`, `justify`, `align`, `gap` (`small`, `middle`, `large` or px),
+    `flex`, `component`.
+  - List (`List.Item`, `List.Item.Meta`): `dataSource` + `renderItem`, `header`, `footer`, `bordered`,
+    `split`, `size`, `itemLayout="vertical"`, `grid` (columns per screen width), `loading`, `pagination`
+    (also server paging with `total`), `loadMore`, `locale.emptyText`.
+  - Affix: keeps its content in view while the page (or `target`) scrolls, `offsetTop` / `offsetBottom`,
+    `onChange`.
+  - SelectionBar: the selected count and bulk actions (`actions` with `confirm`, `danger`, Promise =
+    spinner), "Select all N", "Clear" (also Esc); `placement` `top` (above the list) or `bottom` (floating).
+    Table shows it by itself with `rowSelection.actions` (gets the keys and rows), `barPlacement`,
+    `selectAll`, `barExtra`.
+  - CommandPalette: a command search opened with Ctrl+K / Cmd+K (`hotkey`), `items` in groups with icons,
+    descriptions, keywords and shortcuts, `search` for results from the server (debounced, stale answers
+    dropped), full keyboard use; `CommandPalette.shortcutKeys()`.
+  - Form `draft`: keeps unsent values in the browser (localStorage, or your own `storage`) while the user types,
+    offers them back next time ("Continue draft" / "Discard", or `restore: 'auto'`), clears after submit or reset;
+    `exclude`, `maxAgeDays`, `debounce`, `onRestore` / `onDiscard` / `onSave`. `Form.DraftStatus` shows
+    "Saving…" / "Draft saved".
+  - DocumentViewer: previews attachments inside the page (PDF in the browser's own viewer, pictures with zoom
+    and rotate, text files), a tab strip for several files, download, open in a new tab, full screen, `extra`.
+    `javascript:` URLs are never loaded; `data:` URLs only for pictures and PDFs.
+  - Charts: Scatter (with `sizeField` bubbles, `colorField` series, `labelField`, `quadrant` lines), Treemap
+    (grouped `{ name, children }` data, squarified tiles) and Sankey (`sourceField` / `targetField` /
+    `weightField`, `nodeAlign`; cycles are left out). Hover or arrow keys for the values; a hidden data table
+    for screen readers.
+  - SCurve: running plan against running actual over time, as a share of the total (`unit="percent"`) or as
+    amounts; `cumulative`, `total`, a today line, a summary ("Behind by 4.4%", `tolerance`), `locale`
+    (id_ID: Rencana, Realisasi, Hari ini, Terlambat, Lebih cepat, Sesuai rencana).
+    `sCurveFromTasks(tasks, { step, today, label })` makes its rows from Gantt tasks (with an optional
+    `weight`); `sCurvePoints` and `sCurveStatus` give the numbers without the chart.
+  - SCurveSchedule: a project time schedule with the S-curve drawn over its table. Nested work items
+    (`children`, numbered I / A / 1 / a), weight from `weight`, `value` (value / total value) or an item's own
+    `plan` cells; `step` week or month; `holidays` columns with an upright label and no plan; `actual` per
+    period with the cumulative and deviation rows; a `today` line; the left columns and the header stay in
+    place while scrolling; groups open and close (click the name, or one icon button for all;
+    `expandedRowKeys`, `defaultExpandedRowKeys`, `onExpandedRowsChange`) and a closed group shows the sum of its
+    items per period; prints in full; `exportable` downloads the numbers as .xlsx. `scheduleLayout`
+    gives the numbers without the table.
+    Progress reports per item (`ScheduleItem.progress`, % done per period) fill a Progress column and
+    orange actual cells under the planned ones, and give the project actual. `deviationAlert` colors the
+    deviation Watch / Critical (default: the critical-contract rule). `forecast` draws the pace so far on to
+    the expected finish (earned schedule) and names the date. `baseline` shows an earlier plan as a faint
+    curve and row; `milestones` mark payment stages on the curve scale and key days; `actualCost` /
+    `budget` add the earned value line (SPI, CPI, estimate at completion). Hovering a period shows its
+    numbers; a total weight other than 100% is flagged. An item's own `plan` with a weight is a ratio
+    scaled to that weight. Core: `scheduleForecast`, `scheduleEarnedValue`, `deviationLevel`,
+    `criticalContractLevel`, `baselineCumulative`, `milestoneReach`.
+    The Excel download is a report sheet: title and subtitle (`exportable: { fileName, title, subtitle }`),
+    the colors of the table, totals and running totals as formulas, the summary under the table, frozen
+    header and left columns, A3 landscape (`scheduleXlsxSheet`). `fit` scales the whole schedule down to
+    its container instead of scrolling (e.g. on an A3 sheet in PrintLayout).
+    `editable` edits the schedule in place: click an item's cell (or its Progress cell, also from the
+    keyboard) for a dialog with its weight, start and end period, and its progress at the end of a period;
+    drag the blue cells to move the work, or their ends to change the dates. `onItemsChange` gets the new
+    items. Core: `updateScheduleItem`, `setProgressAt`, `shiftScheduleDate`.
+  - `writeXlsx` cell styles: a cell can be `{ value, formula, style }` with bold / italic, color, fill, size,
+    alignment, wrap, indent, rotation, border and number format; a sheet can have `freeze`, `merges`,
+    `rowHeights` and `page` (paper, orientation, fit to width). Plain values work as before.
+  - PrintLayout: `size="A3"`. The sheet always shows the light theme (`eui-light`), also when the page is
+    dark; put the `eui-light` class on any element to keep it light.
+  - AppHeader `subHeader`: a second row under the header for anything (a Breadcrumb, the page title, tabs),
+    sticky with it; new parts `bar` and `sub`. Without it the header is unchanged.
+- Core: `recipes/divider.js`, `recipes/typography.js`, `recipes/segmented.js`, `recipes/flex.js`,
+  `recipes/list.js`, `Affix/affix.js`, `recipes/selection-bar.js`, `CommandPalette/command.js`,
+  `recipes/command-palette.js`, `Form/draft.js`, `DocumentViewer/viewer.js`, `recipes/document-viewer.js`,
+  `Chart/chartShapes.js` (`squarify`, `treemapLayout`, `sankeyLayout`, `bubbleRadius`, ...), `Chart/sCurve.js`, `Chart/sCurveSchedule.js`, `recipes/s-curve-schedule.js`. Locale texts for
+  the new components in id_ID and en_US.
+- `npm run size -- --components`: the gzip cost of each React component on its own, largest first (`--json`
+  to save it).
+- CI: the accessibility check also runs every demo in the dark theme.
+- Docs: an "On this page" outline beside the content on wide screens (built with Anchor): each component on
+  the page, its examples and its API, with the part being read marked while scrolling.
+
+### Fixed
+
+- Button: an icon after the text in the label (e.g. `Sort <ChevronDownIcon />`) dropped to a second
+  line; it now sits on the same line, centered, with the button's gap.
+- Splitter: panels now shrink and grow with their container. Before, they kept the sizes measured first, so a
+  Splitter that got narrower ran past its edge.
+
 ## [0.6.0] - 2026-12-10
 
 ### Added

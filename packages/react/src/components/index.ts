@@ -1,5 +1,6 @@
 // All ESSENTIAL UI components: import { Button, Card, Table } from '@/components';
 export { default as AdminLayout, useAdminLayout } from './AdminLayout/AdminLayout.tsx';
+export { default as Affix } from './Affix/Affix.tsx';
 export { default as AISuggestion } from './AISuggestion/AISuggestion.tsx';
 export { default as AISummary } from './AISummary/AISummary.tsx';
 export { default as Alert } from './Alert/Alert.tsx';
@@ -34,9 +35,11 @@ export { default as Checkbox } from './Checkbox/Checkbox.tsx';
 export { default as CodeBlock } from './CodeBlock/CodeBlock.tsx';
 export { default as Compare } from './Compare/Compare.tsx';
 export { default as Collapse } from './Collapse/Collapse.tsx';
+export { default as CommandPalette } from './CommandPalette/CommandPalette.tsx';
 export { default as ColorPicker } from './ColorPicker/ColorPicker.tsx';
 export { default as CommentThread } from './CommentThread/CommentThread.tsx';
 export { default as Column } from './Chart/Column.tsx';
+export { default as DocumentViewer } from './DocumentViewer/DocumentViewer.tsx';
 export { default as Conversations } from './Conversations/Conversations.tsx';
 export { default as ConfigProvider, themeVars } from './ConfigProvider/ConfigProvider.tsx';
 export { useComponentLocale, useConfig, useFormatLocale } from './ConfigProvider/context.ts';
@@ -50,6 +53,7 @@ export { default as CurrencyInput } from './CurrencyInput/CurrencyInput.tsx';
 export { default as DatePicker } from './DatePicker/DatePicker.tsx';
 export { default as Descriptions } from './Descriptions/Descriptions.tsx';
 export { default as DiffViewer } from './DiffViewer/DiffViewer.tsx';
+export { default as Divider } from './Divider/Divider.tsx';
 export { default as DocumentHeader } from './DocumentHeader/DocumentHeader.tsx';
 export { default as Drawer } from './Drawer/Drawer.tsx';
 export { default as Dropdown } from './Dropdown/Dropdown.tsx';
@@ -58,6 +62,7 @@ export { default as EditableGrid } from './EditableGrid/EditableGrid.tsx';
 export { default as Empty } from './Empty/Empty.tsx';
 export { default as ExtractReview } from './ExtractReview/ExtractReview.tsx';
 export { default as FilterBar } from './FilterBar/FilterBar.tsx';
+export { default as Flex } from './Flex/Flex.tsx';
 export { default as FloatButton } from './FloatButton/FloatButton.tsx';
 export { default as FlowDiagram } from './FlowDiagram/FlowDiagram.tsx';
 export { validateFlow } from '@klaveriuzent/essential-ui-core/FlowDiagram/flow.js';
@@ -72,6 +77,7 @@ export { default as ImportWizard } from './ImportWizard/ImportWizard.tsx';
 export { default as Input } from './Input/Input.tsx';
 export { default as InputNumber } from './InputNumber/InputNumber.tsx';
 export { default as InputOTP } from './InputOTP/InputOTP.tsx';
+export { default as List } from './List/List.tsx';
 export { default as Line } from './Chart/Line.tsx';
 export { applyFilters } from '@klaveriuzent/essential-ui-core/FilterBar/filters.js';
 export { default as KanbanBoard } from './KanbanBoard/KanbanBoard.tsx';
@@ -84,6 +90,25 @@ export { default as NotificationCenter } from './NotificationCenter/Notification
 export { default as Pagination } from './Pagination/Pagination.tsx';
 export { default as Pie } from './Chart/Pie.tsx';
 export { default as Radar } from './Chart/Radar.tsx';
+export { default as Sankey } from './Chart/Sankey.tsx';
+export { default as SCurve } from './Chart/SCurve.tsx';
+export { default as SCurveSchedule } from './Chart/SCurveSchedule.tsx';
+export {
+  baselineCumulative,
+  criticalContractLevel,
+  deviationLevel,
+  milestoneReach,
+  scheduleEarnedValue,
+  scheduleForecast,
+  scheduleLayout,
+  scheduleSheet,
+  scheduleXlsxSheet,
+  setProgressAt,
+  shiftScheduleDate,
+  updateScheduleItem,
+} from '@klaveriuzent/essential-ui-core/Chart/sCurveSchedule.js';
+export { sCurveFromTasks, sCurvePoints, sCurveStatus } from '@klaveriuzent/essential-ui-core/Chart/sCurve.js';
+export { default as Scatter } from './Chart/Scatter.tsx';
 export { default as Popconfirm } from './Popconfirm/Popconfirm.tsx';
 export { default as Popover } from './Popover/Popover.tsx';
 export { default as PrintLayout } from './PrintLayout/PrintLayout.tsx';
@@ -103,6 +128,8 @@ export { default as Signature } from './Signature/Signature.tsx';
 export { default as SlaBadge } from './SlaBadge/SlaBadge.tsx';
 export { default as Slider } from './Slider/Slider.tsx';
 export { default as Skeleton } from './Skeleton/Skeleton.tsx';
+export { default as Segmented } from './Segmented/Segmented.tsx';
+export { default as SelectionBar } from './SelectionBar/SelectionBar.tsx';
 export { default as SmartFilter } from './SmartFilter/SmartFilter.tsx';
 export { default as Space } from './Space/Space.tsx';
 export { default as Spin } from './Spin/Spin.tsx';
@@ -121,9 +148,11 @@ export { default as ThreeWayMatch, MatchBadge } from './ThreeWayMatch/ThreeWayMa
 export { default as Timeline } from './Timeline/Timeline.tsx';
 export { default as TimePicker, TimeRangePicker } from './TimePicker/TimePicker.tsx';
 export { default as Tiny } from './Chart/Tiny.tsx';
+export { default as Treemap } from './Chart/Treemap.tsx';
 export { default as Tooltip } from './Tooltip/Tooltip.tsx';
 export { default as Tour } from './Tour/Tour.tsx';
 export { default as Transfer } from './Transfer/Transfer.tsx';
+export { default as Typography } from './Typography/Typography.tsx';
 export { default as Tree } from './Tree/Tree.tsx';
 export { default as TreeSelect } from './TreeSelect/TreeSelect.tsx';
 export { default as Upload } from './Upload/Upload.tsx';
@@ -385,6 +414,7 @@ export {
 
 // ---- Types (written by packages/react/scripts/type-exports.mjs; do not edit by hand) ----
 export type { AdminLayoutContextValue, AdminLayoutPart, AdminLayoutProps } from './AdminLayout/AdminLayout.tsx';
+export type { AffixPart, AffixProps } from './Affix/Affix.tsx';
 export type { AISuggestionGroupPart, AISuggestionGroupProps, AISuggestionItem, AISuggestionPart, AISuggestionProps } from './AISuggestion/AISuggestion.tsx';
 export type { AISummaryPart, AISummaryProps, AISummaryResult, AISummarySource } from './AISummary/AISummary.tsx';
 export type { AlertPart, AlertProps, AlertType, AlertVariant } from './Alert/Alert.tsx';
@@ -416,9 +446,11 @@ export type { CheckboxGroupPart, CheckboxGroupProps, CheckboxOptionType, Checkbo
 export type { CodeBlockItem, CodeBlockPart, CodeBlockProps, CodeBlockVariant } from './CodeBlock/CodeBlock.tsx';
 export type { CompareLayout, ComparePart, CompareProps } from './Compare/Compare.tsx';
 export type { CollapseItem, CollapseItemPart, CollapsePart, CollapseProps, CollapsibleType } from './Collapse/Collapse.tsx';
+export type { CommandPaletteItem, CommandPalettePart, CommandPaletteProps } from './CommandPalette/CommandPalette.tsx';
 export type { ColorPickerColor, ColorPickerFormat, ColorPickerPart, ColorPickerPreset, ColorPickerProps } from './ColorPicker/ColorPicker.tsx';
 export type { CommentAttachment, CommentPerson, CommentSubmitInfo, CommentThreadItem, CommentThreadPart, CommentThreadProps } from './CommentThread/CommentThread.tsx';
 export type { ColumnChartProps, ColumnPart } from './Chart/Column.tsx';
+export type { DocumentKind, DocumentViewerFile, DocumentViewerPart, DocumentViewerProps } from './DocumentViewer/DocumentViewer.tsx';
 export type { ConversationItem, ConversationKey, ConversationsPart, ConversationsProps } from './Conversations/Conversations.tsx';
 export type { ComponentLocale, ComponentLocaleProp, ComponentPresetName, ComponentSize, ComponentsConfig, ConfigProviderProps, ConfigValue, FieldStatus, FieldVariant, IconsConfig, Locale, LocaleComponentName, LocaleGlobal, ThemeConfig, ThemeVars } from './ConfigProvider/ConfigProvider.tsx';
 export type { IconSet } from './ConfigProvider/icons.ts';
@@ -426,6 +458,7 @@ export type { CurrencyInputPart, CurrencyInputProps } from './CurrencyInput/Curr
 export type { DatePickerCellInfo, DatePickerPart, DatePickerProps, DatePickerRangePickerProps, DatePickerType, DateRangeValue, RangePickerCellInfo, RangePickerPart, RangePickerPreset } from './DatePicker/DatePicker.tsx';
 export type { DescriptionsItem, DescriptionsItemPart, DescriptionsPart, DescriptionsProps } from './Descriptions/Descriptions.tsx';
 export type { DiffLine, DiffRow, DiffViewerField, DiffViewerPart, DiffViewerProps, WordPart } from './DiffViewer/DiffViewer.tsx';
+export type { DividerPart, DividerProps, DividerSize, DividerTitlePlacement, DividerType, DividerVariant } from './Divider/Divider.tsx';
 export type { DocumentHeaderAction, DocumentHeaderMetaItem, DocumentHeaderPart, DocumentHeaderProps, DocumentHeaderStatus } from './DocumentHeader/DocumentHeader.tsx';
 export type { DrawerCloseEvent, DrawerPart, DrawerPlacement, DrawerProps, DrawerSize } from './Drawer/Drawer.tsx';
 export type { DropdownButtonProps, DropdownItemClickInfo, DropdownMenu, DropdownMenuClickInfo, DropdownMenuDivider, DropdownMenuEntry, DropdownMenuGroup, DropdownMenuItem, DropdownMenuKey, DropdownMenuSelectInfo, DropdownPart, DropdownPlacement, DropdownProps, DropdownTrigger } from './Dropdown/Dropdown.tsx';
@@ -434,9 +467,10 @@ export type { CellProblem, CellStatus, EditableGridColumn, EditableGridPart, Edi
 export type { EmptyPart, EmptyProps } from './Empty/Empty.tsx';
 export type { ConfidenceLevel, ExtractReviewDocument, ExtractReviewField, ExtractReviewFieldInfo, ExtractReviewPart, ExtractReviewProps, FieldDecision, FieldDecisions, ReviewStatus } from './ExtractReview/ExtractReview.tsx';
 export type { FilterBarChipInfo, FilterBarField, FilterBarFilter, FilterBarOption, FilterBarPart, FilterBarProps, FilterBarSavedFilter } from './FilterBar/FilterBar.tsx';
+export type { FlexGap, FlexPart, FlexProps, FlexWrap } from './Flex/Flex.tsx';
 export type { FloatButtonBackTopProps, FloatButtonGroupPart, FloatButtonGroupProps, FloatButtonPart, FloatButtonPosition, FloatButtonProps, FloatButtonShape, FloatButtonThemeColor, FloatButtonType } from './FloatButton/FloatButton.tsx';
 export type { FlowDiagramAction, FlowDiagramCustomIssue, FlowDiagramData, FlowDiagramEdge, FlowDiagramGroup, FlowDiagramGroupChange, FlowDiagramInspectorApi, FlowDiagramIssue, FlowDiagramMenu, FlowDiagramMenuProp, FlowDiagramNode, FlowDiagramNodeRenderInfo, FlowDiagramNote, FlowDiagramNoteChange, FlowDiagramPart, FlowDiagramProps, FlowNodeStatus, FlowNodeTemplate } from './FlowDiagram/FlowDiagram.tsx';
-export type { FormColumn, FormErrorField, FormFinishFailedInfo, FormInstance, FormItemPart, FormItemProps, FormLayout, FormProps, FormRequiredMark, FormRule, FormRuleItem, FormValues } from './Form/Form.tsx';
+export type { DraftStorage, FormColumn, FormDraftConfig, FormDraftStatusProps, FormErrorField, FormFinishFailedInfo, FormInstance, FormItemPart, FormItemProps, FormLayout, FormProps, FormRequiredMark, FormRule, FormRuleItem, FormValues } from './Form/Form.tsx';
 export type { FunnelPart, FunnelProps } from './Chart/Funnel.tsx';
 export type { GanttPart, GanttProps, GanttScale, GanttTask, GanttTaskData } from './Chart/Gantt.tsx';
 export type { GaugePart, GaugeProps, GaugeRange } from './Chart/Gauge.tsx';
@@ -447,6 +481,7 @@ export type { ImportWizardField, ImportWizardInfo, ImportWizardPart, ImportWizar
 export type { FieldBaseProps, FieldChangeEvent, InputChangeEvent, InputPart, InputPasswordProps, InputProps, InputSearchProps, InputTextAreaProps, TextAreaPart, TextAreaProps } from './Input/Input.tsx';
 export type { InputNumberPart, InputNumberProps } from './InputNumber/InputNumber.tsx';
 export type { InputOTPPart, InputOTPProps } from './InputOTP/InputOTP.tsx';
+export type { ListGridConfig, ListItemLayout, ListItemMetaPart, ListItemMetaProps, ListItemPart, ListItemProps, ListPaginationConfig, ListPart, ListProps, ListSize } from './List/List.tsx';
 export type { ChartAxisRange, ChartBarAxisRange, ChartCommonProps, ChartField, ChartFieldMeta, ChartLegend, ChartMeta, ChartPartName, LinePart, LineProps } from './Chart/Line.tsx';
 export type { KanbanBoardPart, KanbanBoardProps, KanbanBoardVariant, KanbanCardVariant, KanbanColumn, KanbanItem, KanbanKey, KanbanLane, KanbanMoveInfo, KanbanTag } from './KanbanBoard/KanbanBoard.tsx';
 export type { LineItem, LineItemsColumn, LineItemsOption, LineItemsPart, LineItemsProps, LineItemsRenderInfo, LineItemsTotals } from './LineItems/LineItems.tsx';
@@ -458,6 +493,10 @@ export type { NotificationCenterItem, NotificationCenterItemRenderInfo, Notifica
 export type { PaginationItemType, PaginationPart, PaginationProps } from './Pagination/Pagination.tsx';
 export type { PiePart, PieProps } from './Chart/Pie.tsx';
 export type { RadarGridShape, RadarPart, RadarProps } from './Chart/Radar.tsx';
+export type { SankeyPart, SankeyProps } from './Chart/Sankey.tsx';
+export type { SCurveFromTasksOptions, SCurvePart, SCurvePoint, SCurveProps, SCurveStatus, SCurveTask, SCurveTaskRow } from './Chart/SCurve.tsx';
+export type { DeviationAlert, DeviationLevel, SCurveSchedulePart, SCurveScheduleProps, ScheduleEarnedValue, ScheduleForecast, ScheduleHoliday, ScheduleItem, ScheduleLayout, ScheduleMilestone, SchedulePeriod, ScheduleRow } from './Chart/SCurveSchedule.tsx';
+export type { ScatterPart, ScatterProps } from './Chart/Scatter.tsx';
 export type { PopconfirmClickEvent, PopconfirmPart, PopconfirmProps } from './Popconfirm/Popconfirm.tsx';
 export type { BubbleAliasProps, FloatingArrowAttrs, FloatingPanelAttrs, FloatingTriggerProp, FloatingTriggerProps, FloatingTriggerType, Placement, PopoverPart, PopoverProps } from './Popover/Popover.tsx';
 export type { PrintLayoutCompany, PrintLayoutMetaItem, PrintLayoutPart, PrintLayoutProps, PrintLayoutSignature, PrintLayoutTableColumn, PrintLayoutTablePart, PrintLayoutTableProps, PrintLayoutTableSummary, PrintPaperSize, PrintSheetOptions, PrintTableRow } from './PrintLayout/PrintLayout.tsx';
@@ -476,6 +515,8 @@ export type { SignaturePart, SignatureProps } from './Signature/Signature.tsx';
 export type { SlaBadgePart, SlaBadgeProps, SlaState, SlaStatus, SlaTone } from './SlaBadge/SlaBadge.tsx';
 export type { SliderMark, SliderMarks, SliderPart, SliderProps, SliderTooltip, SliderValue } from './Slider/Slider.tsx';
 export type { SkeletonAvatarOptions, SkeletonAvatarProps, SkeletonButtonProps, SkeletonElementProps, SkeletonImagePart, SkeletonImageProps, SkeletonInputProps, SkeletonNodeProps, SkeletonParagraphOptions, SkeletonPart, SkeletonProps, SkeletonSize, SkeletonTitleOptions, SkeletonWidth } from './Skeleton/Skeleton.tsx';
+export type { SegmentedOptionType, SegmentedPart, SegmentedProps, SegmentedShape, SegmentedSize, SegmentedValue } from './Segmented/Segmented.tsx';
+export type { SelectionBarAction, SelectionBarPart, SelectionBarPlacement, SelectionBarProps } from './SelectionBar/SelectionBar.tsx';
 export type { SmartFilterChipInfo, SmartFilterField, SmartFilterParseContext, SmartFilterParsed, SmartFilterPart, SmartFilterProps, SmartFilterResult, SmartFilterTextPart } from './SmartFilter/SmartFilter.tsx';
 export type { SpacePart, SpaceProps, SpaceSize } from './Space/Space.tsx';
 export type { SpinPart, SpinProps, SpinSize } from './Spin/Spin.tsx';
@@ -484,7 +525,7 @@ export type { StatisticCountdownProps, StatisticPart, StatisticProps, StatisticT
 export type { StepItem, StepStatus, StepsDotInfo, StepsPart, StepsProps } from './Steps/Steps.tsx';
 export type { SwipeActionColor, SwipeActionItem, SwipeActionPart, SwipeActionProps, SwipeActionRef, SwipeSide } from './SwipeAction/SwipeAction.tsx';
 export type { SwitchPart, SwitchProps } from './Switch/Switch.tsx';
-export type { Expandable, RowSelection, SortOrder, TableAlign, TableColumn, TableColumnFilter, TableDataIndex, TableExportOptions, TableFilterType, TableFilterValue, TableLocale, TablePaginationConfig, TablePart, TableProps, TableSize, TableSorterResult, TableSummaryCellProps, TableSummaryProps, TableSummaryRowProps } from './Table/Table.tsx';
+export type { Expandable, RowSelection, SortOrder, TableAlign, TableColumn, TableColumnFilter, TableDataIndex, TableExportOptions, TableFilterType, TableFilterValue, TableLocale, TablePaginationConfig, TablePart, TableProps, TableSelectionAction, TableSize, TableSorterResult, TableSummaryCellProps, TableSummaryProps, TableSummaryRowProps } from './Table/Table.tsx';
 export type { TabBarExtraSides, TabItem, TabItemPart, TabPosition, TabsIndicator, TabsPart, TabsProps, TabsSize, TabsType } from './Tabs/Tabs.tsx';
 export type { TagCheckableTagPart, TagCheckableTagProps, TagColor, TagPart, TagProps, TagVariant } from './Tag/Tag.tsx';
 export type { RejectedTag, TagInputPart, TagInputProps, TagInputTagRenderProps } from './TagInput/TagInput.tsx';
@@ -493,9 +534,11 @@ export type { MatchLineResult, MatchMark, MatchStatus, MatchTolerance, ThreeWayM
 export type { TimelineColor, TimelineItem, TimelinePart, TimelineProps } from './Timeline/Timeline.tsx';
 export type { TimePickerBaseProps, TimePickerPart, TimePickerProps, TimePickerRangePickerProps, TimeRangePickerPart, TimeRangeValue } from './TimePicker/TimePicker.tsx';
 export type { TinyChartProps, TinyPart } from './Chart/Tiny.tsx';
+export type { TreemapNode, TreemapPart, TreemapProps } from './Chart/Treemap.tsx';
 export type { TooltipPart, TooltipPresetColor, TooltipProps } from './Tooltip/Tooltip.tsx';
 export type { TourButtonProps, TourGap, TourPart, TourProps, TourStep, TourTarget, TourType } from './Tour/Tour.tsx';
 export type { TransferDirection, TransferItem, TransferKey, TransferPart, TransferProps } from './Transfer/Transfer.tsx';
+export type { LinkProps, ParagraphProps, TextEllipsis, TextProps, TitleLevel, TitleProps, TypographyCopyable, TypographyEllipsis, TypographyPart, TypographyProps, TypographyType } from './Typography/Typography.tsx';
 export type { TreeDataNode, TreeKey, TreeLocale, TreePart, TreeProps } from './Tree/Tree.tsx';
 export type { TreeSelectDataNode, TreeSelectPart, TreeSelectProps, TreeSelectValue } from './TreeSelect/TreeSelect.tsx';
 export type { UploadBeforeResult, UploadChangeParam, UploadComponent, UploadDraggerProps, UploadFile, UploadFileStatus, UploadItemActions, UploadListIgnore, UploadPart, UploadProps, UploadRequestHandle, UploadRequestOptions, UploadShowListOptions } from './Upload/Upload.tsx';

@@ -5,9 +5,7 @@
  * description.en: Space puts the same gap between elements without writing margins yourself. size can be small, middle, large, or a number in px; direction="vertical" stacks them; wrap lets them wrap to the next line; split puts a separator between them.
  * control: size = small | middle | large
  */
-import { Button, Card, PlusIcon, Space } from '@/components';
-
-const Divider = () => <span className="h-4 w-px bg-line dark:bg-line-dark" />;
+import { Button, Card, Divider, PlusIcon, Space } from '@/components';
 
 export default function Demo({ size = 'small' }) {
   return (
@@ -30,7 +28,7 @@ export default function Demo({ size = 'small' }) {
         ))}
       </Space>
 
-      <Space split={<Divider />}>
+      <Space split={<Divider type="vertical" />}>
         <Button type="link">Edit</Button>
         <Button type="link">Duplicate</Button>
         <Button type="link" danger>Delete</Button>

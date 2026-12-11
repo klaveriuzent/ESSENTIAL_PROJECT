@@ -4,7 +4,8 @@ import { slots } from '../ConfigProvider/componentProps.ts';
 import Empty from '../Empty/Empty.tsx';
 import Spin from '../Spin/Spin.tsx';
 import { scaleOf, valueAxis } from '@klaveriuzent/essential-ui-core/Chart/chartAxis.js';
-import { formatNumber, labelStep, textWidth } from '@klaveriuzent/essential-ui-core/Chart/chartUtils.js';
+import { CHART_COLORS, formatNumber, labelStep, textWidth } from '@klaveriuzent/essential-ui-core/Chart/chartUtils.js';
+import { textOn } from '@klaveriuzent/essential-ui-core/colors.js';
 import type { PartProps, Slot } from '../ConfigProvider/componentProps.ts';
 import type { ValueAxis } from '@klaveriuzent/essential-ui-core/Chart/chartAxis.js';
 import type { CSSProperties, ElementType, FocusEvent, HTMLAttributes, KeyboardEvent, ReactNode, RefObject } from 'react';
@@ -369,6 +370,8 @@ export interface ChartFrameProps extends PartProps<ChartPartName> {
   empty?: boolean;
   /** Legend element and where it goes */
   legend?: { position: 'top' | 'bottom'; node: ReactNode } | null;
+  /** Content above everything else (e.g. a summary line) */
+  header?: ReactNode;
   /** Draws the chart for the measured width */
   children: (width: number) => ReactNode;
   /** Hidden data table for screen readers */
@@ -377,13 +380,14 @@ export interface ChartFrameProps extends PartProps<ChartPartName> {
   frameProps?: HTMLAttributes<HTMLDivElement>;
 }
 
-export function ChartFrame({ className, style, classNames, styles, rootProps, height, loading, empty, legend, children, table, frameProps }: ChartFrameProps) {
+export function ChartFrame({ className, style, classNames, styles, rootProps, height, loading, empty, legend, header, children, table, frameProps }: ChartFrameProps) {
   const [ref, width] = useWidth();
   const slot = slots('chart', { className, style, classNames, styles });
   const { className: plotClass, style: plotStyle, ...plotProps } = frameProps ?? {};
   return (
     <ChartParts.Provider value={slot}>
       <div {...rootProps} {...slot('root', 'isolate text-ink dark:text-ink-dark')}>
+        {!empty && header}
         {legend?.position === 'top' && legend.node}
         <Spin spinning={!!loading}>
           <div ref={ref} {...plotProps} {...slot('plot', plotClass ?? 'relative', { height, ...plotStyle })}>
@@ -401,6 +405,12 @@ export function ChartFrame({ className, style, classNames, styles, rootProps, he
       </div>
     </ChartParts.Provider>
   );
+}
+
+/** Text color on a filled shape: near-black on the light yellow palette slot, else measured from the color. */
+export function inkOn(fill: string, i: number, color: string | readonly string[] | null | undefined): string {
+  if (!color) return i % CHART_COLORS.length === 3 ? '#0b0b0b' : '#fff';
+  return textOn(fill);
 }
 
 /** Hidden-series set + toggle, shared by the legends. */

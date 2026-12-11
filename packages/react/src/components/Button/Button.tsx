@@ -107,7 +107,7 @@ export default function Button(props: ButtonProps) {
       ) : (
         icon && <span {...slot('icon', BUTTON_PARTS.icon)}>{icon}</span>
       )}
-      {hasLabel && <span {...slot('label')}>{children}</span>}
+      {hasLabel && <span {...slot('label', BUTTON_PARTS.label)}>{children}</span>}
     </>
   );
 

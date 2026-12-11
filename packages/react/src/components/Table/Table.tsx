@@ -17,6 +17,9 @@ import Spin from '../Spin/Spin.tsx';
 import Button from '../Button/Button.tsx';
 import CheckboxField from '../Checkbox/Checkbox.tsx';
 import Popover from '../Popover/Popover.tsx';
+import SelectionBar from '../SelectionBar/SelectionBar.tsx';
+import type { SelectionBarAction, SelectionBarPlacement } from '../SelectionBar/SelectionBar.tsx';
+import { selectAllKeys } from '@klaveriuzent/essential-ui-core/recipes/selection-bar.js';
 import { useComponentLocale } from '../ConfigProvider/context.ts';
 import { slots, useComponentProps } from '../ConfigProvider/componentProps.ts';
 import { downloadBytes, writeXlsx } from '@klaveriuzent/essential-ui-core/xlsx/xlsx.js';
@@ -81,6 +84,7 @@ export type { TableAlign, TableSize };
 /** Parts of a Table (classNames / styles keys; data-slot="table-<part>"). */
 export type TablePart =
   | 'root'
+  | 'selection-bar'
   | 'title'
   | 'toolbar'
   | 'container'
@@ -208,6 +212,20 @@ export interface RowSelection<T extends object = Record<string, unknown>> {
   onChange?: { bivarianceHack(selectedRowKeys: Key[], selectedRows: T[]): void }['bivarianceHack'];
   /** E.g. disable some rows */
   getCheckboxProps?: { bivarianceHack(record: T): { disabled?: boolean } }['bivarianceHack'];
+  /** Bulk actions: while rows are selected a SelectionBar shows them with the count, "Select all" and "Clear". */
+  actions?: TableSelectionAction<T>[];
+  /** Where the selection bar sits: above the table, or floating at the bottom of the screen. @default 'top' */
+  barPlacement?: SelectionBarPlacement;
+  /** "Select all N" in the selection bar picks every row of every page (rows whose checkbox is disabled stay out). @default true */
+  selectAll?: boolean;
+  /** Extra content in the selection bar, e.g. the total amount of the selected rows. */
+  barExtra?: { bivarianceHack(selectedRows: T[]): ReactNode }['bivarianceHack'];
+}
+
+/** A bulk action of a Table's selection bar; onClick gets the selected keys and rows. */
+export interface TableSelectionAction<T extends object = Record<string, unknown>> extends Omit<SelectionBarAction, 'onClick'> {
+  /** Runs the action on the selected rows; a returned Promise shows a spinner until it settles. */
+  onClick?: { bivarianceHack(selectedRowKeys: Key[], selectedRows: T[]): void | PromiseLike<unknown> }['bivarianceHack'];
 }
 
 /** Expandable rows of a Table. */
@@ -1662,6 +1680,30 @@ export default function Table<T extends object = Record<string, unknown>>(props:
 
   const sorterSlot = slot('sorter', TABLE_PARTS.sorter);
 
+  // bulk actions for the selected rows (rowSelection.actions)
+  const barActions = rowSelection?.actions;
+  let selectionBar: ReactNode = null;
+  if (barActions && !isRadio) {
+    const chosen = selectedKeys.length ? dataSource.filter((r) => selectedSet.has(getKey(r))) : [];
+    const disabledKey = (k: Key) => {
+      const row = dataSource.find((r) => getKey(r) === k);
+      return !!(row && getCheckboxProps?.(row)?.disabled);
+    };
+    selectionBar = (
+      <SelectionBar
+        count={selectedKeys.length}
+        total={dataSource.length}
+        placement={rowSelection.barPlacement}
+        extra={rowSelection.barExtra?.(chosen)}
+        onClear={() => setSelection([])}
+        onSelectAll={rowSelection.selectAll === false ? undefined : () => setSelection(selectAllKeys(selectedKeys, dataSource.map(getKey), disabledKey))}
+        actions={barActions.map(({ onClick, ...a }) => ({ ...a, onClick: onClick ? () => onClick(selectedKeys, chosen) : undefined }))}
+        className={slot.cls('selection-bar')}
+        style={slot.sty('selection-bar')}
+      />
+    );
+  }
+
   return (
     // isolate (in TABLE_PARTS.root): the sticky header, fixed columns and loading overlay stay below a sticky page header
     <div {...rest} {...slot('root', TABLE_PARTS.root)}>
@@ -1671,6 +1713,8 @@ export default function Table<T extends object = Record<string, unknown>>(props:
           {toolbar}
         </div>
       )}
+
+      {selectionBar}
 
       <div
         {...slot('container', tableContainerClass({ bordered, hasTitle: !!(title || hasToolbar), hasFooter: !!footer }))}

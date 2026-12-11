@@ -9,7 +9,8 @@
  * "dark" class. Used separately for page dark mode (class on <html>) and for
  * the dark sidebar (class on <aside>).
  */
-@custom-variant dark (&:where(.dark, .dark *));
+/* dark: applies under .dark, except inside a light island (.eui-light, e.g. a printed sheet) */
+@custom-variant dark (&:where(.dark, .dark *):not(:where(.eui-light, .eui-light *)));
 
 /* Color tokens. */
 @theme {
@@ -70,7 +71,8 @@
  * they switch to the lighter shades in dark mode, like the dark:text-*-light classes do.
  */
 @layer base {
-  :root {
+  :root,
+  .eui-light {
     --fg-primary: var(--color-primary);
     --fg-secondary: var(--color-secondary);
     --fg-success: var(--color-success);
@@ -247,7 +249,8 @@
  * Keep a chart to 8 series at most; fold the rest into an "Other" series.
  */
 @layer base {
-  :root {
+  :root,
+  .eui-light {
     --color-chart-1: #257de0;
     --color-chart-2: #f47230;
     --color-chart-3: #00b894;
@@ -266,5 +269,12 @@
     --color-chart-6: #0aac23;
     --color-chart-7: #9887ef;
     --color-chart-8: #eb6263;
+  }
+}
+
+/* A light island: everything inside keeps the light look in dark mode (paper, print previews). */
+@layer base {
+  .eui-light {
+    color-scheme: light;
   }
 }

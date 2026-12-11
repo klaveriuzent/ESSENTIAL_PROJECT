@@ -55,7 +55,7 @@ export interface PrintLayoutSignature {
 }
 
 /** Paper size of a PrintLayout. */
-export type PrintPaperSize = 'A4' | 'A5' | 'Letter' | 'Legal';
+export type PrintPaperSize = 'A3' | 'A4' | 'A5' | 'Letter' | 'Legal';
 
 /** Callbacks of PrintLayout.print(element, options). */
 export interface PrintSheetOptions {
@@ -210,7 +210,7 @@ function Signatures({ items = [], locale, slot }: { items?: PrintLayoutSignature
  * @param {{ role, name?, title?, date?, signature? }[]} signatures
  * @param {React.ReactNode} footer       note at the bottom of the sheet (screen and paper)
  * @param {string} footerNote            short text in the bottom left margin of every printed page
- * @param {'A4'|'A5'|'Letter'|'Legal'} size
+ * @param {'A3'|'A4'|'A5'|'Letter'|'Legal'} size
  * @param {'portrait'|'landscape'} orientation
  * @param {string} margin                printed page margin (default '14mm'); also the sheet padding on screen
  * @param {boolean} toolbar              show the Print button above the sheet (default true)
@@ -269,10 +269,10 @@ export default function PrintLayout(props: PrintLayoutProps) {
         </div>
       )}
       <div className="overflow-x-auto pb-2">
-        {/* paper stays white with dark text in both themes, like the printed page */}
+        {/* paper stays white with dark text in both themes, like the printed page; eui-light keeps the components inside light too */}
         <article
           ref={sheetRef}
-          {...slot('page', 'eui-print mx-auto rounded-sm bg-white text-[12px] leading-relaxed text-neutral-900 shadow-md ring-1 ring-black/5', {
+          {...slot('page', 'eui-print eui-light mx-auto rounded-sm bg-white text-[12px] leading-relaxed text-neutral-900 shadow-md ring-1 ring-black/5', {
             width: `${w}mm`,
             minHeight: `${h}mm`,
             padding: margin,

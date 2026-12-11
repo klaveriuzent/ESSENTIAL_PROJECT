@@ -3,6 +3,10 @@
 // like an app that already has them) and checks the gzip size against its budget, so a change that breaks
 // tree-shaking (for example an unmarked icon(), which pulled every icon into every app) fails CI.
 // Raise a budget on purpose, in the same commit that explains why.
+//
+// npm run size -- --components [--json file]: no budgets; instead the gzip cost of each React component on
+// its own (an app importing only that one), largest first. Shared code (ConfigProvider, the icons it uses,
+// helpers) counts in every row, so the rows do not add up to "everything".
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';
@@ -17,8 +21,8 @@ const CASES = [
   { name: 'React: Button only', code: "import { Button } from '@klaveriuzent/essential-ui'; console.log(Button);", budget: 6 },
   { name: 'React: one icon only', code: "import { CheckIcon } from '@klaveriuzent/essential-ui'; console.log(CheckIcon);", budget: 1 },
   { name: 'React: Table', code: "import { Table } from '@klaveriuzent/essential-ui'; console.log(Table);", budget: 52 },
-  { name: 'React: form fields', code: "import { Form, Input, Select, DatePicker } from '@klaveriuzent/essential-ui'; console.log(Form, Input, Select, DatePicker);", budget: 25 },
-  { name: 'React: everything', code: "import * as all from '@klaveriuzent/essential-ui'; console.log(all);", budget: 370 },
+  { name: 'React: form fields', code: "import { Form, Input, Select, DatePicker } from '@klaveriuzent/essential-ui'; console.log(Form, Input, Select, DatePicker);", budget: 29 }, // 29 since 0.7.0: Form `draft` (autosave, ~2.5 kB)
+  { name: 'React: everything', code: "import * as all from '@klaveriuzent/essential-ui'; console.log(all);", budget: 420 }, // 420 since 0.7.0: + Divider, Typography, Segmented, Flex, List, Affix, SelectionBar, CommandPalette, DocumentViewer, Scatter, Treemap, Sankey
   { name: 'Core: computeTax', code: "import { computeTax } from '@klaveriuzent/essential-ui-core'; console.log(computeTax);", budget: 2 },
 ];
 const FILES = [{ name: 'Web Components: dist bundle', path: 'packages/wc/dist/essential-ui-wc.js', budget: 104 }]; // 104 since 0.6.0: + eui-background, eui-code-block (its highlighter), eui-anchor, eui-ribbon, eui-compare
@@ -31,25 +35,56 @@ for (const need of ['packages/react/lib/essential-ui.js', 'packages/core/lib/ind
 }
 
 const kB = (n) => n / 1024;
-const rows = [];
+const args = process.argv.slice(2);
+const jsonAt = args.indexOf('--json');
+const jsonFile = jsonAt >= 0 ? args[jsonAt + 1] : null;
+
 // inside the project, so the workspace packages resolve like they do for an app (their lib/, not src/)
 const dir = mkdtempSync(join(root, 'node_modules', '.size-'));
+/** Minified code of a tiny app made of `code`, with react / react-dom / CSS left out. */
+async function bundle(code) {
+  const entry = join(dir, 'entry.js');
+  writeFileSync(entry, code);
+  const out = await build({
+    configFile: false,
+    root: dir,
+    logLevel: 'silent',
+    build: {
+      write: false,
+      minify: true,
+      lib: { entry, formats: ['es'], fileName: 'out' },
+      rolldownOptions: { external: (id) => /^(react|react-dom)(\/|$)/.test(id) || /\.css$/.test(id) || id.startsWith('@fontsource') },
+    },
+  });
+  return [out].flat().flatMap((o) => o.output).filter((o) => o.type === 'chunk').map((o) => o.code).join('\n');
+}
+
+if (args.includes('--components')) {
+  // every component the React package exports: the `export { default as Name }` lines of its index
+  const index = readFileSync(join(root, 'packages/react/src/components/index.ts'), 'utf8');
+  const names = [...index.matchAll(/^export \{ default as (\w+)/gm)].map((m) => m[1]);
+  const sizes = [];
+  try {
+    for (const [i, name] of names.entries()) {
+      process.stdout.write(`\r${i + 1}/${names.length} ${name}`.padEnd(40));
+      const code = await bundle(`import { ${name} } from '@klaveriuzent/essential-ui'; console.log(${name});`);
+      sizes.push({ name, bytes: Buffer.byteLength(code), gzip: gzipSync(code).length });
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+  process.stdout.write(`\r${''.padEnd(40)}\r`);
+  sizes.sort((a, b) => b.gzip - a.gzip);
+  for (const r of sizes) console.log(`${r.name.padEnd(24)} ${kB(r.bytes).toFixed(1).padStart(7)} kB  gzip ${kB(r.gzip).toFixed(1).padStart(6)} kB`);
+  console.log(`\n${sizes.length} components. Each row is an app that imports only that one; shared code counts in every row.`);
+  if (jsonFile) writeFileSync(jsonFile, JSON.stringify(sizes.map((r) => ({ name: r.name, bytes: r.bytes, gzip: r.gzip })), null, 2));
+  process.exit(0);
+}
+
+const rows = [];
 try {
   for (const c of CASES) {
-    const entry = join(dir, 'entry.js');
-    writeFileSync(entry, c.code);
-    const out = await build({
-      configFile: false,
-      root: dir,
-      logLevel: 'silent',
-      build: {
-        write: false,
-        minify: true,
-        lib: { entry, formats: ['es'], fileName: 'out' },
-        rolldownOptions: { external: (id) => /^(react|react-dom)(\/|$)/.test(id) || /\.css$/.test(id) || id.startsWith('@fontsource') },
-      },
-    });
-    const code = [out].flat().flatMap((o) => o.output).filter((o) => o.type === 'chunk').map((o) => o.code).join('\n');
+    const code = await bundle(c.code);
     rows.push({ name: c.name, bytes: Buffer.byteLength(code), gzip: gzipSync(code).length, budget: c.budget });
   }
 } finally {

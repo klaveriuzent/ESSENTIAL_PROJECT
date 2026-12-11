@@ -1,0 +1,65 @@
+/*
+ * SCurveSchedule: the look shared by every framework layer. A schedule table (work items × weeks) with the
+ * S-curve drawn over it; the left columns stay in place while the weeks scroll sideways.
+ */
+import { cx } from '../cx.ts';
+
+/** Parts (classNames / styles keys; data-slot="s-curve-schedule-<part>"). */
+export type SCurveSchedulePart = 'root' | 'bar' | 'scroll' | 'table' | 'head' | 'row' | 'cell' | 'foot' | 'curve' | 'tooltip';
+
+export const SCHEDULE_ROOT = 'text-ink dark:text-ink-dark';
+export const SCHEDULE_BAR = 'mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm';
+export const SCHEDULE_TITLE = 'me-auto text-base font-semibold';
+export const SCHEDULE_LEGEND = 'flex items-center gap-1.5 text-xs text-ink/70 dark:text-ink-dark/70';
+export const SCHEDULE_SCROLL =
+  'relative overflow-auto rounded-lg border border-line bg-surface dark:border-line-dark dark:bg-surface-dark print:max-h-none print:overflow-visible';
+export const SCHEDULE_TABLE = 'relative table-fixed border-separate border-spacing-0 text-[11px] leading-tight';
+
+const EDGE = 'border-b border-e border-line dark:border-line-dark';
+/** The header block: stays at the top while the rows scroll. */
+export const SCHEDULE_HEAD = 'sticky top-0 z-20';
+/** Header cells: opaque, so what scrolls under them stays hidden; the left ones also stay in place sideways. */
+export function scheduleHeadClass(sticky: boolean): string {
+  return cx(EDGE, 'bg-neutral-100 px-1 py-1 text-center font-semibold dark:bg-neutral-800', sticky && 'sticky z-30');
+}
+/** A cell of the left (fixed) columns. */
+export function scheduleLeadClass({ group = false, foot = false, align = 'start' }: { group?: boolean; foot?: boolean; align?: 'start' | 'end' | 'center' } = {}): string {
+  return cx(
+    EDGE,
+    'sticky z-10 px-1.5 py-1',
+    foot ? 'bg-neutral-100 font-semibold dark:bg-neutral-800' : 'bg-surface dark:bg-surface-dark',
+    group ? 'font-semibold' : !foot && 'font-normal', // a row header (th) is bold by default
+    align === 'end' ? 'text-end tabular-nums' : align === 'center' ? 'text-center' : 'text-start'
+  );
+}
+/** A period cell. */
+export function schedulePeriodClass({ holiday = false, foot = false }: { holiday?: boolean; foot?: boolean } = {}): string {
+  return cx(EDGE, 'p-0 text-center tabular-nums', holiday ? 'bg-warning/35 dark:bg-warning/25' : foot && 'bg-neutral-100 font-semibold dark:bg-neutral-800');
+}
+/** The filled part of a period cell: the item runs in that period. */
+export const SCHEDULE_BAR_CELL = 'm-px rounded-[2px] bg-primary/20 px-0.5 py-0.5 text-ink dark:bg-primary/35 dark:text-ink-dark';
+/** The weight done in a period (from the items' progress), under the planned weight; in the actual curve's color. */
+export const SCHEDULE_ACTUAL_CELL =
+  'm-px rounded-[2px] bg-[color-mix(in_srgb,var(--color-chart-2)_22%,transparent)] px-0.5 py-0.5 text-ink dark:bg-[color-mix(in_srgb,var(--color-chart-2)_35%,transparent)] dark:text-ink-dark';
+/** Colors of a deviation level (a cell or a tag); '' for ok or none. */
+export function scheduleLevelClass(level: 'ok' | 'warning' | 'critical' | null | undefined): string {
+  if (level === 'critical') return 'bg-danger/15 text-danger-strong dark:bg-danger/25 dark:text-danger-light';
+  if (level === 'warning') return 'bg-warning/30 text-ink dark:bg-warning/25 dark:text-ink-dark';
+  return '';
+}
+/** A collapsed group's period cell: the sum of its items. */
+export const SCHEDULE_GROUP_CELL = 'm-px rounded-[2px] bg-primary/35 px-0.5 py-0.5 font-semibold text-ink dark:bg-primary/55 dark:text-ink-dark';
+/** The open / close button of a group: fills the name cell. */
+export const SCHEDULE_TOGGLE =
+  'flex w-full cursor-pointer items-center gap-1 py-1 pe-1.5 text-start font-semibold hover:bg-black/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary dark:hover:bg-white/10';
+export const SCHEDULE_CURVE = 'pointer-events-none absolute start-0 top-0 z-[5] overflow-visible';
+/** The box with the numbers of the period under the pointer. */
+export const SCHEDULE_TIP =
+  'pointer-events-none absolute z-[15] min-w-40 rounded-md border border-line bg-surface px-3 py-2 text-xs whitespace-nowrap shadow-lg dark:border-line-dark dark:bg-surface-dark';
+/** The column under the pointer. */
+export const SCHEDULE_HOVER_BAND = 'fill-primary/10 dark:fill-primary/15';
+/** The Progress cell as the button that opens the editor: it fills the cell. */
+export const SCHEDULE_EDIT_BUTTON =
+  'block w-full cursor-pointer px-1.5 py-1 text-end tabular-nums underline decoration-dotted underline-offset-2 hover:bg-black/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary dark:hover:bg-white/10';
+/** The grip on the first / last blue cell that changes the start / end when dragged. */
+export const SCHEDULE_EDGE = 'absolute inset-y-0 w-1.5 cursor-ew-resize rounded-[2px] hover:bg-primary/40';

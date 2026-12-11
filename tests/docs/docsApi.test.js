@@ -5,7 +5,7 @@
 // - A table maps to an exported type of packages/react/src/components/index.ts: by default `<Name>Props`
 //   (dots removed: Form.Item -> FormItemProps), else the table name itself when it is an exported type
 //   (TabItem, UploadFile). TYPE_OF overrides that per "<section id>:<table name>"; SKIP lists the tables
-//   that document no props type (21 of them: helper functions, hooks, keyboard keys, condition shapes). A
+//   that document no props type (23 of them: helper functions, hooks, keyboard keys, condition shapes). A
 //   table that is in neither and maps to nothing fails the test, so every table is mapped or skipped on purpose.
 // - A docs row names its props with " / " between them ("okText / cancelText"). Rows whose name is not a
 //   plain list of prop names ("(parts)", "config({ ... })", "rules[].pattern", "...") are not checked.
@@ -36,6 +36,11 @@ const TYPE_OF = {
   'appheader:userMenu.items[]': 'DropdownMenuEntry',
   'dropdown:menu.items[]': 'DropdownMenuEntry',
   'ribbon:Badge.Ribbon': 'RibbonProps',
+  'form:Form.DraftStatus': 'FormDraftStatusProps',
+  'typography:Typography.Text': 'TextProps',
+  'typography:Typography.Paragraph': 'ParagraphProps',
+  'typography:Typography.Title': 'TitleProps',
+  'typography:Typography.Link': 'LinkProps',
   'form:Rule': 'FormRuleItem',
   'form:FormInstance (Form.useForm)': 'FormInstance',
   'radio:Radio / Radio.Button': ['RadioProps', 'RadioButtonProps'],
@@ -64,6 +69,11 @@ const SKIP = new Set([
   'timepicker:Keyboard',
   'timepicker:parseTime / formatTime / snapTime / isTimeAllowed',
   'filterbar:applyFilters',
+  'commandpalette:CommandPalette.shortcutKeys(shortcut)',
+  'scurve:sCurveFromTasks(tasks, options)',
+  'scurveschedule:scheduleLayout(items, options)',
+  'scurveschedule:scheduleForecast(layout) / deviationLevel(deviation, plan, rule?)',
+  'scurveschedule:scheduleEarnedValue / scheduleXlsxSheet / updateScheduleItem / …',
   'flowdiagram:validateFlow',
   'scheduler:Keyboard',
   'avatar:initialsOf(name)',

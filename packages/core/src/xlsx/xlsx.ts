@@ -1,8 +1,10 @@
 /*
  * .xlsx write and read without dependencies (SpreadsheetML in a ZIP, see zip.js).
  *
- * Write: writeXlsx([{ name, rows, columns?, header?, freezeHeader? }]) -> Promise<Uint8Array>
+ * Write: writeXlsx([{ name, rows, columns?, header?, freezeHeader?, freeze?, merges?, rowHeights?, page? }]) -> Promise<Uint8Array>
  *   rows: arrays of cell values (string, number, boolean, Date, null); with `header` the first row is bold.
+ *   A cell can also be { value?, formula?, style? }: a formula ('SUM(C2:C9)') and a look (bold, colors,
+ *   alignment, border, number format).
  *   columns: [{ width?, numFmt? }] per column, e.g. { width: 18, numFmt: '#,##0' }.
  * Read: readXlsx(bytes, { sheet?, maxRows?, maxCols?, ... }) -> Promise<{ sheetNames, sheet, rows }>
  *   rows: arrays of values; numbers stay numbers, cells formatted as dates become Date objects.
@@ -16,18 +18,68 @@ const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships
 
 export type CellValue = string | number | boolean | Date | null | undefined;
 
+/** The look of one written cell. Colors are '#RRGGBB'. */
+export interface XlsxCellStyle {
+  bold?: boolean;
+  italic?: boolean;
+  /** Text color. */
+  color?: string;
+  /** Background color. */
+  fill?: string;
+  /** Font size in points. @default 11 */
+  size?: number;
+  align?: 'left' | 'center' | 'right';
+  valign?: 'top' | 'center' | 'bottom';
+  wrap?: boolean;
+  /** Indent level (about 3 characters each). */
+  indent?: number;
+  /** Text angle: 90 = upright, read from the bottom. */
+  rotate?: number;
+  /** A thin border on all sides. */
+  border?: boolean;
+  /** Number format, e.g. '0.000' or '#,##0'; wins over the column's. */
+  numFmt?: string;
+}
+
+/** A cell with a formula and / or a look. `value` is what shows until the spreadsheet recalculates. */
+export interface XlsxCell {
+  value?: CellValue;
+  /** A formula without the leading '=', e.g. 'SUM(F5:F20)'. */
+  formula?: string;
+  style?: XlsxCellStyle;
+}
+
+/** Page size and orientation for printing the sheet. */
+export interface XlsxPage {
+  paper?: 'A3' | 'A4' | 'A5' | 'Letter' | 'Legal';
+  orientation?: 'portrait' | 'landscape';
+  /** Shrink to one page wide (as many pages tall as needed). */
+  fitToWidth?: boolean;
+}
+
 /** One sheet to write. */
 export interface XlsxSheet {
   name?: string;
-  /** Arrays of cell values. */
-  rows: CellValue[][];
+  /** Arrays of cell values, or cells with a formula / look. */
+  rows: (CellValue | XlsxCell)[][];
   /** Per column, e.g. { width: 18, numFmt: '#,##0' }. */
   columns?: Array<{ width?: number; numFmt?: string } | null | undefined>;
   /** The first row is bold. */
   header?: boolean;
   /** The first row stays visible while scrolling. */
   freezeHeader?: boolean;
+  /** Rows on top and columns on the left that stay in view (instead of freezeHeader). */
+  freeze?: { rows?: number; cols?: number };
+  /** Merged ranges, e.g. ['A1:F1']. */
+  merges?: string[];
+  /** Row heights in points by row index (0 = the first row). */
+  rowHeights?: (number | null | undefined)[];
+  page?: XlsxPage;
 }
+
+const PAPER: Record<NonNullable<XlsxPage['paper']>, number> = { Letter: 1, Legal: 5, A3: 8, A4: 9, A5: 11 };
+const isCell = (v: unknown): v is XlsxCell => typeof v === 'object' && v !== null && !(v instanceof Date);
+const argb = (hex: string): string => `FF${hex.replace('#', '').toUpperCase().padStart(6, '0').slice(-6)}`;
 
 /**
  * Text safe inside XML: escaped, without the control characters XML 1.0 forbids.
@@ -99,19 +151,58 @@ export async function writeXlsx(sheets: XlsxSheet[], options: { compress?: boole
     return i;
   };
 
-  // styles: 0 normal, 1 bold header, 2 date; then one per custom number format (and its bold twin)
+  // styles: 0 normal, 1 bold header, 2 date; then one per look in use
   const fmtIds = new Map<string, number>(); // format code -> numFmtId (164+)
   const xfs = ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>', '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>'];
-  const xfFor = new Map<number, number>(); // numFmtId -> xf index
-  const styleOf = (code: string): number => {
-    if (!fmtIds.has(code)) fmtIds.set(code, 164 + fmtIds.size);
-    const id = fmtIds.get(code)!;
-    if (!xfFor.has(id)) {
-      xfFor.set(id, xfs.length);
-      xfs.push(`<xf numFmtId="${id}" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>`);
-    }
-    return xfFor.get(id)!;
+  const xfIndex = new Map<string, number>(); // xf xml -> index
+  const fonts = ['<font><sz val="11"/><name val="Calibri"/></font>', '<font><b/><sz val="11"/><name val="Calibri"/></font>'];
+  const fills = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>'];
+  const borders = ['<border><left/><right/><top/><bottom/><diagonal/></border>'];
+  const indexIn = (list: string[], xml: string) => {
+    const i = list.indexOf(xml);
+    return i >= 0 ? i : list.push(xml) - 1;
   };
+  const xfOf = (st: XlsxCellStyle): number => {
+    let numFmtId = 0;
+    if (st.numFmt) {
+      if (!fmtIds.has(st.numFmt)) fmtIds.set(st.numFmt, 164 + fmtIds.size);
+      numFmtId = fmtIds.get(st.numFmt)!;
+    }
+    const fontId =
+      st.italic || st.color || st.size
+        ? indexIn(
+            fonts,
+            `<font>${st.bold ? '<b/>' : ''}${st.italic ? '<i/>' : ''}<sz val="${st.size ?? 11}"/>${st.color ? `<color rgb="${argb(st.color)}"/>` : ''}<name val="Calibri"/></font>`
+          )
+        : st.bold
+          ? 1
+          : 0;
+    const fillId = st.fill ? indexIn(fills, `<fill><patternFill patternType="solid"><fgColor rgb="${argb(st.fill)}"/><bgColor indexed="64"/></patternFill></fill>`) : 0;
+    const side = (k: string) => `<${k} style="thin"><color rgb="FFBFBFBF"/></${k}>`;
+    const borderId = st.border ? indexIn(borders, `<border>${side('left')}${side('right')}${side('top')}${side('bottom')}<diagonal/></border>`) : 0;
+    const al = [
+      st.align && `horizontal="${st.align}"`,
+      st.valign && `vertical="${st.valign}"`,
+      st.wrap && 'wrapText="1"',
+      st.indent && `indent="${Math.round(st.indent)}"`,
+      st.rotate && `textRotation="${Math.round(st.rotate)}"`,
+    ].filter(Boolean);
+    const applies = [numFmtId && 'applyNumberFormat="1"', fontId && 'applyFont="1"', fillId && 'applyFill="1"', borderId && 'applyBorder="1"', al.length && 'applyAlignment="1"']
+      .filter(Boolean)
+      .join(' ');
+    const head = `<xf numFmtId="${numFmtId}" fontId="${fontId}" fillId="${fillId}" borderId="${borderId}" xfId="0"${applies ? ` ${applies}` : ''}`;
+    const xml = al.length ? `${head}><alignment ${al.join(' ')}/></xf>` : `${head}/>`;
+    if (xml === xfs[0]) return 0;
+    if (xml === xfs[1]) return 1;
+    let i = xfIndex.get(xml);
+    if (i === undefined) {
+      i = xfs.length;
+      xfs.push(xml);
+      xfIndex.set(xml, i);
+    }
+    return i;
+  };
+  const styleOf = (code: string): number => xfOf({ numFmt: code });
   const dateStyle = styleOf('yyyy-mm-dd');
 
   const used = sheets.map((sheet, si) => {
@@ -123,9 +214,27 @@ export async function writeXlsx(sheets: XlsxSheet[], options: { compress?: boole
     sheet.rows.forEach((row, ri) => {
       const bold = sheet.header && ri === 0;
       const cells: string[] = [];
-      row.forEach((v, ci) => {
-        if (v === null || v === undefined || v === '') return;
+      row.forEach((raw, ci) => {
         const ref = `${colName(ci)}${ri + 1}`;
+        if (isCell(raw)) {
+          // a cell with a look and / or a formula
+          const st = { ...(bold ? { bold: true } : {}), ...raw.style };
+          if (!st.numFmt && sheet.columns?.[ci]?.numFmt && (typeof raw.value === 'number' || raw.formula)) st.numFmt = sheet.columns[ci]!.numFmt;
+          if (!st.numFmt && raw.value instanceof Date) st.numFmt = 'yyyy-mm-dd';
+          const s = Object.keys(st).length ? xfOf(st) : 0;
+          const sAttr = s ? ` s="${s}"` : '';
+          const v = raw.value;
+          const f = raw.formula ? `<f>${escapeXml(raw.formula.replace(/^=/, ''))}</f>` : '';
+          if (typeof v === 'number' && Number.isFinite(v)) cells.push(`<c r="${ref}"${sAttr}>${f}<v>${v}</v></c>`);
+          else if (typeof v === 'boolean') cells.push(`<c r="${ref}" t="b"${sAttr}>${f}<v>${v ? 1 : 0}</v></c>`);
+          else if (v instanceof Date && !Number.isNaN(v.getTime())) cells.push(`<c r="${ref}"${sAttr}>${f}<v>${toSerial(v)}</v></c>`);
+          else if (v !== null && v !== undefined && v !== '')
+            cells.push(f ? `<c r="${ref}" t="str"${sAttr}>${f}<v>${escapeXml(v)}</v></c>` : `<c r="${ref}" t="s"${sAttr}><v>${sst(String(v))}</v></c>`);
+          else if (f || s) cells.push(`<c r="${ref}"${sAttr}>${f}</c>`);
+          return;
+        }
+        const v = raw;
+        if (v === null || v === undefined || v === '') return;
         if (typeof v === 'number' && Number.isFinite(v)) {
           const s = bold ? 1 : colStyles[ci] || 0;
           cells.push(`<c r="${ref}"${s ? ` s="${s}"` : ''}><v>${v}</v></c>`);
@@ -138,22 +247,39 @@ export async function writeXlsx(sheets: XlsxSheet[], options: { compress?: boole
           cells.push(`<c r="${ref}" t="s"${bold ? ' s="1"' : ''}><v>${sst(String(v))}</v></c>`);
         }
       });
-      rowsXml.push(`<row r="${ri + 1}">${cells.join('')}</row>`);
+      const ht = sheet.rowHeights?.[ri];
+      rowsXml.push(`<row r="${ri + 1}"${ht ? ` ht="${ht}" customHeight="1"` : ''}>${cells.join('')}</row>`);
     });
     const width = Math.max(1, ...sheet.rows.map((r) => r.length));
     const cols = (sheet.columns ?? [])
       .map((c, i) => (c?.width ? `<col min="${i + 1}" max="${i + 1}" width="${c.width}" customWidth="1"/>` : ''))
       .join('');
+    const fr = sheet.freeze ?? (sheet.header && sheet.freezeHeader !== false ? { rows: 1 } : null);
+    const fy = Math.max(0, Math.trunc(fr?.rows ?? 0));
+    const fx = Math.max(0, Math.trunc(fr?.cols ?? 0));
     const freeze =
-      sheet.header && sheet.freezeHeader !== false
-        ? '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
+      fy || fx
+        ? `<sheetViews><sheetView workbookViewId="0"><pane${fx ? ` xSplit="${fx}"` : ''}${fy ? ` ySplit="${fy}"` : ''} topLeftCell="${colName(fx)}${fy + 1}" activePane="${
+            fx && fy ? 'bottomRight' : fy ? 'bottomLeft' : 'topRight'
+          }" state="frozen"/></sheetView></sheetViews>`
         : '';
+    const merges = (sheet.merges ?? []).filter((m) => /^[A-Z]+\d+:[A-Z]+\d+$/.test(m));
+    const page = sheet.page;
     const xml =
       `${XML}<worksheet xmlns="${NS}" xmlns:r="${REL}">` +
+      (page?.fitToWidth ? '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' : '') +
       `<dimension ref="A1:${colName(width - 1)}${Math.max(1, sheet.rows.length)}"/>` +
       freeze +
       (cols ? `<cols>${cols}</cols>` : '') +
-      `<sheetData>${rowsXml.join('')}</sheetData></worksheet>`;
+      `<sheetData>${rowsXml.join('')}</sheetData>` +
+      (merges.length ? `<mergeCells count="${merges.length}">${merges.map((m) => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : '') +
+      (page
+        ? '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>' +
+          `<pageSetup${page.paper ? ` paperSize="${PAPER[page.paper]}"` : ''}${page.orientation ? ` orientation="${page.orientation}"` : ''}${
+            page.fitToWidth ? ' fitToWidth="1" fitToHeight="0"' : ''
+          }/>`
+        : '') +
+      '</worksheet>';
     return { name, xml };
   });
 
@@ -161,9 +287,9 @@ export async function writeXlsx(sheets: XlsxSheet[], options: { compress?: boole
   const styles =
     `${XML}<styleSheet xmlns="${NS}">` +
     (numFmts ? `<numFmts count="${fmtIds.size}">${numFmts}</numFmts>` : '') +
-    '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>' +
-    '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>' +
-    '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
+    `<fonts count="${fonts.length}">${fonts.join('')}</fonts>` +
+    `<fills count="${fills.length}">${fills.join('')}</fills>` +
+    `<borders count="${borders.length}">${borders.join('')}</borders>` +
     '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
     `<cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs>` +
     '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';

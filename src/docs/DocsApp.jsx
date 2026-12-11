@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { HistoryIcon, MoonIcon, Skeleton, SparklesIcon, SunIcon } from '@/components';
+import { useEffect, useRef, useState } from 'react';
+import { Anchor, HistoryIcon, MoonIcon, Skeleton, SparklesIcon, SunIcon } from '@/components';
 import { cx } from '@klaveriuzent/essential-ui-core/cx.js';
 import Demo from './Demo.jsx';
 import FrameworkUsage from './FrameworkUsage.jsx';
@@ -218,6 +218,39 @@ function ApiTable({ name, props }) {
   );
 }
 
+/**
+ * The page outline beside the content on wide screens: each component (on a page with several), its examples
+ * and its API. Built with the library's own Anchor; the hash holds the route (#/page), so links never touch it.
+ */
+function PageOutline({ sections, combined, demos }) {
+  const { t } = useLang();
+  const linksOf = (sec) => [
+    ...(demos?.[sec.id] ?? []).map((d) => ({ key: d.id, href: `#${d.id}`, title: t(d.title) })),
+    ...(sec.api?.length ? [{ key: `api-${sec.id}`, href: `#api-${sec.id}`, title: 'API' }] : []),
+  ];
+  const listRef = useRef(null);
+  // a long outline scrolls by itself: keep the marked link in view (without scrolling the page)
+  const follow = (href) => {
+    const box = listRef.current;
+    const link = href && box?.querySelector(`a[href="${CSS.escape(href)}"]`);
+    if (!link) return;
+    const top = link.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+    if (top < box.scrollTop + 24 || top > box.scrollTop + box.clientHeight - 48) box.scrollTo({ top: Math.max(0, top - box.clientHeight / 3) });
+  };
+  const items = combined ? sections.map((sec) => ({ key: sec.id, href: `#section-${sec.id}`, title: t(sec.title), children: linksOf(sec) })) : linksOf(sections[0]);
+  if (!items.length) return null;
+  return (
+    <aside className="hidden w-56 shrink-0 xl:block">
+      <div className="sticky top-20">
+        <div className="mb-2 text-xs font-medium text-gray-500 dark:text-gray-400">{t(UI.onThisPage)}</div>
+        <div ref={listRef} className="max-h-[calc(100vh-8rem)] overflow-y-auto pb-4">
+          <Anchor onChange={follow} items={items} affix={false} targetOffset={72} updateHash={false} locale={{ label: t(UI.onThisPage) }} className="text-[13px]" />
+        </div>
+      </div>
+    </aside>
+  );
+}
+
 export default function DocsApp() {
   const { t } = useLang();
   const route = useRoute();
@@ -246,7 +279,7 @@ export default function DocsApp() {
         {/* search; with an empty query it lists the whole menu, so it is also the menu on phones.
             From md up it is placed over the content column (sidebar width + the same padding and max
             width as <main>), so it lines up with the page title. Only the search box takes clicks. */}
-        <div className="flex min-w-0 flex-1 md:pointer-events-none md:absolute md:inset-y-0 md:right-0 md:left-60 md:items-center md:px-12">
+        <div className="flex min-w-0 flex-1 md:pointer-events-none md:absolute md:inset-y-0 md:right-0 md:left-60 md:items-center md:px-12 xl:right-[16.5rem]">
           <div className="flex w-full min-w-0 md:mx-auto md:max-w-5xl">
             <div className="w-full min-w-0 md:pointer-events-auto md:max-w-sm">
               <Search currentPageId={page.id} />
@@ -293,8 +326,8 @@ export default function DocsApp() {
           ))}
         </aside>
 
-        <main className="min-w-0 flex-1 px-6 py-8 md:px-12">
-          <div className="mx-auto max-w-5xl">
+        <main className="flex min-w-0 flex-1 gap-10 px-6 py-8 md:px-12">
+          <div className="mx-auto min-w-0 max-w-5xl flex-1">
             <h1 className="text-3xl font-semibold text-gray-900 dark:text-gray-100">{t(page.title)}</h1>
             <p className="mt-3 text-gray-600 dark:text-gray-400">{t(page.description)}</p>
 
@@ -307,7 +340,7 @@ export default function DocsApp() {
             ) : (
               <>
                 {combined && (
-                  <nav className="mt-6 flex flex-wrap items-center gap-2 text-sm" aria-label={t(UI.onThisPage)}>
+                  <nav className="mt-6 flex xl:hidden flex-wrap items-center gap-2 text-sm" aria-label={t(UI.onThisPage)}>
                     <span className="text-gray-400 dark:text-gray-500">{t(UI.onThisPage)}:</span>
                     {sections.map((sec) => (
                       <button
@@ -338,7 +371,9 @@ export default function DocsApp() {
                     <FrameworkUsage id={sec.id} />
                     {sec.api?.length > 0 && (
                       <>
-                        <h3 className={cx('mt-10 mb-4 font-semibold text-gray-900 dark:text-gray-100', combined ? 'text-xl' : 'text-2xl')}>API</h3>
+                        <h3 id={`api-${sec.id}`} className={cx('mt-10 mb-4 scroll-mt-20 font-semibold text-gray-900 dark:text-gray-100', combined ? 'text-xl' : 'text-2xl')}>
+                          API
+                        </h3>
                         {sec.api.map((tbl) => (
                           <ApiTable key={tbl.name} {...tbl} />
                         ))}
@@ -349,6 +384,7 @@ export default function DocsApp() {
               </>
             )}
           </div>
+          {!Content && <PageOutline sections={sections} combined={combined} demos={demos} />}
         </main>
       </div>
     </div>

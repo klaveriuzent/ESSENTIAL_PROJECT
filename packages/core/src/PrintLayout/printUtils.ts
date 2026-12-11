@@ -6,11 +6,11 @@
 export const cssString = (text: unknown): string => `"${String(text ?? '').replace(/[\\"]/g, '\\$&').replace(/[\r\n]+/g, ' ')}"`;
 
 /** Page size names to @page size values. */
-export const PAGE_SIZES: Record<string, string> = { A4: 'A4', A5: 'A5', Letter: 'letter', Legal: 'legal' };
+export const PAGE_SIZES: Record<string, string> = { A3: 'A3', A4: 'A4', A5: 'A5', Letter: 'letter', Legal: 'legal' };
 
 /** Sheet size on screen in mm: [width, height]. */
 export function sheetSize(size = 'A4', orientation = 'portrait'): [number, number] {
-  const sizes: Record<string, [number, number]> = { A4: [210, 297], A5: [148, 210], Letter: [215.9, 279.4], Legal: [215.9, 355.6] };
+  const sizes: Record<string, [number, number]> = { A3: [297, 420], A4: [210, 297], A5: [148, 210], Letter: [215.9, 279.4], Legal: [215.9, 355.6] };
   const mm = sizes[size] ?? [210, 297];
   return orientation === 'landscape' ? [mm[1], mm[0]] : mm;
 }

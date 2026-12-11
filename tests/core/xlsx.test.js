@@ -178,3 +178,53 @@ describe('csv', () => {
     ]);
   });
 });
+
+describe('writeXlsx looks, formulas and page', () => {
+  it('writes styled cells, formulas, merges, frozen panes and the page setup', async () => {
+    const rows = [
+      [{ value: 'Report', style: { bold: true, size: 14 } }],
+      ['Item', 'A', 'B', 'Total'],
+      ['x', { value: 1.5, style: { fill: '#dbeafe', border: true } }, 2, { formula: '=SUM(B3:C3)', value: 3.5, style: { bold: true } }],
+      ['y', { value: 'late', style: { color: '#b91c1c', align: 'center', rotate: 90, wrap: true } }, null, { formula: 'B3&"!"', value: '1.5!' }],
+      [{ style: { fill: '#fef3c7' } }],
+    ];
+    const bytes = await writeXlsx([
+      {
+        name: 'S',
+        rows,
+        columns: [null, { numFmt: '0.000' }],
+        freeze: { rows: 2, cols: 1 },
+        merges: ['A1:D1', 'bad'],
+        rowHeights: [24],
+        page: { paper: 'A3', orientation: 'landscape', fitToWidth: true },
+      },
+    ]);
+    const files = nodeUnzip(bytes);
+    const sheet = files.get('xl/worksheets/sheet1.xml');
+    const styles = files.get('xl/styles.xml');
+    assert.match(sheet, /<pane xSplit="1" ySplit="2" topLeftCell="B3" activePane="bottomRight" state="frozen"\/>/);
+    assert.match(sheet, /<mergeCells count="1"><mergeCell ref="A1:D1"\/><\/mergeCells>/);
+    assert.match(sheet, /<row r="1" ht="24" customHeight="1">/);
+    assert.match(sheet, /<sheetPr><pageSetUpPr fitToPage="1"\/><\/sheetPr>/);
+    assert.match(sheet, /<pageSetup paperSize="8" orientation="landscape" fitToWidth="1" fitToHeight="0"\/>/);
+    assert.match(sheet, /<c r="D3" s="\d+"><f>SUM\(B3:C3\)<\/f><v>3.5<\/v><\/c>/);
+    assert.match(sheet, /<c r="D4" t="str"><f>B3&amp;&quot;!&quot;<\/f><v>1.5!<\/v><\/c>/);
+    assert.match(sheet, /<c r="A5" s="\d+"><\/c>/); // an empty cell that only has a fill
+    assert.ok(styles.includes('<fgColor rgb="FFDBEAFE"/>'));
+    assert.ok(styles.includes('<color rgb="FFB91C1C"/>'));
+    assert.ok(styles.includes('<alignment horizontal="center" wrapText="1" textRotation="90"/>'));
+    assert.ok(styles.includes('<left style="thin">'));
+    assert.ok(styles.includes('formatCode="0.000"')); // the column format reaches the styled number
+    assert.ok(styles.includes('<sz val="14"/>'));
+    const back = await readXlsx(bytes);
+    assert.equal(back.rows[2][1], 1.5);
+    assert.equal(back.rows[2][3], 3.5);
+    assert.equal(back.rows[3][3], '1.5!');
+  });
+
+  it('plain sheets keep their old styles', async () => {
+    const files = nodeUnzip(await writeXlsx([{ rows: [['a', 1]], header: true }]));
+    assert.ok(files.get('xl/styles.xml').includes('<fonts count="2">'));
+    assert.ok(files.get('xl/styles.xml').includes('<fills count="2">'));
+  });
+});

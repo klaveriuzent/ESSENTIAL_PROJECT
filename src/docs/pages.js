@@ -48,6 +48,19 @@ const custom = (slot, parts) => {
   ];
 };
 
+/** Rows shared by Typography.Text / Paragraph / Title / Link. */
+const TYPO_COMMON = [
+  ['type', { id: 'Warna sesuai arti', en: 'Color by meaning' }, "'secondary' | 'success' | 'warning' | 'danger'", '-'],
+  ['disabled', { id: 'Abu-abu dan tidak bisa dipilih', en: 'Greyed out and not selectable' }, 'boolean', 'false'],
+  ['strong / italic / underline / delete', { id: 'Tebal / miring / garis bawah / dicoret', en: 'Bold / italic / underlined / struck through' }, 'boolean', 'false'],
+  ['mark', { id: 'Diberi warna stabilo', en: 'Highlighted with a marker' }, 'boolean', 'false'],
+  ['code', { id: 'Kode sebaris', en: 'Inline code' }, 'boolean', 'false'],
+  ['keyboard', { id: 'Tombol keyboard', en: 'A keyboard key' }, 'boolean', 'false'],
+  ['copyable', { id: 'Tombol salin setelah teks; lihat tabel TypographyCopyable', en: 'A copy button after the text; see the TypographyCopyable table' }, 'boolean | TypographyCopyable', 'false'],
+  ['locale', { id: 'Teks: copy, copied, copyFailed, expand, collapse', en: 'Texts: copy, copied, copyFailed, expand, collapse' }, 'object', '-'],
+  ...custom('typography', ['content', 'copy', 'expand']),
+];
+
 /** The variant row shared by text-like fields. */
 const FIELD_VARIANT = [
   'variant',
@@ -258,8 +271,33 @@ const entries = [
           ['labelWidth', { id: 'Lebar label tetap di layout horizontal (angka = px, atau ukuran CSS seperti "10rem"); menggantikan labelCol', en: 'Fixed label width in the horizontal layout (number = px, or a CSS length like "10rem"); replaces labelCol' }, 'number | string', '-'],
           ['itemClassNames / itemStyles', { id: 'classNames / styles bawaan untuk semua Form.Item di dalam form; classNames milik item sendiri tetap menang per bagian', en: 'Default classNames / styles for every Form.Item inside; an item\'s own classNames still win per part' }, "Partial<Record<'root' | 'label-col' | 'label' | 'required' | 'optional' | 'wrapper' | 'control' | 'help' | 'extra', string>> / Partial<Record<'root' | 'label-col' | 'label' | 'required' | 'optional' | 'wrapper' | 'control' | 'help' | 'extra', React.CSSProperties>>", '-'],
           ['locale', { id: 'Teks komponen ini; bisa juga diatur untuk semua lewat ConfigProvider', en: "This component's texts; can also be set for all of them through ConfigProvider" }, '{ field, required, email, url, number, len, min, max, pattern, optional }', '-'],
+          [
+            'draft',
+            {
+              id: 'Simpan isian yang belum dikirim di browser: nama draft, atau pengaturan (lihat tabel FormDraftConfig). Disimpan sebentar setelah tiap perubahan, ditawarkan kembali saat form dibuka lagi, dan dihapus setelah submit berhasil atau reset. Teks pemberitahuannya diatur lewat locale FormDraft di ConfigProvider',
+              en: 'Keep unsent values in the browser: the name of the draft, or settings (see the FormDraftConfig table). Saved a short while after each change, offered back when the form opens again, and cleared after a successful submit or a reset. The notice texts are set through the FormDraft locale on ConfigProvider',
+            },
+            'string | FormDraftConfig',
+            '-',
+          ],
           ...custom('form', []),
         ],
+      },
+      {
+        name: 'FormDraftConfig',
+        props: [
+          ['key', { id: 'Nama draft, unik per form (dan per data saat mengubah: "po-edit-1023")', en: 'Name of the draft, unique per form (and per record when editing: "po-edit-1023")' }, 'string', '-'],
+          ['debounce', { id: 'Jeda (ms) setelah perubahan terakhir sebelum menyimpan', en: 'Wait (ms) after the last change before saving' }, 'number', '800'],
+          ['storage', { id: 'Tempat menyimpan draft', en: 'Where drafts are kept' }, 'Storage', 'localStorage'],
+          ['maxAgeDays', { id: 'Draft yang lebih tua dari ini (hari) dibuang; 0 = disimpan terus', en: 'Drafts older than this many days are dropped; 0 = keep' }, 'number', '7'],
+          ['restore', { id: "ask: pemberitahuan menawarkan untuk melanjutkan atau membuang draft; auto: draft langsung diisi", en: 'ask: a notice offers to continue or discard the draft; auto: the draft is filled in right away' }, "'ask' | 'auto'", "'ask'"],
+          ['exclude', { id: 'Field yang tidak pernah disimpan (password, lampiran); file dan fungsi memang tidak pernah disimpan', en: 'Fields never saved (passwords, attachments); files and functions are never saved anyway' }, 'string[]', '-'],
+          ['onRestore / onDiscard / onSave', { id: 'Draft diisi ke form / dibuang dari pemberitahuan / disimpan', en: 'The draft was filled into the form / thrown away from the notice / saved' }, '(values) => void / () => void / (savedAt) => void', '-'],
+        ],
+      },
+      {
+        name: 'Form.DraftStatus',
+        props: [['className / style', { id: 'Baris singkat "Menyimpan draft..." lalu "Draft tersimpan 10.32" untuk form yang punya draft; taruh mis. di samping tombol submit', en: 'A short line "Saving draft..." then "Draft saved 10:32" for a form with a draft; put it e.g. next to the submit button' }, 'string / React.CSSProperties', '-']],
       },
       {
         name: 'Form.Item',
@@ -1138,6 +1176,339 @@ const entries = [
     ],
   },
   {
+    id: 'scatter',
+    group: 'dataDisplay',
+    title: 'Scatter',
+    description: {
+      id: 'Grafik sebar (dan gelembung) untuk melihat hubungan dua nilai: satu titik per baris, mis. vendor menurut harga dan lama pengiriman. sizeField menjadikan titik gelembung yang luasnya mengikuti nilai ketiga; quadrant membagi bidang menjadi empat kuadran.',
+      en: 'A scatter (and bubble) chart for the relation between two values: one point per row, e.g. vendors by price and delivery time. sizeField turns the points into bubbles whose area follows a third value; quadrant splits the plot into four quadrants.',
+    },
+    api: [
+      {
+        name: 'Scatter',
+        props: [
+          ['data', { id: 'Baris data, satu titik per baris', en: 'Data rows, one point each' }, 'object[]', '[]'],
+          ['xField', { id: 'Field nilai mendatar', en: 'Field of the horizontal value' }, 'string', '-'],
+          ['yField', { id: 'Field nilai tegak', en: 'Field of the vertical value' }, 'string', '-'],
+          ['colorField', { id: 'Satu warna (dan item legenda) per nilai field ini', en: 'One color (and legend item) per value of this field' }, 'string', '-'],
+          ['sizeField', { id: 'Ukuran gelembung dari field ini; luasnya mengikuti nilai', en: 'Bubble size from this field; the area follows the value' }, 'string', '-'],
+          ['labelField', { id: 'Field nama titik di tooltip (mis. vendor)', en: 'Field naming each point in the tooltip (e.g. the vendor)' }, 'string', '-'],
+          ['size', { id: 'Jari-jari titik, atau [terkecil, terbesar] dengan sizeField', en: 'Dot radius, or [smallest, largest] with sizeField' }, 'number | [number, number]', '5 / [4, 24]'],
+          ['xAxis / yAxis', { id: 'Rentang sumbu; bawaannya mengikuti data (tidak harus dari 0)', en: 'Axis ranges; by default they fit the data (not from 0)' }, '{ min?, max?, zero?, nice? }', '{ zero: false, nice: true }'],
+          ['quadrant', { id: 'Garis putus-putus pembagi empat kuadran, mis. di nilai rata-rata', en: 'Dashed lines splitting the plot into four quadrants, e.g. at the averages' }, '{ x?: number; y?: number }', '-'],
+          ...CHART_COMMON.map((row) => (row[0] === 'height' ? [row[0], row[1], row[2], '320'] : row)),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'treemap',
+    group: 'dataDisplay',
+    title: 'Treemap',
+    description: {
+      id: 'Peta petak: bagian dari satu keseluruhan sebagai persegi yang luasnya mengikuti nilai, bisa berkelompok, mis. belanja per kategori dan barang. Cocok untuk banyak bagian, saat Pie sudah tidak terbaca.',
+      en: 'A treemap: the parts of a whole as rectangles whose areas follow the values, optionally in groups, e.g. spending per category and item. Good for many parts, where a Pie can no longer be read.',
+    },
+    api: [
+      {
+        name: 'Treemap',
+        props: [
+          ['data', { id: 'Item { name, value }, atau kelompok { name, children } yang petaknya memuat anak-anaknya. Satu akar { name, children } juga diterima', en: 'Items { name, value }, or groups { name, children } whose tiles hold their children. A single root { name, children } is accepted too' }, 'TreemapNode[] | TreemapNode', '-'],
+          ['label', { id: 'Nama dan nilai di dalam petak yang cukup besar', en: 'Name and value inside tiles that are big enough' }, 'boolean', 'true'],
+          ['meta', { id: 'meta.value: nama dan format nilai, mis. { value: { alias: "Belanja", formatter } }', en: 'meta.value: name and format of the values, e.g. { value: { alias: "Spend", formatter } }' }, '{ value: { alias?, formatter? } }', '-'],
+          ...CHART_COMMON.filter((row) => row[0] !== 'legend' && row[0] !== 'meta').map((row) => (row[0] === 'height' ? [row[0], row[1], row[2], '320'] : row)),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'sankey',
+    group: 'dataDisplay',
+    title: 'Sankey',
+    description: {
+      id: 'Diagram Sankey: aliran suatu jumlah melewati beberapa tahap, sebagai pita yang tebalnya mengikuti jumlah, mis. anggaran ke departemen ke jenis biaya, atau PR ke PO ke penerimaan beserta yang gugur di tengah jalan. Aliran yang kembali ke simpul sebelumnya (siklus) diabaikan.',
+      en: 'A Sankey diagram: how an amount flows through stages, as bands whose thickness follows the amount, e.g. budget to departments to cost types, or requests to orders to receipts with what drops out on the way. Flows back to an earlier node (a cycle) are left out.',
+    },
+    api: [
+      {
+        name: 'Sankey',
+        props: [
+          ['data', { id: 'Aliran, satu per baris: dari source ke target dengan bobotnya', en: 'Flows, one row each: from source to target with a weight' }, 'object[]', '[]'],
+          ['sourceField', { id: 'Field simpul awal aliran', en: 'Field of the node a flow starts at' }, 'string', "'source'"],
+          ['targetField', { id: 'Field simpul tujuan aliran', en: 'Field of the node a flow goes to' }, 'string', "'target'"],
+          ['weightField', { id: 'Field jumlah aliran (tebal pita)', en: "Field of the flow's amount (band thickness)" }, 'string', "'value'"],
+          ['nodeWidth', { id: 'Lebar batang simpul (px)', en: 'Width of a node bar (px)' }, 'number', '12'],
+          ['nodePadding', { id: 'Jarak antar simpul dalam satu kolom (px)', en: 'Space between nodes of a column (px)' }, 'number', '12'],
+          ['nodeAlign', { id: 'justify: simpul akhir berjajar di kolom terakhir; left: setiap simpul sekiri mungkin', en: 'justify: end nodes line up in the last column; left: every node as far left as it can' }, "'justify' | 'left'", "'justify'"],
+          ...CHART_COMMON.filter((row) => row[0] !== 'legend').map((row) => (row[0] === 'height' ? [row[0], row[1], row[2], '360'] : row)),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'scurve',
+    group: 'dataDisplay',
+    title: 'SCurve',
+    description: {
+      id: 'Kurva S: jumlah kumulatif rencana dibandingkan jumlah kumulatif realisasi dari waktu ke waktu, sebagai persen dari keseluruhan pekerjaan, mis. progres proyek atau penyerapan anggaran. Garis hari ini dan ringkasan di atas grafik menunjukkan seberapa cepat atau terlambat. sCurveFromTasks() membuat datanya dari task Gantt.',
+      en: 'An S-curve: the running total of the plan against the running total of the actual over time, as a share of the whole job, e.g. project progress or budget spent. A today line and the summary above the chart tell how far ahead or behind. sCurveFromTasks() makes the data from Gantt tasks.',
+    },
+    api: [
+      {
+        name: 'SCurve',
+        props: [
+          ['data', { id: 'Baris per periode, berurutan: rencana dan realisasi periode itu (atau total berjalan dengan cumulative)', en: 'Rows in period order: the plan and the actual of each period (or running totals with cumulative)' }, 'object[]', '[]'],
+          ['xField', { id: 'Field periode (sumbu x)', en: 'Field of the period (x axis)' }, 'string', "'period'"],
+          ['planField', { id: 'Field rencana', en: 'Field of the plan' }, 'string', "'plan'"],
+          ['actualField', { id: 'Field realisasi; kosongkan untuk periode yang belum berjalan', en: 'Field of the actual; leave it empty for the periods still to come' }, 'string', "'actual'"],
+          ['cumulative', { id: 'Nilainya sudah berupa total berjalan', en: 'The values are already running totals' }, 'boolean', 'false'],
+          ['total', { id: '100% kurva, mis. nilai kontrak atau anggaran', en: '100% of the curve, e.g. the contract value or budget' }, 'number', { id: 'total akhir rencana', en: "the plan's end total" }],
+          ['unit', { id: 'Sumbu tegak: persen dari total atau nominal', en: 'Vertical axis: share of the total or the amounts' }, "'percent' | 'value'", "'percent'"],
+          ['today', { id: 'Periode garis hari ini, atau false', en: 'Period of the today line, or false' }, 'string | false', { id: 'periode terakhir yang ada realisasinya', en: 'the last period with an actual' }],
+          ['tolerance', { id: 'Selisih sekecil ini (0.01 = 1%) masih dianggap sesuai rencana', en: 'A gap this small (0.01 = 1%) still counts as on track' }, 'number', '0.01'],
+          ['summary', { id: 'Baris ringkasan di atas grafik: realisasi, rencana, dan status', en: 'Summary line above the chart: actual, plan and status' }, 'boolean', 'true'],
+          ['locale', { id: 'Teks: plan, actual, today, gap, ahead(gap), behind(gap), onTrack', en: 'Texts: plan, actual, today, gap, ahead(gap), behind(gap), onTrack' }, 'object', '-'],
+          ...CHART_COMMON.map((row) => (row[0] === 'height' ? [row[0], row[1], row[2], '320'] : row[0] === 'color' ? [row[0], { id: 'Warna [rencana, realisasi]; satu warna = warna realisasi', en: 'Colors [plan, actual]; one color = the actual color' }, row[2], '-'] : row)),
+        ],
+      },
+      {
+        name: 'sCurveFromTasks(tasks, options)',
+        props: [
+          ['tasks', { id: 'Task Gantt (start, end, progress) dengan weight opsional: bagian dari keseluruhan pekerjaan (biaya, jam kerja). Bawaannya lama hari; milestone dihitung hanya bila ada weight', en: "Gantt tasks (start, end, progress) with an optional weight: share of the whole job (cost, man-hours). By default the task's length in days; milestones count only with a weight" }, 'SCurveTask[]', '-'],
+          ['options.step', { id: 'Panjang satu periode', en: 'Length of a period' }, "'day' | 'week' | 'month'", "'week'"],
+          ['options.today', { id: 'Hari progres diukur; tidak ada realisasi setelah periodenya', en: 'The day the progress was measured; no actual after its period' }, "Date | 'YYYY-MM-DD'", { id: 'hari ini', en: 'today' }],
+          ['options.label', { id: 'Teks periode dari hari pertamanya', en: 'Text of a period from its first day' }, '(start: Date) => string', "'YYYY-MM-DD'"],
+          ['return', { id: 'Baris { period, start, plan, actual } per periode, siap untuk SCurve. Realisasi sebelum hari ini adalah perkiraan (progress task hanya diketahui sekarang); titik terakhir tepat', en: 'Rows { period, start, plan, actual } per period, ready for SCurve. The actual before today is an estimate (tasks only hold their progress now); the last point is exact' }, 'SCurveTaskRow[]', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'scurveschedule',
+    group: 'dataDisplay',
+    title: 'SCurveSchedule',
+    description: {
+      id: 'Time schedule dengan kurva S, format laporan proyek konstruksi: tabel uraian pekerjaan bertingkat dengan bobot dan durasi, bobot per minggu atau per bulan, kurva S rencana dan realisasi digambar di atas tabel, serta baris bobot, kumulatif, dan deviasi di bawahnya. Minggu libur dikosongkan, kolom kiri tetap di tempat saat digeser ke samping, bisa dicetak, dan bisa diunduh ke Excel.',
+      en: 'A time schedule with an S-curve, the format of construction project reports: a table of nested work items with weight and duration, the weight per week or month, the planned and actual S-curves drawn over the table, and the weight, cumulative and deviation rows below. Holiday weeks stay empty, the left columns stay in place while scrolling sideways, and it prints and downloads to Excel.',
+    },
+    api: [
+      {
+        name: 'SCurveSchedule',
+        props: [
+          ['items', { id: 'Uraian pekerjaan: { name, weight atau value, start, end }, atau judul kelompok { name, children }', en: 'Work items: { name, weight or value, start, end }, or group headings { name, children }' }, 'ScheduleItem[]', '[]'],
+          ['start', { id: 'Hari pertama; minggu dihitung mulai hari ini', en: 'First day; the weeks start on it' }, "Date | 'YYYY-MM-DD'", { id: 'start paling awal', en: 'the earliest item start' }],
+          ['end', { id: 'Hari terakhir', en: 'Last day' }, "Date | 'YYYY-MM-DD'", { id: 'end paling akhir', en: 'the latest item end' }],
+          ['step', { id: 'Panjang satu kolom periode', en: 'Length of a period column' }, "'week' | 'month'", "'week'"],
+          ['holidays', { id: 'Periode tanpa pekerjaan (mis. libur Lebaran): kolomnya kuning dengan labelnya, tidak ada rencana di sana, dan kurvanya datar', en: 'Periods without work (e.g. a long holiday): the column turns yellow with its label, no plan falls there and the curve stays flat' }, 'ScheduleHoliday[]', '[]'],
+          ['actual', { id: 'Bobot realisasi (%) per periode dari laporan mingguan; periode yang belum berjalan tidak diisi', en: 'Actual weight (%) per period from the weekly reports; leave out the periods still to come' }, '(number | null)[]', '[]'],
+          ['today', { id: 'Garis tanggal laporan', en: 'A line at the report date' }, "Date | 'YYYY-MM-DD'", '-'],
+          ['title', { id: 'Judul di atas tabel', en: 'Title above the table' }, 'ReactNode', '-'],
+          ['precision', { id: 'Jumlah desimal bobot', en: 'Decimals of the weights' }, 'number', '3'],
+          ['columnWidth', { id: 'Lebar satu kolom periode (px)', en: 'Width of a period column (px)' }, 'number', '56'],
+          ['nameWidth', { id: 'Lebar kolom uraian pekerjaan (px)', en: 'Width of the work item column (px)' }, 'number', '260'],
+          ['valueFormatter', { id: 'Format kolom Nilai (kolom ini tampil bila item punya value)', en: 'Format of the Value column (it shows when items have a value)' }, '(value: number) => ReactNode', '-'],
+          ['curve', { id: 'Gambar kurva S di atas tabel', en: 'Draw the S-curve over the table' }, 'boolean', 'true'],
+          ['maxHeight', { id: 'Tinggi area gulir; kepala tabel tetap terlihat. Saat dicetak semua baris ikut', en: 'Height of the scroll area; the header stays in view. Printing shows every row' }, 'number | string', '-'],
+          [
+            'exportable',
+            {
+              id: 'Tombol Unduh Excel. File-nya berisi judul, tabel berwarna (rencana biru, realisasi oranye, libur kuning, deviasi menurut level), total dan kumulatif sebagai rumus (ikut berubah bila angkanya diubah di Excel), ringkasan di bawah tabel, kepala dan kolom kiri yang dibekukan, serta siap cetak A3 mendatar. Gambar kurvanya tidak ikut. title / subtitle mengganti dua baris teratas',
+              en: 'A Download Excel button. The file has the title, the colored table (plan blue, actual orange, holidays yellow, deviation by level), totals and running totals as formulas (they follow edits made in the spreadsheet), the summary below the table, frozen header and left columns, and prints on A3 landscape. The curve drawing is not in the file. title / subtitle replace the top two lines',
+            },
+            'boolean | { fileName?, title?, subtitle? }',
+            'false',
+          ],
+          [
+            'fit',
+            {
+              id: 'Perkecil seluruh jadwal (tabel dan kurva) supaya muat selebar wadahnya, sebagai ganti menggulir; mis. di lembar A3 PrintLayout atau kartu dashboard',
+              en: 'Scale the whole schedule (table and curve) down to the width of its container instead of scrolling, e.g. on an A3 sheet in PrintLayout or a dashboard card',
+            },
+            'boolean',
+            'false',
+          ],
+          [
+            'editable',
+            {
+              id: 'Ubah jadwal langsung di tabel: klik sel periode suatu pekerjaan (atau sel Progres-nya, juga dengan keyboard) untuk dialog berisi bobot, periode mulai dan selesai, serta progresnya di akhir suatu periode; geser sel birunya untuk memindah pekerjaan, atau tarik ujungnya untuk mengubah tanggal mulai / selesai. Pekerjaan dengan plan sendiri tidak bisa digeser. Tanpa onItemsChange perubahan hanya tersimpan di dalam komponen',
+              en: "Edit the schedule in the table: click an item's period cell (or its Progress cell, also with the keyboard) for a dialog with its weight, start and end period, and its progress at the end of a period; drag its blue cells to move the work, or their ends to change the start / end date. Items with their own plan cannot be dragged. Without onItemsChange the changes stay inside the component",
+            },
+            'boolean',
+            'false',
+          ],
+          ['onItemsChange', { id: 'Dipanggil dengan items yang sudah diubah setelah tiap perubahan (berikan kembali sebagai items untuk menyimpannya)', en: 'Called with the changed items after each edit (pass them back as items to keep them)' }, '(items: ScheduleItem[]) => void', '-'],
+          [
+            'expandedRowKeys',
+            {
+              id: 'Kunci kategori yang terbuka (dikendalikan). Klik nama kategori untuk menutup / membukanya; kategori tertutup menampilkan jumlah bobot pekerjaannya per periode. Kuncinya ScheduleItem.key atau posisinya, mis. "1" atau "3.2". Satu tombol ikon di atas tabel menutup semua kategori (atau membuka semuanya bila semua tertutup)',
+              en: 'Keys of the open groups (controlled). Click a group name to close / open it; a closed group shows the sum of its items per period. Keys are ScheduleItem.key or the position, e.g. "1" or "3.2". One icon button above the table closes every group (or opens them all when all are closed)',
+            },
+            'string[]',
+            '-',
+          ],
+          ['defaultExpandedRowKeys', { id: 'Kategori yang terbuka di awal', en: 'Groups open at first' }, 'string[]', { id: 'semua kategori', en: 'every group' }],
+          ['onExpandedRowsChange', { id: 'Dipanggil dengan kunci kategori yang terbuka saat kategori dibuka atau ditutup', en: 'Called with the open group keys when a group opens or closes' }, '(keys: string[]) => void', '-'],
+          [
+            'deviationAlert',
+            {
+              id: 'Kapan deviasi menjadi Waspada atau Kritis: batas { warning, critical } (poin persen terlambat), fungsi (deviasi, rencana) => level, atau false tanpa warna. Bawaannya aturan kontrak kritis: terlambat lebih dari 10% saat rencana sampai 70%, atau lebih dari 5% sesudahnya, adalah Kritis; separuh batas itu Waspada. Warnanya tampil di baris deviasi, ringkasan, dan kolom Progres',
+              en: 'When a deviation turns Watch or Critical: { warning, critical } limits (percentage points behind), a function (deviation, plan) => level, or false for no colors. By default the critical-contract rule: behind by more than 10% while the plan is at most 70%, or more than 5% after that, is Critical; half of that is Watch. The colors show in the deviation row, the summary and the Progress column',
+            },
+            "{ warning?, critical? } | ((deviation, plan) => 'ok' | 'warning' | 'critical') | false",
+            { id: 'aturan kontrak kritis', en: 'the critical-contract rule' },
+          ],
+          [
+            'baseline',
+            {
+              id: 'Rencana sebelumnya sebagai pembanding, mis. rencana kontrak sebelum addendum: item-nya (bentuk ScheduleItem) atau bobot per periode. Tampil sebagai garis samar dan baris kumulatifnya; deviasi tetap dihitung terhadap rencana sekarang',
+              en: 'An earlier plan to compare with, e.g. the contract plan before an addendum: its items (ScheduleItem shape) or its weight per period. It shows as a faint line and a row of its running total; the deviation stays against the current plan',
+            },
+            'ScheduleItem[] | (number | null)[]',
+            '-',
+          ],
+          [
+            'milestones',
+            {
+              id: 'Termin pembayaran atau milestone: { label, value } = garis datar di skala kurva (mis. Termin 1 di 30%, dengan ✓ bila realisasinya sudah sampai dan bulatan di titik rencananya), { label, date } = garis tegak di hari itu',
+              en: 'Payment stages or milestones: { label, value } = a level line on the curve scale (e.g. Termin 1 at 30%, with ✓ once the actual gets there and a ring where the plan does), { label, date } = an upright line on that day',
+            },
+            '{ label, value?, date? }[]',
+            '-',
+          ],
+          [
+            'actualCost',
+            {
+              id: 'Biaya yang sudah keluar per periode. Menambah baris nilai uang di ringkasan: nilai rencana, nilai hasil, biaya aktual, SPI (kinerja waktu), CPI (kinerja biaya; di bawah 1 = boros), dan perkiraan biaya akhir. Tanpa actualCost hanya nilai rencana, nilai hasil, dan SPI',
+              en: 'Money spent per period. Adds the earned value line to the summary: planned and earned value, actual cost, SPI (schedule performance), CPI (cost performance; below 1 = over spending) and the estimate at completion. Without actualCost only the planned and earned value and SPI',
+            },
+            '(number | null)[]',
+            '-',
+          ],
+          ['budget', { id: 'Nilai seluruh pekerjaan untuk nilai uang', en: "The whole job's amount for the earned value" }, 'number', { id: 'total value item', en: "the items' total value" }],
+          [
+            'forecast',
+            {
+              id: 'Prakiraan dengan laju sekarang: garis putus-putus yang mengikuti bentuk rencana sampai selesai, dan tanggal perkiraan selesai (terlambat / lebih cepat) di ringkasan',
+              en: 'A forecast at the current pace: a dashed line along the shape of the plan up to the end, and the expected finish date (late / early) in the summary',
+            },
+            'boolean',
+            'true',
+          ],
+          [
+            'locale',
+            { id: 'Teks komponen ini; bisa juga diatur untuk semua lewat ConfigProvider', en: "This component's texts; can also be set for all of them through ConfigProvider" },
+            '{ no, name, weight, value, duration, durationUnit, period(n), planPerPeriod, planCumulative, actualPerPeriod, actualCumulative, deviation, plan, actual, today, export, sheet, expandAll, collapseAll, progress, level: { ok, warning, critical }, forecast, finish(date), late(amount), early(amount), baseline, baselineCumulative, weightTotal(total), plannedValue, earnedValue, actualCost, spiHint, cpiHint, estimate, overBudget, underBudget, edit(name), startPeriod, endPeriod, progressAt, save, cancel, editHint }',
+            '-',
+          ],
+          ...custom('s-curve-schedule', ['bar', 'scroll', 'table', 'head', 'row', 'cell', 'foot', 'curve', 'tooltip']),
+        ],
+      },
+      {
+        name: 'ScheduleItem',
+        props: [
+          ['name', { id: 'Uraian pekerjaan', en: 'Work description' }, 'string', '-'],
+          ['code', { id: 'Nomor di kolom No', en: 'Number in the No column' }, 'string', { id: 'I, II… / A, B… / 1, 2… / a, b… menurut tingkat', en: 'I, II… / A, B… / 1, 2… / a, b… by level' }],
+          ['weight', { id: 'Bobot, % dari seluruh proyek', en: 'Weight, % of the whole project' }, 'number', { id: 'dari value, atau jumlah sel plan', en: 'from value, else the sum of its plan cells' }],
+          ['value', { id: 'Nilai (mis. Rupiah dari RAB); bila item punya value, bobot = value / total value', en: 'Amount (e.g. from the cost estimate); with values, weight = value / total value' }, 'number', '-'],
+          ['start / end', { id: 'Hari pertama dan terakhir (termasuk); bobotnya dibagi rata ke periode kerja di antaranya', en: 'First and last day (inclusive); the weight spreads evenly over the working periods between them' }, "Date | 'YYYY-MM-DD'", '-'],
+          ['plan', { id: 'Bobot sendiri per periode (indeks 0 = periode pertama), mis. disalin dari spreadsheet, sebagai ganti pembagian rata', en: 'Own weight per period (index 0 = the first period), e.g. copied from a spreadsheet, instead of spreading it evenly' }, '(number | null)[]', '-'],
+          [
+            'progress',
+            {
+              id: '% pekerjaan ini yang sudah selesai (0–100, kumulatif) di akhir tiap periode dari laporan mingguan, mis. [0, 20, 45]. Realisasi proyek lalu dihitung dari bobot × progres (kecuali actual diisi), dan tampil kolom Progres serta sel realisasi oranye di bawah sel rencana. Periode setelah angka terakhirnya memakai angka itu',
+              en: '% of this item done (0–100, running total) at the end of each period from the weekly reports, e.g. [0, 20, 45]. The project actual then comes from weight × progress (unless actual is set), and a Progress column and orange actual cells under the planned ones show. Periods after its last number keep it',
+            },
+            '(number | null)[]',
+            '-',
+          ],
+          ['children', { id: 'Sub-pekerjaan; bobot dan nilai kelompok adalah jumlahnya', en: "Sub-items; the group's weight and value are their sum" }, 'ScheduleItem[]', '-'],
+          ['key', { id: 'Kunci unik', en: 'Unique key' }, 'string', { id: 'posisinya, mis. "1.2"', en: 'its position, e.g. "1.2"' }],
+        ],
+      },
+      {
+        name: 'ScheduleHoliday',
+        props: [
+          ['start / end', { id: 'Hari pertama dan terakhir libur; periode yang seluruhnya jatuh di sini menjadi kolom libur', en: 'First and last day of the holiday; periods wholly inside it become holiday columns' }, "Date | 'YYYY-MM-DD'", '-'],
+          ['label', { id: 'Teks tegak di kolom libur', en: 'Upright text in the holiday columns' }, 'string', '-'],
+        ],
+      },
+      {
+        name: 'scheduleLayout(items, options)',
+        props: [
+          ['items / options', { id: 'Sama dengan props items, start, end, step, holidays, actual', en: 'Same as the props items, start, end, step, holidays, actual' }, 'ScheduleItem[] / object', '-'],
+          ['return', { id: 'Angka yang digambar komponen: periods, rows (dengan cells, actualCells, progress, planProgress), planPerPeriod, planCumulative, actualPerPeriod, actualCumulative, deviation; berguna untuk laporan sendiri atau mengisi actual', en: 'The numbers the component draws: periods, rows (with cells, actualCells, progress, planProgress), planPerPeriod, planCumulative, actualPerPeriod, actualCumulative, deviation; handy for own reports or to fill actual' }, 'ScheduleLayout', '-'],
+        ],
+      },
+      {
+        name: 'scheduleForecast(layout) / deviationLevel(deviation, plan, rule?)',
+        props: [
+          [
+            'scheduleForecast',
+            {
+              id: 'Prakiraan dengan earned schedule dari hasil scheduleLayout: spi (laju realisasi dibanding rencana; di bawah 1 = lebih lambat), finish / finishDate (perkiraan selesai), plannedFinish / plannedFinishDate, delay (periode; di atas 0 = terlambat), values (kumulatif yang diperkirakan per periode). null sebelum ada realisasi',
+              en: 'Earned-schedule forecast from a scheduleLayout result: spi (actual pace against the plan; below 1 = slower), finish / finishDate (expected finish), plannedFinish / plannedFinishDate, delay (periods; above 0 = late), values (expected running total per period). null before any actual',
+            },
+            'ScheduleForecast | null',
+            '-',
+          ],
+          [
+            'deviationLevel',
+            { id: "Level satu deviasi: 'ok', 'warning', atau 'critical', dengan aturan seperti deviationAlert. criticalContractLevel adalah aturan bawaannya", en: "The level of one deviation: 'ok', 'warning' or 'critical', by a rule like deviationAlert. criticalContractLevel is the default rule" },
+            "'ok' | 'warning' | 'critical' | null",
+            '-',
+          ],
+        ],
+      },
+      {
+        name: 'scheduleEarnedValue / scheduleXlsxSheet / updateScheduleItem / …',
+        props: [
+          [
+            'baselineCumulative(layout, baseline, { step, holidays })',
+            { id: 'Kumulatif rencana lain (mis. kontrak sebelum addendum) di periode-periode layout, seperti prop baseline', en: "Another plan's running total (e.g. the contract before an addendum) over the layout's periods, like the baseline prop" },
+            '(number | null)[]',
+            '-',
+          ],
+          [
+            'milestoneReach(layout, value)',
+            { id: 'Kapan kurva rencana dan realisasi mencapai suatu persen: { plan, actual } dalam posisi periode (pecahan), null bila belum', en: 'When the planned and actual curves reach a percentage: { plan, actual } as period positions (fractions), null when not yet' },
+            '{ plan, actual }',
+            '-',
+          ],
+          [
+            'scheduleEarnedValue(layout, { actualCost, budget })',
+            { id: 'Nilai hasil seperti baris ringkasan actualCost: budget, planned, earned, cost, spi, cpi, estimate (perkiraan biaya akhir), variance', en: 'Earned value like the actualCost summary line: budget, planned, earned, cost, spi, cpi, estimate (cost at completion), variance' },
+            'ScheduleEarnedValue | null',
+            '-',
+          ],
+          [
+            'scheduleXlsxSheet(layout, options)',
+            { id: 'Lembar Excel berwarna seperti tombol Unduh (berikan ke writeXlsx); scheduleSheet adalah versi polosnya', en: 'The styled spreadsheet sheet of the Download button (pass it to writeXlsx); scheduleSheet is the plain one' },
+            'XlsxSheet',
+            '-',
+          ],
+          [
+            'updateScheduleItem(items, key, change)',
+            { id: 'Salinan items dengan satu pekerjaan (menurut key atau posisinya, mis. "3.2") diganti hasil change(item); yang lain tetap objek yang sama', en: 'A copy of items with one item (by key or position, e.g. "3.2") replaced by change(item); the rest stay the same objects' },
+            'ScheduleItem[]',
+            '-',
+          ],
+          [
+            'setProgressAt(progress, index, percent)',
+            { id: 'Salinan progress dengan persen di satu periode (null menghapusnya)', en: 'A copy of progress with the percentage at one period (null removes it)' },
+            '(number | null)[]',
+            '-',
+          ],
+          [
+            'shiftScheduleDate(date, periods, step)',
+            { id: 'Tanggal yang digeser sejumlah minggu / bulan, seperti saat sel biru digeser', en: 'A date moved by a number of weeks / months, as when the blue cells are dragged' },
+            'string',
+            '-',
+          ],
+        ],
+      },
+    ],
+  },
+  {
     id: 'pie',
     group: 'dataDisplay',
     title: 'Pie',
@@ -1734,7 +2105,7 @@ const entries = [
             '-',
           ],
           ['aria-label', { id: 'Nama tabel untuk pembaca layar', en: 'Table name for screen readers' }, 'string', '-'],
-          ...custom('table', ['title', 'toolbar', 'container', 'scroll', 'table', 'thead', 'header-row', 'header-cell', 'filter-row', 'filter-cell', 'sorter', 'filter', 'tbody', 'row', 'cell', 'selection', 'expand', 'expanded-row', 'expanded-cell', 'group-row', 'subtotal-row', 'empty', 'summary', 'footer', 'pagination', 'loading']),
+          ...custom('table', ['title', 'toolbar', 'selection-bar', 'container', 'scroll', 'table', 'thead', 'header-row', 'header-cell', 'filter-row', 'filter-cell', 'sorter', 'filter', 'tbody', 'row', 'cell', 'selection', 'expand', 'expanded-row', 'expanded-cell', 'group-row', 'subtotal-row', 'empty', 'summary', 'footer', 'pagination', 'loading']),
         ],
       },
       {
@@ -1827,6 +2198,18 @@ const entries = [
           ['defaultSelectedRowKeys', { id: 'Pilihan awal', en: 'Initial selection' }, 'key[]', '[]'],
           ['onChange', { id: 'Dipanggil saat pilihan berubah', en: 'Called when the selection changes' }, '(selectedRowKeys, selectedRows) => void', '-'],
           ['getCheckboxProps', { id: 'Mis. nonaktifkan baris tertentu', en: 'E.g. disable some rows' }, '(record) => { disabled? }', '-'],
+          [
+            'actions',
+            {
+              id: 'Aksi massal: selama ada baris terpilih, SelectionBar tampil dengan jumlahnya, "Pilih semua", dan "Batal". Tiap aksi { key, label, icon, danger, type, disabled, confirm, onClick(keys, rows) }; onClick yang mengembalikan Promise memberi spinner',
+              en: 'Bulk actions: while rows are selected a SelectionBar shows them with the count, "Select all" and "Clear". Each action { key, label, icon, danger, type, disabled, confirm, onClick(keys, rows) }; an onClick that returns a Promise shows a spinner',
+            },
+            'TableSelectionAction[]',
+            '-',
+          ],
+          ['barPlacement', { id: 'Posisi bilah: di atas tabel, atau melayang di bawah layar', en: 'Where the bar sits: above the table, or floating at the bottom of the screen' }, "'top' | 'bottom'", "'top'"],
+          ['selectAll', { id: '"Pilih semua N" di bilah memilih semua baris di semua halaman (baris yang checkbox-nya nonaktif tidak ikut)', en: '"Select all N" in the bar picks every row of every page (rows with a disabled checkbox stay out)' }, 'boolean', 'true'],
+          ['barExtra', { id: 'Isi tambahan di bilah, mis. total nominal baris terpilih', en: 'Extra content in the bar, e.g. the total amount of the selected rows' }, '(selectedRows) => ReactNode', '-'],
         ],
       },
       {
@@ -2145,9 +2528,24 @@ const entries = [
             '-',
           ],
           ['children', { id: 'Isi bebas di kanan sebelum actions, mis. kotak pencarian', en: 'Free content on the right before the actions, e.g. a search box' }, 'ReactNode', '-'],
+          [
+            'subHeader',
+            {
+              id: 'Baris kedua di bawah header untuk isi apa saja, mis. Breadcrumb, judul halaman, Tabs, atau filter; ikut menempel di atas bersama header saat halaman digulir. Baris utama tetap setinggi semula',
+              en: 'A second row under the header for anything, e.g. a Breadcrumb, the page title, Tabs or filters; it stays in view with the header while the page scrolls. The main row keeps its height',
+            },
+            'ReactNode',
+            '-',
+          ],
           ['menuItemRender', { id: 'Isi tiap link menuItems; link dan kliknya tetap berjalan', en: 'Content of each menuItems link; the link and its click keep working' }, '(item: { key: string; label: ReactNode }, info: { active: boolean }) => ReactNode', '-'],
           ['locale', { id: 'Teks komponen ini; bisa juga diatur untuk semua lewat ConfigProvider', en: "This component's texts; can also be set for all of them through ConfigProvider" }, '{ toggleSidebar, toggleFullscreen }', '-'],
-          ...custom('app-header', ['toggle', 'menu', 'menu-item', 'actions', 'action', 'user']),
+          ...custom('app-header', ['bar', 'toggle', 'menu', 'menu-item', 'actions', 'action', 'user', 'sub']),
+          [
+            '(parts)',
+            { id: 'bar dan sub hanya ada bila subHeader diisi: bar = baris utama, sub = baris kedua', en: 'bar and sub exist only with a subHeader: bar = the main row, sub = the second row' },
+            '-',
+            '-',
+          ],
         ],
       },
       {
@@ -3141,6 +3539,336 @@ const entries = [
       {
         name: 'Grid.useBreakpoint()',
         props: [['(return)', { id: 'Breakpoint yang aktif untuk lebar layar sekarang', en: 'Breakpoints active for the current screen width' }, '{ xs, sm, md, lg, xl, xxl }: boolean', '-']],
+      },
+    ],
+  },
+  {
+    id: 'divider',
+    group: 'layout',
+    title: 'Divider',
+    description: {
+      id: 'Garis pemisah antar bagian halaman atau form, boleh dengan judul di tengah atau di tepi, atau garis tegak pendek di antara item sebaris (mis. tautan di toolbar).',
+      en: 'A line between sections of a page or a form, optionally with a title in the middle or at an edge, or a short vertical line between inline items (e.g. links in a toolbar).',
+    },
+    api: [
+      {
+        name: 'Divider',
+        props: [
+          ['type', { id: 'Arah garis: horizontal di antara bagian, vertical di antara item sebaris', en: 'Line direction: horizontal between sections, vertical between inline items' }, "'horizontal' | 'vertical'", "'horizontal'"],
+          ['vertical', { id: 'Singkatan untuk type="vertical"', en: 'Shorthand for type="vertical"' }, 'boolean', 'false'],
+          [
+            'orientation',
+            { id: "Arah garis ('horizontal' | 'vertical', sama dengan type) atau posisi judul ('left' | 'right' | 'center', sama dengan titlePlacement)", en: "Line direction ('horizontal' | 'vertical', same as type) or title position ('left' | 'right' | 'center', same as titlePlacement)" },
+            "'horizontal' | 'vertical' | 'left' | 'right' | 'center'",
+            '-',
+          ],
+          ['titlePlacement', { id: 'Posisi judul di garis; left / start dan right / end mengikuti arah halaman', en: 'Where the title sits on the line; left / start and right / end follow the page direction' }, "'start' | 'center' | 'end' | 'left' | 'right'", "'center'"],
+          ['orientationMargin', { id: 'Jarak judul dari tepi saat di start / end (angka = px); 0 = rata tepi', en: 'Distance of the title from the edge at start / end (number = px); 0 = flush' }, 'number | string', '5%'],
+          ['variant', { id: 'Gaya garis', en: 'Line style' }, "'solid' | 'dashed' | 'dotted'", "'solid'"],
+          ['dashed', { id: 'Garis putus-putus (sama dengan variant="dashed")', en: 'Dashed line (same as variant="dashed")' }, 'boolean', 'false'],
+          ['plain', { id: 'Judul biasa: tebal normal dan ukuran teks isi, bukan seperti subjudul', en: 'Plain title: normal weight and body text size, not heading-like' }, 'boolean', 'false'],
+          ['size', { id: 'Jarak atas-bawah garis horizontal: small 8px, middle 16px, large 24px', en: 'Space above and below a horizontal line: small 8px, middle 16px, large 24px' }, "'small' | 'middle' | 'large'", "'large'"],
+          ['children', { id: 'Judul di garis (hanya horizontal)', en: 'Title in the line (horizontal only)' }, 'ReactNode', '-'],
+          ...custom('divider', ['rail', 'content']),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'flex',
+    group: 'layout',
+    title: 'Flex',
+    description: {
+      id: 'Kotak flex untuk menyusun baris atau kolom dengan jarak: toolbar, judul dengan tombol aksi, deretan tombol form, kartu berdampingan. Berbeda dengan Space, Flex tidak membungkus tiap item dengan kotak sendiri.',
+      en: 'A flex box for a row or a column of items with a gap: toolbars, a title with action buttons, form buttons, cards side by side. Unlike Space, Flex does not wrap each item in its own box.',
+    },
+    api: [
+      {
+        name: 'Flex',
+        props: [
+          ['vertical', { id: 'Susun dari atas ke bawah (flex-direction: column)', en: 'Stack from top to bottom (flex-direction: column)' }, 'boolean', 'false'],
+          ['orientation', { id: "Sama dengan vertical bila 'vertical'", en: "Same as vertical when 'vertical'" }, "'horizontal' | 'vertical'", "'horizontal'"],
+          ['wrap', { id: 'Turun baris bila penuh: true atau nilai flex-wrap', en: 'Wrap onto the next line: true or a flex-wrap value' }, "boolean | 'wrap' | 'nowrap' | 'wrap-reverse'", 'false'],
+          ['justify', { id: 'justify-content: flex-start, center, flex-end, space-between, space-around, space-evenly, ...', en: 'justify-content: flex-start, center, flex-end, space-between, space-around, space-evenly, ...' }, 'string', '-'],
+          ['align', { id: 'align-items: flex-start, center, flex-end, baseline, stretch, ...', en: 'align-items: flex-start, center, flex-end, baseline, stretch, ...' }, 'string', '-'],
+          ['flex', { id: 'Nilai flex kotak itu sendiri, mis. 1 atau "1 1 auto"', en: 'The flex value of the box itself, e.g. 1 or "1 1 auto"' }, 'string | number', '-'],
+          ['gap', { id: 'Jarak antar item: small 8px, middle 16px, large 24px, angka px, atau panjang CSS apa pun', en: 'Gap between items: small 8px, middle 16px, large 24px, a number of px or any CSS length' }, "'small' | 'middle' | 'large' | number | string", '-'],
+          ['component', { id: 'Elemen yang dirender, mis. "section" atau "ul"', en: 'The element to render, e.g. "section" or "ul"' }, 'React.ElementType', "'div'"],
+          ...custom('flex', []),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'typography',
+    group: 'dataDisplay',
+    title: 'Typography',
+    description: {
+      id: 'Gaya teks halaman: Title untuk judul h1 sampai h5, Text untuk teks sebaris, Paragraph untuk blok teks, Link untuk tautan. Semuanya bisa diberi warna sesuai arti (type), dekorasi (tebal, miring, garis bawah, coret, stabilo, kode, tombol keyboard), tombol salin, dan teks panjang yang dipotong dengan "…" lalu bisa dibuka.',
+      en: 'Text styles of a page: Title for h1 to h5 headings, Text for inline text, Paragraph for blocks of text, Link for links. Each can take a color by meaning (type), decorations (bold, italic, underline, strike-through, highlight, code, keyboard key), a copy button, and long text cut with "…" that can open.',
+    },
+    api: [
+      {
+        name: 'Typography.Text',
+        props: [
+          ...TYPO_COMMON,
+          ['ellipsis', { id: 'Potong jadi satu baris dengan "…"; { tooltip } menampilkan teks lengkap saat disorot', en: 'Cut to one line with "…"; { tooltip } shows the full text on hover' }, 'boolean | { tooltip }', 'false'],
+        ],
+      },
+      {
+        name: 'Typography.Paragraph',
+        props: [
+          ...TYPO_COMMON,
+          ['ellipsis', { id: 'Potong setelah beberapa baris dengan "…"; lihat tabel TypographyEllipsis', en: 'Cut after some lines with "…"; see the TypographyEllipsis table' }, 'boolean | TypographyEllipsis', 'false'],
+        ],
+      },
+      {
+        name: 'Typography.Title',
+        props: [
+          ['level', { id: 'Tingkat judul: h1 sampai h5', en: 'Heading level: h1 to h5' }, '1 | 2 | 3 | 4 | 5', '1'],
+          ...TYPO_COMMON,
+          ['ellipsis', { id: 'Potong setelah beberapa baris dengan "…"; lihat tabel TypographyEllipsis', en: 'Cut after some lines with "…"; see the TypographyEllipsis table' }, 'boolean | TypographyEllipsis', 'false'],
+        ],
+      },
+      {
+        name: 'Typography.Link',
+        props: [
+          ['href / target', { id: 'Alamat dan target tautan; target="_blank" otomatis diberi rel="noopener noreferrer"', en: 'Link address and target; target="_blank" gets rel="noopener noreferrer" automatically' }, 'string', '-'],
+          ...TYPO_COMMON.filter((r) => !['type', 'mark', 'code', 'keyboard'].includes(r[0])),
+          ['ellipsis', { id: 'Potong jadi satu baris dengan "…"', en: 'Cut to one line with "…"' }, 'boolean | { tooltip }', 'false'],
+        ],
+      },
+      {
+        name: 'TypographyCopyable',
+        props: [
+          ['text', { id: 'Teks yang disalin; boleh fungsi (juga async). Default: teks yang tampil', en: 'Text to copy; may be a function (async too). Default: the text shown' }, 'string | (() => string | Promise<string>)', '-'],
+          ['onCopy', { id: 'Dipanggil setelah berhasil menyalin', en: 'Called after copying' }, '(event) => void', '-'],
+          ['icon', { id: 'Ikon tombol: [sebelum, sesudah menyalin]', en: 'Button icons: [before, after copying]' }, '[ReactNode, ReactNode]', '-'],
+          ['tooltips', { id: 'Tooltip: [sebelum, sesudah menyalin]; false = tanpa tooltip', en: 'Tooltips: [before, after copying]; false = none' }, 'false | [ReactNode, ReactNode]', '["Salin", "Tersalin"]'],
+        ],
+      },
+      {
+        name: 'TypographyEllipsis',
+        props: [
+          ['rows', { id: 'Jumlah baris sebelum dipotong', en: 'Lines shown before the cut' }, 'number', '1'],
+          ['expandable', { id: 'Tombol "selengkapnya" membuka teks penuh; \'collapsible\' juga menambah tombol untuk menutupnya lagi', en: '"more" opens the full text; \'collapsible\' also adds a button to close it again' }, "boolean | 'collapsible'", 'false'],
+          ['expanded', { id: 'Teks sedang terbuka (dikontrol)', en: 'The text is open (controlled)' }, 'boolean', '-'],
+          ['symbol', { id: 'Isi tombol: elemen, atau fungsi dari status terbuka', en: 'Button content: a node, or a function of the open state' }, 'ReactNode | ((expanded) => ReactNode)', '"selengkapnya" / "lebih sedikit"'],
+          ['tooltip', { id: 'Teks lengkap di tooltip selama terpotong; true = isinya sendiri', en: 'Full text in a tooltip while cut; true = the content itself' }, 'boolean | ReactNode', '-'],
+          ['onExpand', { id: 'Dibuka atau ditutup lewat tombol', en: 'Opened or closed by the button' }, '(event, { expanded }) => void', '-'],
+          ['onEllipsis', { id: 'Teks mulai atau berhenti terpotong (mis. setelah ukuran berubah)', en: 'The text started or stopped being cut (e.g. after a resize)' }, '(ellipsis: boolean) => void', '-'],
+        ],
+      },
+      {
+        name: 'Typography',
+        props: [...custom('typography', [])],
+      },
+    ],
+  },
+  {
+    id: 'segmented',
+    group: 'dataEntry',
+    title: 'Segmented',
+    description: {
+      id: 'Deretan pilihan dalam satu jalur untuk berpindah tampilan atau periode (Daftar / Papan, Harian / Mingguan / Bulanan). Pilihan aktif duduk di atas penanda yang bergeser halus. Bekerja seperti radio: tombol panah memindah pilihan.',
+      en: 'A row of options in one track for switching between views or periods (List / Board, Daily / Weekly / Monthly). The chosen option sits on a thumb that slides smoothly. Works like a radio group: the arrow keys move the choice.',
+    },
+    api: [
+      {
+        name: 'Segmented',
+        props: [
+          ['options', { id: 'Pilihan: nilai biasa, atau objek { value, label, icon, disabled, title, className }', en: 'Options: plain values, or objects { value, label, icon, disabled, title, className }' }, '(string | number | SegmentedOptionType)[]', '-'],
+          ['value', { id: 'Nilai terpilih (dikontrol)', en: 'Chosen value (controlled)' }, 'string | number', '-'],
+          ['defaultValue', { id: 'Nilai terpilih di awal', en: 'Value chosen at first' }, 'string | number', { id: 'pilihan pertama', en: 'the first option' }],
+          ['onChange', { id: 'Pilihan lain dipilih', en: 'Another option was chosen' }, '(value) => void', '-'],
+          ['block', { id: 'Selebar wadahnya; pilihan berbagi lebar sama rata', en: 'Fill the width of the parent; options share it evenly' }, 'boolean', 'false'],
+          ['disabled', { id: 'Semua pilihan nonaktif', en: 'All options disabled' }, 'boolean', 'false'],
+          ['size', { id: 'Tinggi dan ukuran teks', en: 'Height and text size' }, "'small' | 'middle' | 'large'", "'middle'"],
+          ['vertical / orientation', { id: 'Pilihan disusun dari atas ke bawah', en: 'Options stacked from top to bottom' }, "boolean / 'horizontal' | 'vertical'", 'false'],
+          ['shape', { id: 'Sudut: default (sedikit membulat) atau round (pil)', en: 'Corners: default (slightly rounded) or round (pill)' }, "'default' | 'round'", "'default'"],
+          ['name', { id: 'Nama input radio (untuk form biasa)', en: 'Name of the radio inputs (for a native form)' }, 'string', { id: 'nama unik', en: 'a unique name' }],
+          ...custom('segmented', ['item', 'label', 'icon', 'thumb']),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'list',
+    group: 'dataDisplay',
+    title: 'List',
+    description: {
+      id: 'Daftar item sederhana: orang, file, notifikasi, dokumen terakhir. Tiap item berisi avatar, judul, deskripsi, aksi, dan isi tambahan. Lebih ringan daripada Table bila baris tidak butuh kolom; grid menyusun item sebagai kartu.',
+      en: 'A simple list of items: people, files, notifications, recent documents. Each item holds an avatar, a title, a description, actions and an extra. Lighter than a Table when the rows need no columns; grid lays the items out as cards.',
+    },
+    api: [
+      {
+        name: 'List',
+        props: [
+          ['dataSource', { id: 'Data item', en: 'The items' }, 'T[]', '-'],
+          ['renderItem', { id: 'Menggambar satu item, biasanya <List.Item>', en: 'Draws one item, usually a <List.Item>' }, '(item, index) => ReactNode', '-'],
+          ['rowKey', { id: 'Kunci item: nama field atau fungsi', en: 'Key of an item: a field name or a function' }, 'string | (item) => Key', "'key'"],
+          ['header / footer', { id: 'Pita di atas / di bawah item', en: 'Band above / below the items' }, 'ReactNode', '-'],
+          ['bordered', { id: 'Bingkai di sekeliling daftar', en: 'Border around the list' }, 'boolean', 'false'],
+          ['split', { id: 'Garis di antara item', en: 'Lines between items' }, 'boolean', 'true'],
+          ['size', { id: 'Kerapatan item', en: 'Item spacing' }, "'small' | 'default' | 'large'", "'default'"],
+          ['itemLayout', { id: 'horizontal: aksi di kanan; vertical: aksi di bawah isi dan ruang untuk extra besar (gambar)', en: 'horizontal: actions on the right; vertical: actions under the content and room for a large extra (a picture)' }, "'horizontal' | 'vertical'", "'horizontal'"],
+          ['grid', { id: 'Item sebagai grid kartu: { gutter, column, xs, sm, md, lg, xl, xxl }', en: 'Items as a grid of cards: { gutter, column, xs, sm, md, lg, xl, xxl }' }, 'ListGridConfig', '-'],
+          ['loading', { id: 'Memuat: spinner di atas item (true atau props Spin)', en: 'Loading: a spinner over the items (true or Spin props)' }, 'boolean | SpinProps', 'false'],
+          ['pagination', { id: 'Paging: props Pagination plus position (top | bottom | both), atau false. Dengan total, data dianggap satu halaman dari server dan tidak dipotong', en: 'Paging: Pagination props plus position (top | bottom | both), or false. With total the data is one server page and is not cut' }, 'false | ListPaginationConfig', 'false'],
+          ['loadMore', { id: 'Di bawah item, mis. tombol "Muat lagi"', en: 'Under the items, e.g. a "Load more" button' }, 'ReactNode', '-'],
+          ['locale', { id: 'Teks: emptyText berupa teks (tampil di Empty) atau elemen', en: 'Texts: emptyText as text (shown in an Empty) or any element' }, '{ emptyText }', '-'],
+          ['children', { id: 'Item yang ditulis langsung, tanpa dataSource', en: 'Items written by hand, without dataSource' }, 'ReactNode', '-'],
+          ...custom('list', ['header', 'items', 'footer', 'loadMore', 'pagination', 'empty']),
+        ],
+      },
+      {
+        name: 'List.Item',
+        props: [
+          ['actions', { id: 'Aksi: di ujung (horizontal) atau di bawah isi (vertical), dipisah garis', en: 'Actions: at the end (horizontal) or under the content (vertical), with a line between them' }, 'ReactNode[]', '-'],
+          ['extra', { id: 'Isi tambahan di ujung, mis. nominal atau status; di layout vertical, gambar di kanan', en: 'Extra content at the end, e.g. an amount or a status; in the vertical layout, a picture on the right' }, 'ReactNode', '-'],
+          ...custom('list-item', ['main', 'actions', 'action', 'extra']),
+        ],
+      },
+      {
+        name: 'List.Item.Meta',
+        props: [
+          ['avatar', { id: 'Gambar di kiri, biasanya Avatar', en: 'Picture on the left, usually an Avatar' }, 'ReactNode', '-'],
+          ['title', { id: 'Judul (tautan ke data, nama)', en: 'Title (a link to the record, a name)' }, 'ReactNode', '-'],
+          ['description', { id: 'Baris di bawah judul', en: 'Line(s) under the title' }, 'ReactNode', '-'],
+          ...custom('list-item-meta', ['avatar', 'content', 'title', 'description']),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'affix',
+    group: 'navigation',
+    title: 'Affix',
+    description: {
+      id: 'Menahan isinya tetap terlihat saat halaman digulir: toolbar atau tombol Simpan / Ajukan di form panjang tetap menempel di atas (offsetTop) atau bawah (offsetBottom) layar. Lebar isi dan tempat aslinya di halaman tetap, jadi tidak ada yang melompat.',
+      en: 'Keeps its content in view while the page scrolls: a toolbar or the Save / Submit buttons of a long form stay at the top (offsetTop) or bottom (offsetBottom) of the screen. The content keeps its width and its place in the page keeps its height, so nothing jumps.',
+    },
+    api: [
+      {
+        name: 'Affix',
+        props: [
+          ['offsetTop', { id: 'Menempel saat isi mencapai jarak ini (px) dari atas area gulir', en: 'Stick when the content reaches this distance (px) from the top of the scroll area' }, 'number', { id: '0 bila offsetBottom tidak diisi', en: '0 when offsetBottom is not set' }],
+          ['offsetBottom', { id: 'Menempel saat isi mencapai jarak ini (px) dari bawah area gulir', en: 'Stick when the content reaches this distance (px) from the bottom of the scroll area' }, 'number', '-'],
+          ['target', { id: 'Area gulir', en: 'The scroll area' }, '() => HTMLElement | Window | null', '() => window'],
+          ['onChange', { id: 'Isi mulai atau berhenti menempel', en: 'The content started or stopped sticking' }, '(affixed: boolean) => void', '-'],
+          ['zIndex', { id: 'Urutan tumpuk selama menempel', en: 'Stacking order while stuck' }, 'number', '10'],
+          ...custom('affix', ['affix']),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'selectionbar',
+    group: 'dataDisplay',
+    title: 'SelectionBar',
+    description: {
+      id: 'Bilah untuk bertindak atas banyak item terpilih sekaligus: jumlah yang dipilih dan tombol seperti Setujui, Ekspor, atau Hapus, plus "Pilih semua N" dan "Batal". Di atas daftar, atau melayang di bawah layar. Table menampilkannya sendiri lewat rowSelection.actions; pakai SelectionBar langsung untuk List, KanbanBoard, atau daftar buatan sendiri.',
+      en: 'A bar for acting on many selected items at once: the selected count and buttons such as Approve, Export or Delete, plus "Select all N" and "Clear". Above a list, or floating at the bottom of the screen. Table shows one by itself through rowSelection.actions; use SelectionBar directly for a List, a KanbanBoard or a list of your own.',
+    },
+    api: [
+      {
+        name: 'SelectionBar',
+        props: [
+          ['count', { id: 'Jumlah item terpilih; bilah tampil bila lebih dari 0', en: 'How many items are selected; the bar shows when above 0' }, 'number', '-'],
+          ['total', { id: 'Jumlah semua item; dengan onSelectAll muncul tombol "Pilih semua N" selama count < total', en: 'How many items there are in all; with onSelectAll a "Select all N" button shows while count < total' }, 'number', '-'],
+          ['actions', { id: 'Aksi untuk item terpilih: { key, label, icon, danger, type, disabled, confirm, onClick }. confirm meminta konfirmasi dulu; onClick yang mengembalikan Promise memberi spinner', en: 'Actions for the selected items: { key, label, icon, danger, type, disabled, confirm, onClick }. confirm asks first; an onClick that returns a Promise shows a spinner' }, 'SelectionBarAction[]', '-'],
+          ['onClear', { id: 'Mengosongkan pilihan (tombol "Batal", dan Esc di dalam bilah)', en: 'Clears the selection ("Clear" button, and Esc inside the bar)' }, '() => void', '-'],
+          ['onSelectAll', { id: 'Memilih semua item, termasuk di halaman lain', en: 'Selects every item, also on other pages' }, '() => void', '-'],
+          ['placement', { id: 'top: pita di atas daftar; bottom: melayang di bawah layar', en: 'top: a band above the list; bottom: floating at the bottom of the screen' }, "'top' | 'bottom'", "'top'"],
+          ['open', { id: 'Tampil atau tidak', en: 'Shown or hidden' }, 'boolean', 'count > 0'],
+          ['extra', { id: 'Isi di antara jumlah dan aksi, mis. total nominal', en: 'Content between the count and the actions, e.g. a total amount' }, 'ReactNode', '-'],
+          ['children', { id: 'Tombol sendiri setelah aksi', en: 'Own buttons after the actions' }, 'ReactNode', '-'],
+          ['locale', { id: 'Teks: selected(n), selectedOf(n, total), selectAll(total), clear, label', en: 'Texts: selected(n), selectedOf(n, total), selectAll(total), clear, label' }, 'object', '-'],
+          ...custom('selection-bar', ['count', 'actions', 'clear', 'selectAll']),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'documentviewer',
+    group: 'dataDisplay',
+    title: 'DocumentViewer',
+    description: {
+      id: 'Pratinjau lampiran (PDF, gambar, teks) langsung di halaman, mis. di samping form persetujuan, tanpa perlu mengunduh dulu. PDF dibuka dengan penampil bawaan browser; gambar bisa diperbesar, diperkecil, dan diputar; berkas lain menampilkan tombol unduh. Beberapa berkas mendapat deretan tab.',
+      en: "Previews attachments (PDF, pictures, text) inside the page, e.g. next to an approval form, without downloading them first. PDFs open in the browser's own viewer; pictures can be zoomed and rotated; other files show a download button. Several files get a strip of tabs.",
+    },
+    api: [
+      {
+        name: 'DocumentViewer',
+        props: [
+          ['files', { id: 'Berkas yang dipratinjau; lihat tabel DocumentViewerFile', en: 'The files to preview; see the DocumentViewerFile table' }, 'DocumentViewerFile[]', '[]'],
+          ['activeKey / defaultActiveKey', { id: 'Key berkas yang tampil (dikontrol) / tampil di awal', en: 'Key of the file shown (controlled) / shown at first' }, 'string', 'the first file'],
+          ['onChange', { id: 'Berkas lain dipilih', en: 'Another file is chosen' }, '(key, file) => void', '-'],
+          ['height', { id: 'Tinggi penampil', en: 'Height of the viewer' }, 'number | string', '480'],
+          ['bordered', { id: 'Pakai bingkai', en: 'A border around it' }, 'boolean', 'true'],
+          ['toolbar', { id: 'Tombol toolbar yang tampil: { download, open, fullscreen, zoom, rotate }; false menyembunyikan toolbar', en: 'Toolbar buttons to show: { download, open, fullscreen, zoom, rotate }; false hides the toolbar' }, 'boolean | object', 'true'],
+          ['extra', { id: 'Isi sendiri di ujung toolbar, mis. tombol Setujui', en: 'Own content at the end of the toolbar, e.g. an Approve button' }, 'ReactNode', '-'],
+          ['locale', { id: 'Teks tombol dan pesan, position(n, total)', en: 'Button and message texts, position(n, total)' }, 'object', '-'],
+          ...custom('document-viewer', ['toolbar', 'title', 'actions', 'tabs', 'tab', 'body', 'frame', 'image', 'fallback']),
+        ],
+      },
+      {
+        name: 'DocumentViewerFile',
+        props: [
+          ['url', { id: 'Alamat berkas: http(s), URL blob: dari URL.createObjectURL, atau URL data: untuk gambar / PDF. URL javascript: diblokir', en: 'Address of the file: http(s), a blob: URL from URL.createObjectURL, or a data: URL of a picture / PDF. javascript: URLs are blocked' }, 'string', '-'],
+          ['key', { id: 'Key unik', en: 'Unique key' }, 'string', 'url'],
+          ['name', { id: 'Nama di toolbar dan saat diunduh', en: 'Name in the toolbar and when downloaded' }, 'string', { id: 'bagian akhir url', en: 'last part of the url' }],
+          ['type', { id: "Cara pratinjau: 'pdf', 'image', 'text', 'other', atau tipe MIME", en: "How to preview it: 'pdf', 'image', 'text', 'other', or a MIME type" }, 'string', { id: 'dari nama / url', en: 'from the name / url' }],
+          ['size', { id: 'Ukuran dalam byte, tampil di samping nama', en: 'Size in bytes, shown next to the name' }, 'number', '-'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'commandpalette',
+    group: 'navigation',
+    title: 'CommandPalette',
+    description: {
+      id: 'Kotak pencarian perintah yang dibuka dengan Ctrl+K (Cmd+K di Mac) dari mana saja di aplikasi: pindah halaman, membuat dokumen, menjalankan aksi, atau mencari data berdasarkan nomor. Panah memilih, Enter membuka, Esc menutup; search menambah hasil dari server.',
+      en: 'A command search box opened with Ctrl+K (Cmd+K on a Mac) from anywhere in the app: go to a page, create a document, run an action, or find a record by number. Arrows pick, Enter opens, Esc closes; search adds results from the server.',
+    },
+    api: [
+      {
+        name: 'CommandPalette',
+        props: [
+          ['items', { id: 'Daftar perintah; lihat tabel CommandPaletteItem', en: 'The commands; see the CommandPaletteItem table' }, 'CommandPaletteItem[]', '-'],
+          ['open / defaultOpen', { id: 'Tampil (dikontrol) / tampil di awal', en: 'Shown (controlled) / shown at first' }, 'boolean', 'false'],
+          ['onOpenChange', { id: 'Dibuka atau ditutup (hotkey, Esc, klik di luar, perintah dipilih)', en: 'Opened or closed (hotkey, Esc, a click outside, a chosen command)' }, '(open) => void', '-'],
+          ['onSelect', { id: 'Sebuah perintah dipilih (setelah onSelect milik perintah itu)', en: 'A command was chosen (after its own onSelect)' }, '(item) => void', '-'],
+          ['hotkey', { id: 'Tombol pintas untuk membuka dan menutup dari mana saja; mod = Ctrl, atau Cmd di Mac; false = tanpa', en: 'Shortcut that opens and closes it from anywhere; mod = Ctrl, or Cmd on a Mac; false = none' }, 'string | false', "'mod+k'"],
+          ['search', { id: 'Hasil tambahan untuk teks yang diketik, mis. dokumen dari server; dipanggil 200 ms setelah berhenti mengetik', en: 'Extra results for the typed text, e.g. documents from the server; called 200 ms after typing stops' }, '(query) => CommandPaletteItem[] | Promise<CommandPaletteItem[]>', '-'],
+          ['limit', { id: 'Jumlah perintah terbanyak yang ditampilkan', en: 'Most commands listed at once' }, 'number', '50'],
+          ['closeOnSelect', { id: 'Tutup setelah perintah dipilih', en: 'Close after a command is chosen' }, 'boolean', 'true'],
+          ['width', { id: 'Lebar dialog (angka = px)', en: 'Width of the dialog (number = px)' }, 'number | string', '640'],
+          ['footer', { id: 'Petunjuk keyboard di bawah; false = tanpa; elemen = isi sendiri', en: 'Keyboard hints at the bottom; false = none; an element = your own' }, 'boolean | ReactNode', 'true'],
+          ['locale', { id: 'Teks: placeholder, label, emptyText, searching, navigate, choose, close, results(n)', en: 'Texts: placeholder, label, emptyText, searching, navigate, choose, close, results(n)' }, 'object', '-'],
+          ...custom('command-palette', ['mask', 'panel', 'search', 'input', 'list', 'group', 'groupTitle', 'item', 'icon', 'label', 'description', 'shortcut', 'empty', 'footer']),
+        ],
+      },
+      {
+        name: 'CommandPaletteItem',
+        props: [
+          ['key', { id: 'Kunci unik', en: 'Unique key' }, 'string', '-'],
+          ['label', { id: 'Teks yang tampil dan dicari', en: 'Text shown and searched' }, 'ReactNode', '-'],
+          ['text', { id: 'Teks pencarian bila label bukan teks biasa', en: 'Search text when the label is not plain text' }, 'string', '-'],
+          ['description', { id: 'Baris kedua, ikut dicari', en: 'Second line, also searched' }, 'ReactNode', '-'],
+          ['icon', { id: 'Ikon dalam kotak berwarna', en: 'Icon in a tinted tile' }, 'ReactNode', '-'],
+          ['group', { id: 'Judul kelompok', en: 'Group title' }, 'string', '-'],
+          ['keywords', { id: 'Kata tambahan untuk pencarian ("po" untuk Purchase Order)', en: 'Extra words that find it ("po" for Purchase Order)' }, 'string[]', '-'],
+          ['shortcut', { id: 'Tombol pintas yang ditampilkan, mis. "mod+shift+n"; hanya tampilan', en: 'Shortcut shown, e.g. "mod+shift+n"; display only' }, 'string', '-'],
+          ['disabled', { id: 'Tidak bisa dipilih', en: 'Cannot be chosen' }, 'boolean', 'false'],
+          ['href', { id: 'Halaman yang dibuka bila dipilih dan onSelect tidak ada', en: 'Page opened when chosen and onSelect is not given' }, 'string', '-'],
+          ['onSelect', { id: 'Dijalankan saat dipilih', en: 'Runs when chosen' }, '() => void', '-'],
+        ],
+      },
+      {
+        name: 'CommandPalette.shortcutKeys(shortcut)',
+        props: [['shortcutKeys', { id: 'Tombol untuk ditampilkan: "mod+k" → ["Ctrl", "K"] (["⌘", "K"] di Mac), mis. untuk petunjuk di tombol pemicu', en: 'Keys to display: "mod+k" → ["Ctrl", "K"] (["⌘", "K"] on a Mac), e.g. for a hint on the trigger button' }, '(shortcut: string) => string[]', '-']],
       },
     ],
   },
@@ -4594,7 +5322,7 @@ const entries = [
           ['title / number / meta', { id: 'Judul dan nomor dokumen, dan fakta di kanan kop', en: 'Document title and number, and facts on the right of the letterhead' }, 'ReactNode / ReactNode / { label, value }[]', '-'],
           ['signatures', { id: 'Kotak tanda tangan', en: 'Signature boxes' }, '{ role, name?, title?, date?, signature? }[]', '[]'],
           ['footer / footerNote', { id: 'Catatan di bawah lembar / teks pendek di margin kiri bawah setiap halaman cetak', en: 'Note at the bottom of the sheet / short text in the bottom left margin of every printed page' }, 'ReactNode / string', '-'],
-          ['size / orientation / margin', { id: 'Ukuran kertas, arah, dan tepi (di layar dan saat dicetak)', en: 'Paper size, orientation, and margin (on screen and printed)' }, "'A4' | 'A5' | 'Letter' | 'Legal' / 'portrait' | 'landscape' / string", "'A4' / 'portrait' / '14mm'"],
+          ['size / orientation / margin', { id: 'Ukuran kertas, arah, dan tepi (di layar dan saat dicetak)', en: 'Paper size, orientation, and margin (on screen and printed)' }, "'A3' | 'A4' | 'A5' | 'Letter' | 'Legal' / 'portrait' | 'landscape' / string", "'A4' / 'portrait' / '14mm'"],
           ['toolbar / toolbarExtra', { id: 'Tombol Cetak di atas lembar, dan isi tambahan di sampingnya', en: 'The Print button above the sheet, and extra content next to it' }, 'boolean / ReactNode', 'true / -'],
           ['onBeforePrint / onAfterPrint', { id: 'Sebelum / sesudah dialog cetak', en: 'Before / after the print dialog' }, '() => void', '-'],
           ['locale', { id: 'Teks: print, pageText(page, pages) → potongan teks, hint, signedBy, date', en: 'Texts: print, pageText(page, pages) → text parts, hint, signedBy, date' }, 'object', '-'],
@@ -6042,10 +6770,10 @@ export const pages = [
     'layout',
     { id: 'Grid & Spasi', en: 'Grid & Space' },
     {
-      id: 'Menyusun isi halaman: Row dan Col untuk grid 24 kolom yang responsif, Space untuk jarak antar elemen, Splitter untuk panel yang batasnya bisa diseret.',
-      en: 'Arranging page content: Row and Col for a responsive 24-column grid, Space for gaps between elements, Splitter for panels with draggable dividers.',
+      id: 'Menyusun isi halaman: Row dan Col untuk grid 24 kolom yang responsif, Space untuk jarak antar elemen, Flex untuk baris atau kolom flex dengan jarak, Divider untuk garis pemisah antar bagian, Splitter untuk panel yang batasnya bisa diseret.',
+      en: 'Arranging page content: Row and Col for a responsive 24-column grid, Space for gaps between elements, Flex for a flex row or column with a gap, Divider for a line between sections, Splitter for panels with draggable dividers.',
     },
-    ['grid', 'space', 'splitter']
+    ['grid', 'space', 'flex', 'divider', 'splitter']
   ),
   page(
     'background',
@@ -6063,10 +6791,10 @@ export const pages = [
     'navigation',
     { id: 'Tab & Menu', en: 'Tabs & Menus' },
     {
-      id: 'Tabs untuk membagi isi dalam satu halaman, Dropdown untuk daftar aksi dari sebuah tombol.',
-      en: 'Tabs to split content within a page, Dropdown for a list of actions from a button.',
+      id: 'Tabs untuk membagi isi dalam satu halaman, Dropdown untuk daftar aksi dari sebuah tombol, CommandPalette untuk mencari perintah dan halaman dengan Ctrl+K.',
+      en: 'Tabs to split content within a page, Dropdown for a list of actions from a button, CommandPalette for finding commands and pages with Ctrl+K.',
     },
-    ['tabs', 'dropdown'],
+    ['tabs', 'dropdown', 'commandpalette'],
     ['navigation', 'tabs-dropdown']
   ),
   page(
@@ -6082,9 +6810,12 @@ export const pages = [
   page(
     'anchor',
     'navigation',
-    'Anchor',
-    byId.anchor.description,
-    ['anchor']
+    'Anchor & Affix',
+    {
+      id: 'Anchor untuk tautan ke bagian-bagian halaman yang panjang, dengan penanda bagian yang sedang dibaca. Affix menahan toolbar atau tombol aksi tetap terlihat saat halaman digulir.',
+      en: 'Anchor for links to the sections of a long page, marking the section being read. Affix keeps a toolbar or action buttons in view while the page scrolls.',
+    },
+    ['anchor', 'affix']
   ),
 
   page(
@@ -6102,8 +6833,8 @@ export const pages = [
     'dataEntry',
     { id: 'Form', en: 'Form' },
     {
-      id: 'Form dengan validasi (Form, Form.Item, useForm), LineItems untuk baris barang PR/PO beserta totalnya, SchemaForm untuk form yang disusun dari schema JSON (form persetujuan baru cukup dikonfigurasi), Upload untuk melampirkan file, ImportWizard untuk mengimpor master data dari file Excel / CSV (petakan kolom, periksa, perbaiki, impor), dan Signature untuk tanda tangan digital.',
-      en: 'Forms with validation (Form, Form.Item, useForm), LineItems for purchase request / order lines with their totals, SchemaForm for forms built from a JSON schema (a new approval form is configured, not coded), Upload for attaching files, ImportWizard for importing master data from Excel / CSV files (map columns, review, fix, import), and Signature for a digital signature.',
+      id: 'Form dengan validasi (Form, Form.Item, useForm) dan draft otomatis yang tersimpan di browser, LineItems untuk baris barang PR/PO beserta totalnya, SchemaForm untuk form yang disusun dari schema JSON (form persetujuan baru cukup dikonfigurasi), Upload untuk melampirkan file, ImportWizard untuk mengimpor master data dari file Excel / CSV (petakan kolom, periksa, perbaiki, impor), dan Signature untuk tanda tangan digital.',
+      en: 'Forms with validation (Form, Form.Item, useForm) and an automatic draft kept in the browser, LineItems for purchase request / order lines with their totals, SchemaForm for forms built from a JSON schema (a new approval form is configured, not coded), Upload for attaching files, ImportWizard for importing master data from Excel / CSV files (map columns, review, fix, import), and Signature for a digital signature.',
     },
     ['form', 'schemaform', 'lineitems', 'upload', 'importwizard', 'signature']
   ),
@@ -6122,10 +6853,10 @@ export const pages = [
     'dataEntry',
     { id: 'Pilihan', en: 'Choices' },
     {
-      id: 'Komponen untuk memilih dari beberapa opsi: Select (dropdown), Checkbox, Radio, Switch, dan Rate untuk penilaian bintang.',
-      en: 'Components for choosing between options: Select (dropdown), Checkbox, Radio, Switch, and Rate for star ratings.',
+      id: 'Komponen untuk memilih dari beberapa opsi: Select (dropdown), Checkbox, Radio, Segmented untuk berpindah tampilan atau periode, Switch, dan Rate untuk penilaian bintang.',
+      en: 'Components for choosing between options: Select (dropdown), Checkbox, Radio, Segmented for switching between views or periods, Switch, and Rate for star ratings.',
     },
-    ['select', 'checkbox', 'radio', 'switch', 'rate']
+    ['select', 'checkbox', 'radio', 'segmented', 'switch', 'rate']
   ),
   page(
     'advanced-selection',
@@ -6143,10 +6874,10 @@ export const pages = [
     'dataDisplay',
     { id: 'Tabel & Papan', en: 'Table & Board' },
     {
-      id: 'Table untuk data berbaris: urut, filter, paging, grup dengan subtotal, pilihan kolom, ekspor CSV, dan cetak. FilterBar untuk pencarian dan chip filter di atas daftar. KanbanBoard untuk memantau status dengan kartu yang bisa diseret antar kolom. EditableGrid untuk mengisi banyak baris seperti di spreadsheet (salin-tempel dari Excel, isi ke bawah, undo). Tree untuk data bertingkat yang bisa dibuka-tutup, mis. struktur organisasi atau kategori material.',
-      en: 'Table for row data: sorting, filters, paging, groups with subtotals, a column chooser, CSV export, and print. FilterBar for search and filter chips above a list. KanbanBoard for following statuses with cards dragged between columns. EditableGrid for entering many rows like a spreadsheet (copy and paste from a spreadsheet, fill down, undo). Tree for nested data that opens and closes, e.g. an organization chart or material categories.',
+      id: 'Table untuk data berbaris: urut, filter, paging, grup dengan subtotal, pilihan kolom, ekspor CSV, dan cetak. SelectionBar untuk aksi massal atas baris terpilih. List untuk daftar sederhana tanpa kolom (orang, file, notifikasi) atau grid kartu. FilterBar untuk pencarian dan chip filter di atas daftar. KanbanBoard untuk memantau status dengan kartu yang bisa diseret antar kolom. EditableGrid untuk mengisi banyak baris seperti di spreadsheet (salin-tempel dari Excel, isi ke bawah, undo). Tree untuk data bertingkat yang bisa dibuka-tutup, mis. struktur organisasi atau kategori material.',
+      en: 'Table for row data: sorting, filters, paging, groups with subtotals, a column chooser, CSV export, and print. SelectionBar for bulk actions on the selected rows. List for a simple list with no columns (people, files, notifications) or a grid of cards. FilterBar for search and filter chips above a list. KanbanBoard for following statuses with cards dragged between columns. EditableGrid for entering many rows like a spreadsheet (copy and paste from a spreadsheet, fill down, undo). Tree for nested data that opens and closes, e.g. an organization chart or material categories.',
     },
-    ['table', 'editablegrid', 'filterbar', 'kanbanboard', 'tree']
+    ['table', 'selectionbar', 'list', 'editablegrid', 'filterbar', 'kanbanboard', 'tree']
   ),
   page(
     'card-statistic',
@@ -6163,10 +6894,10 @@ export const pages = [
     'dataDisplay',
     { id: 'Grafik', en: 'Charts' },
     {
-      id: 'Grafik tanpa library tambahan, digambar dengan SVG: Column dan Bar untuk perbandingan, Line dan Area untuk tren, DualAxes untuk dua ukuran yang berkaitan, Pie untuk komposisi, Radar untuk membandingkan beberapa ukuran sekaligus, Funnel untuk tahapan proses, Waterfall untuk perubahan dari nilai awal ke akhir, Gauge untuk satu nilai terhadap batasnya, Heatmap untuk pola dua kategori atau harian, Tiny untuk grafik mini di kotak Statistic. Warna mengikuti tema dan mode gelap; arahkan kursor atau pakai tombol panah untuk melihat nilainya.',
-      en: 'Charts with no extra library, drawn with SVG: Column and Bar for comparisons, Line and Area for trends, DualAxes for two related measures, Pie for composition, Radar for comparing several measures at once, Funnel for process stages, Waterfall for the steps from a start to an end amount, Gauge for one value against its limits, Heatmap for patterns over two categories or days, Tiny for small charts in Statistic tiles. Colors follow the theme and dark mode; hover or use the arrow keys to read the values.',
+      id: 'Grafik tanpa library tambahan, digambar dengan SVG: Column dan Bar untuk perbandingan, Line dan Area untuk tren, SCurve (kurva S) untuk progres rencana dibanding realisasi, SCurveSchedule untuk time schedule proyek dengan kurva S di atas tabelnya, DualAxes untuk dua ukuran yang berkaitan, Scatter untuk hubungan dua nilai, Pie untuk komposisi, Treemap untuk banyak bagian dari satu keseluruhan, Radar untuk membandingkan beberapa ukuran sekaligus, Funnel untuk tahapan proses, Sankey untuk aliran antar tahap, Waterfall untuk perubahan dari nilai awal ke akhir, Gauge untuk satu nilai terhadap batasnya, Heatmap untuk pola dua kategori atau harian, Tiny untuk grafik mini di kotak Statistic. Warna mengikuti tema dan mode gelap; arahkan kursor atau pakai tombol panah untuk melihat nilainya.',
+      en: 'Charts with no extra library, drawn with SVG: Column and Bar for comparisons, Line and Area for trends, SCurve for planned against actual progress, SCurveSchedule for a project time schedule with the S-curve over its table, DualAxes for two related measures, Scatter for the relation between two values, Pie for composition, Treemap for many parts of a whole, Radar for comparing several measures at once, Funnel for process stages, Sankey for flows through stages, Waterfall for the steps from a start to an end amount, Gauge for one value against its limits, Heatmap for patterns over two categories or days, Tiny for small charts in Statistic tiles. Colors follow the theme and dark mode; hover or use the arrow keys to read the values.',
     },
-    ['column', 'bar', 'line', 'area', 'dualaxes', 'pie', 'radar', 'funnel', 'waterfall', 'gauge', 'heatmap', 'tiny']
+    ['column', 'bar', 'line', 'area', 'scurve', 'scurveschedule', 'dualaxes', 'scatter', 'pie', 'treemap', 'radar', 'funnel', 'sankey', 'waterfall', 'gauge', 'heatmap', 'tiny']
   ),
   page(
     'descriptions-timeline',
@@ -6193,10 +6924,10 @@ export const pages = [
     'dataDisplay',
     { id: 'Dokumen & Label', en: 'Documents & Labels' },
     {
-      id: 'Untuk dokumen dan label fisik: Watermark memberi tanda tipis berulang di atas dokumen rahasia, QRCode dan Barcode membuat kode yang bisa dipindai untuk nomor dokumen, link, dan label aset.',
-      en: 'For documents and physical labels: Watermark puts a faint repeated mark over confidential documents, QRCode and Barcode make scannable codes for document numbers, links, and asset labels.',
+      id: 'Untuk dokumen dan label fisik: DocumentViewer menampilkan pratinjau lampiran (PDF, gambar) di dalam halaman, Watermark memberi tanda tipis berulang di atas dokumen rahasia, QRCode dan Barcode membuat kode yang bisa dipindai untuk nomor dokumen, link, dan label aset.',
+      en: 'For documents and physical labels: DocumentViewer previews attachments (PDF, pictures) inside the page, Watermark puts a faint repeated mark over confidential documents, QRCode and Barcode make scannable codes for document numbers, links, and asset labels.',
     },
-    ['watermark', 'qrcode', 'barcode']
+    ['documentviewer', 'watermark', 'qrcode', 'barcode']
   ),
   page(
     'avatar-badge',
@@ -6207,6 +6938,13 @@ export const pages = [
       en: "Avatar shows a user's photo, icon, or initials; Badge puts a small number or dot on an element's corner; Badge.Ribbon puts a ribbon on a card's corner; Tag is a small label for a status or category; SlaBadge counts down the time left to a service level deadline.",
     },
     ['avatar', 'badge', 'ribbon', 'tag', 'slabadge']
+  ),
+  page(
+    'typography',
+    'dataDisplay',
+    { id: 'Tipografi', en: 'Typography' },
+    byId.typography.description,
+    ['typography']
   ),
   page(
     'codeblock',

@@ -1,0 +1,76 @@
+/*
+ * DocumentViewer logic shared by every framework layer: what kind of file a URL is, safe preview
+ * addresses, file sizes and zoom steps.
+ */
+import { isUnsafeUrl } from '../url.ts';
+
+/** How a file is previewed: pdf and text in the browser's own viewer, image as a picture, other not at all. */
+export type DocumentKind = 'pdf' | 'image' | 'text' | 'other';
+
+const IMAGE_EXT = /\.(png|jpe?g|gif|webp|avif|bmp|svg|ico)$/i;
+const TEXT_EXT = /\.(txt|csv|log|json|xml|md)$/i;
+
+/** The kind of a file from its MIME type, else its name, else its URL. */
+export function documentKind(file: { type?: string | null; name?: string | null; url?: string | null }): DocumentKind {
+  const type = String(file.type ?? '').toLowerCase();
+  if (type === 'pdf' || type === 'application/pdf') return 'pdf';
+  if (type === 'image' || type.startsWith('image/')) return 'image';
+  if (type === 'text' || type.startsWith('text/') || type === 'application/json') return 'text';
+  if (type && type !== 'auto') return 'other';
+  const name = String(file.name ?? '');
+  const url = String(file.url ?? '').split(/[?#]/)[0];
+  for (const s of [name, url]) {
+    if (/\.pdf$/i.test(s)) return 'pdf';
+    if (IMAGE_EXT.test(s)) return 'image';
+    if (TEXT_EXT.test(s)) return 'text';
+  }
+  if (/^data:application\/pdf/i.test(String(file.url ?? ''))) return 'pdf';
+  if (/^data:image\//i.test(String(file.url ?? ''))) return 'image';
+  return 'other';
+}
+
+/**
+ * Whether a URL may be shown: never script URLs; data: URLs only for images and PDFs (an HTML data: page
+ * in a frame could pose as the app).
+ */
+export function previewable(url: string | null | undefined, kind: DocumentKind): boolean {
+  if (!url) return false;
+  if (isUnsafeUrl(url, 'resource')) return false;
+  const data = /^\s*data:/i.test(url);
+  if (!data) return true;
+  return (kind === 'image' && /^\s*data:image\/(?!svg)/i.test(url)) || (kind === 'pdf' && /^\s*data:application\/pdf/i.test(url));
+}
+
+/** A file size for people: 512 B, 12.4 KB, 3.1 MB. */
+export function formatFileSize(bytes: number | null | undefined, decimal = '.'): string {
+  if (bytes === null || bytes === undefined || !Number.isFinite(bytes) || bytes < 0) return '';
+  if (bytes < 1024) return `${Math.round(bytes)} B`;
+  const units = ['KB', 'MB', 'GB', 'TB'];
+  let v = bytes / 1024;
+  let i = 0;
+  while (v >= 1024 && i < units.length - 1) {
+    v /= 1024;
+    i++;
+  }
+  return `${(v >= 100 ? Math.round(v).toString() : v.toFixed(1)).replace('.', decimal)} ${units[i]}`;
+}
+
+/** Zoom steps of the picture view (1 = 100%). */
+export const ZOOM_STEPS: readonly number[] = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
+
+/** The next zoom step up (dir 1) or down (dir -1) from `zoom`. */
+export function nextZoom(zoom: number, dir: 1 | -1): number {
+  if (dir > 0) return ZOOM_STEPS.find((s) => s > zoom + 1e-6) ?? ZOOM_STEPS[ZOOM_STEPS.length - 1];
+  return [...ZOOM_STEPS].reverse().find((s) => s < zoom - 1e-6) ?? ZOOM_STEPS[0];
+}
+
+/** The file name from a URL ("…/files/PO-12.pdf?x=1" -> "PO-12.pdf"). */
+export function fileNameOf(url: string | null | undefined): string {
+  const path = String(url ?? '').split(/[?#]/)[0];
+  const last = path.split('/').filter(Boolean).pop() ?? '';
+  try {
+    return decodeURIComponent(last);
+  } catch {
+    return last;
+  }
+}

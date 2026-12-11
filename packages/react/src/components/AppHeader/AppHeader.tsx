@@ -15,7 +15,7 @@ import type { DropdownMenu } from '../Dropdown/Dropdown.tsx';
 import type { HTMLAttributes, Key, MouseEvent, ReactNode } from 'react';
 
 /** Parts of an AppHeader (classNames / styles keys; data-slot="app-header-<part>"). */
-export type AppHeaderPart = 'root' | 'toggle' | 'menu' | 'menu-item' | 'actions' | 'action' | 'user';
+export type AppHeaderPart = 'root' | 'bar' | 'toggle' | 'menu' | 'menu-item' | 'actions' | 'action' | 'user' | 'sub';
 
 /** A link on the left of the header. */
 export interface HeaderMenuItem {
@@ -74,6 +74,8 @@ export interface AppHeaderProps extends Omit<HTMLAttributes<HTMLElement>, 'class
   onThemeChange?: (theme: 'light' | 'dark') => void;
   /** Free content on the right before the actions, e.g. a search box */
   children?: ReactNode;
+  /** A second row under the header for anything, e.g. a Breadcrumb, the page title or tabs; it stays in view with the header */
+  subHeader?: ReactNode;
   /** Content of each menuItems link; the link and its click keep working */
   menuItemRender?: { menuItemRender(item: HeaderMenuItem, info: { active: boolean }): ReactNode }['menuItemRender'];
   /** This component's texts; can also be set for all of them through ConfigProvider */
@@ -189,6 +191,7 @@ function UserMenu({ user, menu, slot }: { user: HeaderUser; menu?: DropdownMenu;
  *                                       (parts carry data-slot="app-header-<part>")
  * Defaults can come from <ConfigProvider components={{ AppHeader: {...} }}>.
  * @param children  free content on the right, before the actions (e.g. a search box)
+ * @param subHeader  a second row under the header (e.g. a Breadcrumb); parts bar = the main row, sub = that row
  */
 export default function AppHeader(props: AppHeaderProps) {
   const {
@@ -207,6 +210,7 @@ export default function AppHeader(props: AppHeaderProps) {
   classNames,
   styles,
   children,
+  subHeader,
   ...rest
   } = useComponentProps('AppHeader', props);
   const slot = slots('app-header', { className, style, classNames, styles });
@@ -216,8 +220,11 @@ export default function AppHeader(props: AppHeaderProps) {
   const themeLabel = dark ? 'Switch to light mode' : 'Switch to dark mode';
   const { toggle } = useAdminLayout();
 
-  return (
-    <header {...rest} {...slot('root', 'sticky top-0 z-20 flex h-[57px] shrink-0 items-center gap-1 border-b border-line bg-surface px-2 dark:border-line-dark dark:bg-surface-dark')}>
+  const box = 'sticky top-0 z-20 shrink-0 border-b border-line bg-surface dark:border-line-dark dark:bg-surface-dark';
+  // the main row keeps its 57px (border included), level with the sidebar brand
+  const row = 'flex items-center gap-1 px-2';
+  const main = (
+    <>
       <button type="button" {...slot('toggle', iconButton)} onClick={toggle} aria-label={locale.toggleSidebar}>
         <Menu className="!size-5" />
       </button>
@@ -265,6 +272,15 @@ export default function AppHeader(props: AppHeaderProps) {
         {showFullscreen && <FullscreenButton slot={slot} />}
         {user && <UserMenu user={user} menu={userMenu} slot={slot} />}
       </div>
+    </>
+  );
+
+  // without a second row the header stays one flex row, as before
+  if (subHeader === undefined || subHeader === null || subHeader === false) return <header {...rest} {...slot('root', cx(box, row, 'h-[57px]'))}>{main}</header>;
+  return (
+    <header {...rest} {...slot('root', box)}>
+      <div {...slot('bar', cx(row, 'h-14 border-b border-line dark:border-line-dark'))}>{main}</div>
+      <div {...slot('sub', 'flex min-h-11 min-w-0 flex-wrap items-center gap-x-4 gap-y-1 px-4 py-1.5')}>{subHeader}</div>
     </header>
   );
 }

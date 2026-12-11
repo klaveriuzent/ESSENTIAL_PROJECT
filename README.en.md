@@ -213,6 +213,16 @@ Install `@klaveriuzent/essential-ui-wc`, allow custom elements (Angular: `CUSTOM
 - **Component behaviour in the core** (keyboard, popups, field state), so every framework runs the same logic.
 - **API calls**: built-in helpers to call endpoints, with login tokens, errors, timeouts and request
   cancellation, without a separate HTTP package.
+- **New components in the other packages.** Divider, Typography, Flex, Segmented, List, Affix, SelectionBar,
+  CommandPalette, Form drafts, DocumentViewer, the Scatter / Treemap / Sankey charts, SCurve, SCurveSchedule and
+  the AppHeader `subHeader` are React-only for now; Web Components, Vue and Blazor follow, starting with the
+  light layout pieces (Divider, Typography, Flex, Segmented, List).
+- **What the project schedule (SCurveSchedule) can do next:**
+  - the S-curve drawing in the Excel file too (a native spreadsheet chart), not only the numbers;
+  - adding, removing and reordering work items in the table, with undo / redo;
+  - entering the actual progress by dragging the orange cells, and balancing the weights to 100% automatically;
+  - reading a schedule back from a filled-in Excel file (import);
+  - links between items (finish → start), shared with Gantt, so moving one item moves the ones after it.
 
 ## Working on this project
 
